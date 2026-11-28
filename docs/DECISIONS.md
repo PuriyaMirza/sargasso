@@ -211,7 +211,6 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Decision: Three views: Now (latest frame), 30 days (slider and play over the daily frames on the site) and History (slider and play over the monthly maps, plus an almanac grid of years by months). Play waits until each frame is on screen before moving on. A tapped reading stays and follows the frame through time. The almanac grid only shows which months have a map and which one is chosen; it carries no index until the levels method exists.
 - Why: Keeps one map and one legend for every view, and needs no number we can't yet justify.
 - Almanac cells are 44 × 44 px at every width. On narrow screens the grid scrolls sideways inside its own box (the page never does), the year column stays pinned, and the chosen month is kept in view, also while playing (ui-reviewer, first run FAIL at about 25 px wide).
-- Focus rings stay brass, as docs/PLAN.md's Design section specifies ("Focus ring: 1 px brass outline, 4 px offset"). ui-reviewer's "brass only in the scale" check flags this each time; PLAN.md decides it, and changing it is a design-direction question for the owner.
 - Monthly maps look dimmer than daily ones: averaging four weeks softens short-lived patches. November 2017, for example, has data in 44% of the frame, but only 0.6% of those pixels are above AFAI 0.
 - Source: app/now-view.tsx, app/sargassum-map.tsx.
 
@@ -226,3 +225,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: Our June 2025 monthly map (docs/validation/june-2025-ours.png) is brightest in the same places as the "Sargassum distribution, June 2025" map in USF's bulletin: a band across the central and eastern Caribbean south of Hispaniola and Puerto Rico, the Lesser Antilles near 60°W, and the tropical Atlantic about 5–12°N east of 50°W. The box northeast of the Bahamas and the northern Gulf are quiet in both. As a rough check (for validation only, never shown on the site): of our brightest 2% of pixels, 44% lie east of 60°W, 28% in the eastern Caribbean (75–60°W), 26% in the western Caribbean (88–75°W) and 12% in the Gulf (98–81°W). That is the same order as USF's June totals (W Atlantic 22M, E Caribbean 8.3M, W Caribbean 2.4M, Gulf 1.1M metric tons).
 - Caveats: some of our bright pixels hug coastlines (Cuba, Florida, Hispaniola), where USF masks; they likely pad our Gulf and western Caribbean shares. Our map is much less vivid than USF's: their top color is about 0.4% of the surface covered, a small AFAI signal, so on our continuous scale the belt reads as scattered bright specks. The longitude bands are rough stand-ins for USF's boxes.
 - Source: USF June 2025 bulletin (owner's upload); our 2025-06 monthly map.
+
+## 2026-11-28: Focus ring in paper, not brass
+- Decision: Keyboard focus rings are a 1 px paper (#f6f3ee) outline. docs/PLAN.md's Design section is updated to match. Brass now appears only in the sargassum scale.
+- Why: PLAN.md asked for both a brass focus ring and "brass is reserved for sargassum", and ui-reviewer flagged the clash on every run. The owner chose paper.
+- Source: Owner's answer in chat, 2026-11-28.
