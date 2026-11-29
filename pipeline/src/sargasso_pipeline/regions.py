@@ -5,10 +5,12 @@ are simple latitude/longitude boxes, not USF's exact outlines, and the site
 says so.
 
 Regional index (docs/DECISIONS.md, 2026-11-29): AFAI isn't zero over clear
-water, so for each region we take the median AFAI of its pixels with data as
-the "background", and average how far each pixel sits above it (pixels below
-count as 0). Pixels are weighted by their area. It's a relative number for
-comparing months with each other, not tons and not percent cover.
+water, and some places (shallow banks, river plumes, coasts) are bright every
+month. So each pixel's "background" is its own median over every month of
+the record, and the index is how far pixels sit above their background,
+averaged over the region's pixels with data (pixels below count as 0) and
+weighted by area. It's a relative number for comparing months with each
+other, not tons and not percent cover.
 """
 
 from dataclasses import dataclass
@@ -57,19 +59,20 @@ def region_masks(lat, lon):
     return masks
 
 
-def regional_index(frame):
-    """{region_id: {"index": float, "data_fraction": float}} for one frame."""
-    masks = region_masks(frame.lat, frame.lon)
-    weights = np.cos(np.radians(frame.lat))[:, np.newaxis] * np.ones_like(frame.afai)
+def regional_index(afai, lat, lon, baseline, area):
+    """{region_id: {"index": float, "data_fraction": float}} for one month.
+
+    afai, baseline and area are lat x lon arrays; NaN means no data.
+    """
+    masks = region_masks(lat, lon)
     out = {}
     for region_id, mask in masks.items():
-        valid = mask & np.isfinite(frame.afai)
+        valid = mask & np.isfinite(afai) & np.isfinite(baseline)
         if not valid.any():
             out[region_id] = {"index": None, "data_fraction": 0.0}
             continue
-        values = frame.afai[valid]
-        excess = np.maximum(values - np.median(values), 0)
-        w = weights[valid]
+        excess = np.maximum(afai[valid] - baseline[valid], 0)
+        w = area[valid]
         index = float((excess * w).sum() / w.sum()) * SCALE
         out[region_id] = {
             "index": round(index, 3),

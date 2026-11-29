@@ -281,7 +281,7 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
     <div className="sparks">
       <p className="cap label">Regional index by month</p>
       {monthly.regions.map((region) => {
-        const values = monthly.months.map((m) => (m.missing ? null : m.regions[region.id]?.index ?? null));
+        const values = monthly.months.map((m) => (m.missing ? null : m.regions?.[region.id]?.index ?? null));
         const max = Math.max(...values.filter((v): v is number => v !== null), 1e-9);
         const x = (i: number) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
         const y = (v: number) => H - 2 - (v / max) * (H - 4);

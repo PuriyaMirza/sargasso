@@ -56,7 +56,7 @@ export type MonthRecord =
       missing?: false;
       frames: number;
       data_fraction: number;
-      regions: Record<string, { index: number | null; data_fraction: number }>;
+      regions?: Record<string, { index: number | null; data_fraction: number }>; // filled once the backfill finishes
     };
 
 /** The frame shown by the "Now" view. */
@@ -204,6 +204,6 @@ export function formatDataDate(isoDate: string): string {
 /** One number per month for the almanac grid: the mean of its regions' indexes, or null. */
 export function monthScore(record: MonthRecord): number | null {
   if (record.missing) return null;
-  const values = Object.values(record.regions).map((r) => r.index).filter((v): v is number => v !== null);
+  const values = Object.values(record.regions ?? {}).map((r) => r.index).filter((v): v is number => v !== null);
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }

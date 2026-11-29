@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from conftest import SMALL_LAT, SMALL_LON, make_frame
-from sargasso_pipeline import monthly, regions
+from sargasso_pipeline import grid, monthly, regions
 
 
 def month_bytes(tmp_path, year, month, stack):
@@ -82,6 +82,7 @@ def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
     assert "not tons" in index["index"]
     rows = list(csv.DictReader((data_dir / "series.csv").open()))
     assert len(rows) == 3 * len(regions.REGIONS)
+    assert all(m["regions"]["caribbean"]["index"] == 0 for m in index["months"])  # flat water
 
     # A second run asks the server for nothing.
     assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0
@@ -104,17 +105,32 @@ def test_known_places_fall_in_the_right_region():
     assert masks["wa"][3, 3]  # Atlantic north of the Bahamas
 
 
-def test_regional_index_is_zero_for_flat_water_and_grows_with_a_patch():
-    flat = make_frame(afai=np.full((SMALL_LAT.size, SMALL_LON.size), -0.001))
-    assert all(s["index"] == 0 for s in regions.regional_index(flat).values())
+def test_regional_index_counts_only_what_rises_above_each_pixels_background():
+    lat, lon = SMALL_LAT, SMALL_LON
+    area = np.ones((lat.size, lon.size))
+    # A bright bank that's bright every month is background, not sargassum.
+    baseline = np.full((lat.size, lon.size), -0.001)
+    baseline[0, 0] = 0.002
+    month = baseline.copy()
+    stats = regions.regional_index(month, lat, lon, baseline, area)
+    assert all(s["index"] == 0 for s in stats.values())
 
-    afai = np.full((SMALL_LAT.size, SMALL_LON.size), -0.001)
-    lat_i = np.argmin(abs(SMALL_LAT - 15))
-    lon_i = np.argmin(abs(SMALL_LON - (-75)))
-    afai[lat_i, lon_i] = 0.003
-    stats = regions.regional_index(make_frame(afai=afai))
+    lat_i = np.argmin(abs(lat - 15))
+    lon_i = np.argmin(abs(lon - (-75)))
+    month[lat_i, lon_i] = 0.003
+    month[np.argmin(abs(lat - 25)), np.argmin(abs(lon - (-90)))] = -0.0015  # below background
+    stats = regions.regional_index(month, lat, lon, baseline, area)
     assert stats["caribbean"]["index"] > 0
     assert stats["gulf"]["index"] == 0
+
+
+def test_png_grid_matches_the_mercator_rows():
+    frame = make_frame()
+    image, bounds = grid.to_mercator_rows(frame)
+    lat, lon, area = monthly.png_grid(vars(bounds), image.shape[1], image.shape[0])
+    assert lat.size == image.shape[0] and lon.size == image.shape[1]
+    assert np.all(np.diff(lat) > 0) and lat[0] > bounds.south and lat[-1] < bounds.north
+    assert area[0, 0] > area[-1, 0]  # a pixel near the equator covers more ground
 
 
 def test_a_gap_in_the_record_is_marked_missing_not_an_error(tmp_path):

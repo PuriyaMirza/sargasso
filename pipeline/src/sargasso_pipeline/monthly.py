@@ -18,6 +18,7 @@ import csv
 import json
 import sys
 import time
+import warnings
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -129,7 +130,6 @@ def build_month(server, year, month, out_dir, cache_dir=None, get=http_get):
     encode.save_png(codes, tmp)
     tmp.replace(png)
 
-    stats = regions.regional_index(frame)
     return {
         "month": key,
         "frames": n_frames,
@@ -137,7 +137,6 @@ def build_month(server, year, month, out_dir, cache_dir=None, get=http_get):
         "width": int(codes.shape[1]),
         "height": int(codes.shape[0]),
         "bounds": {k: round(v, 6) for k, v in vars(bounds).items()},
-        "regions": stats,
     }
 
 
@@ -148,7 +147,39 @@ def load_index(data_dir):
     return {m["month"]: m for m in json.loads(path.read_text())["months"]}
 
 
-def write_index(data_dir, records):
+def png_grid(bounds, width, height):
+    """Cell-centre latitudes (south to north) and longitudes of a monthly PNG,
+    and each cell's relative area. Rows are evenly spaced in Web Mercator."""
+    y_s, y_n = grid.mercator_y(bounds["south"]), grid.mercator_y(bounds["north"])
+    lat = grid.latitude_from_mercator_y(y_n - (np.arange(height) + 0.5) * (y_n - y_s) / height)[::-1]
+    lon = bounds["west"] + (np.arange(width) + 0.5) * (bounds["east"] - bounds["west"]) / width
+    # An equal Mercator step covers cos(lat) times as much ground north-south,
+    # and a degree of longitude cos(lat) as much east-west.
+    area = (np.cos(np.radians(lat)) ** 2)[:, np.newaxis] * np.ones((1, width))
+    return lat, lon, area
+
+
+def add_regional_index(data_dir, present):
+    """Fill in each month's `regions` from the saved PNGs (see regions.py).
+
+    The background is every pixel's median over all months, so adding a
+    month changes every month's index a little. That's why it's recomputed
+    from the PNGs each time rather than stored as each month is built.
+    """
+    first = present[0]
+    lat, lon, area = png_grid(first["bounds"], first["width"], first["height"])
+    stack = np.stack([
+        encode.decode(encode.load_png(Path(data_dir) / "monthly" / f"{m['month']}.png"))[::-1]
+        for m in present
+    ]).astype(np.float32)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN pixels (land) stay NaN
+        baseline = np.nanmedian(stack, axis=0)
+    for m, afai in zip(present, stack):
+        m["regions"] = regions.regional_index(afai, lat, lon, baseline, area)
+
+
+def write_index(data_dir, records, with_regions=True):
     """Write monthly.json (for the map) and series.csv (for the sparklines)."""
     data_dir = Path(data_dir)
     months = [records[k] for k in sorted(records)]
@@ -159,6 +190,7 @@ def write_index(data_dir, records):
     index = {
         "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
         "composite": "mean of the 7-day composites sampled every 7th day of each month",
+        "regional_index": "area-weighted mean of AFAI above each pixel's median over all months, x 10000; regions are approximate boxes",
         "stride": MONTHLY_STRIDE,
         "width": first["width"],
         "height": first["height"],
@@ -176,6 +208,8 @@ def write_index(data_dir, records):
     for m in present:
         if (m["width"], m["height"], m["bounds"]) != (first["width"], first["height"], first["bounds"]):
             raise ValueError(f"Month {m['month']} has a different size or bounds")
+    if present and with_regions:
+        add_regional_index(data_dir, present)
     tmp = data_dir / "monthly.json.tmp"
     tmp.write_text(json.dumps(index, indent=1) + "\n")
     tmp.replace(data_dir / "monthly.json")
@@ -185,7 +219,7 @@ def write_index(data_dir, records):
         writer = csv.writer(f)
         writer.writerow(["date", "region", "index", "data_fraction"])
         for m in present:
-            for region_id, s in m["regions"].items():
+            for region_id, s in m.get("regions", {}).items():
                 writer.writerow([m["month"], region_id, s["index"], s["data_fraction"]])
     tmp.replace(data_dir / "series.csv")
 
@@ -210,7 +244,9 @@ def run(data_dir, first=FIRST_MONTH, last=None, cache_dir=None, get=http_get,
         print(f"Month {key}")
         records[key] = build_month(server, year, month, data_dir, cache_dir=cache_dir, get=get)
         built += 1
-        write_index(data_dir, records)  # after every month, so a stop loses nothing
+        # After every month, so a stop loses nothing. The regional index is
+        # slow to recompute, so it's done once at the end (or --rebuild-index).
+        write_index(data_dir, records, with_regions=False)
     write_index(data_dir, records)
     return built
 
