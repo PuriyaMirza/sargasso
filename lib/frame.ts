@@ -34,6 +34,9 @@ export type FrameRef = {
   height: number;
   bounds: { west: number; south: number; east: number; north: number };
   encoding: Encoding;
+  // When set, pixels are colored by how far they rise above this baseline
+  // image (same size and encoding), with `anomalyMax` at the top of the scale.
+  baseline?: { url: string; anomalyMax: number };
 };
 
 /** The shape of public/data/monthly.json (written by pipeline/monthly.py). */
@@ -47,6 +50,7 @@ export type Monthly = {
   encoding: Encoding;
   regions: { id: string; name: string }[];
   months: MonthRecord[];
+  baseline?: { image: string; what: string; anomaly_max: number; anomaly_percentile: number };
 };
 
 export type MonthRecord =
@@ -71,7 +75,40 @@ export function dailyFrame(latest: Latest, date: string): FrameRef {
 
 /** One month of the history. */
 export function monthlyFrame(monthly: Monthly, month: string): FrameRef {
-  return { url: `/data/monthly/${month}.png`, width: monthly.width, height: monthly.height, bounds: monthly.bounds, encoding: monthly.encoding };
+  const frame: FrameRef = { url: `/data/monthly/${month}.png`, width: monthly.width, height: monthly.height, bounds: monthly.bounds, encoding: monthly.encoding };
+  if (monthly.baseline) {
+    frame.baseline = { url: `/data/${monthly.baseline.image}`, anomalyMax: monthly.baseline.anomaly_max };
+  }
+  return frame;
+}
+
+/**
+ * How far a pixel rises above its baseline, as a scale position from 0
+ * (at or below its usual level) to 1 (anomalyMax or more). Null for no data.
+ */
+export function anomalyPosition(code: number, baseCode: number, enc: Encoding, anomalyMax: number): number | null {
+  const value = decode(code, enc);
+  const base = decode(baseCode, enc);
+  if (value === null || base === null) return null;
+  return Math.min(1, Math.max(0, (value - base) / anomalyMax));
+}
+
+/** Color a month's codes by how far each pixel rises above the baseline. */
+export function colorizeAnomaly(codes: Uint8Array, baseCodes: Uint8Array, enc: Encoding, anomalyMax: number): Uint8ClampedArray {
+  // Every (code, baseline code) pair maps to one color; build them as needed.
+  const rgba = new Uint8ClampedArray(codes.length * 4);
+  const memo = new Map<number, RGB | null>();
+  for (let i = 0; i < codes.length; i++) {
+    const key = codes[i] * 256 + baseCodes[i];
+    let color = memo.get(key);
+    if (color === undefined) {
+      const t = anomalyPosition(codes[i], baseCodes[i], enc, anomalyMax);
+      color = t === null ? null : colorAt(t);
+      memo.set(key, color);
+    }
+    if (color) rgba.set([color[0], color[1], color[2], 255], i * 4);
+  }
+  return rgba;
 }
 
 /** "2025-06" → "June 2025". */

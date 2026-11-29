@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
+  anomalyPosition,
   buildLut,
   colorAt,
   colorize,
+  colorizeAnomaly,
   decode,
   formatDataDate,
   luminance,
@@ -74,4 +76,22 @@ test("no data stays transparent and data is opaque", () => {
 test("data dates read as calendar dates", () => {
   assert.equal(formatDataDate("2026-11-26"), "26 November 2026");
   assert.equal(formatDataDate("2027-01-03"), "3 January 2027");
+});
+
+test("History colors: at or below a pixel's usual level is the bottom of the scale", () => {
+  const enc = latest.encoding;
+  const max = 0.0016;
+  const base = 50;
+  const step = (enc.afai_max - enc.afai_min) / (enc.last_code - enc.first_code);
+  assert.equal(anomalyPosition(40, base, enc, max), 0); // below usual
+  assert.equal(anomalyPosition(base, base, enc, max), 0); // usual
+  assert.ok(Math.abs((anomalyPosition(base + 10, base, enc, max) ?? -1) - (10 * step) / max) < 1e-9);
+  assert.equal(anomalyPosition(255, base, enc, max), 1); // capped at the top
+  assert.equal(anomalyPosition(0, base, enc, max), null); // no data this month
+  assert.equal(anomalyPosition(60, 0, enc, max), null); // no baseline (land)
+
+  const rgba = colorizeAnomaly(new Uint8Array([0, base, 255]), new Uint8Array([base, base, base]), enc, max);
+  assert.equal(rgba[3], 0); // no data stays transparent
+  assert.deepEqual([...rgba.slice(4, 8)], [...colorAt(0), 255]);
+  assert.deepEqual([...rgba.slice(8, 12)], [...colorAt(1), 255]);
 });

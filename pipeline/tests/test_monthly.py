@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from conftest import SMALL_LAT, SMALL_LON, make_frame
-from sargasso_pipeline import grid, monthly, regions
+from sargasso_pipeline import encode, grid, monthly, regions
 
 
 def month_bytes(tmp_path, year, month, stack):
@@ -83,6 +83,10 @@ def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
     rows = list(csv.DictReader((data_dir / "series.csv").open()))
     assert len(rows) == 3 * len(regions.REGIONS)
     assert all(m["regions"]["caribbean"]["index"] == 0 for m in index["months"])  # flat water
+    assert index["baseline"]["image"] == "monthly-baseline.png"
+    assert index["baseline"]["anomaly_max"] > 0
+    baseline = encode.load_png(data_dir / "monthly-baseline.png")
+    assert baseline.shape == (index["height"], index["width"])
 
     # A second run asks the server for nothing.
     assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0

@@ -33,6 +33,8 @@ FIRST_MONTH = (2016, 7)  # the record starts 2016-06-18; July is the first full 
 PAUSE_SECONDS = 5  # wait between months, to be gentle with the server
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+BASELINE_PNG = "monthly-baseline.png"  # each pixel's median over all months
+ANOMALY_PERCENTILE = 99.5  # top of the History color scale (see add_regional_index)
 
 
 def month_query(year, month, stride=MONTHLY_STRIDE):
@@ -142,6 +144,11 @@ def build_month(server, year, month, out_dir, cache_dir=None, get=http_get):
     }
 
 
+def load_json(path):
+    path = Path(path)
+    return json.loads(path.read_text()) if path.exists() else None
+
+
 def load_index(data_dir):
     path = Path(data_dir) / "monthly.json"
     if not path.exists():
@@ -180,6 +187,21 @@ def add_regional_index(data_dir, present):
     for m, afai in zip(present, stack):
         m["regions"] = regions.regional_index(afai, lat, lon, baseline, area)
 
+    # Save the baseline as a PNG (north at the top, same encoding as the
+    # months), so the History map can show each month relative to it.
+    codes = encode.encode(baseline[::-1].astype(np.float64))
+    tmp = Path(data_dir) / (BASELINE_PNG + ".tmp")
+    encode.save_png(codes, tmp)
+    tmp.replace(Path(data_dir) / BASELINE_PNG)
+
+    # The top of the History color scale: a high percentile of how far
+    # pixels rise above their baseline, over every month. Taken from the
+    # data itself so the scale fits it; it isn't a sargassum threshold.
+    excess = stack - baseline
+    excess = excess[np.isfinite(excess) & (excess > 0)]
+    top = float(np.percentile(excess, ANOMALY_PERCENTILE)) if excess.size else encode.STEP
+    return round(max(top, encode.STEP), 6)
+
 
 def write_index(data_dir, records, with_regions=True):
     """Write monthly.json (for the map) and series.csv (for the sparklines)."""
@@ -211,7 +233,16 @@ def write_index(data_dir, records, with_regions=True):
         if (m["width"], m["height"], m["bounds"]) != (first["width"], first["height"], first["bounds"]):
             raise ValueError(f"Month {m['month']} has a different size or bounds")
     if present and with_regions:
-        add_regional_index(data_dir, present)
+        index["baseline"] = {
+            "image": BASELINE_PNG,
+            "what": "each pixel's median AFAI over all months; History shows each month above it",
+            "anomaly_max": add_regional_index(data_dir, present),
+            "anomaly_percentile": ANOMALY_PERCENTILE,
+        }
+    elif present:
+        old = load_json(data_dir / "monthly.json")
+        if old and "baseline" in old:
+            index["baseline"] = old["baseline"]  # keep the last one until the final recompute
     tmp = data_dir / "monthly.json.tmp"
     tmp.write_text(json.dumps(index, indent=1) + "\n")
     tmp.replace(data_dir / "monthly.json")

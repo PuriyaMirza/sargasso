@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
 import {
+  anomalyPosition,
   colorAt,
   dailyFrame,
   decode,
@@ -19,7 +20,6 @@ import {
   monthScore,
   monthlyFrame,
   scalePosition,
-  type Encoding,
   type FrameRef,
   type Latest,
   type Monthly,
@@ -58,7 +58,9 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
   } else if ((view === "history" || view === "regions") && monthly && months.length > 0) {
     frame = monthlyFrame(monthly, months[monthIndex]);
     shownDate = formatMonth(months[monthIndex]);
-    shownKind = "Monthly mean of 7-day composites";
+    shownKind = monthly.baseline
+      ? "Monthly mean, compared with each spot’s usual level"
+      : "Monthly mean of 7-day composites";
   } else {
     frame = latestFrame(latest);
     shownDate = formatDataDate(latest.data_date);
@@ -125,10 +127,13 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
               onChange={setMonthIndex}
               format={(i) => formatMonth(months[i])}
             />
-            <p className="stepper-note">
-              A month’s average looks fainter than a single week on this scale, because short-lived
-              patches are averaged with clear days.
-            </p>
+            {monthly.baseline && (
+              <p className="stepper-note">
+                Each spot is compared with its own usual level (its median over every month since
+                2016). Bright means more than usual there; places that are bright every month, such as
+                shallow banks and some coasts, stay dark.
+              </p>
+            )}
             <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
           </>
         )}
@@ -138,11 +143,13 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
         )}
 
         <div className="legend">
-          <p className="cap label">Sargassum level (relative)</p>
+          <p className="cap label">
+            {frame.baseline ? "Sargassum level above usual (relative)" : "Sargassum level (relative)"}
+          </p>
           <div className="legend-bar" style={{ background: legendGradient() }} />
           <div className="legend-ends">
-            <span>Lower</span>
-            <span>Higher</span>
+            <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
+            <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
           </div>
           <p className="legend-nodata">
             <span className="swatch-hatch" aria-hidden="true" />
@@ -152,7 +159,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
 
         <div className="readout" aria-live="polite" aria-atomic="true">
           <p className="cap label">Reading</p>
-          <ReadingText reading={reading} encoding={frame.encoding} />
+          <ReadingText reading={reading} frame={frame} />
         </div>
 
         <div className="notes">
@@ -336,7 +343,8 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
   );
 }
 
-function ReadingText({ reading, encoding: enc }: { reading: Reading | null; encoding: Encoding }) {
+function ReadingText({ reading, frame }: { reading: Reading | null; frame: FrameRef }) {
+  const enc = frame.encoding;
   if (!reading) {
     return (
       <p className="readout-hint">
@@ -352,6 +360,27 @@ function ReadingText({ reading, encoding: enc }: { reading: Reading | null; enco
   }
   if (reading.kind === "nodata") {
     return <>{place}<p>No valid reading here in this composite (for example cloud, or outside the product’s coverage).</p></>;
+  }
+
+  if (frame.baseline && reading.baseCode !== undefined) {
+    const t = anomalyPosition(reading.code, reading.baseCode, enc, frame.baseline.anomalyMax) ?? 0;
+    const above = (decode(reading.code, enc) ?? 0) - (decode(reading.baseCode, enc) ?? 0);
+    let level = "above its usual level, marked on the scale above";
+    if (t === 0) level = "at or below its usual level";
+    if (t === 1) level = "far above its usual level (top of the scale)";
+    return (
+      <>
+        {place}
+        <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
+          <span style={{ left: `${t * 100}%` }} />
+        </div>
+        <p>This spot this month: {level}</p>
+        <p className="afai">
+          AFAI {above >= 0 ? "+" : "−"}{Math.abs(above).toFixed(4)} compared with this spot’s median
+          over every month since 2016. A relative index: not tons, percent cover or a forecast.
+        </p>
+      </>
+    );
   }
 
   // No number on a 0–100 scale: it would read like percent cover, and the

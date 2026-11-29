@@ -12,12 +12,12 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
-import { buildLut, colorize, pixelAt, type FrameRef } from "@/lib/frame";
+import { buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
   | { kind: "nodata"; lng: number; lat: number }
-  | { kind: "value"; lng: number; lat: number; code: number };
+  | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number };
 
 export type MapStatus = "loading" | "ready" | "error";
 
@@ -32,7 +32,7 @@ type Props = {
   onStatus: (status: MapStatus) => void;
 };
 
-type Loaded = { codes: Uint8Array; url: string };
+type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; url: string };
 
 export default function SargassumMap({ frame, onReading, onStatus }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,7 +56,8 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
     let marker: Marker | undefined;
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
-    let shown: { frame: FrameRef; codes: Uint8Array } | undefined; // what's on screen
+    let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array } | undefined; // what's on screen
+    const baselines = new Map<string, Promise<Uint8Array>>(); // baseline codes by URL
     let frameReady = false;
     let stopped = false; // set when the component unmounts
     let wanted = frameRef.current; // the newest frame asked for
@@ -67,7 +68,16 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
       if (!entry) {
         entry = (async () => {
           const codes = await loadCodes(f.url, f.width, f.height);
-          return { codes, url: await coloredImageUrl(codes, f) };
+          if (!f.baseline) return { codes, url: await coloredImageUrl(colorize(codes, buildLut(f.encoding)), f) };
+          let base = baselines.get(f.baseline.url);
+          if (!base) {
+            base = loadCodes(f.baseline.url, f.width, f.height);
+            base.catch(() => baselines.delete(f.baseline!.url));
+            baselines.set(f.baseline.url, base);
+          }
+          const baseCodes = await base;
+          const pixels = colorizeAnomaly(codes, baseCodes, f.encoding, f.baseline.anomalyMax);
+          return { codes, baseCodes, url: await coloredImageUrl(pixels, f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
@@ -141,7 +151,7 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
         }
         if (stopped || !map) return;
         map.addSource("frame", { type: "image", url: loaded.url, coordinates: corners(first) });
-        shown = { frame: first, codes: loaded.codes };
+        shown = { frame: first, codes: loaded.codes, baseCodes: loaded.baseCodes };
         // Insert the frame under the land, so land always covers it.
         map.addLayer(
           {
@@ -188,21 +198,27 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
       if (stopped || !map || wanted !== f) return;
       const source = map.getSource("frame") as import("maplibre-gl").ImageSource | undefined;
       source?.updateImage({ url: loaded.url, coordinates: corners(f) });
-      shown = { frame: f, codes: loaded.codes };
+      shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes };
       callbacks.current.onStatus("ready");
     }
 
     function read(lng: number, lat: number, point: { x: number; y: number }) {
       // Ignore taps until the frame has loaded, so we never say "no data" by mistake.
       if (!map || !marker || !shown || !frameReady) return;
-      const { frame: f, codes } = shown;
+      const { frame: f, codes, baseCodes } = shown;
       marker.setLngLat([lng, lat]).addTo(map);
       const onLand = map.getLayer("land") && map.queryRenderedFeatures([point.x, point.y], { layers: ["land"] }).length > 0;
       const pixel = pixelAt(f, lng, lat);
       let reading: Reading;
       if (onLand) reading = { kind: "land", lng, lat };
       else if (!pixel || codes[pixel.y * f.width + pixel.x] === 0) reading = { kind: "nodata", lng, lat };
-      else reading = { kind: "value", lng, lat, code: codes[pixel.y * f.width + pixel.x] };
+      else {
+        const i = pixel.y * f.width + pixel.x;
+        const baseCode = baseCodes?.[i];
+        // In History, a pixel with no usual level (no baseline) has nothing to compare with.
+        if (baseCodes && !baseCode) reading = { kind: "nodata", lng, lat };
+        else reading = { kind: "value", lng, lat, code: codes[i], baseCode };
+      }
       callbacks.current.onReading(reading);
     }
 
@@ -247,14 +263,13 @@ async function loadCodes(url: string, width: number, height: number): Promise<Ui
   return codes;
 }
 
-/** Color the codes with the level scale and return a URL MapLibre can load. */
-async function coloredImageUrl(codes: Uint8Array, frame: FrameRef): Promise<string> {
+/** Turn colored pixels into a URL MapLibre can load. */
+async function coloredImageUrl(pixels: Uint8ClampedArray, frame: FrameRef): Promise<string> {
   const canvas = document.createElement("canvas");
   canvas.width = frame.width;
   canvas.height = frame.height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No 2D canvas");
-  const pixels = colorize(codes, buildLut(frame.encoding));
   context.putImageData(new ImageData(new Uint8ClampedArray(pixels), frame.width, frame.height), 0, 0);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Couldn't make the colored image");

@@ -3746,5 +3746,11 @@
     }
    }
   }
- ]
+ ],
+ "baseline": {
+  "image": "monthly-baseline.png",
+  "what": "each pixel's median AFAI over all months; History shows each month above it",
+  "anomaly_max": 0.001606,
+  "anomaly_percentile": 99.5
+ }
 }
