@@ -1,7 +1,9 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   ocean (ink) → no-data hatch → today's frame → land → coastline.
+//   ocean (ink) → no-data hatch → the shown frame → land → coastline.
+// The `frame` prop can change (slider, play); the map stays and only the
+// image is swapped.
 // The frame is a grayscale "data PNG"; we color it here with the lookup
 // table from lib/frame.ts and hand MapLibre the colored copy.
 
@@ -10,7 +12,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
-import { buildLut, colorize, pixelAt, type Latest } from "@/lib/frame";
+import { buildLut, colorize, pixelAt, type FrameRef } from "@/lib/frame";
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
@@ -25,27 +27,58 @@ const FRAME_LINE = "#5b5d58";
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
 
 type Props = {
-  latest: Latest;
+  frame: FrameRef;
   onReading: (reading: Reading) => void;
   onStatus: (status: MapStatus) => void;
 };
 
-export default function SargassumMap({ latest, onReading, onStatus }: Props) {
+type Loaded = { codes: Uint8Array; url: string };
+
+export default function SargassumMap({ frame, onReading, onStatus }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Set once the map and its frame layer exist; used by the frame-swap effect.
+  const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
+  const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
   const callbacks = useRef({ onReading, onStatus });
   useEffect(() => {
     callbacks.current = { onReading, onStatus };
+    frameRef.current = frame;
   });
+
+  // Swap the image when the frame changes (after the map has started).
+  useEffect(() => {
+    showRef.current?.(frame).catch((err) => console.error("Couldn't show the frame:", err));
+  }, [frame]);
 
   useEffect(() => {
     let map: MapLibreMap | undefined;
     let marker: Marker | undefined;
-    let frameUrl: string | undefined;
-    let codes: Uint8Array | undefined; // the frame's raw values, once loaded
+    // Colored images we've made, by data PNG URL, so replaying is instant.
+    const cache = new Map<string, Promise<Loaded>>();
+    let shown: { frame: FrameRef; codes: Uint8Array } | undefined; // what's on screen
     let frameReady = false;
     let stopped = false; // set when the component unmounts
-    const { west, south, east, north } = latest.bounds;
+    let wanted = frameRef.current; // the newest frame asked for
+    const { west, south, east, north } = wanted.bounds;
+
+    function load(f: FrameRef): Promise<Loaded> {
+      let entry = cache.get(f.url);
+      if (!entry) {
+        entry = (async () => {
+          const codes = await loadCodes(f.url, f.width, f.height);
+          return { codes, url: await coloredImageUrl(codes, f) };
+        })();
+        entry.catch(() => cache.delete(f.url)); // let a later try fetch again
+        cache.set(f.url, entry);
+      }
+      return entry;
+    }
+
+    function corners(f: FrameRef): [[number, number], [number, number], [number, number], [number, number]] {
+      const b = f.bounds;
+      return [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south]];
+    }
 
     async function start() {
       const maplibre = await import("maplibre-gl");
@@ -97,20 +130,18 @@ export default function SargassumMap({ latest, onReading, onStatus }: Props) {
           paint: { "line-color": FRAME_LINE, "line-width": 0.75 },
         });
 
+        const first = wanted;
+        let loaded: Loaded;
         try {
-          codes = await loadCodes(`/data/${latest.image}`, latest.width, latest.height);
-          frameUrl = await coloredImageUrl(codes, latest);
+          loaded = await load(first);
         } catch (err) {
-          console.error("Couldn't load the latest frame:", err);
+          console.error("Couldn't load the frame:", err);
           if (!stopped) callbacks.current.onStatus("error");
           return;
         }
         if (stopped || !map) return;
-        map.addSource("frame", {
-          type: "image",
-          url: frameUrl,
-          coordinates: [[west, north], [east, north], [east, south], [west, south]],
-        });
+        map.addSource("frame", { type: "image", url: loaded.url, coordinates: corners(first) });
+        shown = { frame: first, codes: loaded.codes };
         // Insert the frame under the land, so land always covers it.
         map.addLayer(
           {
@@ -123,6 +154,8 @@ export default function SargassumMap({ latest, onReading, onStatus }: Props) {
         );
         frameReady = true;
         callbacks.current.onStatus("ready");
+        showRef.current = show;
+        if (wanted !== first) await show(wanted);
       });
 
       // Log every map error. Only show the "couldn't load" message if the
@@ -146,16 +179,30 @@ export default function SargassumMap({ latest, onReading, onStatus }: Props) {
       });
     }
 
+    // Show another frame. If several are asked for quickly (play), only the
+    // newest one is drawn once it has loaded.
+    async function show(f: FrameRef) {
+      wanted = f;
+      if (!frameReady) return; // the load handler will show it
+      const loaded = await load(f);
+      if (stopped || !map || wanted !== f) return;
+      const source = map.getSource("frame") as import("maplibre-gl").ImageSource | undefined;
+      source?.updateImage({ url: loaded.url, coordinates: corners(f) });
+      shown = { frame: f, codes: loaded.codes };
+      callbacks.current.onStatus("ready");
+    }
+
     function read(lng: number, lat: number, point: { x: number; y: number }) {
       // Ignore taps until the frame has loaded, so we never say "no data" by mistake.
-      if (!map || !marker || !codes || !frameReady) return;
+      if (!map || !marker || !shown || !frameReady) return;
+      const { frame: f, codes } = shown;
       marker.setLngLat([lng, lat]).addTo(map);
       const onLand = map.getLayer("land") && map.queryRenderedFeatures([point.x, point.y], { layers: ["land"] }).length > 0;
-      const pixel = pixelAt(latest, lng, lat);
+      const pixel = pixelAt(f, lng, lat);
       let reading: Reading;
       if (onLand) reading = { kind: "land", lng, lat };
-      else if (!pixel || codes[pixel.y * latest.width + pixel.x] === 0) reading = { kind: "nodata", lng, lat };
-      else reading = { kind: "value", lng, lat, code: codes[pixel.y * latest.width + pixel.x] };
+      else if (!pixel || codes[pixel.y * f.width + pixel.x] === 0) reading = { kind: "nodata", lng, lat };
+      else reading = { kind: "value", lng, lat, code: codes[pixel.y * f.width + pixel.x] };
       callbacks.current.onReading(reading);
     }
 
@@ -166,11 +213,12 @@ export default function SargassumMap({ latest, onReading, onStatus }: Props) {
 
     return () => {
       stopped = true;
+      showRef.current = null;
       marker?.remove();
       map?.remove();
-      if (frameUrl) URL.revokeObjectURL(frameUrl);
+      for (const entry of cache.values()) entry.then((l) => URL.revokeObjectURL(l.url), () => {});
     };
-  }, [latest]);
+  }, []);
 
   return <div ref={containerRef} className="map" />;
 }
@@ -200,14 +248,14 @@ async function loadCodes(url: string, width: number, height: number): Promise<Ui
 }
 
 /** Color the codes with the level scale and return a URL MapLibre can load. */
-async function coloredImageUrl(codes: Uint8Array, latest: Latest): Promise<string> {
+async function coloredImageUrl(codes: Uint8Array, frame: FrameRef): Promise<string> {
   const canvas = document.createElement("canvas");
-  canvas.width = latest.width;
-  canvas.height = latest.height;
+  canvas.width = frame.width;
+  canvas.height = frame.height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No 2D canvas");
-  const pixels = colorize(codes, buildLut(latest.encoding));
-  context.putImageData(new ImageData(new Uint8ClampedArray(pixels), latest.width, latest.height), 0, 0);
+  const pixels = colorize(codes, buildLut(frame.encoding));
+  context.putImageData(new ImageData(new Uint8ClampedArray(pixels), frame.width, frame.height), 0, 0);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Couldn't make the colored image");
   return URL.createObjectURL(blob);

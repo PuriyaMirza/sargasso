@@ -27,6 +27,62 @@ export type Latest = {
   daily_frames: string[];
 };
 
+/** What the map needs to draw one frame: a data PNG and where it goes. */
+export type FrameRef = {
+  url: string; // e.g. "/data/daily/2026-11-26.png"
+  width: number;
+  height: number;
+  bounds: { west: number; south: number; east: number; north: number };
+  encoding: Encoding;
+};
+
+/** The shape of public/data/monthly.json (written by pipeline/monthly.py). */
+export type Monthly = {
+  index: string;
+  composite: string;
+  stride: number;
+  width: number;
+  height: number;
+  bounds: { west: number; south: number; east: number; north: number };
+  encoding: Encoding;
+  regions: { id: string; name: string }[];
+  months: MonthRecord[];
+};
+
+export type MonthRecord =
+  | { month: string; missing: true }
+  | {
+      month: string; // YYYY-MM
+      missing?: false;
+      frames: number;
+      data_fraction: number;
+      regions: Record<string, { index: number | null; data_fraction: number }>;
+    };
+
+/** The frame shown by the "Now" view. */
+export function latestFrame(latest: Latest): FrameRef {
+  return { url: `/data/${latest.image}`, width: latest.width, height: latest.height, bounds: latest.bounds, encoding: latest.encoding };
+}
+
+/** One of the rolling daily frames. All share the latest frame's size and bounds. */
+export function dailyFrame(latest: Latest, date: string): FrameRef {
+  return { ...latestFrame(latest), url: `/data/daily/${date}.png` };
+}
+
+/** One month of the history. */
+export function monthlyFrame(monthly: Monthly, month: string): FrameRef {
+  return { url: `/data/monthly/${month}.png`, width: monthly.width, height: monthly.height, bounds: monthly.bounds, encoding: monthly.encoding };
+}
+
+/** "2025-06" → "June 2025". */
+export function formatMonth(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+  "September", "October", "November", "December"];
+
 export type Encoding = {
   nodata: number;
   first_code: number;
@@ -48,7 +104,7 @@ export function mercatorY(latDeg: number): number {
  * Columns are evenly spaced in longitude; rows are evenly spaced in Web
  * Mercator, with north at the top (see grid.py's to_mercator_rows).
  */
-export function pixelAt(latest: Latest, lng: number, lat: number): { x: number; y: number } | null {
+export function pixelAt(latest: Pick<FrameRef, "bounds" | "width" | "height">, lng: number, lat: number): { x: number; y: number } | null {
   const { west, east, south, north } = latest.bounds;
   if (lng < west || lng >= east || lat <= south || lat > north) return null;
   const x = Math.floor(((lng - west) / (east - west)) * latest.width);
@@ -142,7 +198,12 @@ export function luminance([r, g, b]: RGB): number {
 /** "2026-11-26" → "26 November 2026" (read as a calendar date, not a local time). */
 export function formatDataDate(isoDate: string): string {
   const [y, m, d] = isoDate.split("-").map(Number);
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August",
-    "September", "October", "November", "December"];
-  return `${d} ${months[m - 1]} ${y}`;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** One number per month for the almanac grid: the mean of its regions' indexes, or null. */
+export function monthScore(record: MonthRecord): number | null {
+  if (record.missing) return null;
+  const values = Object.values(record.regions).map((r) => r.index).filter((v): v is number => v !== null);
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }

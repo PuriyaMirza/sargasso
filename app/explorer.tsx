@@ -1,0 +1,369 @@
+"use client";
+
+// Everything below the header: view tabs, the map, the controls for the
+// chosen view, the legend and the tap readout. One map is shared by all
+// views; switching views or moving a slider only swaps its image.
+// MapLibre is large, so the map code loads after the page has appeared.
+
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
+
+import {
+  colorAt,
+  dailyFrame,
+  decode,
+  formatDataDate,
+  formatMonth,
+  latestFrame,
+  legendGradient,
+  monthScore,
+  monthlyFrame,
+  scalePosition,
+  type Encoding,
+  type FrameRef,
+  type Latest,
+  type Monthly,
+} from "@/lib/frame";
+import type { MapStatus, Reading } from "./sargassum-map";
+
+const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
+
+type View = "now" | "days" | "history" | "regions";
+const VIEWS: { id: View; label: string }[] = [
+  { id: "now", label: "Now" },
+  { id: "days", label: "30 days" },
+  { id: "history", label: "History" },
+  { id: "regions", label: "Regions" },
+];
+const PLAY_MS = 900; // time per frame when playing
+
+export default function Explorer({ latest, monthly }: { latest: Latest; monthly: Monthly | null }) {
+  const [view, setView] = useState<View>("now");
+  // A reading belongs to one frame, so it's stored with that frame's URL.
+  const [tapped, setTapped] = useState<{ url: string; reading: Reading } | null>(null);
+  const [status, setStatus] = useState<MapStatus>("loading");
+
+  const days = latest.daily_frames;
+  const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
+  const [dayIndex, setDayIndex] = useState(days.length - 1);
+  const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
+
+  let frame: FrameRef;
+  let shownDate: string;
+  let shownKind: string;
+  if (view === "days" && days.length > 0) {
+    frame = dailyFrame(latest, days[dayIndex]);
+    shownDate = formatDataDate(days[dayIndex]);
+    shownKind = "7-day composite";
+  } else if ((view === "history" || view === "regions") && monthly && months.length > 0) {
+    frame = monthlyFrame(monthly, months[monthIndex]);
+    shownDate = formatMonth(months[monthIndex]);
+    shownKind = "Monthly mean of 7-day composites";
+  } else {
+    frame = latestFrame(latest);
+    shownDate = formatDataDate(latest.data_date);
+    shownKind = "7-day composite (latest)";
+  }
+  // Keep the same object while nothing changed, so the map doesn't reload.
+  const frameKey = frame.url;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableFrame = useMemo(() => frame, [frameKey]);
+
+  const reading = tapped && tapped.url === frameKey ? tapped.reading : null;
+  const setReading = (r: Reading) => setTapped({ url: frameKey, reading: r });
+
+  return (
+    <>
+      <nav className="tabs" aria-label="Views">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className="tab cap"
+            aria-pressed={view === v.id}
+            disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
+            onClick={() => setView(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="map-wrap" role="region" aria-label="Map of sargassum levels">
+        <SargassumMap frame={stableFrame} onReading={setReading} onStatus={setStatus} />
+        {status !== "ready" && (
+          <p className="map-status" role="status">
+            {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
+          </p>
+        )}
+      </div>
+
+      <section className="panel" aria-label="Controls, legend and reading">
+        <div className="showing" aria-live="polite">
+          <p className="cap label">Showing</p>
+          <p className="showing-date">{shownDate}</p>
+          <p className="sub">{shownKind}</p>
+        </div>
+
+        {view === "days" && (
+          <Stepper
+            label="Day"
+            count={days.length}
+            index={dayIndex}
+            onChange={setDayIndex}
+            format={(i) => formatDataDate(days[i])}
+            note={days.length < 30 ? `Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far; one is added each day, up to 30.` : undefined}
+          />
+        )}
+
+        {view === "history" && monthly && (
+          <>
+            <Stepper
+              label="Month"
+              count={months.length}
+              index={monthIndex}
+              onChange={setMonthIndex}
+              format={(i) => formatMonth(months[i])}
+            />
+            <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
+          </>
+        )}
+
+        {view === "regions" && monthly && (
+          <Sparklines monthly={monthly} selected={months[monthIndex]} />
+        )}
+
+        <div className="legend">
+          <p className="cap label">Sargassum level (relative)</p>
+          <div className="legend-bar" style={{ background: legendGradient() }} />
+          <div className="legend-ends">
+            <span>Lower</span>
+            <span>Higher</span>
+          </div>
+          <p className="legend-nodata">
+            <span className="swatch-hatch" aria-hidden="true" />
+            No data: cloud, or outside the satellite product’s coverage
+          </p>
+        </div>
+
+        <div className="readout" aria-live="polite" aria-atomic="true">
+          <p className="cap label">Reading</p>
+          <ReadingText reading={reading} encoding={frame.encoding} />
+        </div>
+
+        <div className="notes">
+          <p>
+            A continuous, relative scale. Named levels (low, moderate, high) will follow once USF’s
+            published method for them is confirmed.
+          </p>
+          <p>
+            Bright pixels near coastlines may be shallow seafloor, sediment or mixed land–water
+            pixels rather than sargassum; this map can’t yet tell them apart.
+          </p>
+          {view === "now" && (
+            <p>
+              {Math.round(latest.data_fraction * 100)}% of the frame has data in this composite; the
+              rest is cloud, land or outside coverage.
+            </p>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Previous / play / next buttons and a slider over a list of frames. */
+function Stepper({ label, count, index, onChange, format, note }: {
+  label: string;
+  count: number;
+  index: number;
+  onChange: (i: number) => void;
+  format: (i: number) => string;
+  note?: string;
+}) {
+  const [playing, setPlaying] = useState(false);
+
+  // While playing, step forward one frame at a time; stop on the last one.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      const next = Math.min(index + 1, count - 1);
+      onChange(next);
+      if (next >= count - 1) setPlaying(false);
+    }, PLAY_MS);
+    return () => clearTimeout(timer);
+  }, [playing, index, count, onChange]);
+
+  const togglePlay = () => {
+    if (!playing && index >= count - 1) onChange(0); // replay from the start
+    setPlaying(!playing);
+  };
+
+  return (
+    <div className="stepper">
+      <div className="stepper-row">
+        <button type="button" className="btn" onClick={() => { setPlaying(false); onChange(Math.max(0, index - 1)); }} disabled={index <= 0} aria-label={`Previous ${label.toLowerCase()}`}>‹</button>
+        <button type="button" className="btn btn-play cap" onClick={togglePlay} disabled={count < 2} aria-pressed={playing}>
+          {playing ? "Pause" : "Play"}
+        </button>
+        <button type="button" className="btn" onClick={() => { setPlaying(false); onChange(Math.min(count - 1, index + 1)); }} disabled={index >= count - 1} aria-label={`Next ${label.toLowerCase()}`}>›</button>
+      </div>
+      <label className="slider">
+        <span className="cap label">{label}</span>
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, count - 1)}
+          value={index}
+          disabled={count < 2}
+          onChange={(e) => { setPlaying(false); onChange(Number(e.target.value)); }}
+          aria-valuetext={format(index)}
+        />
+      </label>
+      {note && <p className="stepper-note">{note}</p>}
+    </div>
+  );
+}
+
+/** Years down, months across; each cell is shaded by that month's index. */
+function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; selected: string; onSelect: (m: string) => void }) {
+  const byMonth = new Map(monthly.months.map((m) => [m.month, m]));
+  const scores = monthly.months.map(monthScore).filter((s): s is number => s !== null);
+  const max = Math.max(...scores, 1e-9);
+  const firstYear = Number(monthly.months[0].month.slice(0, 4));
+  const lastYear = Number(monthly.months[monthly.months.length - 1].month.slice(0, 4));
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+  const letters = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+  return (
+    <div className="almanac">
+      <p className="cap label">Every month since 2016</p>
+      <div className="almanac-grid" role="group" aria-label="Monthly index by year and month">
+        <span aria-hidden="true" />
+        {letters.map((l, i) => <span key={i} className="almanac-head" aria-hidden="true">{l}</span>)}
+        {years.map((y) => (
+          <div key={y} className="almanac-row">
+            <span className="almanac-year" aria-hidden="true">{y}</span>
+            {letters.map((_, mi) => {
+              const key = `${y}-${String(mi + 1).padStart(2, "0")}`;
+              const rec = byMonth.get(key);
+              const score = rec ? monthScore(rec) : null;
+              if (!rec || rec.missing || score === null) {
+                return <span key={key} className="almanac-cell empty" role="img" aria-label={`${formatMonth(key)}: no data`} />;
+              }
+              const [r, g, b] = colorAt(0.3 + 0.7 * (score / max));
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className="almanac-cell"
+                  style={{ background: `rgb(${r} ${g} ${b})` }}
+                  aria-pressed={key === selected}
+                  aria-label={`${formatMonth(key)}: index ${score.toFixed(2)}`}
+                  onClick={() => onSelect(key)}
+                />
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <p className="stepper-note">Brighter means a higher regional index. Blank: no satellite data that month.</p>
+    </div>
+  );
+}
+
+/** One small line chart per region, over every month. */
+function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
+  const W = 300;
+  const H = 56;
+  const n = monthly.months.length;
+  return (
+    <div className="sparks">
+      <p className="cap label">Regional index by month</p>
+      {monthly.regions.map((region) => {
+        const values = monthly.months.map((m) => (m.missing ? null : m.regions[region.id]?.index ?? null));
+        const max = Math.max(...values.filter((v): v is number => v !== null), 1e-9);
+        const x = (i: number) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
+        const y = (v: number) => H - 2 - (v / max) * (H - 4);
+        // Break the line where a month is missing.
+        const paths: string[] = [];
+        let d = "";
+        values.forEach((v, i) => {
+          if (v === null) { if (d) paths.push(d); d = ""; return; }
+          d += `${d ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+        });
+        if (d) paths.push(d);
+        const sel = monthly.months.findIndex((m) => m.month === selected);
+        const selValue = sel >= 0 ? values[sel] : null;
+        const latest = [...values].reverse().find((v) => v !== null) ?? null;
+        return (
+          <figure key={region.id} className="spark">
+            <figcaption>
+              <span>{region.name}</span>
+              <span className="spark-value">{latest !== null ? latest.toFixed(2) : "–"}</span>
+            </figcaption>
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
+              aria-label={`${region.name}: regional index from ${formatMonth(monthly.months[0].month)} to ${formatMonth(monthly.months[n - 1].month)}`}>
+              {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
+              {selValue !== null && sel >= 0 && <circle cx={x(sel)} cy={y(selValue)} r={3} className="spark-dot" />}
+            </svg>
+          </figure>
+        );
+      })}
+      <p className="stepper-note">
+        Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
+        The index is relative (for comparing months), not tons. Latest value shown on the right.
+      </p>
+    </div>
+  );
+}
+
+function ReadingText({ reading, encoding: enc }: { reading: Reading | null; encoding: Encoding }) {
+  if (!reading) {
+    return (
+      <p className="readout-hint">
+        Tap the map for a reading. With a keyboard, focus the map and press Enter or Space to read
+        its centre.
+      </p>
+    );
+  }
+
+  const place = <p className="coords">{formatLatLng(reading.lat, reading.lng)}</p>;
+  if (reading.kind === "land") {
+    return <>{place}<p>Land: no reading.</p></>;
+  }
+  if (reading.kind === "nodata") {
+    return <>{place}<p>No valid reading here in this composite (for example cloud, or outside the product’s coverage).</p></>;
+  }
+
+  // No number on a 0–100 scale: it would read like percent cover, and the
+  // bottom of the scale isn't "no sargassum". The marker shows where the
+  // reading sits on the legend, and the AFAI value is given as is.
+  const position = scalePosition(reading.code, enc) ?? 0;
+  const afai = decode(reading.code, enc) ?? 0;
+  let where = "marked on the scale above";
+  if (reading.code === enc.last_code) where = "at the top of the scale";
+  if (reading.code === enc.first_code) where = "at the bottom of the scale";
+
+  return (
+    <>
+      {place}
+      <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
+        <span style={{ left: `${position * 100}%` }} />
+      </div>
+      <p>Relative level: {where}</p>
+      <p className="afai">
+        AFAI index {afai.toFixed(4)}
+        {reading.code === enc.last_code ? " or more" : ""}
+        {reading.code === enc.first_code ? " or less" : ""}. A relative index: not tons, percent
+        cover or a forecast.
+      </p>
+    </>
+  );
+}
+
+function formatLatLng(lat: number, lng: number): string {
+  const ns = lat >= 0 ? "N" : "S";
+  const ew = lng >= 0 ? "E" : "W";
+  return `${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lng).toFixed(2)}° ${ew}`;
+}

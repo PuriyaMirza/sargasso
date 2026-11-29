@@ -1,11 +1,12 @@
-// The "Now" view: the latest map. latest.json is read when the site is built,
-// so the data date is in the page itself. The daily data job commits new
+// The page: header with the latest data date, then the views (Explorer).
+// latest.json and monthly.json are read when the site is built, so the data
+// date is in the page itself. The daily data job commits new
 // data, and Vercel rebuilds the site each time.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { formatDataDate, type Latest } from "@/lib/frame";
-import NowView from "./now-view";
+import { formatDataDate, type Latest, type Monthly } from "@/lib/frame";
+import Explorer from "./explorer";
 
 // No try/catch on purpose: if latest.json is missing or broken, the build
 // fails loudly and Vercel keeps serving the last good version of the site.
@@ -14,8 +15,17 @@ function readLatest(): Latest {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
+// monthly.json is optional: without it, the History and Regions views are off.
+function readMonthly(): Monthly | null {
+  const file = path.join(process.cwd(), "public", "data", "monthly.json");
+  if (!existsSync(file)) return null;
+  const monthly: Monthly = JSON.parse(readFileSync(file, "utf8"));
+  return monthly.months.some((m) => !m.missing) ? monthly : null;
+}
+
 export default function Home() {
   const latest = readLatest();
+  const monthly = readMonthly();
   return (
     <main className="now">
       <header className="now-head">
@@ -32,7 +42,7 @@ export default function Home() {
           <p className="sub">7-day composite</p>
         </div>
       </header>
-      <NowView latest={latest} />
+      <Explorer latest={latest} monthly={monthly} />
     </main>
   );
 }
