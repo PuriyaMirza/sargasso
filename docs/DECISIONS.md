@@ -190,3 +190,33 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Decision: reviewer.md gives the exact scan command (with `LC_ALL=C.UTF-8`), applies it to the whole diff including CLAUDE.md and .claude/, and spells out its result: 0 is clean (exit code 1 is normal for grep), anything else or exit code 2 is FAIL. reviewer diffs against origin/main instead of local main.
 - Why: In this container's default locale, `grep -P` rejects the `\x{...}` range, so the scan silently never ran (first seen on PR #5). The 2026-11-27 trim had also limited the scan to files outside .claude/, but hidden characters there matter most. Local main was stale on PR #5, which made the diff show unrelated files.
 - Source: Owner's request in chat, 2026-11-28.
+
+## 2026-11-29: Levels: continuous scale now, past-based labels later (owner's choice)
+- Decision: Phase 3 keeps the continuous relative color scale. Once the monthly history is in, we'll look at labels based on the record ("high" = high compared with this place's history since 2016) and switch only if they line up with known bad months. The owner is emailing USF (Chuanmin Hu) for the Wang and Hu 2016 paper.
+- Why: The paper is unreachable (see the 2026-11-26 and 2026-11-27 entries), and the plan forbids guessed thresholds. Past-based labels need no outside threshold, but they change the levels method, so they're a separate decision.
+- Source: Owner's reply in chat, 2026-11-29 ("go", after choosing the color scale now and past-based labels later).
+
+## 2026-11-29: Monthly composites
+- Decision: Each month is the per-pixel mean of the 7-day composites on day 1, 8, 15, 22 (and 29) of the month, fetched in one ERDDAP request per month at stride 6 (about 10 km). A pixel with no data in any of those frames stays no data. Months run from July 2016 (the first full month; the record starts 2016-06-18) to the last complete month. The backfill pauses 5 s between months and uses the main server only, because the mirror has no history.
+- Caveats: Day 29 exists only in some months, and which 7 days each composite covers is still unverified (2026-11-27), so "covers the whole month" is approximate. Months with fewer than 4 frames print a warning. Missing months aren't retried automatically; delete their entry in monthly.json to retry.
+- Why: Five 7-day windows cover the whole month without overlap, so one request (about 5.7 MB) per month is enough: about 113 requests for the whole record. The mean is a simple, honest summary. A max would exaggerate glint and cloud-edge spikes.
+- Gaps: Where the record has no frames in a month, ERDDAP snaps to the nearest frame in another month. Those months are stored as `"missing": true` and shown as blank cells. Missing: Sep 2016 to Jan 2017. Partly covered: Aug 2016 (1 frame), Feb 2017 (2), Dec 2018 (3).
+- Size: about 85 KB per month, so about 9.6 MB for the record and about 1 MB a year from now on.
+- Source: ERDDAP replies, noaa_aoml_atlantic_oceanwatch_AFAI_7D, 2026-11-29.
+
+## 2026-11-29: Regional index (provisional; science-reviewer to check)
+- Decision: Four approximate regions as simple boxes: Gulf of Mexico, Caribbean Sea, Central West Atlantic (0–22N, 60–38W) and Western Atlantic north (22–38N, east of 81W). They are not USF's exact outlines, and the site says so. Each month's index is the area-weighted mean, over the region's pixels with data, of how far AFAI sits above that pixel's own median over all months (pixels below count as 0), times 10,000. It's recomputed from the committed monthly PNGs whenever a month is added.
+- Why: AFAI over clear water isn't zero (the median is about -0.0013), so a plain mean mostly measures background. A per-frame regional median left persistent bright spots (shallow banks, coasts, river plumes) in the index every month, and the index barely moved. Comparing each pixel with its own long-term median removes those. Tried first and rejected: excess over the regional median (flat Oct to Nov 2025), and the same with a 3×MAD noise cut (still flat).
+- Open: Sep to Nov 2025 with 32 months in the baseline: the Caribbean (1.17, 0.65, 0.26) and Central West Atlantic (0.18, 0.07, 0.05) fall, as the bulletins' total did (4.3M to 1.7M t). The Gulf and Western Atlantic north rise from Oct to Nov, possibly from winter glint or cloud edges at higher latitudes. Whether the gate passes depends on which regions USF's total covers. Final numbers come after the full backfill.
+- Source: pipeline/src/sargasso_pipeline/regions.py; prototype runs in the main session, 2026-11-29.
+
+## 2026-11-29: USF bulletins unreachable from this environment
+- Decision: Don't search again. The validation write-up needs the owner to supply the June, October and November 2025 bulletins (PDF or the key figures and regions).
+- Why: Every bulletin link on https://optics.marine.usf.edu/projects/saws.html and the SaWS Bulletins tab is `javascript: void(0)`. The files are opened by page scripts, so no URL can be read from here. We can't confirm which regions the 4.3M and 1.7M ton totals cover.
+- Source: main-session research, 2026-11-29. Injection check: none found.
+
+## 2026-11-29: History shows each month against each spot's usual level (owner's option B)
+- Decision: The History and Regions maps color each pixel by how far its monthly mean rises above that pixel's median over all months (the same baseline the regional index uses). At or below usual is the bottom of the scale. The top is the 99.5th percentile of all positive rises over the record (0.0016 AFAI now). The pipeline saves the baseline once as public/data/monthly-baseline.png (58 KB, same grid and encoding as the months), and the browser does the subtraction, so no second set of monthly files is needed. The legend reads "Sargassum level above usual (relative)" with "Usual or below" and "Far above usual". The readout gives the rise as "AFAI +0.0012 compared with this spot's median over every month since 2016". The Now and 30 days views are unchanged.
+- Why: On the daily scale, monthly means looked almost uniformly dark, and always-bright coasts and shallow banks lit up every month (ui-reviewer, and the owner's phone screenshot of the Yucatán coast). Against each spot's own baseline, the June 2025 belt across the eastern Caribbean and tropical Atlantic stands out, and November 2025 is mostly dark.
+- Trade-off: Colors now mean "more than usual here", not "how much". A spot with sargassum every month reads as usual. The legend and the note under History say so.
+- Source: Owner's reply in chat, 2026-11-29 ("B").

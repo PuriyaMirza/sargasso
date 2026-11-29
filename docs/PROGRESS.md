@@ -32,7 +32,17 @@ Done-when checklist:
 - [x] First load under 1 MB excluding map frames (about 710 KB compressed)
 
 ## Phase 3: time and history (target Jan 4)
-Status: not started
+Status: in progress: PR #8 merged 2026-11-29 at the owner's request; the validation gate is still open (blocked on USF bulletins)
+
+Done-when checklist:
+- [x] 30-day slider with play (fills up as daily frames accumulate; 2 so far)
+- [x] Monthly backfill script with polite pacing (`uv run sargasso-monthly`); gaps marked missing
+- [x] Monthly backfill run to the end and committed (111 months, 5 missing)
+- [x] History view with play, and the almanac grid
+- [x] Regional sparklines (approximate regions, labeled as such)
+- [ ] Validation gate: June 2025 map vs the USF bulletin, and Oct→Nov 2025 index falling. Blocked: the bulletins can't be read from here (DECISIONS.md, 2026-11-29); the owner needs to supply them
+- [ ] Regional index checked by science-reviewer
+- Open: new months aren't added automatically yet; that needs a step in the daily workflow (.github/, owner approval)
 
 ## Phase 4: coastal risk (target Jan 18, v1 live)
 Status: not started

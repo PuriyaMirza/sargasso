@@ -1,0 +1,150 @@
+"""Monthly backfill and regional index, on synthetic data (no network)."""
+
+import csv
+import json
+from datetime import datetime, timezone
+
+import netCDF4
+import numpy as np
+import pytest
+
+from conftest import SMALL_LAT, SMALL_LON, make_frame
+from sargasso_pipeline import encode, grid, monthly, regions
+
+
+def month_bytes(tmp_path, year, month, stack):
+    """A multi-frame NetCDF like ERDDAP's reply to month_query."""
+    path = tmp_path / f"m{year}{month}.nc"
+    days = [1, 8, 15, 22, 29][: stack.shape[0]]
+    with netCDF4.Dataset(path, "w", format="NETCDF3_64BIT_OFFSET") as ds:
+        ds.createDimension("time", stack.shape[0])
+        ds.createDimension("latitude", SMALL_LAT.size)
+        ds.createDimension("longitude", SMALL_LON.size)
+        ds.createVariable("time", "f8", ("time",))[:] = [
+            datetime(year, month, d, 12, tzinfo=timezone.utc).timestamp() for d in days
+        ]
+        ds.createVariable("latitude", "f8", ("latitude",))[:] = SMALL_LAT
+        ds.createVariable("longitude", "f8", ("longitude",))[:] = SMALL_LON
+        var = ds.createVariable("AFAI", "f4", ("time", "latitude", "longitude"),
+                                fill_value=np.float32("nan"))
+        var[:] = stack
+    return path.read_bytes()
+
+
+def test_month_query_samples_every_seventh_day_of_the_month():
+    q = monthly.month_query(2025, 2)
+    assert q.startswith("AFAI[(2025-02-01T12:00:00Z):7:(2025-02-28T12:00:00Z)]")
+    assert "[(0.0):6:(38.0)][(-98.0):6:(-38.0)]" in q
+
+
+def test_composite_ignores_missing_values_and_keeps_all_missing_as_missing():
+    stack = np.array([[[1.0, np.nan, np.nan]], [[3.0, 2.0, np.nan]]])
+    out = monthly.composite(stack)
+    assert out[0, 0] == 2.0 and out[0, 1] == 2.0 and np.isnan(out[0, 2])
+
+
+def test_read_month_rejects_frames_from_another_month(tmp_path):
+    stack = np.full((2, SMALL_LAT.size, SMALL_LON.size), -0.001)
+    data = month_bytes(tmp_path, 2025, 6, stack)
+    frame, n = monthly.read_month(data, 2025, 6)
+    assert n == 2 and frame.afai.shape == (SMALL_LAT.size, SMALL_LON.size)
+    with pytest.raises(ValueError):
+        monthly.read_month(data, 2025, 7)
+
+
+def test_months_between_crosses_year_end():
+    assert list(monthly.months_between((2016, 11), (2017, 2))) == [
+        (2016, 11), (2016, 12), (2017, 1), (2017, 2)]
+    assert monthly.last_complete_month(datetime(2027, 1, 5).date()) == (2026, 12)
+
+
+def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        key = url.split("AFAI%5B%28")[1][:7]
+        year, month = int(key[:4]), int(key[5:7])
+        stack = np.full((4, SMALL_LAT.size, SMALL_LON.size), -0.001)
+        return month_bytes(tmp_path, year, month, stack)
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    sleeps = []
+    built = monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get, sleep=sleeps.append)
+    assert built == 3 and len(calls) == 3
+    assert sleeps == [monthly.PAUSE_SECONDS] * 2  # a pause between requests, not before the first
+    for key in ("2025-11", "2025-12", "2026-01"):
+        assert (data_dir / "monthly" / f"{key}.png").exists()
+
+    index = json.loads((data_dir / "monthly.json").read_text())
+    assert [m["month"] for m in index["months"]] == ["2025-11", "2025-12", "2026-01"]
+    assert "not tons" in index["index"]
+    rows = list(csv.DictReader((data_dir / "series.csv").open()))
+    assert len(rows) == 3 * len(regions.REGIONS)
+    assert all(m["regions"]["caribbean"]["index"] == 0 for m in index["months"])  # flat water
+    assert index["baseline"]["image"] == "monthly-baseline.png"
+    assert index["baseline"]["anomaly_max"] > 0
+    baseline = encode.load_png(data_dir / "monthly-baseline.png")
+    assert baseline.shape == (index["height"], index["width"])
+
+    # A second run asks the server for nothing.
+    assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0
+    assert len(calls) == 3
+
+
+def test_regions_do_not_overlap():
+    masks = regions.region_masks(SMALL_LAT, SMALL_LON)
+    total = sum(m.astype(int) for m in masks.values())
+    assert total.max() == 1
+
+
+def test_known_places_fall_in_the_right_region():
+    lat = np.array([15.0, 25.0, 10.0, 30.0])
+    lon = np.array([-75.0, -90.0, -50.0, -70.0])
+    masks = regions.region_masks(lat, lon)
+    assert masks["caribbean"][0, 0]  # central Caribbean
+    assert masks["gulf"][1, 1]  # central Gulf of Mexico
+    assert masks["cwa"][2, 2]  # tropical Atlantic east of the Antilles
+    assert masks["wa"][3, 3]  # Atlantic north of the Bahamas
+
+
+def test_regional_index_counts_only_what_rises_above_each_pixels_background():
+    lat, lon = SMALL_LAT, SMALL_LON
+    area = np.ones((lat.size, lon.size))
+    # A bright bank that's bright every month is background, not sargassum.
+    baseline = np.full((lat.size, lon.size), -0.001)
+    baseline[0, 0] = 0.002
+    month = baseline.copy()
+    stats = regions.regional_index(month, lat, lon, baseline, area)
+    assert all(s["index"] == 0 for s in stats.values())
+
+    lat_i = np.argmin(abs(lat - 15))
+    lon_i = np.argmin(abs(lon - (-75)))
+    month[lat_i, lon_i] = 0.003
+    month[np.argmin(abs(lat - 25)), np.argmin(abs(lon - (-90)))] = -0.0015  # below background
+    stats = regions.regional_index(month, lat, lon, baseline, area)
+    assert stats["caribbean"]["index"] > 0
+    assert stats["gulf"]["index"] == 0
+
+
+def test_png_grid_matches_the_mercator_rows():
+    frame = make_frame()
+    image, bounds = grid.to_mercator_rows(frame)
+    lat, lon, area = monthly.png_grid(vars(bounds), image.shape[1], image.shape[0])
+    assert lat.size == image.shape[0] and lon.size == image.shape[1]
+    assert np.all(np.diff(lat) > 0) and lat[0] > bounds.south and lat[-1] < bounds.north
+    assert area[0, 0] > area[-1, 0]  # a pixel near the equator covers more ground
+
+
+def test_a_gap_in_the_record_is_marked_missing_not_an_error(tmp_path):
+    def get(url):
+        # ERDDAP snaps to the nearest frame, here in the previous month.
+        stack = np.full((1, SMALL_LAT.size, SMALL_LON.size), -0.001)
+        return month_bytes(tmp_path, 2016, 8, stack)
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    assert monthly.run(data_dir, first=(2016, 9), last=(2016, 9), get=get) == 1
+    assert monthly.load_index(data_dir)["2016-09"] == {"month": "2016-09", "missing": True}
+    assert monthly.run(data_dir, first=(2016, 9), last=(2016, 9), get=get) == 0
