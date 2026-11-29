@@ -122,6 +122,8 @@ def build_month(server, year, month, out_dir, cache_dir=None, get=http_get):
         print(f"  {err}; marked as missing")
         return {"month": key, "missing": True}
 
+    if n_frames < 4:
+        print(f"  warning: only {n_frames} frame(s) in {key}; the month is partly covered")
     image, bounds = grid.to_mercator_rows(frame)
     codes = encode.encode(image)
     png = Path(out_dir) / "monthly" / f"{key}.png"

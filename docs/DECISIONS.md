@@ -198,8 +198,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-11-29: Monthly composites
 - Decision: Each month is the per-pixel mean of the 7-day composites on day 1, 8, 15, 22 (and 29) of the month, fetched in one ERDDAP request per month at stride 6 (about 10 km). A pixel with no data in any of those frames stays no data. Months run from July 2016 (the first full month; the record starts 2016-06-18) to the last complete month. The backfill pauses 5 s between months and uses the main server only, because the mirror has no history.
+- Caveats: Day 29 exists only in some months, and which 7 days each composite covers is still unverified (2026-11-27), so "covers the whole month" is approximate. Months with fewer than 4 frames print a warning. Missing months aren't retried automatically; delete their entry in monthly.json to retry.
 - Why: Five 7-day windows cover the whole month without overlap, so one request (about 5.7 MB) per month is enough: about 113 requests for the whole record. The mean is a simple, honest summary. A max would exaggerate glint and cloud-edge spikes.
-- Gaps: Where the record has no frames in a month, ERDDAP snaps to the nearest frame in another month. Those months are stored as `"missing": true` and shown as blank cells. Missing so far: Sep 2016 to Jan 2017.
+- Gaps: Where the record has no frames in a month, ERDDAP snaps to the nearest frame in another month. Those months are stored as `"missing": true` and shown as blank cells. Missing: Sep 2016 to Jan 2017. Partly covered: Aug 2016 (1 frame), Feb 2017 (2), Dec 2018 (3).
 - Size: about 85 KB per month, so about 9.6 MB for the record and about 1 MB a year from now on.
 - Source: ERDDAP replies, noaa_aoml_atlantic_oceanwatch_AFAI_7D, 2026-11-29.
 

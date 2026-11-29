@@ -259,7 +259,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
                   className="almanac-cell"
                   style={{ background: `rgb(${r} ${g} ${b})` }}
                   aria-pressed={key === selected}
-                  aria-label={`${formatMonth(key)}: index ${score.toFixed(2)}`}
+                  aria-label={`${formatMonth(key)}: relative index ${score.toFixed(2)}`}
                   onClick={() => onSelect(key)}
                 />
               );
@@ -312,7 +312,10 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
       })}
       <p className="stepper-note">
         Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
-        The index is relative (for comparing months), not tons. Latest value shown on the right.
+        The index is relative, for comparing months: not tons, percent cover or a forecast. Each
+        chart has its own vertical scale, so compare months within a region, not regions with each
+        other. Winter rises in the Gulf and the northern Atlantic may partly be sun glint or cloud
+        edges rather than sargassum. Latest value shown on the right.
       </p>
     </div>
   );
