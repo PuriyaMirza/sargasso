@@ -36,7 +36,7 @@ REGIONS = (
     Region("gulf", "Gulf of Mexico", ((-98, 18, -81, 31),)),
     Region("caribbean", "Caribbean Sea", ()),  # shape in _caribbean_mask
     Region("cwa", "Central West Atlantic", ((-60, 0, -38, 22),)),
-    Region("wa", "Western Atlantic (north)", ((-82, 22, -38, 38),)),
+    Region("wa", "Western Atlantic (north)", ((-81, 22, -38, 38),)),
 )
 
 
@@ -52,9 +52,8 @@ def region_masks(lat, lon):
             mask = np.zeros(lat2.shape, dtype=bool)
             for west, south, east, north in r.boxes:
                 mask |= (lon2 >= west) & (lon2 < east) & (lat2 >= south) & (lat2 < north)
-            mask &= ~carib  # the Caribbean wins where boxes overlap
+            mask &= ~carib  # the Gulf box reaches into the Caribbean near Yucatán
         masks[r.id] = mask
-    # The Gulf box reaches into the Caribbean near Yucatán; take that out.
     return masks
 
 

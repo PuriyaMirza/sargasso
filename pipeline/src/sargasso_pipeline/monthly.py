@@ -47,6 +47,10 @@ def month_query(year, month, stride=MONTHLY_STRIDE):
     )
 
 
+class MissingMonth(ValueError):
+    """The record has no frames in this month."""
+
+
 def read_month(netcdf_bytes, year, month):
     """Read a multi-frame download and return (frame, n_frames).
 
@@ -64,9 +68,13 @@ def read_month(netcdf_bytes, year, month):
         lon = np.asarray(ds["longitude"][:], dtype=np.float64)
         stack = np.ma.filled(var[:].astype(np.float64), np.nan)
         times = [datetime.fromtimestamp(float(t), tz=timezone.utc) for t in ds["time"][:]]
-    if any((t.year, t.month) != (year, month) for t in times):
-        raise ValueError(f"Asked for {year}-{month:02d}, got frames at {times}")
-    mean = composite(stack)
+    # Where the record has a gap, ERDDAP snaps to the nearest frame, which can
+    # be in another month. Keep only this month's frames.
+    keep = [i for i, t in enumerate(times) if (t.year, t.month) == (year, month)]
+    if not keep:
+        raise MissingMonth(f"No frames in {year}-{month:02d} (nearest: {times[0]:%Y-%m-%d})")
+    times = [times[i] for i in keep]
+    mean = composite(stack[keep])
     frame = grid.Frame(lat=lat, lon=lon, afai=mean, time=times[0])
     grid.check_frame(frame)
     return frame, len(times)
@@ -107,7 +115,11 @@ def build_month(server, year, month, out_dir, cache_dir=None, get=http_get):
             tmp = cache_file.with_name(cache_file.name + ".tmp")
             tmp.write_bytes(data)
             tmp.replace(cache_file)
-    frame, n_frames = read_month(data, year, month)
+    try:
+        frame, n_frames = read_month(data, year, month)
+    except MissingMonth as err:
+        print(f"  {err}; marked as missing")
+        return {"month": key, "missing": True}
 
     image, bounds = grid.to_mercator_rows(frame)
     codes = encode.encode(image)
@@ -140,9 +152,10 @@ def write_index(data_dir, records):
     """Write monthly.json (for the map) and series.csv (for the sparklines)."""
     data_dir = Path(data_dir)
     months = [records[k] for k in sorted(records)]
+    present = [m for m in months if not m.get("missing")]
     if not months:
         return
-    first = months[0]
+    first = present[0] if present else {"width": None, "height": None, "bounds": None}
     index = {
         "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
         "composite": "mean of the 7-day composites sampled every 7th day of each month",
@@ -160,7 +173,7 @@ def write_index(data_dir, records):
         "regions": [{"id": r.id, "name": r.name} for r in regions.REGIONS],
         "months": months,
     }
-    for m in months:
+    for m in present:
         if (m["width"], m["height"], m["bounds"]) != (first["width"], first["height"], first["bounds"]):
             raise ValueError(f"Month {m['month']} has a different size or bounds")
     tmp = data_dir / "monthly.json.tmp"
@@ -171,7 +184,7 @@ def write_index(data_dir, records):
     with tmp.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["date", "region", "index", "data_fraction"])
-        for m in months:
+        for m in present:
             for region_id, s in m["regions"].items():
                 writer.writerow([m["month"], region_id, s["index"], s["data_fraction"]])
     tmp.replace(data_dir / "series.csv")
@@ -186,7 +199,9 @@ def run(data_dir, first=FIRST_MONTH, last=None, cache_dir=None, get=http_get,
     built = 0
     for year, month in months_between(first, last):
         key = f"{year}-{month:02d}"
-        if key in records and (Path(data_dir) / "monthly" / f"{key}.png").exists():
+        done = key in records and (
+            records[key].get("missing") or (Path(data_dir) / "monthly" / f"{key}.png").exists())
+        if done:
             continue
         if limit is not None and built >= limit:
             break
