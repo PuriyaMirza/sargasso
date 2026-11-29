@@ -35,7 +35,7 @@ export default function Home() {
           Atlantic, from USF satellite data.
         </p>
         <div className="date-block">
-          <p className="cap label">Data date</p>
+          <p className="cap label">Latest data</p>
           <p className="date">
             <time dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
           </p>

@@ -125,6 +125,10 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
               onChange={setMonthIndex}
               format={(i) => formatMonth(months[i])}
             />
+            <p className="stepper-note">
+              A month’s average looks fainter than a single week on this scale, because short-lived
+              patches are averaged with clear days.
+            </p>
             <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
           </>
         )}
@@ -277,6 +281,11 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
   const W = 300;
   const H = 56;
   const n = monthly.months.length;
+  // A tick at each January; a label every other year so they don't crowd.
+  const years = monthly.months
+    .map((m, i) => ({ i, year: Number(m.month.slice(0, 4)), jan: m.month.endsWith("-01") }))
+    .filter((t) => t.jan);
+  const pct = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
   return (
     <div className="sparks">
       <p className="cap label">Regional index by month</p>
@@ -304,12 +313,18 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
             </figcaption>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
               aria-label={`${region.name}: regional index from ${formatMonth(monthly.months[0].month)} to ${formatMonth(monthly.months[n - 1].month)}`}>
+              {years.map((t) => <line key={t.i} x1={x(t.i)} x2={x(t.i)} y1={H - 4} y2={H} className="spark-tick" />)}
               {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
               {selValue !== null && sel >= 0 && <circle cx={x(sel)} cy={y(selValue)} r={3} className="spark-dot" />}
             </svg>
           </figure>
         );
       })}
+      <div className="spark-axis" aria-hidden="true">
+        {years.filter((t) => t.year % 2 === 0).map((t) => (
+          <span key={t.i} style={{ left: `${pct(t.i)}%` }}>{t.year}</span>
+        ))}
+      </div>
       <p className="stepper-note">
         Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
         The index is relative, for comparing months: not tons, percent cover or a forecast. Each
