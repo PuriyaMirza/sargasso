@@ -32,7 +32,7 @@ Done-when checklist:
 - [x] First load under 1 MB excluding map frames (about 710 KB compressed)
 
 ## Phase 3: time and history (target Jan 4)
-Status: in progress (branch claude/zealous-lamport-te5qu2)
+Status: in review (PR #8 open, draft; validation gate blocked on USF bulletins)
 
 Done-when checklist:
 - [x] 30-day slider with play (fills up as daily frames accumulate; 2 so far)
