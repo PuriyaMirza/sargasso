@@ -268,3 +268,4 @@ a { color: inherit; }
 }
 .city-t2 .city-name { font-size: 10.5px; opacity: 0.85; }
 .city-t2 .city-dot { width: 4px; height: 4px; background: var(--stone); }
+.city-left { flex-direction: row-reverse; } /* name to the left of the dot, over land */
