@@ -154,11 +154,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       // no glyph server. They ignore taps, so a tap still reads the map.
       const cityMarkers = CITIES.map((city) => {
         const el = document.createElement("div");
-        el.className = `city city-t${city.tier}`;
+        const left = city.side === "left";
+        el.className = `city city-t${city.tier}${left ? " city-left" : ""}`;
         el.setAttribute("aria-hidden", "true");
         el.innerHTML = '<span class="city-dot"></span><span class="city-name"></span>';
         el.querySelector(".city-name")!.textContent = city.name;
-        return { city, el, m: new maplibre.Marker({ element: el, anchor: "left", offset: [-3, 0] }).setLngLat([city.lon, city.lat]) };
+        return { city, el, m: new maplibre.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? 3 : -3, 0] }).setLngLat([city.lon, city.lat]) };
       });
       // Show labels for this zoom, then hide any that would overlap one shown
       // before it (tier 1 first, then list order), so names never collide.

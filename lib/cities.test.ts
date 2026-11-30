@@ -23,3 +23,9 @@ test("tier 1 always shows; tier 2 only when zoomed in", () => {
   assert.ok(!cityVisible(small, TIER2_ZOOM - 0.1));
   assert.ok(cityVisible(small, TIER2_ZOOM));
 });
+
+test("east-coast Mexican Caribbean towns put their names on the land side (left)", () => {
+  for (const name of ["Cancún", "Playa del Carmen", "Tulum"]) {
+    assert.equal(CITIES.find((c) => c.name === name)?.side, "left", name);
+  }
+});
