@@ -259,4 +259,4 @@ export type Coastal = {
 // medium, high. They get lighter (and the lines wider) as risk rises, so the
 // levels read in grayscale too; the top two reuse the level scale's brass and
 // gold, because this is sargassum data.
-export const RISK_COLORS: Record<1 | 2 | 3, string> = { 1: "#8c8475", 2: "#a8845a", 3: "#f2d080" };
+export const RISK_COLORS: Record<1 | 2 | 3, string> = { 1: "#a39b8c", 2: "#a8845a", 3: "#f2d080" };

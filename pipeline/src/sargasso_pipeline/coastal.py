@@ -80,9 +80,13 @@ def read_kmz(kmz_bytes):
     names = [n for n in archive.namelist() if n.lower().endswith(".kml")]
     if len(names) != 1:
         raise ValueError(f"Expected one KML in the KMZ, found {len(names)}")
-    if archive.getinfo(names[0]).file_size > MAX_KML_BYTES:
+    # Read at most one byte past the cap, so a forged size header or a zip
+    # bomb can't make us decompress more than MAX_KML_BYTES.
+    with archive.open(names[0]) as f:
+        raw = f.read(MAX_KML_BYTES + 1)
+    if len(raw) > MAX_KML_BYTES:
         raise ValueError("The coastal risk KML is unexpectedly large")
-    text = archive.read(names[0]).decode("utf-8", errors="replace")
+    text = raw.decode("utf-8", errors="replace")
     lines = []
     for risk, coords in PLACEMARK.findall(text):
         risk = int(risk)  # codes other than 0-3 are counted as no data and not drawn

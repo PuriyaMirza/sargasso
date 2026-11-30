@@ -115,3 +115,10 @@ def test_unknown_codes_count_as_no_data_and_are_not_drawn():
     assert coastal.counts(lines)["no_data"] == 1
     geo = coastal.to_geojson(lines, date(2026, 11, 28))
     assert [f["properties"]["level"] for f in geo["features"]] == ["high"]
+
+
+def test_refuses_a_kml_bigger_than_the_cap(monkeypatch):
+    kmz = make_kmz([placemark(1, LINE)])
+    monkeypatch.setattr(coastal, "MAX_KML_BYTES", 50)
+    with pytest.raises(ValueError, match="unexpectedly large"):
+        coastal.read_kmz(kmz)

@@ -253,3 +253,7 @@ a { color: inherit; }
   .now, .foot { margin-inline: 0; }
   .now { padding-block: 24px 40px; }
 }
+
+/* Outbound links under a panel: each its own 44 px touch target. */
+.link-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.link-list a { display: inline-flex; align-items: center; min-height: 44px; }

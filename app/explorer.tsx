@@ -337,13 +337,16 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
       </p>
       <p className="stepper-note">
         Data courtesy of NOAA/AOML, NOAA CoastWatch and USF; lines simplified for this map, which
-        isn’t an official NOAA product.{" "}
-        <a href={coastal.source_url} target="_blank" rel="noopener noreferrer">NOAA’s risk report</a>
-        {" · "}
-        <a href="https://www.caricoos.org/sargassum" target="_blank" rel="noopener noreferrer">
-          CARICOOS Sargassum Tracker (satellite images and USF outlook)
-        </a>
+        isn’t an official NOAA product.
       </p>
+      <ul className="link-list">
+        <li><a href={coastal.source_url} target="_blank" rel="noopener noreferrer">NOAA’s risk report</a></li>
+        <li>
+          <a href="https://www.caricoos.org/sargassum" target="_blank" rel="noopener noreferrer">
+            CARICOOS Sargassum Tracker (satellite images and USF outlook)
+          </a>
+        </li>
+      </ul>
     </div>
   );
 }

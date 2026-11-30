@@ -50,7 +50,7 @@ Status: in review (NOAA's own SIR ratings, owner's option A)
 Done-when checklist:
 - [x] Coastal risk layer, labeled experimental (NOAA's daily SIR ratings, updated by the daily job)
 - [x] CARICOOS forecast link for Puerto Rico
-- [ ] science-reviewer passes
+- [x] science-reviewer passes (after fixes: CARICOOS label, "no line isn't no sargassum", NOAA credit)
 - [ ] v1 live on the production URL (https://sargasso-chi.vercel.app)
 
 ## Phase 5: polish and case study (after the trip)
