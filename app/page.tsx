@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { formatDataDate, type Latest, type Monthly } from "@/lib/frame";
+import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
 import Explorer from "./explorer";
 
 // No try/catch on purpose: if latest.json is missing or broken, the build
@@ -23,9 +23,16 @@ function readMonthly(): Monthly | null {
   return monthly.months.some((m) => !m.missing) ? monthly : null;
 }
 
+// coastal.json is optional too: without it, the coastal risk layer is off.
+function readCoastal(): Coastal | null {
+  const file = path.join(process.cwd(), "public", "data", "coastal.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
 export default function Home() {
   const latest = readLatest();
   const monthly = readMonthly();
+  const coastal = readCoastal();
   return (
     <main className="now">
       <header className="now-head">
@@ -42,7 +49,7 @@ export default function Home() {
           <p className="sub">7-day composite</p>
         </div>
       </header>
-      <Explorer latest={latest} monthly={monthly} />
+      <Explorer latest={latest} monthly={monthly} coastal={coastal} />
     </main>
   );
 }

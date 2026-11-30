@@ -244,3 +244,19 @@ export function monthScore(record: MonthRecord): number | null {
   const values = Object.values(record.regions ?? {}).map((r) => r.index).filter((v): v is number => v !== null);
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }
+
+/** The shape of public/data/coastal.json (written by pipeline/coastal.py). */
+export type Coastal = {
+  date: string; // YYYY-MM-DD, NOAA's report date
+  source: string;
+  source_url: string;
+  image: string; // e.g. "coastal-risk.geojson", relative to /data/
+  note: string;
+  stretches: { low: number; warning: number; medium: number; high: number; no_data?: number };
+};
+
+// Coastal risk line colors, shared by the map and its legend: warning,
+// medium, high. They get lighter (and the lines wider) as risk rises, so the
+// levels read in grayscale too; the top two reuse the level scale's brass and
+// gold, because this is sargassum data.
+export const RISK_COLORS: Record<1 | 2 | 3, string> = { 1: "#a39b8c", 2: "#a8845a", 3: "#f2d080" };

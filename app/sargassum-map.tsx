@@ -13,7 +13,7 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
-import { buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
+import { RISK_COLORS, buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
@@ -30,6 +30,8 @@ const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
 type Props = {
   frame: FrameRef;
   detail?: DetailFrame | null; // full-detail image for a small area, drawn on top
+  coastalUrl?: string | null; // NOAA coastal risk lines (GeoJSON); drawn when showCoastal
+  showCoastal?: boolean;
   onView?: (view: Box) => void; // the visible area, after each move
   onReading: (reading: Reading) => void;
   onStatus: (status: MapStatus) => void;
@@ -37,7 +39,7 @@ type Props = {
 
 type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; url: string };
 
-export default function SargassumMap({ frame, detail = null, onReading, onStatus, onView }: Props) {
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
@@ -45,12 +47,20 @@ export default function SargassumMap({ frame, detail = null, onReading, onStatus
   // Keep the newest callbacks without re-creating the map when they change.
   const callbacks = useRef({ onReading, onStatus, onView });
   const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
+  const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
+  const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
   const detailRef = useRef(detail);
   useEffect(() => {
     callbacks.current = { onReading, onStatus, onView };
     detailRef.current = detail;
+    coastalRef.current = { url: coastalUrl, on: showCoastal };
     frameRef.current = frame;
   });
+
+  // Show or hide NOAA's coastal risk lines.
+  useEffect(() => {
+    coastalShowRef.current?.(showCoastal);
+  }, [showCoastal]);
 
   // Show or remove the full-detail image when it changes.
   useEffect(() => {
@@ -177,6 +187,8 @@ export default function SargassumMap({ frame, detail = null, onReading, onStatus
         callbacks.current.onStatus("ready");
         showRef.current = show;
         detailShowRef.current = showDetail;
+        coastalShowRef.current = showCoastalLines;
+        showCoastalLines(coastalRef.current.on);
         if (detailRef.current) showDetail(detailRef.current);
         reportView();
         if (wanted !== first) await show(wanted);
@@ -256,6 +268,30 @@ export default function SargassumMap({ frame, detail = null, onReading, onStatus
         });
         map.addLayer({ id: "detail-outline", type: "line", source: "detail-outline", paint: { "line-color": "#f6f3ee", "line-width": 1, "line-dasharray": [3, 2] } });
       }).catch((err) => console.error("Couldn't draw the detail image:", err));
+    }
+
+    // NOAA's coastal risk ratings: lines along the coast, above the land.
+    // Lightness and width both rise with risk, so the levels read without
+    // color too. Added the first time they're switched on.
+    function showCoastalLines(on: boolean) {
+      if (!map) return;
+      const url = coastalRef.current.url;
+      if (!url) return;
+      if (!map.getSource("coastal")) {
+        if (!on) return;
+        map.addSource("coastal", { type: "geojson", data: url });
+        map.addLayer({
+          id: "coastal",
+          type: "line",
+          source: "coastal",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": ["match", ["get", "risk"], 1, RISK_COLORS[1], 2, RISK_COLORS[2], RISK_COLORS[3]],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 1.5, 2, 2.5, 3.5], 8, ["match", ["get", "risk"], 1, 3, 2, 5, 7]],
+          },
+        });
+      }
+      map.setLayoutProperty("coastal", "visibility", on ? "visible" : "none");
     }
 
     function reportView() {
