@@ -233,7 +233,7 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
             index={dayIndex}
             onChange={setDayIndex}
             format={(i) => formatDataDate(days[i])}
-            note={days.length < 30 ? `Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far; one is added each day, up to 30.` : undefined}
+            note={`Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.${days.length < 30 ? ` Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far.` : ""}`}
           />
         )}
 
@@ -319,6 +319,11 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
       </div>
       <p className="stepper-note">
         NOAA report: <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>
+      </p>
+      <p className="stepper-note">
+        Why two dates? The colored squares are the newest 7-day satellite average (its date is at the
+        top). NOAA usually publishes these coast ratings a day or two after the satellite data, so the
+        lines can be a little older than the squares.
       </p>
       <ul className="coastal-legend" aria-label="Coastal risk levels">
         {levels.map(([risk, name, count]) => (

@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import coastal, encode, grid, output
+from . import backfill, coastal, encode, grid, output
 from .fetch import FetchError, fetch_newest
 
 # pipeline/src/sargasso_pipeline/__init__.py -> repository root
@@ -80,6 +80,20 @@ def update_coastal(data_dir, force=False):
         print("The site keeps the last good coastal risk report.", file=sys.stderr)
 
 
+GAPS_PER_RUN = 3  # the daily job fills at most this many missing days per run
+
+
+def fill_gaps(data_dir):
+    """Fill a few missing days in the 30 days view (backfill.py). Like the
+    coastal step, a failure only warns: the daily map is already saved."""
+    try:
+        added = backfill.run(data_dir, limit=GAPS_PER_RUN)
+        if added:
+            print(f"Filled {added} missing day(s) in the 30 days view")
+    except (FetchError, ValueError, OSError) as err:
+        print(f"WARNING: missing days not filled: {err}", file=sys.stderr)
+
+
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
@@ -88,5 +102,6 @@ def main(argv=None):
         print(f"ERROR: {err}", file=sys.stderr)
         print("Nothing was changed; the site keeps the last good frame.", file=sys.stderr)
         return 1
+    fill_gaps(args.data_dir)
     update_coastal(args.data_dir, force=args.force)
     return 0
