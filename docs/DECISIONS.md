@@ -283,3 +283,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Decision: The map's ocean background and the no-data hatch now sit on the same deep navy as calm water (#0b0d2e) instead of ink. The faint diagonal stripes stay, so cloud and areas outside the satellite's coverage still read as "no data". The legend swatch matches.
 - Why: The owner wanted all sea in the Caribbean, Gulf and Atlantic to be one shade of blue. Plain navy with no stripes would make "no data" look like calm water, so the stripes are kept.
 - Source: Owner's message in chat, 2026-11-30.
+
+## 2026-11-30: City labels on the map
+- Decision: 30 key coastal cities (lib/cities.ts) show as small labeled dots on every view. 10 hubs show from the start, spread so labels don't overlap at 390 px. The other 20 (beach towns, smaller capitals, and cities too close to a hub) appear from zoom 5. They are HTML markers, so they use the page's own font and need no glyph server or new outside host. After each move, any label that would overlap one listed before it is hidden (tier 1 first), so names never collide; for example, at 390 px zoomed out, Tampa, Havana and Port of Spain hide until you zoom in. They ignore taps, so tapping still gives a reading.
+- Why: The owner asked for city markers so people can find their bearings.
+- Source: Owner's message in chat, 2026-11-30.
