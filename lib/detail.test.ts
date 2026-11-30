@@ -23,16 +23,20 @@ test("boxes snap outward to the 0.25 degree grid and stay inside the region", ()
   assert.equal(snapBox({ west: -30, south: 10, east: -28, north: 11 }), null); // outside
 });
 
-test("requests must be valid, snapped and small", () => {
-  const ok = parseRequest(new URLSearchParams("date=2026-11-28&west=-67&south=17.75&east=-65&north=18.75"));
+test("requests must be valid, snapped, small and for one of the map's dates", () => {
+  const dates = ["2026-11-28"];
+  const ok = parseRequest(new URLSearchParams("date=2026-11-28&west=-67&south=17.75&east=-65&north=18.75"), dates);
   assert.ok(!("error" in ok));
   for (const q of [
+    "date=2019-01-01&west=-67&south=17.75&east=-65&north=18.75", // not one of the map's dates
+    "date=2026-11-28&west=-67&south=17.75&east=-65", // missing north (would read as 0)
+    "date=2026-11-28&west=-67&south=17.75&east=-65&north=1.875e1", // same number, another spelling
     "date=yesterday&west=-67&south=17.75&east=-65&north=18.75",
     "date=2026-11-28&west=-67.1&south=17.75&east=-65&north=18.75", // not snapped
     "date=2026-11-28&west=-80&south=10&east=-70&north=20", // too big
     "date=2026-11-28&west=abc&south=10&east=-70&north=11",
   ]) {
-    assert.ok("error" in parseRequest(new URLSearchParams(q)), q);
+    assert.ok("error" in parseRequest(new URLSearchParams(q), dates), q);
   }
 });
 
@@ -89,6 +93,8 @@ test("missing cells stay no data, and a packed frame unpacks unchanged", () => {
   assert.equal(f.codes[0], 0);
   assert.notEqual(f.codes[1], 0);
   assert.deepEqual(unpackFrame(packFrame(f)), f);
+  assert.throws(() => unpackFrame({ ...packFrame(f), width: -1 }));
+  assert.throws(() => unpackFrame({ ...packFrame(f), date: "x" }));
 });
 
 test("a reply that isn't a full grid is rejected", () => {

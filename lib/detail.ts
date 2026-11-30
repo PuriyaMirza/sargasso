@@ -49,12 +49,20 @@ export function snapBox(view: Box): Box | null {
   return { west, south, east, north };
 }
 
-/** Check request parameters from the browser; returns the box or an error message. */
-export function parseRequest(params: URLSearchParams): { date: string; box: Box } | { error: string } {
+/**
+ * Check request parameters from the browser; returns the box or an error
+ * message. Only dates in `allowedDates` (the site's daily frames) are
+ * accepted, and numbers must be written the one way snapBox makes them, so
+ * every cached reply has exactly one URL and NOAA isn't asked for anything else.
+ */
+export function parseRequest(params: URLSearchParams, allowedDates: readonly string[]): { date: string; box: Box } | { error: string } {
   const date = params.get("date") ?? "";
-  if (!DATE.test(date)) return { error: "date must be YYYY-MM-DD" };
-  const nums = ["west", "south", "east", "north"].map((k) => Number(params.get(k)));
-  if (nums.some((v) => !Number.isFinite(v))) return { error: "west, south, east and north must be numbers" };
+  if (!DATE.test(date) || !allowedDates.includes(date)) return { error: "date must be one of the map's daily frames" };
+  const raw = ["west", "south", "east", "north"].map((k) => params.get(k) ?? "");
+  const nums = raw.map(Number);
+  if (nums.some((v, i) => raw[i] === "" || !Number.isFinite(v) || String(v) !== raw[i])) {
+    return { error: "west, south, east and north must be plain numbers" };
+  }
   const [west, south, east, north] = nums;
   const box = snapBox({ west, south, east, north });
   if (!box) return { error: `the area must be inside the map region and at most ${MAX_SPAN} degrees across` };
@@ -158,6 +166,12 @@ export function packFrame(f: DetailFrame): { date: string; width: number; height
 
 /** Unpack what packFrame made, checking its shape. */
 export function unpackFrame(p: { date: string; width: number; height: number; bounds: Box; codes: string }): DetailFrame {
+  const okInt = (n: unknown) => Number.isInteger(n) && (n as number) > 0 && (n as number) <= 1000;
+  const b = p?.bounds;
+  if (!p || typeof p.codes !== "string" || !DATE.test(p.date) || !okInt(p.width) || !okInt(p.height) ||
+      !b || ![b.west, b.south, b.east, b.north].every(Number.isFinite) || b.east <= b.west || b.north <= b.south) {
+    throw new Error("Detail data has an unexpected shape");
+  }
   const bin = atob(p.codes);
   if (bin.length !== p.width * p.height) throw new Error("Detail data has the wrong size");
   const codes = new Uint8Array(bin.length);

@@ -6,7 +6,7 @@
 // MapLibre is large, so the map code loads after the page has appeared.
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   anomalyPosition,
@@ -78,25 +78,38 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
   // Full detail for a small area of a daily frame (lib/detail.ts). It belongs
   // to one date, so it's only drawn while that frame is on screen.
   const [mapView, setMapView] = useState<Box | null>(null);
-  const [detailState, setDetailState] = useState<
-    { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "shown"; frame: DetailFrame }
-  >({ kind: "idle" });
-  const detail = detailState.kind === "shown" && detailState.frame.date === frameDate ? detailState.frame : null;
+  // The last good detail stays on screen while a new one loads or if it fails.
+  const [detailFrame, setDetailFrame] = useState<DetailFrame | null>(null);
+  const [detailLoad, setDetailLoad] = useState<{ kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string }>({ kind: "idle" });
+  const detailRequest = useRef(0); // only the newest request's reply is used
+  const detail = detailFrame && detailFrame.date === frameDate ? detailFrame : null;
   const detailBox = frameDate && mapView ? snapBox(mapView) : null;
 
   async function loadDetail() {
     if (!frameDate || !detailBox) return;
-    setDetailState({ kind: "loading" });
+    const id = ++detailRequest.current;
+    setDetailLoad({ kind: "loading" });
     const q = new URLSearchParams({ date: frameDate, ...Object.fromEntries(Object.entries(detailBox).map(([k, v]) => [k, String(v)])) });
     try {
       const response = await fetch(`/api/detail?${q}`);
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`);
-      setDetailState({ kind: "shown", frame: unpackFrame(body) });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `The server answered ${response.status}.`);
+      const frame = unpackFrame(body);
+      if (id !== detailRequest.current) return;
+      setDetailFrame(frame);
+      setDetailLoad({ kind: "idle" });
     } catch (err) {
+      if (id !== detailRequest.current) return;
       console.error("Couldn't load full detail:", err);
-      setDetailState({ kind: "error", message: "NOAA’s data server didn’t answer. Please try again in a minute." });
+      const message = err instanceof TypeError ? "Couldn’t reach the site. Check your connection and try again." : String((err as Error).message);
+      setDetailLoad({ kind: "error", message });
     }
+  }
+
+  function hideDetail() {
+    detailRequest.current++; // ignore any reply still on its way
+    setDetailFrame(null);
+    setDetailLoad({ kind: "idle" });
   }
 
   // A reading belongs to one image: the frame, or the detail drawn over it.
@@ -147,18 +160,19 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
                   elsewhere and load again, or hide it.
                 </p>
                 <div className="detail-actions">
-                  <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox}>
-                    Load for this view
+                  <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox || detailLoad.kind === "loading"}>
+                    {detailLoad.kind === "loading" ? "Loading…" : "Load for this view"}
                   </button>
-                  <button type="button" className="btn btn-text cap" onClick={() => setDetailState({ kind: "idle" })}>
+                  <button type="button" className="btn btn-text cap" onClick={hideDetail}>
                     Hide detail
                   </button>
                 </div>
+                {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
               </>
             ) : (
               <>
                 <p className="stepper-note">
-                  {detailState.kind === "loading"
+                  {detailLoad.kind === "loading"
                     ? "Loading full detail from NOAA…"
                     : detailBox
                       ? "Load every satellite pixel (about 1.7 km, 4× sharper) for the area on the map."
@@ -168,11 +182,11 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
                   type="button"
                   className="btn btn-text cap detail-load"
                   onClick={loadDetail}
-                  disabled={!detailBox || detailState.kind === "loading"}
+                  disabled={!detailBox || detailLoad.kind === "loading"}
                 >
-                  {detailState.kind === "loading" ? "Loading…" : "Load full detail"}
+                  {detailLoad.kind === "loading" ? "Loading…" : "Load full detail"}
                 </button>
-                {detailState.kind === "error" && <p className="stepper-note" role="alert">{detailState.message}</p>}
+                {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
               </>
             )}
           </div>

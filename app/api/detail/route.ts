@@ -10,6 +10,9 @@
 // server fails.
 
 import { erddapQuery, packFrame, parseErddapJson, parseRequest, toDetailFrame } from "@/lib/detail";
+// Bundled when the site is built. Each data update rebuilds the site, so this
+// always lists the daily frames the map can show; no other date is fetched.
+import latest from "@/public/data/latest.json";
 
 export const maxDuration = 30; // seconds; ERDDAP usually answers in 1 to 3
 
@@ -30,7 +33,7 @@ async function fetchJson(url: string): Promise<unknown> {
 }
 
 export async function GET(request: Request) {
-  const parsed = parseRequest(new URL(request.url).searchParams);
+  const parsed = parseRequest(new URL(request.url).searchParams, latest.daily_frames);
   if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
 
   const query = encodeURIComponent(erddapQuery(parsed.date, parsed.box)).replace(/%3A/g, ":");
@@ -50,7 +53,7 @@ export async function GET(request: Request) {
   }
   console.error("Detail request failed:", failures.join("; "));
   return Response.json(
-    { error: "NOAA's data server didn't answer. Please try again later." },
+    { error: "NOAA’s data server didn’t answer. Please try again in a minute." },
     { status: 502, headers: { "Cache-Control": "no-store" } },
   );
 }
