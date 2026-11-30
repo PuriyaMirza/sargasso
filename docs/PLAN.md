@@ -16,8 +16,8 @@ A daily GitHub Actions job (Python) fetches the newest 7-day AFAI frame, classif
 
 Files under public/data/:
 - latest.json: data date, dataset ID, bounds, class breaks, encoding scale, per-region stats
-- daily/YYYY-MM-DD.png: 7-day composite at stride 4 (about 6.7 km; stride 3 failed the storage gate, see DECISIONS.md), rolling 30 days
-- monthly/YYYY-MM.png: monthly composite at stride 6 (about 10 km), Jun 2016 to now
+- daily/YYYY-MM-DD.png: 7-day composite at stride 3 (about 5 km; owner raised the storage gate on 2026-11-30, see DECISIONS.md), rolling 30 days
+- monthly/YYYY-MM.png: monthly composite at stride 4 (about 6.7 km), Jun 2016 to now
 - series.csv: date, region, index
 - land.geojson: Natural Earth land clipped to the region
 
@@ -52,7 +52,7 @@ Done when: the Vercel preview deploys, pytest passes, the hook test passes, and 
 ### Phase 1: data pipeline (target Dec 7)
 Fetch, classify, reproject, encode and write the files; a GitHub Action that runs daily and on manual trigger; mirror fallback; a loud failure when both servers fail, keeping the last good frame.
 Done when: one real frame is committed; pytest covers axis order, Mercator resampling, the encoding round trip and the class breaks on synthetic data; the geo review passes; measured file sizes are in DECISIONS.md.
-Storage gate: if a daily frame is over 300 KB, or estimated repo growth is over 100 MB a year, stop and propose object storage.
+Storage gate: if a daily frame is over 300 KB, or estimated repo growth is over 100 MB a year, stop and propose object storage. (Raised by the owner on 2026-11-30 to about 350 KB a frame and 130 MB a year for the finer detail; see DECISIONS.md.)
 
 ### Phase 2: map MVP (target Dec 14)
 MapLibre map with the land layer, latest frame, legend, data date, tap readout and footer, in the Almanac style.
