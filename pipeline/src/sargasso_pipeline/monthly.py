@@ -33,8 +33,8 @@ FIRST_MONTH = (2016, 7)  # the record starts 2016-06-18; July is the first full 
 PAUSE_SECONDS = 5  # wait between months, to be gentle with the server
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-BASELINE_PNG = "monthly-baseline.png"  # each pixel's usual level plus its normal wobble
-ANOMALY_PERCENTILE = 99.5  # top of the History color scale (see add_regional_index)
+BASELINE_PNG = "monthly-baseline.png"  # each pixel's median over all months (History colors)
+ANOMALY_PERCENTILE = 98  # top of the History color scale (see add_regional_index)
 # Only count what rises clearly above a pixel's normal month-to-month wobble:
 # more than NOISE_SIGMAS times its robust spread (1.4826 x median absolute
 # deviation, which equals one standard deviation for normal noise). Without
@@ -189,24 +189,30 @@ def png_grid(bounds, width, height):
     return lat, lon, area
 
 
-def background(stack):
-    """Each pixel's usual level plus its normal wobble: the median over all
-    months plus NOISE_SIGMAS robust standard deviations. NaN where a pixel
-    never has data (land)."""
+def median_and_background(stack):
+    """(median, background) per pixel. The median is each pixel's usual level
+    (History colors). The background adds NOISE_SIGMAS robust standard
+    deviations of its normal wobble (regional index only). Both are clipped to
+    the PNG's AFAI range; NaN where a pixel never has data (land)."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN pixels (land) stay NaN
         median = np.nanmedian(stack, axis=0)
         spread = MAD_TO_SIGMA * np.nanmedian(np.abs(stack - median), axis=0)
-    # Clip to the PNG's AFAI range, so the index uses the same background the
-    # browser decodes from monthly-baseline.png.
-    return np.clip(median + NOISE_SIGMAS * spread, sources.AFAI_MIN, sources.AFAI_MAX)
+    clip = lambda a: np.clip(a, sources.AFAI_MIN, sources.AFAI_MAX)  # noqa: E731
+    return clip(median), clip(median + NOISE_SIGMAS * spread)
+
+
+def background(stack):
+    """The regional index's background: median plus NOISE_SIGMAS x wobble."""
+    return median_and_background(stack)[1]
 
 
 def add_regional_index(data_dir, present):
     """Fill in each month's `regions` from the saved PNGs (see regions.py).
 
-    The background (`background`) is every pixel's median over all months
-    plus twice its normal wobble, so adding a
+    The index counts what rises above each pixel's background (median over
+    all months plus twice its normal wobble); the History map compares with
+    the plain median. Adding a
     month changes every month's index a little. That's why it's recomputed
     from the PNGs each time rather than stored as each month is built.
     """
@@ -216,12 +222,14 @@ def add_regional_index(data_dir, present):
         encode.decode(encode.load_png(Path(data_dir) / "monthly" / f"{m['month']}.png"))[::-1]
         for m in present
     ]).astype(np.float32)
-    baseline = background(stack)
+    baseline, filtered = median_and_background(stack)
     for m, afai in zip(present, stack):
-        m["regions"] = regions.regional_index(afai, lat, lon, baseline, area)
+        m["regions"] = regions.regional_index(afai, lat, lon, filtered, area)
 
-    # Save the baseline as a PNG (north at the top, same encoding as the
-    # months), so the History map can show each month relative to it.
+    # Save the plain median as a PNG (north at the top, same encoding as the
+    # months), so the History map can show each month relative to it. The map
+    # isn't filtered: on a picture the eye ignores scattered noise, and the
+    # filter also hid real but faint sargassum (owner's choice, 2026-11-30).
     codes = encode.encode(baseline[::-1].astype(np.float64))
     tmp = Path(data_dir) / (BASELINE_PNG + ".tmp")
     encode.save_png(codes, tmp)
@@ -268,7 +276,7 @@ def write_index(data_dir, records, with_regions=True):
     if present and with_regions:
         index["baseline"] = {
             "image": BASELINE_PNG,
-            "what": "each pixel's median AFAI over all months plus 2x its normal month-to-month wobble (1.4826 x MAD); History and the regional index count only what rises above it",
+            "what": "each pixel's median AFAI over all months; History shows each month above it (the regional index also subtracts 2x each pixel's normal wobble)",
             "anomaly_max": add_regional_index(data_dir, present),
             "anomaly_percentile": ANOMALY_PERCENTILE,
         }
