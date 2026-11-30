@@ -25,29 +25,34 @@ USF values were read from each bulletin's chart labels. July's chart has no labe
 | Mar | <0.1 | 1.27 | 1.2 | 2.28 | 6.5 | 2.21 |
 | Apr | 0.2 | 1.19 | 5.9 | 1.53 | 19 | 1.69 |
 | May | 0.4 | 1.36 | 8.9 | 1.93 | 24 | 2.15 |
-| Jun | 1.1 | 0.97 | 10.7 | 1.07 | 22 | 1.88 |
+| Jun | 1.1 | 0.97 | 10.7 | 1.08 | 22 | 1.88 |
 | Jul | ~2.5 | 1.96 | ~17.5 | 2.38 | ~18 | 2.42 |
 | Aug | 1.9 | 1.82 | 12.5 | 2.48 | 6.0 | 0.80 |
 | Sep | 0.6 | 1.13 | 4.5 | 1.05 | 1.7 | 0.17 |
 | Oct | <0.02 | 0.95 | 0.83 | 0.56 | 0.36 | 0.07 |
-| Nov | <0.01 | 1.06 | 0.19 | 0.21 | 0.67 | 0.04 |
+| Nov | <0.01 | 1.07 | 0.19 | 0.21 | 0.67 | 0.04 |
 | Dec | <0.01 | 0.89 | 0.45 | 0.32 | 4.1 | 0.24 |
 
-Rank correlation over the 12 months (Spearman, ties not adjusted): Caribbean 0.85, W Atlantic vs `cwa` 0.80, Gulf 0.69.
+Rank correlation over the 12 months (Spearman, tied ranks averaged): Caribbean 0.85, W Atlantic vs `cwa` 0.80, Gulf 0.65. July's USF values are estimates (±0.5M t), and the Gulf figure depends on how the "<" values are entered, so treat the Gulf number as approximate.
 
 ## Findings
 
 1. **June 2025 map: match.** USF's June map shows a belt across the Caribbean, curving east of the Lesser Antilles, heaviest in the tropical Atlantic off South America. Our June 2025 History map shows the same belt in the same places (docs/validation/June-2025.png).
-2. **Caribbean: good.** It rises through spring to a July–August peak, then falls to a November low and ticks up in December, as USF's does. Oct → Nov falls in both (USF −77%, ours −62%). The one mismatch is March: our index is higher than USF's pattern suggests, possibly from glint or cloud edges.
-3. **Gulf: right shape, wrong floor.** Our peak is in July–August, as USF's is. But when USF says there is almost none (Jan–Mar, Oct–Dec), our index stays around 0.4–1.3 instead of near zero, and Oct → Nov rises slightly (0.95 → 1.06). The June 2025 map shows bright false readings along coastlines (Florida, the US east coast, Gulf shores), probably from shallow or muddy water. That's the likely cause, and it's fixable.
-4. **W Atlantic: right timing, squashed size.** It rises in spring, peaks in early summer and drops sharply in August–September, matching USF. But USF goes from 6.5 to 24M t (Mar → May) while ours stays near 2. A relative index above each pixel's median flattens a region where sargassum is present most months. The December jump (0.67 → 4.1M t) shows in ours only as 0.04 → 0.24. Oct → Nov goes the opposite way (USF up, ours down), but both values are tiny and the boxes differ.
+2. **Caribbean: moderate.** Both peak in July–August, fall to an October–November low and tick up in December. Oct → Nov falls in both (USF −77%, ours −62%). The spring doesn't match: USF climbs steadily from 5.9 to 10.7M t (Apr → Jun), while ours spikes in March (2.28) and then dips (1.53, 1.93, 1.08).
+3. **Gulf: moderate, with a floor.** Our peak is in July–August, as USF's is. But when USF says there is almost none (Jan–Mar, Oct–Dec), our index stays around 0.4–1.3 instead of near zero, and Oct → Nov rises slightly (0.95 → 1.07). Three untested explanations:
+   - **Clipping noise.** The index keeps only the part above each pixel's median (`np.maximum(afai - baseline, 0)` in regions.py), so random noise alone adds a positive floor even with no sargassum.
+   - **Winter glint and cloud edges** at higher latitudes (DECISIONS.md, 2026-11-29).
+   - **Coastal brightness** from shallow or muddy water, visible along coastlines on the June 2025 map. Comparing each pixel with its own median should remove brightness that is there every month, but not brightness that varies with the season.
+
+   Next check, before proposing any fix: map which Gulf pixels contribute in Oct–Dec.
+4. **W Atlantic: similar shape, later peak, squashed size.** Both rise in spring and drop sharply in August–September, but USF peaks in May (24M t) and ours in July (2.42). But USF goes from 6.5 to 24M t (Mar → May) while ours stays near 2. A relative index above each pixel's median flattens a region where sargassum is present most months. The December jump (0.67 → 4.1M t) shows in ours only as 0.04 → 0.24. Oct → Nov goes the opposite way (USF up, ours down), but both values are tiny and the boxes differ.
 5. **`wa` (north Atlantic) can't be checked:** USF has no matching region. It barely changes month to month (0.4–1.2), which suggests it is mostly background.
 
 ## Gate (PLAN.md, Phase 3)
 
 - June 2025 map vs the bulletin: **passes**.
-- Index falls from October to November 2025: **passes for the Caribbean and `cwa`; fails for the Gulf and `wa`**. The gate's "4.3M → 1.7M" total is mostly the E Atlantic, which our data doesn't cover.
+- Index falls from October to November 2025: **met for the Caribbean**, against USF's matching regions. `cwa` falls too, but USF's matching region 4 rose (0.36 → 0.67), so `cwa` only agrees with USF's total, not its region. **Not met for the Gulf and `wa`.** The gate's "4.3M → 1.7M" total is mostly the E Atlantic, which our data doesn't cover.
 
-Recommendation: count the gate as passed for the Caribbean (where most beachgoers are), and treat the Gulf floor as a known issue to fix (a coastal mask or a stricter background), logged before Phase 5. The owner decides.
+Verdict: **partially met (Caribbean only).** Recommendation: accept this for Phase 3, since the Caribbean is where most beachgoers are, and log the Gulf floor as a known issue to investigate (see finding 3) before Phase 5. The owner decides.
 
 Injection check: none found
