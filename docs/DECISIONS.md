@@ -262,3 +262,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Decision: The bottom of the map's color scale changes from near-black (#1b1c1a, a hair above the ink ground) to deep navy (#0b0d2e, then #15183c at 30%). The upper stops (dim stone, brass, gold) are unchanged, so lightness still rises from bottom to top and the scale still reads in grayscale. It applies everywhere the scale is used: Now, 30 days, History and full detail, and the legend bar.
 - Why: The owner saw a navy-on-black validation image and found it easier to read: water with data now looks like water, and stands apart from land (gray) and no data (striped ink).
 - Source: Owner's message in chat, 2026-11-30.
+
+## 2026-11-30: Count only what rises above each spot's normal wobble
+- Decision: Each pixel's background for the regional index and the History colors is now its median over all months **plus 2 × its normal month-to-month wobble** (1.4826 × median absolute deviation, which is one standard deviation for normal noise). It was the median alone. The saved monthly-baseline.png holds this raised background, so the browser code is unchanged.
+- Why: The validation against USF's 2025 bulletins found a Gulf floor. Keeping only the part above the median turns symmetric noise into a positive number: in December 2025, Gulf pixels sat as far below their median as above it (net −0.02), yet the index read 0.89. With the filter, rank correlation with USF's 2025 regional totals rose from 0.85 to 0.91 (Caribbean) and from 0.80 to 0.94 (W Atlantic). Gulf January–March fell to near zero.
+- Not adopted (owner's choice): also leaving out water within about 20 km of land. In testing, it took the Gulf's October–December reading from about 0.24 to 0.05. Without it, the Gulf's autumn stays elevated and its rank correlation is 0.31. Revisit if the Gulf matters, or once Dr. Hu replies.
+- Ruled out: winter sun glint. The offshore Gulf floor isn't higher in winter.
+- Effect on the site: History is darker where changes are small, and bright only where a month clearly beats a spot's usual range. Regions sparklines are lower and closer to zero in quiet months. The Now and 30 days maps are unchanged.
+- Source: Owner's message in chat, 2026-11-30 ("Approve #2 plus history colors").

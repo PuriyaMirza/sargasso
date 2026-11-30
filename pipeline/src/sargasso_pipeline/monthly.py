@@ -33,8 +33,16 @@ FIRST_MONTH = (2016, 7)  # the record starts 2016-06-18; July is the first full 
 PAUSE_SECONDS = 5  # wait between months, to be gentle with the server
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-BASELINE_PNG = "monthly-baseline.png"  # each pixel's median over all months
+BASELINE_PNG = "monthly-baseline.png"  # each pixel's usual level plus its normal wobble
 ANOMALY_PERCENTILE = 99.5  # top of the History color scale (see add_regional_index)
+# Only count what rises clearly above a pixel's normal month-to-month wobble:
+# more than NOISE_SIGMAS times its robust spread (1.4826 x median absolute
+# deviation, which equals one standard deviation for normal noise). Without
+# this, keeping only the part above the median turns pure noise into a
+# positive floor (docs/validation/usf-2025-comparison.md; DECISIONS.md,
+# 2026-11-30).
+NOISE_SIGMAS = 2.0
+MAD_TO_SIGMA = 1.4826
 
 
 def month_query(year, month, stride=MONTHLY_STRIDE):
@@ -181,6 +189,17 @@ def png_grid(bounds, width, height):
     return lat, lon, area
 
 
+def background(stack):
+    """Each pixel's usual level plus its normal wobble: the median over all
+    months plus NOISE_SIGMAS robust standard deviations. NaN where a pixel
+    never has data (land)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN pixels (land) stay NaN
+        median = np.nanmedian(stack, axis=0)
+        spread = MAD_TO_SIGMA * np.nanmedian(np.abs(stack - median), axis=0)
+    return median + NOISE_SIGMAS * spread
+
+
 def add_regional_index(data_dir, present):
     """Fill in each month's `regions` from the saved PNGs (see regions.py).
 
@@ -194,9 +213,7 @@ def add_regional_index(data_dir, present):
         encode.decode(encode.load_png(Path(data_dir) / "monthly" / f"{m['month']}.png"))[::-1]
         for m in present
     ]).astype(np.float32)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN pixels (land) stay NaN
-        baseline = np.nanmedian(stack, axis=0)
+    baseline = background(stack)
     for m, afai in zip(present, stack):
         m["regions"] = regions.regional_index(afai, lat, lon, baseline, area)
 
@@ -248,7 +265,7 @@ def write_index(data_dir, records, with_regions=True):
     if present and with_regions:
         index["baseline"] = {
             "image": BASELINE_PNG,
-            "what": "each pixel's median AFAI over all months; History shows each month above it",
+            "what": "each pixel's median AFAI over all months plus 2x its normal month-to-month wobble (1.4826 x MAD); History and the regional index count only what rises above it",
             "anomaly_max": add_regional_index(data_dir, present),
             "anomaly_percentile": ANOMALY_PERCENTILE,
         }

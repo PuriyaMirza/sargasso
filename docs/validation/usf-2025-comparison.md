@@ -56,3 +56,30 @@ Rank correlation over the 12 months (Spearman, tied ranks averaged): Caribbean 0
 Verdict: **partially met (Caribbean only).** Recommendation: accept this for Phase 3, since the Caribbean is where most beachgoers are, and log the Gulf floor as a known issue to investigate (see finding 3) before Phase 5. The owner decides.
 
 Injection check: none found
+
+## After the wobble filter (2026-11-30)
+
+The owner approved one fix: count only what rises more than 2× above each pixel's normal month-to-month wobble (DECISIONS.md, 2026-11-30). The coastal-strip fix tested alongside it was not adopted.
+
+| 2025 | Gulf USF | Gulf ours | Caribbean USF | Caribbean ours | W Atl USF | `cwa` ours |
+|---|---|---|---|---|---|---|
+| Jan | <0.1 | 0.12 | 0.15 | 0.07 | 3.5 | 0.15 |
+| Feb | <0.1 | 0.08 | 0.6 | 0.04 | 1.9 | 0.05 |
+| Mar | <0.1 | 0.06 | 1.2 | 0.18 | 6.5 | 0.14 |
+| Apr | 0.2 | 0.09 | 5.9 | 0.28 | 19 | 0.50 |
+| May | 0.4 | 0.16 | 8.9 | 0.38 | 24 | 0.97 |
+| Jun | 1.1 | 0.18 | 10.7 | 0.25 | 22 | 0.71 |
+| Jul | ~2.5 | 0.57 | ~17.5 | 0.75 | ~18 | 0.93 |
+| Aug | 1.9 | 0.49 | 12.5 | 0.79 | 6.0 | 0.21 |
+| Sep | 0.6 | 0.27 | 4.5 | 0.21 | 1.7 | 0.03 |
+| Oct | <0.02 | 0.24 | 0.83 | 0.10 | 0.36 | 0.01 |
+| Nov | <0.01 | 0.28 | 0.19 | 0.04 | 0.67 | 0.01 |
+| Dec | <0.01 | 0.22 | 0.45 | 0.04 | 4.1 | 0.05 |
+
+Rank correlation (tied ranks averaged): Caribbean 0.91 (was 0.85), W Atlantic vs `cwa` 0.94 (was 0.80), Gulf 0.31 (was 0.65).
+
+- **Caribbean and W Atlantic: better.** Both now rise through spring. `cwa` peaks in May, as USF's region 4 does, and the Caribbean peaks in July–August. Quiet months are near zero.
+- **Gulf: lower floor, but autumn is still high.** January–March is now near zero (0.06–0.12), and the July–August peak is clear (0.57, 0.49). But October–December stays around 0.22–0.28, above spring, so the rank correlation falls, and Oct → Nov still rises slightly (0.24 → 0.28). The October–December diagnostic put about 41% of the Gulf's reading in the strip within about 13 km of land (about 6% of its area). The coastal-strip fix brought October–December to 0.05 in testing.
+- Diagnostic numbers, script and map: owner's session notes, 2026-11-30. They are summarized here, not committed.
+
+Gate after the fix: June map passes. Oct → Nov falls for the Caribbean (0.10 → 0.04). It doesn't fall for the Gulf. Still **partially met**; the owner's hold stands.

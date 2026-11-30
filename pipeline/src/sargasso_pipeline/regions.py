@@ -7,7 +7,8 @@ says so.
 Regional index (docs/DECISIONS.md, 2026-11-29): AFAI isn't zero over clear
 water, and some places (shallow banks, river plumes, coasts) are bright every
 month. So each pixel's "background" is its own median over every month of
-the record, and the index is how far pixels sit above their background,
+the record plus twice its normal month-to-month wobble (monthly.py,
+NOISE_SIGMAS), and the index is how far pixels sit above their background,
 averaged over the region's pixels with data (pixels below count as 0) and
 weighted by area. It's a relative number for comparing months with each
 other, not tons and not percent cover.

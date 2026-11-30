@@ -66,7 +66,7 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
     frame = monthlyFrame(monthly, months[monthIndex]);
     shownDate = formatMonth(months[monthIndex]);
     shownKind = monthly.baseline
-      ? "Monthly mean, compared with each spot’s usual level"
+      ? "Monthly mean, compared with each spot’s usual range"
       : "Monthly mean of 7-day composites";
   } else {
     frame = latestFrame(latest);
@@ -248,9 +248,9 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
             />
             {monthly.baseline && (
               <p className="stepper-note">
-                Each spot is compared with its own usual level (its median over every month since
-                2016). Bright means more than usual there; places that are bright every month, such as
-                shallow banks and some coasts, stay dark.
+                Each spot is compared with its own usual range: its median over every month since 2016,
+                plus its normal month-to-month wobble. Bright means clearly more than usual there; small
+                ups and downs, and places that are bright every month, such as shallow banks, stay dark.
               </p>
             )}
             <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
@@ -538,9 +538,9 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
   if (frame.baseline && reading.baseCode !== undefined) {
     const t = anomalyPosition(reading.code, reading.baseCode, enc, frame.baseline.anomalyMax) ?? 0;
     const above = (decode(reading.code, enc) ?? 0) - (decode(reading.baseCode, enc) ?? 0);
-    let level = "above its usual level, marked on the scale above";
-    if (t === 0) level = "at or below its usual level";
-    if (t === 1) level = "far above its usual level (top of the scale)";
+    let level = "above its usual range, marked on the scale above";
+    if (t === 0) level = "within or below its usual range";
+    if (t === 1) level = "far above its usual range (top of the scale)";
     return (
       <>
         {place}
