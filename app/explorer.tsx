@@ -110,7 +110,21 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
     detailRequest.current++; // ignore any reply still on its way
     setDetailFrame(null);
     setDetailLoad({ kind: "idle" });
+    focusLoadAfterHide.current = true;
   }
+
+  // "Hide detail" disappears when pressed; keep keyboard focus nearby.
+  const loadButton = useRef<HTMLButtonElement>(null);
+  const detailSection = useRef<HTMLDivElement>(null);
+  const focusLoadAfterHide = useRef(false);
+  useEffect(() => {
+    if (!detail && focusLoadAfterHide.current) {
+      focusLoadAfterHide.current = false;
+      // A disabled button can't take focus (zoomed out); use the section instead.
+      if (loadButton.current && !loadButton.current.disabled) loadButton.current.focus();
+      else detailSection.current?.focus();
+    }
+  }, [detail]);
 
   // A reading belongs to one image: the frame, or the detail drawn over it.
   const readingKey = detail ? `${frameKey}#${detail.bounds.west},${detail.bounds.south}` : frameKey;
@@ -151,13 +165,16 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
         </div>
 
         {frameDate && (
-          <div className="detail-box">
+          <div className="detail-box" ref={detailSection} tabIndex={-1} aria-label="Full detail">
             <p className="cap label">Full detail</p>
             {detail ? (
               <>
-                <p className="stepper-note">
-                  Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan
-                  elsewhere and load again, or hide it.
+                <p className="stepper-note" role="status">
+                  {detailLoad.kind === "loading"
+                    ? "Loading full detail from NOAA…"
+                    : detailBox
+                      ? "Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan elsewhere and load again, or hide it."
+                      : "Showing every satellite pixel (about 1.7 km) in the outlined area. To load another area, zoom in to about 3° across (roughly 330 km)."}
                 </p>
                 <div className="detail-actions">
                   <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox || detailLoad.kind === "loading"}>
@@ -171,7 +188,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
               </>
             ) : (
               <>
-                <p className="stepper-note">
+                <p className="stepper-note" role="status">
                   {detailLoad.kind === "loading"
                     ? "Loading full detail from NOAA…"
                     : detailBox
@@ -181,6 +198,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
                 <button
                   type="button"
                   className="btn btn-text cap detail-load"
+                  ref={loadButton}
                   onClick={loadDetail}
                   disabled={!detailBox || detailLoad.kind === "loading"}
                 >
