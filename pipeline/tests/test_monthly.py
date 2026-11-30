@@ -163,3 +163,25 @@ def test_a_gap_in_the_record_is_marked_missing_not_an_error(tmp_path):
     assert monthly.run(data_dir, first=(2016, 9), last=(2016, 9), get=get) == 1
     assert monthly.load_index(data_dir)["2016-09"] == {"month": "2016-09", "missing": True}
     assert monthly.run(data_dir, first=(2016, 9), last=(2016, 9), get=get) == 0
+
+
+def test_pure_noise_leaves_almost_no_index():
+    # Months of random wobble around a steady level, with no sargassum: the
+    # part above the plain median would be a positive floor; above the
+    # background (median + 2 sigma) almost nothing remains.
+    rng = np.random.default_rng(0)
+    stack = -0.001 + rng.normal(0, 0.0001, (100, SMALL_LAT.size, SMALL_LON.size))
+    area = np.ones((SMALL_LAT.size, SMALL_LON.size))
+    median = np.median(stack, axis=0)
+    bg = monthly.background(stack)
+    plain = np.mean([regions.regional_index(m, SMALL_LAT, SMALL_LON, median, area)["cwa"]["index"] for m in stack])
+    fixed = np.mean([regions.regional_index(m, SMALL_LAT, SMALL_LON, bg, area)["cwa"]["index"] for m in stack])
+    assert plain > 0.3  # about 0.4 sigma, in index units
+    assert fixed < plain / 10
+
+    # A real patch still shows: well above the wobble.
+    month = stack[0].copy()
+    month[np.argmin(abs(SMALL_LAT - 10)), np.argmin(abs(SMALL_LON - (-50)))] = 0.003
+    before = regions.regional_index(stack[0], SMALL_LAT, SMALL_LON, bg, area)["cwa"]["index"]
+    after = regions.regional_index(month, SMALL_LAT, SMALL_LON, bg, area)["cwa"]["index"]
+    assert after > before + 0.03  # one bright pixel among ~500 in the region
