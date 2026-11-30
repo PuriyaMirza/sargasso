@@ -1,7 +1,7 @@
 {
  "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
  "composite": "mean of the 7-day composites sampled every 7th day of each month",
- "regional_index": "area-weighted mean of AFAI above each pixel's median over all months, x 10000; regions are approximate boxes",
+ "regional_index": "area-weighted mean of AFAI above each pixel's background (its median over all months plus 2x its normal month-to-month wobble), x 10000; regions are approximate boxes",
  "stride": 4,
  "width": 1001,
  "height": 687,

@@ -59,7 +59,7 @@ Injection check: none found
 
 ## After the wobble filter (2026-11-30)
 
-The owner approved one fix: count only what rises more than 2× above each pixel's normal month-to-month wobble (DECISIONS.md, 2026-11-30). The coastal-strip fix tested alongside it was not adopted.
+The owner approved one fix: count only what rises more than 2 robust standard deviations (1.4826 × median absolute deviation) above each pixel's median (DECISIONS.md, 2026-11-30). The coastal-strip fix tested alongside it was not adopted.
 
 | 2025 | Gulf USF | Gulf ours | Caribbean USF | Caribbean ours | W Atl USF | `cwa` ours |
 |---|---|---|---|---|---|---|
@@ -76,10 +76,11 @@ The owner approved one fix: count only what rises more than 2× above each pixel
 | Nov | <0.01 | 0.28 | 0.19 | 0.04 | 0.67 | 0.01 |
 | Dec | <0.01 | 0.22 | 0.45 | 0.04 | 4.1 | 0.05 |
 
-Rank correlation (tied ranks averaged): Caribbean 0.91 (was 0.85), W Atlantic vs `cwa` 0.94 (was 0.80), Gulf 0.31 (was 0.65).
+Rank correlation (tied ranks averaged, from unrounded values): Caribbean 0.91 (was 0.85; 0.92 from the rounded table), W Atlantic vs `cwa` 0.94 (was 0.80), Gulf 0.31 (was 0.65).
 
 - **Caribbean and W Atlantic: better.** Both now rise through spring. `cwa` peaks in May, as USF's region 4 does, and the Caribbean peaks in July–August. Quiet months are near zero.
 - **Gulf: lower floor, but autumn is still high.** January–March is now near zero (0.06–0.12), and the July–August peak is clear (0.57, 0.49). But October–December stays around 0.22–0.28, above spring, so the rank correlation falls, and Oct → Nov still rises slightly (0.24 → 0.28). The October–December diagnostic put about 41% of the Gulf's reading in the strip within about 13 km of land (about 6% of its area). The coastal-strip fix brought October–December to 0.05 in testing.
-- Diagnostic numbers, script and map: owner's session notes, 2026-11-30. They are summarized here, not committed.
+- **Sizes still don't scale like tons.** USF's Caribbean and W Atlantic swing 10–100×. Ours now swing more than before, but are still much flatter. Where sargassum is present most months (the tropical Atlantic), it raises both the median and the wobble, so the background rises and some real signal is filtered out. The wobble also mixes seasons and the 2016–2025 trend.
+- Diagnostic script and Gulf map: docs/validation/gulf-diagnostic.py and gulf-octdec-2025.png.
 
 Gate after the fix: June map passes. Oct → Nov falls for the Caribbean (0.10 → 0.04). It doesn't fall for the Gulf. Still **partially met**; the owner's hold stands.

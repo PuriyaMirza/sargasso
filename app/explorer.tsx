@@ -250,7 +250,8 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
               <p className="stepper-note">
                 Each spot is compared with its own usual range: its median over every month since 2016,
                 plus its normal month-to-month wobble. Bright means clearly more than usual there; small
-                ups and downs, and places that are bright every month, such as shallow banks, stay dark.
+                ups and downs, and places that are bright most months, such as shallow banks and areas
+                where sargassum is common, stay dark.
               </p>
             )}
             <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
@@ -549,8 +550,8 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
         </div>
         <p>This spot this month: {level}</p>
         <p className="afai">
-          AFAI {above >= 0 ? "+" : "−"}{Math.abs(above).toFixed(4)} compared with this spot’s median
-          over every month since 2016. A relative index: not tons, percent cover or a forecast.
+          AFAI {above >= 0 ? "+" : "−"}{Math.abs(above).toFixed(4)} compared with this spot’s usual range
+          (its median over every month since 2016 plus its normal wobble). A relative index: not tons, percent cover or a forecast.
         </p>
       </>
     );

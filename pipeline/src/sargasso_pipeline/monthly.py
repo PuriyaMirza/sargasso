@@ -197,13 +197,16 @@ def background(stack):
         warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN pixels (land) stay NaN
         median = np.nanmedian(stack, axis=0)
         spread = MAD_TO_SIGMA * np.nanmedian(np.abs(stack - median), axis=0)
-    return median + NOISE_SIGMAS * spread
+    # Clip to the PNG's AFAI range, so the index uses the same background the
+    # browser decodes from monthly-baseline.png.
+    return np.clip(median + NOISE_SIGMAS * spread, sources.AFAI_MIN, sources.AFAI_MAX)
 
 
 def add_regional_index(data_dir, present):
     """Fill in each month's `regions` from the saved PNGs (see regions.py).
 
-    The background is every pixel's median over all months, so adding a
+    The background (`background`) is every pixel's median over all months
+    plus twice its normal wobble, so adding a
     month changes every month's index a little. That's why it's recomputed
     from the PNGs each time rather than stored as each month is built.
     """
@@ -244,7 +247,7 @@ def write_index(data_dir, records, with_regions=True):
     index = {
         "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
         "composite": "mean of the 7-day composites sampled every 7th day of each month",
-        "regional_index": "area-weighted mean of AFAI above each pixel's median over all months, x 10000; regions are approximate boxes",
+        "regional_index": "area-weighted mean of AFAI above each pixel's background (its median over all months plus 2x its normal month-to-month wobble), x 10000; regions are approximate boxes",
         "stride": MONTHLY_STRIDE,
         "width": first["width"],
         "height": first["height"],
