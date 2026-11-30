@@ -28,7 +28,7 @@ import numpy as np
 from . import encode, grid, regions, sources
 from .fetch import TIME_FORMAT, FetchError, griddap_url, http_get
 
-MONTHLY_STRIDE = 6  # about 10 km per pixel (docs/PLAN.md)
+MONTHLY_STRIDE = 4  # about 6.7 km per pixel (was 6, 10 km; docs/DECISIONS.md, 2026-11-30)
 FIRST_MONTH = (2016, 7)  # the record starts 2016-06-18; July is the first full month
 PAUSE_SECONDS = 5  # wait between months, to be gentle with the server
 

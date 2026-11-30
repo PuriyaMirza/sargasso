@@ -23,11 +23,11 @@ test("points land on the same PNG pixels the Python pipeline computes", () => {
   // Expected values computed in Python from latest.json with the formulas in
   // grid.py (see docs/DECISIONS.md, Phase 2), not with this file's code.
   const expected: [string, number, number, number, number][] = [
-    ["Barbados", -59.55, 13.17, 641, 464],
-    ["Puerto Rico", -66.5, 18.2, 525, 377],
-    ["Mérida", -89.6, 20.97, 140, 328],
-    ["south-west corner", -98.0, 0.0, 0, 686],
-    ["north-east corner", -38.0, 38.0, 1000, 0],
+    ["Barbados", -59.55, 13.17, 854, 619],
+    ["Puerto Rico", -66.5, 18.2, 700, 503],
+    ["Mérida", -89.6, 20.97, 187, 437],
+    ["south-west corner", -98.0, 0.0, 0, 914],
+    ["north-east corner", -38.0, 38.0, 1333, 0],
   ];
   for (const [name, lng, lat, x, y] of expected) {
     assert.deepEqual(pixelAt(latest, lng, lat), { x, y }, name);

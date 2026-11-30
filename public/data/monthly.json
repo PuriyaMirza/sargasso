@@ -2,14 +2,14 @@
  "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
  "composite": "mean of the 7-day composites sampled every 7th day of each month",
  "regional_index": "area-weighted mean of AFAI above each pixel's median over all months, x 10000; regions are approximate boxes",
- "stride": 6,
- "width": 667,
- "height": 458,
+ "stride": 4,
+ "width": 1001,
+ "height": 687,
  "bounds": {
-  "west": -98.045,
-  "south": -0.045006,
-  "east": -38.015,
-  "north": 38.030004
+  "west": -98.03,
+  "south": -0.030004,
+  "east": -37.97,
+  "north": 38.015002
  },
  "encoding": {
   "nodata": 0,
@@ -40,62 +40,62 @@
   {
    "month": "2016-07",
    "frames": 4,
-   "data_fraction": 0.4389,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4388,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
      "index": 3.779,
-     "data_fraction": 0.7383
+     "data_fraction": 0.7381
     },
     "caribbean": {
-     "index": 1.419,
-     "data_fraction": 0.6197
+     "index": 1.357,
+     "data_fraction": 0.62
     },
     "cwa": {
-     "index": 2.429,
-     "data_fraction": 0.8631
+     "index": 2.393,
+     "data_fraction": 0.8635
     },
     "wa": {
-     "index": 3.147,
-     "data_fraction": 0.2634
+     "index": 3.148,
+     "data_fraction": 0.2637
     }
    }
   },
   {
    "month": "2016-08",
    "frames": 1,
-   "data_fraction": 0.3395,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.3406,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 3.9,
-     "data_fraction": 0.6166
+     "index": 3.92,
+     "data_fraction": 0.6154
     },
     "caribbean": {
-     "index": 2.106,
-     "data_fraction": 0.4441
+     "index": 2.088,
+     "data_fraction": 0.4481
     },
     "cwa": {
-     "index": 2.575,
-     "data_fraction": 0.6623
+     "index": 2.545,
+     "data_fraction": 0.6648
     },
     "wa": {
-     "index": 3.308,
-     "data_fraction": 0.2238
+     "index": 3.3,
+     "data_fraction": 0.2248
     }
    }
   },
@@ -122,3317 +122,3317 @@
   {
    "month": "2017-02",
    "frames": 2,
-   "data_fraction": 0.3894,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.3897,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.794,
-     "data_fraction": 0.7297
+     "index": 1.779,
+     "data_fraction": 0.7294
     },
     "caribbean": {
-     "index": 0.802,
-     "data_fraction": 0.6618
+     "index": 0.784,
+     "data_fraction": 0.6619
     },
     "cwa": {
-     "index": 0.768,
-     "data_fraction": 0.707
+     "index": 0.759,
+     "data_fraction": 0.7078
     },
     "wa": {
-     "index": 0.93,
-     "data_fraction": 0.1896
+     "index": 0.932,
+     "data_fraction": 0.1902
     }
    }
   },
   {
    "month": "2017-03",
    "frames": 4,
-   "data_fraction": 0.4423,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4419,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 2.573,
-     "data_fraction": 0.7387
+     "index": 2.561,
+     "data_fraction": 0.7385
     },
     "caribbean": {
-     "index": 0.631,
-     "data_fraction": 0.6805
+     "index": 0.638,
+     "data_fraction": 0.6796
     },
     "cwa": {
-     "index": 0.493,
-     "data_fraction": 0.8581
+     "index": 0.489,
+     "data_fraction": 0.8576
     },
     "wa": {
-     "index": 1.204,
-     "data_fraction": 0.2468
+     "index": 1.2,
+     "data_fraction": 0.2464
     }
    }
   },
   {
    "month": "2017-04",
    "frames": 5,
-   "data_fraction": 0.4497,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4493,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.756,
-     "data_fraction": 0.7391
+     "index": 1.752,
+     "data_fraction": 0.7388
     },
     "caribbean": {
-     "index": 0.281,
-     "data_fraction": 0.6811
+     "index": 0.273,
+     "data_fraction": 0.6797
     },
     "cwa": {
-     "index": 0.507,
-     "data_fraction": 0.8677
+     "index": 0.503,
+     "data_fraction": 0.867
     },
     "wa": {
-     "index": 1.304,
-     "data_fraction": 0.2641
+     "index": 1.299,
+     "data_fraction": 0.2643
     }
    }
   },
   {
    "month": "2017-05",
    "frames": 5,
-   "data_fraction": 0.4511,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4509,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.248,
-     "data_fraction": 0.739
+     "index": 1.255,
+     "data_fraction": 0.7392
     },
     "caribbean": {
-     "index": 0.129,
-     "data_fraction": 0.6785
+     "index": 0.133,
+     "data_fraction": 0.6776
     },
     "cwa": {
-     "index": 0.346,
-     "data_fraction": 0.8758
+     "index": 0.35,
+     "data_fraction": 0.8754
     },
     "wa": {
-     "index": 1.039,
-     "data_fraction": 0.2641
+     "index": 1.038,
+     "data_fraction": 0.2645
     }
    }
   },
   {
    "month": "2017-06",
    "frames": 5,
-   "data_fraction": 0.4516,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4514,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.722,
-     "data_fraction": 0.7385
+     "index": 0.708,
+     "data_fraction": 0.7383
     },
     "caribbean": {
-     "index": 0.142,
-     "data_fraction": 0.6784
+     "index": 0.126,
+     "data_fraction": 0.6774
     },
     "cwa": {
-     "index": 0.478,
-     "data_fraction": 0.8793
+     "index": 0.483,
+     "data_fraction": 0.8788
     },
     "wa": {
-     "index": 0.813,
-     "data_fraction": 0.2638
+     "index": 0.811,
+     "data_fraction": 0.2642
     }
    }
   },
   {
    "month": "2017-07",
    "frames": 5,
-   "data_fraction": 0.4514,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4512,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.11,
+     "index": 1.113,
      "data_fraction": 0.7394
     },
     "caribbean": {
-     "index": 0.284,
-     "data_fraction": 0.675
+     "index": 0.267,
+     "data_fraction": 0.6737
     },
     "cwa": {
-     "index": 0.561,
-     "data_fraction": 0.8803
+     "index": 0.562,
+     "data_fraction": 0.8799
     },
     "wa": {
-     "index": 0.923,
-     "data_fraction": 0.264
+     "index": 0.946,
+     "data_fraction": 0.2644
     }
    }
   },
   {
    "month": "2017-08",
    "frames": 5,
-   "data_fraction": 0.4521,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4519,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.066,
-     "data_fraction": 0.7401
+     "index": 1.077,
+     "data_fraction": 0.7404
     },
     "caribbean": {
-     "index": 0.292,
-     "data_fraction": 0.6801
+     "index": 0.294,
+     "data_fraction": 0.6791
     },
     "cwa": {
-     "index": 0.352,
-     "data_fraction": 0.8793
+     "index": 0.347,
+     "data_fraction": 0.8789
     },
     "wa": {
-     "index": 0.611,
-     "data_fraction": 0.2642
+     "index": 0.605,
+     "data_fraction": 0.2645
     }
    }
   },
   {
    "month": "2017-09",
    "frames": 5,
-   "data_fraction": 0.4518,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4515,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.308,
-     "data_fraction": 0.7403
+     "index": 0.3,
+     "data_fraction": 0.7401
     },
     "caribbean": {
-     "index": 0.391,
-     "data_fraction": 0.6813
+     "index": 0.388,
+     "data_fraction": 0.6799
     },
     "cwa": {
      "index": 0.093,
-     "data_fraction": 0.8775
+     "data_fraction": 0.877
     },
     "wa": {
-     "index": 0.33,
-     "data_fraction": 0.2643
+     "index": 0.326,
+     "data_fraction": 0.2647
     }
    }
   },
   {
    "month": "2017-10",
    "frames": 5,
-   "data_fraction": 0.4514,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4512,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.808,
-     "data_fraction": 0.742
+     "index": 0.802,
+     "data_fraction": 0.7417
     },
     "caribbean": {
-     "index": 0.162,
-     "data_fraction": 0.6779
+     "index": 0.165,
+     "data_fraction": 0.6771
     },
     "cwa": {
-     "index": 0.08,
-     "data_fraction": 0.8761
+     "index": 0.078,
+     "data_fraction": 0.8759
     },
     "wa": {
-     "index": 0.75,
-     "data_fraction": 0.2644
+     "index": 0.752,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2017-11",
    "frames": 5,
-   "data_fraction": 0.4527,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4524,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 2.267,
-     "data_fraction": 0.7427
+     "index": 2.243,
+     "data_fraction": 0.742
     },
     "caribbean": {
-     "index": 0.309,
-     "data_fraction": 0.6822
+     "index": 0.316,
+     "data_fraction": 0.6815
     },
     "cwa": {
-     "index": 0.282,
-     "data_fraction": 0.8785
+     "index": 0.279,
+     "data_fraction": 0.8781
     },
     "wa": {
-     "index": 1.569,
-     "data_fraction": 0.2646
+     "index": 1.579,
+     "data_fraction": 0.265
     }
    }
   },
   {
    "month": "2017-12",
    "frames": 5,
-   "data_fraction": 0.4515,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4511,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.522,
-     "data_fraction": 0.7421
+     "index": 1.51,
+     "data_fraction": 0.7416
     },
     "caribbean": {
-     "index": 0.422,
-     "data_fraction": 0.6829
+     "index": 0.423,
+     "data_fraction": 0.6821
     },
     "cwa": {
      "index": 0.559,
-     "data_fraction": 0.8767
+     "data_fraction": 0.8762
     },
     "wa": {
-     "index": 1.269,
-     "data_fraction": 0.2614
+     "index": 1.266,
+     "data_fraction": 0.2615
     }
    }
   },
   {
    "month": "2018-01",
    "frames": 5,
-   "data_fraction": 0.448,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4479,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.955,
-     "data_fraction": 0.7389
+     "index": 0.954,
+     "data_fraction": 0.7387
     },
     "caribbean": {
-     "index": 0.298,
-     "data_fraction": 0.6816
+     "index": 0.3,
+     "data_fraction": 0.6807
     },
     "cwa": {
-     "index": 0.898,
-     "data_fraction": 0.8702
+     "index": 0.891,
+     "data_fraction": 0.8699
     },
     "wa": {
-     "index": 1.226,
-     "data_fraction": 0.2564
+     "index": 1.225,
+     "data_fraction": 0.2568
     }
    }
   },
   {
    "month": "2018-02",
    "frames": 4,
-   "data_fraction": 0.4462,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.446,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.49,
-     "data_fraction": 0.7391
+     "index": 1.477,
+     "data_fraction": 0.7393
     },
     "caribbean": {
-     "index": 1.138,
-     "data_fraction": 0.6811
+     "index": 1.151,
+     "data_fraction": 0.6802
     },
     "cwa": {
-     "index": 1.657,
-     "data_fraction": 0.8542
+     "index": 1.671,
+     "data_fraction": 0.8537
     },
     "wa": {
-     "index": 1.501,
-     "data_fraction": 0.2622
+     "index": 1.504,
+     "data_fraction": 0.2626
     }
    }
   },
   {
    "month": "2018-03",
    "frames": 5,
-   "data_fraction": 0.4492,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4491,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.503,
-     "data_fraction": 0.7385
+     "index": 1.497,
+     "data_fraction": 0.7384
     },
     "caribbean": {
-     "index": 1.823,
-     "data_fraction": 0.6814
+     "index": 1.833,
+     "data_fraction": 0.6804
     },
     "cwa": {
-     "index": 2.646,
-     "data_fraction": 0.8738
+     "index": 2.657,
+     "data_fraction": 0.8734
     },
     "wa": {
-     "index": 0.878,
-     "data_fraction": 0.2581
+     "index": 0.881,
+     "data_fraction": 0.2583
     }
    }
   },
   {
    "month": "2018-04",
    "frames": 5,
-   "data_fraction": 0.4482,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.448,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.583,
-     "data_fraction": 0.738
+     "index": 1.578,
+     "data_fraction": 0.7377
     },
     "caribbean": {
-     "index": 1.659,
-     "data_fraction": 0.6808
+     "index": 1.67,
+     "data_fraction": 0.6799
     },
     "cwa": {
-     "index": 1.622,
+     "index": 1.628,
      "data_fraction": 0.8611
     },
     "wa": {
-     "index": 0.761,
-     "data_fraction": 0.2641
+     "index": 0.766,
+     "data_fraction": 0.2645
     }
    }
   },
   {
    "month": "2018-05",
    "frames": 5,
-   "data_fraction": 0.4502,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4499,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.402,
-     "data_fraction": 0.7401
+     "index": 1.413,
+     "data_fraction": 0.7399
     },
     "caribbean": {
-     "index": 1.449,
-     "data_fraction": 0.6753
+     "index": 1.457,
+     "data_fraction": 0.6743
     },
     "cwa": {
-     "index": 1.411,
-     "data_fraction": 0.8749
+     "index": 1.417,
+     "data_fraction": 0.8743
     },
     "wa": {
-     "index": 0.834,
-     "data_fraction": 0.2635
+     "index": 0.825,
+     "data_fraction": 0.2637
     }
    }
   },
   {
    "month": "2018-06",
    "frames": 5,
-   "data_fraction": 0.4511,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4508,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.178,
+     "index": 1.189,
      "data_fraction": 0.7397
     },
     "caribbean": {
-     "index": 1.743,
-     "data_fraction": 0.6754
+     "index": 1.764,
+     "data_fraction": 0.6744
     },
     "cwa": {
-     "index": 1.41,
-     "data_fraction": 0.8785
+     "index": 1.435,
+     "data_fraction": 0.8778
     },
     "wa": {
-     "index": 0.569,
-     "data_fraction": 0.264
+     "index": 0.563,
+     "data_fraction": 0.2643
     }
    }
   },
   {
    "month": "2018-07",
    "frames": 5,
-   "data_fraction": 0.4492,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4491,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.202,
-     "data_fraction": 0.742
+     "index": 1.192,
+     "data_fraction": 0.7419
     },
     "caribbean": {
-     "index": 1.437,
-     "data_fraction": 0.6613
+     "index": 1.432,
+     "data_fraction": 0.6606
     },
     "cwa": {
      "index": 0.882,
-     "data_fraction": 0.878
+     "data_fraction": 0.8778
     },
     "wa": {
-     "index": 0.353,
-     "data_fraction": 0.264
+     "index": 0.359,
+     "data_fraction": 0.2644
     }
    }
   },
   {
    "month": "2018-08",
    "frames": 5,
-   "data_fraction": 0.4518,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4515,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.653,
-     "data_fraction": 0.7402
+     "index": 0.651,
+     "data_fraction": 0.7401
     },
     "caribbean": {
-     "index": 1.24,
-     "data_fraction": 0.6793
+     "index": 1.247,
+     "data_fraction": 0.6782
     },
     "cwa": {
-     "index": 0.855,
-     "data_fraction": 0.8782
+     "index": 0.849,
+     "data_fraction": 0.8779
     },
     "wa": {
-     "index": 0.612,
-     "data_fraction": 0.2642
+     "index": 0.615,
+     "data_fraction": 0.2644
     }
    }
   },
   {
    "month": "2018-09",
    "frames": 5,
-   "data_fraction": 0.4523,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.452,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.562,
+     "index": 0.571,
      "data_fraction": 0.7411
     },
     "caribbean": {
-     "index": 0.813,
-     "data_fraction": 0.6814
+     "index": 0.806,
+     "data_fraction": 0.6801
     },
     "cwa": {
-     "index": 0.445,
-     "data_fraction": 0.8784
+     "index": 0.447,
+     "data_fraction": 0.8779
     },
     "wa": {
-     "index": 0.396,
-     "data_fraction": 0.2645
+     "index": 0.401,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2018-10",
    "frames": 5,
-   "data_fraction": 0.4527,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4524,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.718,
-     "data_fraction": 0.7417
+     "index": 0.717,
+     "data_fraction": 0.7415
     },
     "caribbean": {
-     "index": 0.537,
-     "data_fraction": 0.6823
+     "index": 0.54,
+     "data_fraction": 0.6813
     },
     "cwa": {
-     "index": 0.375,
-     "data_fraction": 0.8782
+     "index": 0.381,
+     "data_fraction": 0.8779
     },
     "wa": {
      "index": 0.602,
-     "data_fraction": 0.265
+     "data_fraction": 0.2653
     }
    }
   },
   {
    "month": "2018-11",
    "frames": 5,
-   "data_fraction": 0.4514,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4513,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.435,
-     "data_fraction": 0.7411
+     "index": 0.428,
+     "data_fraction": 0.7408
     },
     "caribbean": {
-     "index": 0.466,
-     "data_fraction": 0.6824
+     "index": 0.476,
+     "data_fraction": 0.6814
     },
     "cwa": {
      "index": 0.361,
-     "data_fraction": 0.8767
+     "data_fraction": 0.8764
     },
     "wa": {
-     "index": 0.543,
-     "data_fraction": 0.262
+     "index": 0.544,
+     "data_fraction": 0.2625
     }
    }
   },
   {
    "month": "2018-12",
    "frames": 3,
-   "data_fraction": 0.4334,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4335,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.229,
-     "data_fraction": 0.7317
+     "index": 0.22,
+     "data_fraction": 0.7318
     },
     "caribbean": {
-     "index": 1.015,
-     "data_fraction": 0.6824
+     "index": 1.037,
+     "data_fraction": 0.6812
     },
     "cwa": {
-     "index": 1.029,
-     "data_fraction": 0.8397
+     "index": 1.051,
+     "data_fraction": 0.8401
     },
     "wa": {
-     "index": 0.527,
-     "data_fraction": 0.2302
+     "index": 0.529,
+     "data_fraction": 0.23
     }
    }
   },
   {
    "month": "2019-01",
    "frames": 5,
-   "data_fraction": 0.4495,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4491,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.32,
-     "data_fraction": 0.7384
+     "index": 0.31,
+     "data_fraction": 0.7383
     },
     "caribbean": {
-     "index": 0.784,
-     "data_fraction": 0.682
+     "index": 0.795,
+     "data_fraction": 0.6808
     },
     "cwa": {
-     "index": 1.532,
-     "data_fraction": 0.872
+     "index": 1.547,
+     "data_fraction": 0.8715
     },
     "wa": {
-     "index": 0.338,
-     "data_fraction": 0.2598
+     "index": 0.337,
+     "data_fraction": 0.2597
     }
    }
   },
   {
    "month": "2019-02",
    "frames": 4,
-   "data_fraction": 0.449,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4488,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.395,
+     "index": 0.391,
      "data_fraction": 0.7368
     },
     "caribbean": {
-     "index": 1.757,
-     "data_fraction": 0.6817
+     "index": 1.765,
+     "data_fraction": 0.6806
     },
     "cwa": {
-     "index": 1.752,
-     "data_fraction": 0.8707
+     "index": 1.757,
+     "data_fraction": 0.8701
     },
     "wa": {
-     "index": 0.433,
-     "data_fraction": 0.2599
+     "index": 0.436,
+     "data_fraction": 0.26
     }
    }
   },
   {
    "month": "2019-03",
    "frames": 5,
-   "data_fraction": 0.4466,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4464,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.591,
+     "index": 0.596,
      "data_fraction": 0.7393
     },
     "caribbean": {
-     "index": 1.715,
-     "data_fraction": 0.6797
+     "index": 1.719,
+     "data_fraction": 0.6786
     },
     "cwa": {
-     "index": 1.56,
-     "data_fraction": 0.8673
+     "index": 1.561,
+     "data_fraction": 0.8666
     },
     "wa": {
-     "index": 0.47,
-     "data_fraction": 0.254
+     "index": 0.464,
+     "data_fraction": 0.2544
     }
    }
   },
   {
    "month": "2019-04",
    "frames": 5,
-   "data_fraction": 0.451,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4508,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.672,
+     "index": 1.661,
      "data_fraction": 0.7386
     },
     "caribbean": {
-     "index": 2.019,
-     "data_fraction": 0.6812
+     "index": 2.027,
+     "data_fraction": 0.68
     },
     "cwa": {
-     "index": 1.265,
-     "data_fraction": 0.8735
+     "index": 1.274,
+     "data_fraction": 0.8732
     },
     "wa": {
-     "index": 0.705,
-     "data_fraction": 0.2643
+     "index": 0.695,
+     "data_fraction": 0.2646
     }
    }
   },
   {
    "month": "2019-05",
    "frames": 5,
-   "data_fraction": 0.4499,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4496,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.843,
-     "data_fraction": 0.7375
+     "index": 0.851,
+     "data_fraction": 0.7376
     },
     "caribbean": {
-     "index": 0.754,
-     "data_fraction": 0.6695
+     "index": 0.749,
+     "data_fraction": 0.6687
     },
     "cwa": {
-     "index": 0.923,
-     "data_fraction": 0.877
+     "index": 0.939,
+     "data_fraction": 0.8764
     },
     "wa": {
-     "index": 0.932,
-     "data_fraction": 0.2642
+     "index": 0.923,
+     "data_fraction": 0.2645
     }
    }
   },
   {
    "month": "2019-06",
    "frames": 5,
-   "data_fraction": 0.4519,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4516,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.709,
-     "data_fraction": 0.739
+     "index": 0.725,
+     "data_fraction": 0.7387
     },
     "caribbean": {
-     "index": 0.732,
-     "data_fraction": 0.6804
+     "index": 0.728,
+     "data_fraction": 0.6794
     },
     "cwa": {
      "index": 0.828,
-     "data_fraction": 0.8783
+     "data_fraction": 0.8779
     },
     "wa": {
-     "index": 0.635,
-     "data_fraction": 0.2643
+     "index": 0.638,
+     "data_fraction": 0.2645
     }
    }
   },
   {
    "month": "2019-07",
    "frames": 5,
-   "data_fraction": 0.4514,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4512,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.88,
-     "data_fraction": 0.7387
+     "index": 0.875,
+     "data_fraction": 0.7386
     },
     "caribbean": {
-     "index": 1.018,
-     "data_fraction": 0.677
+     "index": 1.026,
+     "data_fraction": 0.6759
     },
     "cwa": {
-     "index": 0.958,
-     "data_fraction": 0.8786
+     "index": 0.954,
+     "data_fraction": 0.8781
     },
     "wa": {
-     "index": 0.373,
-     "data_fraction": 0.2642
+     "index": 0.375,
+     "data_fraction": 0.2646
     }
    }
   },
   {
    "month": "2019-08",
    "frames": 5,
-   "data_fraction": 0.4523,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4521,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.708,
-     "data_fraction": 0.7399
+     "index": 0.719,
+     "data_fraction": 0.7396
     },
     "caribbean": {
-     "index": 0.836,
-     "data_fraction": 0.6812
+     "index": 0.838,
+     "data_fraction": 0.6802
     },
     "cwa": {
-     "index": 0.591,
-     "data_fraction": 0.8793
+     "index": 0.597,
+     "data_fraction": 0.8788
     },
     "wa": {
-     "index": 0.207,
-     "data_fraction": 0.2643
+     "index": 0.22,
+     "data_fraction": 0.2647
     }
    }
   },
   {
    "month": "2019-09",
    "frames": 5,
-   "data_fraction": 0.4528,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4524,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.627,
-     "data_fraction": 0.7421
+     "index": 0.624,
+     "data_fraction": 0.7417
     },
     "caribbean": {
-     "index": 0.767,
-     "data_fraction": 0.683
+     "index": 0.762,
+     "data_fraction": 0.6816
     },
     "cwa": {
-     "index": 0.23,
-     "data_fraction": 0.8791
+     "index": 0.231,
+     "data_fraction": 0.8786
     },
     "wa": {
-     "index": 0.134,
-     "data_fraction": 0.2645
+     "index": 0.132,
+     "data_fraction": 0.2649
     }
    }
   },
   {
    "month": "2019-10",
    "frames": 5,
-   "data_fraction": 0.453,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4528,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.555,
-     "data_fraction": 0.743
+     "index": 0.557,
+     "data_fraction": 0.7426
     },
     "caribbean": {
-     "index": 0.492,
-     "data_fraction": 0.6827
+     "index": 0.488,
+     "data_fraction": 0.6816
     },
     "cwa": {
-     "index": 0.343,
-     "data_fraction": 0.8788
+     "index": 0.345,
+     "data_fraction": 0.8785
     },
     "wa": {
-     "index": 0.358,
-     "data_fraction": 0.2654
+     "index": 0.363,
+     "data_fraction": 0.2658
     }
    }
   },
   {
    "month": "2019-11",
    "frames": 5,
-   "data_fraction": 0.4526,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4524,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.531,
-     "data_fraction": 0.741
+     "index": 0.524,
+     "data_fraction": 0.7406
     },
     "caribbean": {
-     "index": 0.509,
-     "data_fraction": 0.6828
+     "index": 0.52,
+     "data_fraction": 0.6817
     },
     "cwa": {
-     "index": 0.235,
-     "data_fraction": 0.8791
+     "index": 0.233,
+     "data_fraction": 0.8787
     },
     "wa": {
-     "index": 0.356,
-     "data_fraction": 0.2643
+     "index": 0.374,
+     "data_fraction": 0.2647
     }
    }
   },
   {
    "month": "2019-12",
    "frames": 5,
-   "data_fraction": 0.4512,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4509,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.31,
-     "data_fraction": 0.7409
+     "index": 0.321,
+     "data_fraction": 0.7407
     },
     "caribbean": {
-     "index": 0.369,
-     "data_fraction": 0.682
+     "index": 0.378,
+     "data_fraction": 0.6811
     },
     "cwa": {
-     "index": 0.189,
-     "data_fraction": 0.8759
+     "index": 0.188,
+     "data_fraction": 0.8752
     },
     "wa": {
-     "index": 0.325,
-     "data_fraction": 0.2621
+     "index": 0.324,
+     "data_fraction": 0.2623
     }
    }
   },
   {
    "month": "2020-01",
    "frames": 5,
-   "data_fraction": 0.4509,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4508,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.492,
-     "data_fraction": 0.7396
+     "index": 0.497,
+     "data_fraction": 0.7397
     },
     "caribbean": {
-     "index": 0.804,
-     "data_fraction": 0.6831
+     "index": 0.824,
+     "data_fraction": 0.6818
     },
     "cwa": {
-     "index": 1.227,
+     "index": 1.23,
      "data_fraction": 0.873
     },
     "wa": {
-     "index": 0.487,
-     "data_fraction": 0.263
+     "index": 0.5,
+     "data_fraction": 0.2635
     }
    }
   },
   {
    "month": "2020-02",
    "frames": 5,
-   "data_fraction": 0.4512,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.451,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.219,
-     "data_fraction": 0.74
+     "index": 0.224,
+     "data_fraction": 0.7396
     },
     "caribbean": {
-     "index": 1.664,
-     "data_fraction": 0.6834
+     "index": 1.677,
+     "data_fraction": 0.6824
     },
     "cwa": {
-     "index": 1.538,
-     "data_fraction": 0.871
+     "index": 1.542,
+     "data_fraction": 0.8708
     },
     "wa": {
-     "index": 0.689,
-     "data_fraction": 0.265
+     "index": 0.706,
+     "data_fraction": 0.2653
     }
    }
   },
   {
    "month": "2020-03",
    "frames": 5,
-   "data_fraction": 0.4515,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4513,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.613,
-     "data_fraction": 0.7382
+     "index": 0.612,
+     "data_fraction": 0.7378
     },
     "caribbean": {
-     "index": 2.188,
-     "data_fraction": 0.6823
+     "index": 2.204,
+     "data_fraction": 0.6815
     },
     "cwa": {
-     "index": 2.229,
-     "data_fraction": 0.875
+     "index": 2.228,
+     "data_fraction": 0.8746
     },
     "wa": {
-     "index": 0.763,
-     "data_fraction": 0.2644
+     "index": 0.759,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2020-04",
    "frames": 5,
-   "data_fraction": 0.4499,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4496,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.505,
-     "data_fraction": 0.7353
+     "index": 0.498,
+     "data_fraction": 0.7352
     },
     "caribbean": {
-     "index": 2.212,
-     "data_fraction": 0.6785
+     "index": 2.221,
+     "data_fraction": 0.6779
     },
     "cwa": {
-     "index": 1.937,
-     "data_fraction": 0.8729
+     "index": 1.955,
+     "data_fraction": 0.8723
     },
     "wa": {
-     "index": 0.702,
-     "data_fraction": 0.2634
+     "index": 0.701,
+     "data_fraction": 0.2637
     }
    }
   },
   {
    "month": "2020-05",
    "frames": 5,
-   "data_fraction": 0.449,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4487,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.758,
-     "data_fraction": 0.7374
+     "index": 0.755,
+     "data_fraction": 0.7371
     },
     "caribbean": {
-     "index": 0.921,
-     "data_fraction": 0.6763
+     "index": 0.925,
+     "data_fraction": 0.6753
     },
     "cwa": {
-     "index": 1.251,
-     "data_fraction": 0.8695
+     "index": 1.243,
+     "data_fraction": 0.8687
     },
     "wa": {
-     "index": 0.509,
-     "data_fraction": 0.2635
+     "index": 0.507,
+     "data_fraction": 0.2638
     }
    }
   },
   {
    "month": "2020-06",
    "frames": 5,
-   "data_fraction": 0.4508,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4505,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.604,
-     "data_fraction": 0.739
+     "index": 0.609,
+     "data_fraction": 0.7387
     },
     "caribbean": {
-     "index": 0.937,
-     "data_fraction": 0.6777
+     "index": 0.949,
+     "data_fraction": 0.6767
     },
     "cwa": {
-     "index": 1.305,
-     "data_fraction": 0.877
+     "index": 1.309,
+     "data_fraction": 0.8763
     },
     "wa": {
-     "index": 0.429,
-     "data_fraction": 0.2632
+     "index": 0.427,
+     "data_fraction": 0.2635
     }
    }
   },
   {
    "month": "2020-07",
    "frames": 5,
-   "data_fraction": 0.4516,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4513,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
      "index": 0.723,
-     "data_fraction": 0.7368
+     "data_fraction": 0.7369
     },
     "caribbean": {
-     "index": 0.939,
-     "data_fraction": 0.6793
+     "index": 0.955,
+     "data_fraction": 0.6781
     },
     "cwa": {
-     "index": 1.163,
-     "data_fraction": 0.8794
+     "index": 1.173,
+     "data_fraction": 0.8789
     },
     "wa": {
-     "index": 0.445,
-     "data_fraction": 0.2638
+     "index": 0.442,
+     "data_fraction": 0.2641
     }
    }
   },
   {
    "month": "2020-08",
    "frames": 5,
-   "data_fraction": 0.452,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4517,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.482,
-     "data_fraction": 0.74
+     "index": 0.481,
+     "data_fraction": 0.739
     },
     "caribbean": {
-     "index": 0.658,
-     "data_fraction": 0.6809
+     "index": 0.665,
+     "data_fraction": 0.68
     },
     "cwa": {
-     "index": 0.649,
-     "data_fraction": 0.8794
+     "index": 0.66,
+     "data_fraction": 0.8791
     },
     "wa": {
-     "index": 0.296,
-     "data_fraction": 0.2635
+     "index": 0.29,
+     "data_fraction": 0.264
     }
    }
   },
   {
    "month": "2020-09",
    "frames": 5,
-   "data_fraction": 0.4523,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.452,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
      "index": 0.231,
-     "data_fraction": 0.7393
+     "data_fraction": 0.7387
     },
     "caribbean": {
-     "index": 0.858,
-     "data_fraction": 0.6825
+     "index": 0.863,
+     "data_fraction": 0.6813
     },
     "cwa": {
-     "index": 0.492,
-     "data_fraction": 0.879
+     "index": 0.496,
+     "data_fraction": 0.8787
     },
     "wa": {
-     "index": 0.137,
-     "data_fraction": 0.2639
+     "index": 0.134,
+     "data_fraction": 0.2642
     }
    }
   },
   {
    "month": "2020-10",
    "frames": 5,
-   "data_fraction": 0.4525,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4523,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.513,
-     "data_fraction": 0.74
+     "index": 0.526,
+     "data_fraction": 0.7398
     },
     "caribbean": {
-     "index": 0.517,
-     "data_fraction": 0.6825
+     "index": 0.537,
+     "data_fraction": 0.6812
     },
     "cwa": {
-     "index": 0.57,
-     "data_fraction": 0.8795
+     "index": 0.572,
+     "data_fraction": 0.8792
     },
     "wa": {
-     "index": 0.487,
-     "data_fraction": 0.2642
+     "index": 0.488,
+     "data_fraction": 0.2646
     }
    }
   },
   {
    "month": "2020-11",
    "frames": 5,
-   "data_fraction": 0.451,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4508,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.047,
-     "data_fraction": 0.74
+     "index": 1.048,
+     "data_fraction": 0.7398
     },
     "caribbean": {
-     "index": 0.468,
-     "data_fraction": 0.6821
+     "index": 0.479,
+     "data_fraction": 0.6812
     },
     "cwa": {
-     "index": 0.341,
-     "data_fraction": 0.8727
+     "index": 0.34,
+     "data_fraction": 0.8722
     },
     "wa": {
      "index": 1.029,
-     "data_fraction": 0.2642
+     "data_fraction": 0.2647
     }
    }
   },
   {
    "month": "2020-12",
    "frames": 4,
-   "data_fraction": 0.4524,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.452,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.985,
-     "data_fraction": 0.7444
+     "index": 0.983,
+     "data_fraction": 0.7435
     },
     "caribbean": {
-     "index": 1.238,
-     "data_fraction": 0.6834
+     "index": 1.266,
+     "data_fraction": 0.6828
     },
     "cwa": {
-     "index": 0.903,
-     "data_fraction": 0.8764
+     "index": 0.916,
+     "data_fraction": 0.8756
     },
     "wa": {
-     "index": 1.141,
-     "data_fraction": 0.2638
+     "index": 1.133,
+     "data_fraction": 0.2642
     }
    }
   },
   {
    "month": "2021-01",
    "frames": 5,
-   "data_fraction": 0.452,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4519,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.192,
-     "data_fraction": 0.7464
+     "index": 1.175,
+     "data_fraction": 0.7458
     },
     "caribbean": {
-     "index": 1.642,
-     "data_fraction": 0.6851
+     "index": 1.652,
+     "data_fraction": 0.6843
     },
     "cwa": {
-     "index": 1.635,
-     "data_fraction": 0.8771
+     "index": 1.662,
+     "data_fraction": 0.8768
     },
     "wa": {
-     "index": 1.074,
-     "data_fraction": 0.2601
+     "index": 1.073,
+     "data_fraction": 0.2605
     }
    }
   },
   {
    "month": "2021-02",
    "frames": 4,
-   "data_fraction": 0.4463,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.446,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.626,
-     "data_fraction": 0.7444
+     "index": 0.613,
+     "data_fraction": 0.7438
     },
     "caribbean": {
-     "index": 2.148,
-     "data_fraction": 0.684
+     "index": 2.159,
+     "data_fraction": 0.6831
     },
     "cwa": {
-     "index": 2.573,
-     "data_fraction": 0.8592
+     "index": 2.591,
+     "data_fraction": 0.8586
     },
     "wa": {
-     "index": 1.187,
-     "data_fraction": 0.2548
+     "index": 1.178,
+     "data_fraction": 0.2549
     }
    }
   },
   {
    "month": "2021-03",
    "frames": 5,
-   "data_fraction": 0.4529,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4527,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.38,
-     "data_fraction": 0.7459
+     "index": 1.376,
+     "data_fraction": 0.7451
     },
     "caribbean": {
-     "index": 2.82,
-     "data_fraction": 0.684
+     "index": 2.841,
+     "data_fraction": 0.6831
     },
     "cwa": {
-     "index": 2.258,
-     "data_fraction": 0.8761
+     "index": 2.269,
+     "data_fraction": 0.876
     },
     "wa": {
-     "index": 1.051,
-     "data_fraction": 0.2648
+     "index": 1.055,
+     "data_fraction": 0.2651
     }
    }
   },
   {
    "month": "2021-04",
    "frames": 5,
-   "data_fraction": 0.4506,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4503,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.889,
-     "data_fraction": 0.743
+     "index": 0.884,
+     "data_fraction": 0.7422
     },
     "caribbean": {
-     "index": 1.743,
-     "data_fraction": 0.6808
+     "index": 1.764,
+     "data_fraction": 0.6799
     },
     "cwa": {
-     "index": 1.853,
-     "data_fraction": 0.8691
+     "index": 1.857,
+     "data_fraction": 0.8686
     },
     "wa": {
-     "index": 1.306,
-     "data_fraction": 0.2649
+     "index": 1.315,
+     "data_fraction": 0.2652
     }
    }
   },
   {
    "month": "2021-05",
    "frames": 5,
-   "data_fraction": 0.4524,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.452,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.829,
-     "data_fraction": 0.7422
+     "index": 0.826,
+     "data_fraction": 0.7415
     },
     "caribbean": {
-     "index": 2.488,
-     "data_fraction": 0.6799
+     "index": 2.514,
+     "data_fraction": 0.6787
     },
     "cwa": {
-     "index": 1.824,
-     "data_fraction": 0.878
+     "index": 1.838,
+     "data_fraction": 0.8772
     },
     "wa": {
-     "index": 1.729,
-     "data_fraction": 0.2649
+     "index": 1.732,
+     "data_fraction": 0.2653
     }
    }
   },
   {
    "month": "2021-06",
    "frames": 5,
-   "data_fraction": 0.4528,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4526,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.684,
-     "data_fraction": 0.7413
+     "index": 0.697,
+     "data_fraction": 0.7407
     },
     "caribbean": {
-     "index": 2.113,
-     "data_fraction": 0.6813
+     "index": 2.111,
+     "data_fraction": 0.6806
     },
     "cwa": {
-     "index": 1.899,
-     "data_fraction": 0.8808
+     "index": 1.92,
+     "data_fraction": 0.8804
     },
     "wa": {
-     "index": 1.099,
-     "data_fraction": 0.2644
+     "index": 1.092,
+     "data_fraction": 0.2646
     }
    }
   },
   {
    "month": "2021-07",
    "frames": 5,
-   "data_fraction": 0.4533,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4531,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.953,
-     "data_fraction": 0.7416
+     "index": 0.962,
+     "data_fraction": 0.7412
     },
     "caribbean": {
-     "index": 2.214,
-     "data_fraction": 0.6821
+     "index": 2.246,
+     "data_fraction": 0.6816
     },
     "cwa": {
-     "index": 1.78,
-     "data_fraction": 0.8816
+     "index": 1.811,
+     "data_fraction": 0.8812
     },
     "wa": {
-     "index": 0.897,
-     "data_fraction": 0.2646
+     "index": 0.889,
+     "data_fraction": 0.265
     }
    }
   },
   {
    "month": "2021-08",
    "frames": 5,
-   "data_fraction": 0.4534,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4531,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.002,
-     "data_fraction": 0.7434
+     "index": 0.991,
+     "data_fraction": 0.7424
     },
     "caribbean": {
-     "index": 2.3,
-     "data_fraction": 0.6825
+     "index": 2.321,
+     "data_fraction": 0.6817
     },
     "cwa": {
-     "index": 1.176,
-     "data_fraction": 0.8816
+     "index": 1.185,
+     "data_fraction": 0.8811
     },
     "wa": {
-     "index": 0.858,
-     "data_fraction": 0.2645
+     "index": 0.863,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2021-09",
    "frames": 5,
-   "data_fraction": 0.4538,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4535,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.514,
-     "data_fraction": 0.7445
+     "index": 0.518,
+     "data_fraction": 0.7441
     },
     "caribbean": {
-     "index": 2.31,
-     "data_fraction": 0.6841
+     "index": 2.341,
+     "data_fraction": 0.683
     },
     "cwa": {
-     "index": 1.168,
-     "data_fraction": 0.8805
+     "index": 1.183,
+     "data_fraction": 0.88
     },
     "wa": {
-     "index": 0.797,
-     "data_fraction": 0.2652
+     "index": 0.809,
+     "data_fraction": 0.2656
     }
    }
   },
   {
    "month": "2021-10",
    "frames": 5,
-   "data_fraction": 0.4542,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.454,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.304,
-     "data_fraction": 0.7473
+     "index": 1.301,
+     "data_fraction": 0.7462
     },
     "caribbean": {
-     "index": 1.031,
-     "data_fraction": 0.6846
+     "index": 1.049,
+     "data_fraction": 0.6838
     },
     "cwa": {
-     "index": 0.541,
-     "data_fraction": 0.8804
+     "index": 0.549,
+     "data_fraction": 0.8802
     },
     "wa": {
-     "index": 1.32,
-     "data_fraction": 0.2654
+     "index": 1.327,
+     "data_fraction": 0.2658
     }
    }
   },
   {
    "month": "2021-11",
    "frames": 5,
-   "data_fraction": 0.4544,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4543,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 2.313,
-     "data_fraction": 0.7475
+     "index": 2.314,
+     "data_fraction": 0.7468
     },
     "caribbean": {
-     "index": 1.281,
-     "data_fraction": 0.6846
+     "index": 1.296,
+     "data_fraction": 0.6839
     },
     "cwa": {
-     "index": 1.081,
-     "data_fraction": 0.8814
+     "index": 1.092,
+     "data_fraction": 0.881
     },
     "wa": {
-     "index": 1.327,
-     "data_fraction": 0.2652
+     "index": 1.336,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2021-12",
    "frames": 5,
-   "data_fraction": 0.454,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4539,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.848,
-     "data_fraction": 0.7484
+     "index": 1.845,
+     "data_fraction": 0.7481
     },
     "caribbean": {
-     "index": 1.303,
-     "data_fraction": 0.6845
+     "index": 1.322,
+     "data_fraction": 0.6835
     },
     "cwa": {
-     "index": 0.998,
-     "data_fraction": 0.8785
+     "index": 1.002,
+     "data_fraction": 0.8782
     },
     "wa": {
-     "index": 1.659,
-     "data_fraction": 0.2658
+     "index": 1.646,
+     "data_fraction": 0.2662
     }
    }
   },
   {
    "month": "2022-01",
    "frames": 5,
-   "data_fraction": 0.4538,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4537,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.936,
-     "data_fraction": 0.7479
+     "index": 0.932,
+     "data_fraction": 0.7477
     },
     "caribbean": {
-     "index": 3.329,
-     "data_fraction": 0.686
+     "index": 3.367,
+     "data_fraction": 0.6851
     },
     "cwa": {
-     "index": 2.829,
-     "data_fraction": 0.8779
+     "index": 2.835,
+     "data_fraction": 0.8778
     },
     "wa": {
-     "index": 1.146,
-     "data_fraction": 0.2646
+     "index": 1.151,
+     "data_fraction": 0.265
     }
    }
   },
   {
    "month": "2022-02",
    "frames": 4,
-   "data_fraction": 0.4515,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4512,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.581,
-     "data_fraction": 0.7458
+     "index": 0.576,
+     "data_fraction": 0.7457
     },
     "caribbean": {
-     "index": 3.863,
-     "data_fraction": 0.6852
+     "index": 3.913,
+     "data_fraction": 0.6842
     },
     "cwa": {
-     "index": 2.679,
-     "data_fraction": 0.8707
+     "index": 2.681,
+     "data_fraction": 0.8701
     },
     "wa": {
-     "index": 1.319,
-     "data_fraction": 0.2632
+     "index": 1.308,
+     "data_fraction": 0.2635
     }
    }
   },
   {
    "month": "2022-03",
    "frames": 5,
-   "data_fraction": 0.449,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4487,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.37,
-     "data_fraction": 0.745
+     "index": 1.365,
+     "data_fraction": 0.7449
     },
     "caribbean": {
-     "index": 3.711,
-     "data_fraction": 0.6834
+     "index": 3.739,
+     "data_fraction": 0.6822
     },
     "cwa": {
-     "index": 2.123,
-     "data_fraction": 0.8581
+     "index": 2.141,
+     "data_fraction": 0.8573
     },
     "wa": {
-     "index": 1.333,
-     "data_fraction": 0.2653
+     "index": 1.32,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2022-04",
    "frames": 5,
-   "data_fraction": 0.4523,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4522,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.585,
-     "data_fraction": 0.7432
+     "index": 1.571,
+     "data_fraction": 0.7434
     },
     "caribbean": {
-     "index": 2.877,
-     "data_fraction": 0.6821
+     "index": 2.897,
+     "data_fraction": 0.6812
     },
     "cwa": {
-     "index": 3.035,
-     "data_fraction": 0.8763
+     "index": 3.048,
+     "data_fraction": 0.8759
     },
     "wa": {
-     "index": 0.854,
-     "data_fraction": 0.2649
+     "index": 0.839,
+     "data_fraction": 0.2652
     }
    }
   },
   {
    "month": "2022-05",
    "frames": 5,
-   "data_fraction": 0.4525,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4523,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.504,
-     "data_fraction": 0.7425
+     "index": 1.51,
+     "data_fraction": 0.7423
     },
     "caribbean": {
-     "index": 2.315,
-     "data_fraction": 0.6773
+     "index": 2.311,
+     "data_fraction": 0.6771
     },
     "cwa": {
-     "index": 3.278,
-     "data_fraction": 0.8804
+     "index": 3.299,
+     "data_fraction": 0.8799
     },
     "wa": {
-     "index": 0.653,
-     "data_fraction": 0.2648
+     "index": 0.647,
+     "data_fraction": 0.2651
     }
    }
   },
   {
    "month": "2022-06",
    "frames": 5,
-   "data_fraction": 0.4533,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4529,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.497,
-     "data_fraction": 0.7448
+     "index": 1.514,
+     "data_fraction": 0.7443
     },
     "caribbean": {
-     "index": 2.882,
-     "data_fraction": 0.6808
+     "index": 2.932,
+     "data_fraction": 0.68
     },
     "cwa": {
-     "index": 3.375,
-     "data_fraction": 0.8815
+     "index": 3.402,
+     "data_fraction": 0.8809
     },
     "wa": {
-     "index": 0.67,
-     "data_fraction": 0.2646
+     "index": 0.66,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2022-07",
    "frames": 5,
-   "data_fraction": 0.4529,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4526,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.214,
-     "data_fraction": 0.7433
+     "index": 1.226,
+     "data_fraction": 0.7427
     },
     "caribbean": {
-     "index": 2.803,
-     "data_fraction": 0.6798
+     "index": 2.811,
+     "data_fraction": 0.6791
     },
     "cwa": {
-     "index": 2.021,
-     "data_fraction": 0.8811
+     "index": 2.031,
+     "data_fraction": 0.8806
     },
     "wa": {
-     "index": 0.622,
-     "data_fraction": 0.2646
+     "index": 0.616,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2022-08",
    "frames": 5,
-   "data_fraction": 0.4534,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4531,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.696,
-     "data_fraction": 0.743
+     "index": 0.7,
+     "data_fraction": 0.7427
     },
     "caribbean": {
-     "index": 2.147,
-     "data_fraction": 0.6826
+     "index": 2.162,
+     "data_fraction": 0.6817
     },
     "cwa": {
-     "index": 1.166,
-     "data_fraction": 0.8806
+     "index": 1.165,
+     "data_fraction": 0.8801
     },
     "wa": {
-     "index": 0.768,
-     "data_fraction": 0.2651
+     "index": 0.755,
+     "data_fraction": 0.2653
     }
    }
   },
   {
    "month": "2022-09",
    "frames": 5,
-   "data_fraction": 0.4538,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4536,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.729,
-     "data_fraction": 0.7452
+     "index": 0.742,
+     "data_fraction": 0.745
     },
     "caribbean": {
-     "index": 2.355,
-     "data_fraction": 0.6841
+     "index": 2.413,
+     "data_fraction": 0.6832
     },
     "cwa": {
-     "index": 1.743,
-     "data_fraction": 0.8802
+     "index": 1.753,
+     "data_fraction": 0.8798
     },
     "wa": {
-     "index": 0.613,
-     "data_fraction": 0.2652
+     "index": 0.617,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2022-10",
    "frames": 5,
-   "data_fraction": 0.4533,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4532,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.493,
-     "data_fraction": 0.7461
+     "index": 0.495,
+     "data_fraction": 0.7458
     },
     "caribbean": {
-     "index": 0.593,
-     "data_fraction": 0.6833
+     "index": 0.598,
+     "data_fraction": 0.6826
     },
     "cwa": {
      "index": 0.215,
-     "data_fraction": 0.8781
+     "data_fraction": 0.8778
     },
     "wa": {
-     "index": 0.423,
-     "data_fraction": 0.2652
+     "index": 0.426,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2022-11",
    "frames": 5,
-   "data_fraction": 0.4531,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.453,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.36,
+     "index": 0.361,
      "data_fraction": 0.7446
     },
     "caribbean": {
-     "index": 0.585,
-     "data_fraction": 0.6841
+     "index": 0.577,
+     "data_fraction": 0.683
     },
     "cwa": {
      "index": 0.089,
-     "data_fraction": 0.8776
+     "data_fraction": 0.8775
     },
     "wa": {
-     "index": 0.543,
-     "data_fraction": 0.2648
+     "index": 0.551,
+     "data_fraction": 0.2652
     }
    }
   },
   {
    "month": "2022-12",
    "frames": 5,
-   "data_fraction": 0.4527,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4525,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.217,
-     "data_fraction": 0.744
+     "index": 0.215,
+     "data_fraction": 0.7436
     },
     "caribbean": {
-     "index": 0.66,
-     "data_fraction": 0.6834
+     "index": 0.667,
+     "data_fraction": 0.6826
     },
     "cwa": {
-     "index": 0.407,
-     "data_fraction": 0.878
+     "index": 0.41,
+     "data_fraction": 0.8777
     },
     "wa": {
-     "index": 0.336,
-     "data_fraction": 0.2633
+     "index": 0.339,
+     "data_fraction": 0.2637
     }
    }
   },
   {
    "month": "2023-01",
    "frames": 5,
-   "data_fraction": 0.4535,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4533,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.216,
-     "data_fraction": 0.7453
+     "index": 0.215,
+     "data_fraction": 0.745
     },
     "caribbean": {
-     "index": 0.884,
-     "data_fraction": 0.6845
+     "index": 0.902,
+     "data_fraction": 0.6832
     },
     "cwa": {
-     "index": 0.965,
-     "data_fraction": 0.8781
+     "index": 0.977,
+     "data_fraction": 0.8776
     },
     "wa": {
-     "index": 0.352,
-     "data_fraction": 0.2653
+     "index": 0.358,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2023-02",
    "frames": 4,
-   "data_fraction": 0.4506,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4504,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.188,
-     "data_fraction": 0.7435
+     "index": 0.183,
+     "data_fraction": 0.7431
     },
     "caribbean": {
-     "index": 1.795,
-     "data_fraction": 0.684
+     "index": 1.802,
+     "data_fraction": 0.6829
     },
     "cwa": {
-     "index": 1.866,
-     "data_fraction": 0.8675
+     "index": 1.887,
+     "data_fraction": 0.8671
     },
     "wa": {
-     "index": 0.217,
-     "data_fraction": 0.2639
+     "index": 0.214,
+     "data_fraction": 0.2642
     }
    }
   },
   {
    "month": "2023-03",
    "frames": 5,
-   "data_fraction": 0.4524,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4522,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.212,
-     "data_fraction": 0.743
+     "index": 0.206,
+     "data_fraction": 0.7422
     },
     "caribbean": {
-     "index": 2.494,
-     "data_fraction": 0.6839
+     "index": 2.518,
+     "data_fraction": 0.6829
     },
     "cwa": {
-     "index": 2.552,
-     "data_fraction": 0.8752
+     "index": 2.572,
+     "data_fraction": 0.875
     },
     "wa": {
      "index": 0.391,
-     "data_fraction": 0.2644
+     "data_fraction": 0.2647
     }
    }
   },
   {
    "month": "2023-04",
    "frames": 5,
-   "data_fraction": 0.453,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4528,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.308,
-     "data_fraction": 0.7407
+     "index": 0.309,
+     "data_fraction": 0.7406
     },
     "caribbean": {
-     "index": 2.481,
-     "data_fraction": 0.6829
+     "index": 2.518,
+     "data_fraction": 0.682
     },
     "cwa": {
-     "index": 1.726,
-     "data_fraction": 0.8793
+     "index": 1.743,
+     "data_fraction": 0.8789
     },
     "wa": {
-     "index": 0.396,
-     "data_fraction": 0.2649
+     "index": 0.393,
+     "data_fraction": 0.2653
     }
    }
   },
   {
    "month": "2023-05",
    "frames": 5,
-   "data_fraction": 0.4532,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4529,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.514,
-     "data_fraction": 0.7424
+     "index": 0.525,
+     "data_fraction": 0.7418
     },
     "caribbean": {
-     "index": 1.548,
-     "data_fraction": 0.683
+     "index": 1.57,
+     "data_fraction": 0.682
     },
     "cwa": {
-     "index": 1.638,
-     "data_fraction": 0.8807
+     "index": 1.662,
+     "data_fraction": 0.8802
     },
     "wa": {
      "index": 0.104,
-     "data_fraction": 0.2644
+     "data_fraction": 0.2647
     }
    }
   },
   {
    "month": "2023-06",
    "frames": 5,
-   "data_fraction": 0.4533,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.453,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.375,
-     "data_fraction": 0.7417
+     "index": 0.382,
+     "data_fraction": 0.7409
     },
     "caribbean": {
-     "index": 0.801,
-     "data_fraction": 0.683
+     "index": 0.8,
+     "data_fraction": 0.6818
     },
     "cwa": {
-     "index": 1.868,
-     "data_fraction": 0.8819
+     "index": 1.88,
+     "data_fraction": 0.8815
     },
     "wa": {
      "index": 0.075,
-     "data_fraction": 0.2642
+     "data_fraction": 0.2645
     }
    }
   },
   {
    "month": "2023-07",
    "frames": 5,
-   "data_fraction": 0.4521,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4519,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.336,
-     "data_fraction": 0.7408
+     "index": 0.335,
+     "data_fraction": 0.7402
     },
     "caribbean": {
-     "index": 0.393,
-     "data_fraction": 0.6766
+     "index": 0.404,
+     "data_fraction": 0.676
     },
     "cwa": {
-     "index": 0.819,
-     "data_fraction": 0.8811
+     "index": 0.83,
+     "data_fraction": 0.8807
     },
     "wa": {
-     "index": 0.139,
-     "data_fraction": 0.2643
+     "index": 0.147,
+     "data_fraction": 0.2646
     }
    }
   },
   {
    "month": "2023-08",
    "frames": 5,
-   "data_fraction": 0.4532,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4528,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.31,
-     "data_fraction": 0.7414
+     "index": 0.314,
+     "data_fraction": 0.741
     },
     "caribbean": {
-     "index": 0.702,
-     "data_fraction": 0.6828
+     "index": 0.713,
+     "data_fraction": 0.6814
     },
     "cwa": {
-     "index": 0.753,
-     "data_fraction": 0.8809
+     "index": 0.764,
+     "data_fraction": 0.8803
     },
     "wa": {
-     "index": 0.115,
-     "data_fraction": 0.2647
+     "index": 0.118,
+     "data_fraction": 0.2649
     }
    }
   },
   {
    "month": "2023-09",
    "frames": 5,
-   "data_fraction": 0.4536,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4533,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
      "index": 0.333,
-     "data_fraction": 0.7436
+     "data_fraction": 0.7432
     },
     "caribbean": {
-     "index": 0.833,
-     "data_fraction": 0.6841
+     "index": 0.849,
+     "data_fraction": 0.6828
     },
     "cwa": {
-     "index": 0.56,
-     "data_fraction": 0.88
+     "index": 0.566,
+     "data_fraction": 0.8795
     },
     "wa": {
-     "index": 0.127,
-     "data_fraction": 0.265
+     "index": 0.138,
+     "data_fraction": 0.2654
     }
    }
   },
   {
    "month": "2023-10",
    "frames": 5,
-   "data_fraction": 0.4536,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4534,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.432,
-     "data_fraction": 0.7445
+     "index": 0.439,
+     "data_fraction": 0.7443
     },
     "caribbean": {
-     "index": 1.099,
-     "data_fraction": 0.6845
+     "index": 1.119,
+     "data_fraction": 0.6838
     },
     "cwa": {
-     "index": 0.238,
-     "data_fraction": 0.8794
+     "index": 0.242,
+     "data_fraction": 0.879
     },
     "wa": {
-     "index": 0.368,
-     "data_fraction": 0.265
+     "index": 0.367,
+     "data_fraction": 0.2654
     }
    }
   },
   {
    "month": "2023-11",
    "frames": 5,
-   "data_fraction": 0.4535,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4533,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.258,
-     "data_fraction": 0.745
+     "index": 0.26,
+     "data_fraction": 0.7439
     },
     "caribbean": {
-     "index": 0.187,
-     "data_fraction": 0.684
+     "index": 0.193,
+     "data_fraction": 0.6833
     },
     "cwa": {
-     "index": 0.184,
-     "data_fraction": 0.8792
+     "index": 0.182,
+     "data_fraction": 0.8788
     },
     "wa": {
-     "index": 0.276,
-     "data_fraction": 0.265
+     "index": 0.278,
+     "data_fraction": 0.2655
     }
    }
   },
   {
    "month": "2023-12",
    "frames": 5,
-   "data_fraction": 0.4524,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4522,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.12,
-     "data_fraction": 0.738
+     "index": 0.136,
+     "data_fraction": 0.7379
     },
     "caribbean": {
-     "index": 0.257,
-     "data_fraction": 0.6839
+     "index": 0.262,
+     "data_fraction": 0.6829
     },
     "cwa": {
-     "index": 0.586,
-     "data_fraction": 0.8803
+     "index": 0.6,
+     "data_fraction": 0.8798
     },
     "wa": {
-     "index": 0.151,
-     "data_fraction": 0.2626
+     "index": 0.152,
+     "data_fraction": 0.2628
     }
    }
   },
   {
    "month": "2024-01",
    "frames": 5,
-   "data_fraction": 0.4516,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4515,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.088,
-     "data_fraction": 0.7413
+     "index": 0.092,
+     "data_fraction": 0.7403
     },
     "caribbean": {
-     "index": 0.668,
-     "data_fraction": 0.6842
+     "index": 0.682,
+     "data_fraction": 0.6835
     },
     "cwa": {
-     "index": 1.606,
-     "data_fraction": 0.8777
+     "index": 1.617,
+     "data_fraction": 0.877
     },
     "wa": {
-     "index": 0.111,
-     "data_fraction": 0.2608
+     "index": 0.11,
+     "data_fraction": 0.2614
     }
    }
   },
   {
    "month": "2024-02",
    "frames": 5,
-   "data_fraction": 0.4522,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.452,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.23,
-     "data_fraction": 0.7435
+     "index": 0.228,
+     "data_fraction": 0.743
     },
     "caribbean": {
-     "index": 1.159,
-     "data_fraction": 0.6842
+     "index": 1.176,
+     "data_fraction": 0.6832
     },
     "cwa": {
-     "index": 1.859,
-     "data_fraction": 0.8772
+     "index": 1.866,
+     "data_fraction": 0.8767
     },
     "wa": {
-     "index": 0.16,
-     "data_fraction": 0.2624
+     "index": 0.158,
+     "data_fraction": 0.2626
     }
    }
   },
   {
    "month": "2024-03",
    "frames": 5,
-   "data_fraction": 0.4529,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4528,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.315,
-     "data_fraction": 0.7422
+     "index": 0.304,
+     "data_fraction": 0.743
     },
     "caribbean": {
-     "index": 1.242,
-     "data_fraction": 0.6844
+     "index": 1.251,
+     "data_fraction": 0.6835
     },
     "cwa": {
-     "index": 1.69,
-     "data_fraction": 0.8776
+     "index": 1.697,
+     "data_fraction": 0.877
     },
     "wa": {
-     "index": 0.129,
-     "data_fraction": 0.2649
+     "index": 0.132,
+     "data_fraction": 0.2652
     }
    }
   },
   {
    "month": "2024-04",
    "frames": 5,
-   "data_fraction": 0.4517,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4515,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.75,
-     "data_fraction": 0.7429
+     "index": 0.751,
+     "data_fraction": 0.7428
     },
     "caribbean": {
-     "index": 1.006,
-     "data_fraction": 0.6828
+     "index": 1.025,
+     "data_fraction": 0.682
     },
     "cwa": {
-     "index": 1.443,
-     "data_fraction": 0.8728
+     "index": 1.451,
+     "data_fraction": 0.8722
     },
     "wa": {
-     "index": 0.523,
-     "data_fraction": 0.2649
+     "index": 0.53,
+     "data_fraction": 0.2653
     }
    }
   },
   {
    "month": "2024-05",
    "frames": 5,
-   "data_fraction": 0.4523,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.452,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.128,
-     "data_fraction": 0.7315
+     "index": 0.133,
+     "data_fraction": 0.7309
     },
     "caribbean": {
      "index": 0.583,
-     "data_fraction": 0.6822
+     "data_fraction": 0.6811
     },
     "cwa": {
-     "index": 0.84,
-     "data_fraction": 0.8805
+     "index": 0.837,
+     "data_fraction": 0.88
     },
     "wa": {
-     "index": 0.144,
-     "data_fraction": 0.2647
+     "index": 0.142,
+     "data_fraction": 0.265
     }
    }
   },
   {
    "month": "2024-06",
    "frames": 4,
-   "data_fraction": 0.4515,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4511,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.117,
-     "data_fraction": 0.7404
+     "index": 0.12,
+     "data_fraction": 0.7392
     },
     "caribbean": {
-     "index": 0.411,
-     "data_fraction": 0.677
+     "index": 0.417,
+     "data_fraction": 0.6754
     },
     "cwa": {
-     "index": 0.981,
-     "data_fraction": 0.8777
+     "index": 1.001,
+     "data_fraction": 0.8774
     },
     "wa": {
-     "index": 0.195,
-     "data_fraction": 0.2644
+     "index": 0.189,
+     "data_fraction": 0.2648
     }
    }
   },
   {
    "month": "2024-07",
    "frames": 5,
-   "data_fraction": 0.4506,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4504,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.198,
-     "data_fraction": 0.7378
+     "index": 0.194,
+     "data_fraction": 0.7372
     },
     "caribbean": {
-     "index": 0.22,
-     "data_fraction": 0.6718
+     "index": 0.232,
+     "data_fraction": 0.6708
     },
     "cwa": {
-     "index": 0.573,
-     "data_fraction": 0.8793
+     "index": 0.57,
+     "data_fraction": 0.879
     },
     "wa": {
-     "index": 0.111,
-     "data_fraction": 0.2639
+     "index": 0.119,
+     "data_fraction": 0.2642
     }
    }
   },
   {
    "month": "2024-08",
    "frames": 5,
-   "data_fraction": 0.429,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4289,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.285,
-     "data_fraction": 0.4514
+     "index": 0.298,
+     "data_fraction": 0.4528
     },
     "caribbean": {
-     "index": 0.535,
-     "data_fraction": 0.6868
+     "index": 0.546,
+     "data_fraction": 0.6859
     },
     "cwa": {
      "index": 0.491,
-     "data_fraction": 0.8826
+     "data_fraction": 0.8822
     },
     "wa": {
-     "index": 0.169,
-     "data_fraction": 0.2649
+     "index": 0.166,
+     "data_fraction": 0.2651
     }
    }
   },
   {
    "month": "2024-09",
    "frames": 5,
-   "data_fraction": 0.429,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4288,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.32,
-     "data_fraction": 0.452
+     "index": 0.355,
+     "data_fraction": 0.4532
     },
     "caribbean": {
-     "index": 0.556,
-     "data_fraction": 0.6882
+     "index": 0.576,
+     "data_fraction": 0.687
     },
     "cwa": {
-     "index": 0.162,
-     "data_fraction": 0.8805
+     "index": 0.159,
+     "data_fraction": 0.8801
     },
     "wa": {
-     "index": 0.218,
-     "data_fraction": 0.2653
+     "index": 0.235,
+     "data_fraction": 0.2655
     }
    }
   },
   {
    "month": "2024-10",
    "frames": 5,
-   "data_fraction": 0.4288,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4286,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.224,
-     "data_fraction": 0.4525
+     "index": 0.219,
+     "data_fraction": 0.4539
     },
     "caribbean": {
-     "index": 0.567,
-     "data_fraction": 0.6886
+     "index": 0.586,
+     "data_fraction": 0.6876
     },
     "cwa": {
-     "index": 0.179,
-     "data_fraction": 0.8786
+     "index": 0.18,
+     "data_fraction": 0.8779
     },
     "wa": {
-     "index": 0.219,
-     "data_fraction": 0.2655
+     "index": 0.235,
+     "data_fraction": 0.266
     }
    }
   },
   {
    "month": "2024-11",
    "frames": 5,
-   "data_fraction": 0.4283,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4281,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.309,
-     "data_fraction": 0.4532
+     "index": 0.299,
+     "data_fraction": 0.4542
     },
     "caribbean": {
-     "index": 0.559,
-     "data_fraction": 0.6882
+     "index": 0.543,
+     "data_fraction": 0.6871
     },
     "cwa": {
-     "index": 0.112,
-     "data_fraction": 0.8764
+     "index": 0.113,
+     "data_fraction": 0.8759
     },
     "wa": {
-     "index": 0.269,
-     "data_fraction": 0.2657
+     "index": 0.283,
+     "data_fraction": 0.266
     }
    }
   },
   {
    "month": "2024-12",
    "frames": 5,
-   "data_fraction": 0.4283,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4282,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.452,
-     "data_fraction": 0.4534
+     "index": 0.447,
+     "data_fraction": 0.4546
     },
     "caribbean": {
-     "index": 0.384,
-     "data_fraction": 0.6877
+     "index": 0.388,
+     "data_fraction": 0.6868
     },
     "cwa": {
      "index": 0.455,
-     "data_fraction": 0.876
+     "data_fraction": 0.8757
     },
     "wa": {
-     "index": 0.553,
-     "data_fraction": 0.2657
+     "index": 0.552,
+     "data_fraction": 0.2661
     }
    }
   },
   {
    "month": "2025-01",
    "frames": 5,
-   "data_fraction": 0.4283,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4282,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.376,
-     "data_fraction": 0.4535
+     "index": 0.399,
+     "data_fraction": 0.4546
     },
     "caribbean": {
-     "index": 0.851,
-     "data_fraction": 0.6879
+     "index": 0.862,
+     "data_fraction": 0.6869
     },
     "cwa": {
-     "index": 1.738,
-     "data_fraction": 0.8757
+     "index": 1.76,
+     "data_fraction": 0.8753
     },
     "wa": {
-     "index": 0.883,
-     "data_fraction": 0.2659
+     "index": 0.902,
+     "data_fraction": 0.2663
     }
    }
   },
   {
    "month": "2025-02",
    "frames": 4,
-   "data_fraction": 0.4152,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4148,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.502,
-     "data_fraction": 0.4524
+     "index": 0.524,
+     "data_fraction": 0.4538
     },
     "caribbean": {
-     "index": 0.863,
-     "data_fraction": 0.6823
+     "index": 0.875,
+     "data_fraction": 0.6816
     },
     "cwa": {
-     "index": 1.162,
-     "data_fraction": 0.8237
+     "index": 1.168,
+     "data_fraction": 0.8225
     },
     "wa": {
-     "index": 1.064,
-     "data_fraction": 0.2622
+     "index": 1.083,
+     "data_fraction": 0.2624
     }
    }
   },
   {
    "month": "2025-03",
    "frames": 5,
-   "data_fraction": 0.4266,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4264,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.274,
-     "data_fraction": 0.4513
+     "index": 1.266,
+     "data_fraction": 0.4528
     },
     "caribbean": {
-     "index": 2.276,
-     "data_fraction": 0.6864
+     "index": 2.284,
+     "data_fraction": 0.6858
     },
     "cwa": {
-     "index": 2.208,
-     "data_fraction": 0.8705
+     "index": 2.207,
+     "data_fraction": 0.8699
     },
     "wa": {
-     "index": 0.814,
-     "data_fraction": 0.2654
+     "index": 0.79,
+     "data_fraction": 0.2656
     }
    }
   },
   {
    "month": "2025-04",
    "frames": 5,
-   "data_fraction": 0.428,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4277,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.205,
-     "data_fraction": 0.4547
+     "index": 1.189,
+     "data_fraction": 0.4557
     },
     "caribbean": {
-     "index": 1.504,
-     "data_fraction": 0.6828
+     "index": 1.527,
+     "data_fraction": 0.682
     },
     "cwa": {
-     "index": 1.673,
-     "data_fraction": 0.8776
+     "index": 1.689,
+     "data_fraction": 0.8772
     },
     "wa": {
-     "index": 0.884,
-     "data_fraction": 0.2654
+     "index": 0.885,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2025-05",
    "frames": 5,
-   "data_fraction": 0.4295,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4293,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.348,
-     "data_fraction": 0.4551
+     "index": 1.358,
+     "data_fraction": 0.4558
     },
     "caribbean": {
-     "index": 1.904,
-     "data_fraction": 0.6862
+     "index": 1.927,
+     "data_fraction": 0.6851
     },
     "cwa": {
-     "index": 2.131,
-     "data_fraction": 0.8824
+     "index": 2.15,
+     "data_fraction": 0.882
     },
     "wa": {
-     "index": 0.875,
-     "data_fraction": 0.2655
+     "index": 0.878,
+     "data_fraction": 0.2658
     }
    }
   },
   {
    "month": "2025-06",
    "frames": 5,
-   "data_fraction": 0.4276,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4274,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.981,
-     "data_fraction": 0.4536
+     "index": 0.973,
+     "data_fraction": 0.4547
     },
     "caribbean": {
-     "index": 1.086,
-     "data_fraction": 0.6728
+     "index": 1.075,
+     "data_fraction": 0.6718
     },
     "cwa": {
-     "index": 1.874,
-     "data_fraction": 0.8841
+     "index": 1.882,
+     "data_fraction": 0.8836
     },
     "wa": {
-     "index": 0.639,
-     "data_fraction": 0.2654
+     "index": 0.642,
+     "data_fraction": 0.2658
     }
    }
   },
   {
    "month": "2025-07",
    "frames": 4,
-   "data_fraction": 0.4294,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4292,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.917,
-     "data_fraction": 0.4538
+     "index": 1.958,
+     "data_fraction": 0.4548
     },
     "caribbean": {
-     "index": 2.361,
-     "data_fraction": 0.681
+     "index": 2.378,
+     "data_fraction": 0.6799
     },
     "cwa": {
-     "index": 2.43,
-     "data_fraction": 0.8859
+     "index": 2.425,
+     "data_fraction": 0.8854
     },
     "wa": {
-     "index": 1.163,
-     "data_fraction": 0.2656
+     "index": 1.201,
+     "data_fraction": 0.266
     }
    }
   },
   {
    "month": "2025-08",
    "frames": 5,
-   "data_fraction": 0.431,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4307,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.793,
-     "data_fraction": 0.4547
+     "index": 1.823,
+     "data_fraction": 0.4555
     },
     "caribbean": {
-     "index": 2.46,
-     "data_fraction": 0.6883
+     "index": 2.478,
+     "data_fraction": 0.6872
     },
     "cwa": {
-     "index": 0.793,
-     "data_fraction": 0.8866
+     "index": 0.802,
+     "data_fraction": 0.886
     },
     "wa": {
-     "index": 0.898,
-     "data_fraction": 0.2661
+     "index": 0.911,
+     "data_fraction": 0.2664
     }
    }
   },
   {
    "month": "2025-09",
    "frames": 5,
-   "data_fraction": 0.4302,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4301,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.084,
-     "data_fraction": 0.4548
+     "index": 1.128,
+     "data_fraction": 0.4561
     },
     "caribbean": {
-     "index": 1.026,
-     "data_fraction": 0.6893
+     "index": 1.052,
+     "data_fraction": 0.6881
     },
     "cwa": {
-     "index": 0.167,
-     "data_fraction": 0.882
+     "index": 0.172,
+     "data_fraction": 0.8818
     },
     "wa": {
-     "index": 0.431,
-     "data_fraction": 0.2663
+     "index": 0.43,
+     "data_fraction": 0.2667
     }
    }
   },
   {
    "month": "2025-10",
    "frames": 5,
-   "data_fraction": 0.4298,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4297,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.923,
-     "data_fraction": 0.456
+     "index": 0.946,
+     "data_fraction": 0.4572
     },
     "caribbean": {
-     "index": 0.555,
-     "data_fraction": 0.6888
+     "index": 0.556,
+     "data_fraction": 0.6879
     },
     "cwa": {
-     "index": 0.065,
-     "data_fraction": 0.8802
+     "index": 0.067,
+     "data_fraction": 0.8799
     },
     "wa": {
-     "index": 0.552,
-     "data_fraction": 0.2663
+     "index": 0.548,
+     "data_fraction": 0.2668
     }
    }
   },
   {
    "month": "2025-11",
    "frames": 5,
-   "data_fraction": 0.4296,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4295,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.004,
-     "data_fraction": 0.456
+     "index": 1.065,
+     "data_fraction": 0.4571
     },
     "caribbean": {
-     "index": 0.223,
-     "data_fraction": 0.6876
+     "index": 0.212,
+     "data_fraction": 0.6864
     },
     "cwa": {
-     "index": 0.042,
-     "data_fraction": 0.8799
+     "index": 0.043,
+     "data_fraction": 0.8797
     },
     "wa": {
-     "index": 0.981,
-     "data_fraction": 0.2662
+     "index": 0.998,
+     "data_fraction": 0.2665
     }
    }
   },
   {
    "month": "2025-12",
    "frames": 5,
-   "data_fraction": 0.4297,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4295,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.858,
-     "data_fraction": 0.4564
+     "index": 0.894,
+     "data_fraction": 0.4574
     },
     "caribbean": {
-     "index": 0.327,
-     "data_fraction": 0.6895
+     "index": 0.318,
+     "data_fraction": 0.6884
     },
     "cwa": {
-     "index": 0.23,
-     "data_fraction": 0.8798
+     "index": 0.237,
+     "data_fraction": 0.8793
     },
     "wa": {
-     "index": 1.133,
-     "data_fraction": 0.2654
+     "index": 1.129,
+     "data_fraction": 0.2657
     }
    }
   },
@@ -3440,309 +3440,309 @@
    "month": "2026-01",
    "frames": 5,
    "data_fraction": 0.4292,
-   "width": 667,
-   "height": 458,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.185,
-     "data_fraction": 0.4561
+     "index": 1.233,
+     "data_fraction": 0.4573
     },
     "caribbean": {
      "index": 0.473,
-     "data_fraction": 0.6889
+     "data_fraction": 0.6881
     },
     "cwa": {
-     "index": 0.402,
-     "data_fraction": 0.8767
+     "index": 0.412,
+     "data_fraction": 0.8764
     },
     "wa": {
-     "index": 1.563,
-     "data_fraction": 0.2665
+     "index": 1.567,
+     "data_fraction": 0.2669
     }
    }
   },
   {
    "month": "2026-02",
    "frames": 4,
-   "data_fraction": 0.4244,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4241,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.303,
-     "data_fraction": 0.4555
+     "index": 1.347,
+     "data_fraction": 0.4566
     },
     "caribbean": {
-     "index": 0.662,
-     "data_fraction": 0.6875
+     "index": 0.688,
+     "data_fraction": 0.6864
     },
     "cwa": {
-     "index": 0.939,
-     "data_fraction": 0.864
+     "index": 0.961,
+     "data_fraction": 0.8633
     },
     "wa": {
-     "index": 1.165,
-     "data_fraction": 0.2604
+     "index": 1.161,
+     "data_fraction": 0.2603
     }
    }
   },
   {
    "month": "2026-03",
    "frames": 5,
-   "data_fraction": 0.4289,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4288,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.541,
-     "data_fraction": 0.4551
+     "index": 1.566,
+     "data_fraction": 0.456
     },
     "caribbean": {
-     "index": 0.613,
-     "data_fraction": 0.6877
+     "index": 0.615,
+     "data_fraction": 0.6872
     },
     "cwa": {
-     "index": 0.808,
-     "data_fraction": 0.8777
+     "index": 0.818,
+     "data_fraction": 0.8774
     },
     "wa": {
-     "index": 0.549,
-     "data_fraction": 0.2658
+     "index": 0.563,
+     "data_fraction": 0.2661
     }
    }
   },
   {
    "month": "2026-04",
    "frames": 5,
-   "data_fraction": 0.4291,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.429,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.971,
-     "data_fraction": 0.4547
+     "index": 1.964,
+     "data_fraction": 0.4557
     },
     "caribbean": {
-     "index": 2.118,
-     "data_fraction": 0.6876
+     "index": 2.133,
+     "data_fraction": 0.6869
     },
     "cwa": {
-     "index": 1.108,
-     "data_fraction": 0.8792
+     "index": 1.117,
+     "data_fraction": 0.8789
     },
     "wa": {
-     "index": 1.011,
-     "data_fraction": 0.2656
+     "index": 1.015,
+     "data_fraction": 0.2658
     }
    }
   },
   {
    "month": "2026-05",
    "frames": 5,
-   "data_fraction": 0.4295,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4294,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 2.327,
-     "data_fraction": 0.454
+     "index": 2.347,
+     "data_fraction": 0.455
     },
     "caribbean": {
-     "index": 2.596,
-     "data_fraction": 0.6863
+     "index": 2.628,
+     "data_fraction": 0.6855
     },
     "cwa": {
-     "index": 1.539,
-     "data_fraction": 0.8825
+     "index": 1.554,
+     "data_fraction": 0.8822
     },
     "wa": {
-     "index": 1.186,
-     "data_fraction": 0.2657
+     "index": 1.203,
+     "data_fraction": 0.266
     }
    }
   },
   {
    "month": "2026-06",
    "frames": 5,
-   "data_fraction": 0.4292,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4291,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 4.096,
-     "data_fraction": 0.4534
+     "index": 4.171,
+     "data_fraction": 0.455
     },
     "caribbean": {
-     "index": 2.218,
-     "data_fraction": 0.6818
+     "index": 2.233,
+     "data_fraction": 0.6811
     },
     "cwa": {
-     "index": 2.111,
-     "data_fraction": 0.8848
+     "index": 2.121,
+     "data_fraction": 0.8844
     },
     "wa": {
-     "index": 1.265,
-     "data_fraction": 0.2655
+     "index": 1.305,
+     "data_fraction": 0.2657
     }
    }
   },
   {
    "month": "2026-07",
    "frames": 5,
-   "data_fraction": 0.4292,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4291,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 4.544,
-     "data_fraction": 0.4541
+     "index": 4.659,
+     "data_fraction": 0.455
     },
     "caribbean": {
-     "index": 2.191,
-     "data_fraction": 0.6802
+     "index": 2.204,
+     "data_fraction": 0.6797
     },
     "cwa": {
-     "index": 2.08,
-     "data_fraction": 0.8859
+     "index": 2.09,
+     "data_fraction": 0.8853
     },
     "wa": {
-     "index": 0.753,
-     "data_fraction": 0.2655
+     "index": 0.781,
+     "data_fraction": 0.2658
     }
    }
   },
   {
    "month": "2026-08",
    "frames": 5,
-   "data_fraction": 0.4301,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4299,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 2.388,
-     "data_fraction": 0.4543
+     "index": 2.432,
+     "data_fraction": 0.4552
     },
     "caribbean": {
-     "index": 1.365,
-     "data_fraction": 0.6842
+     "index": 1.371,
+     "data_fraction": 0.6836
     },
     "cwa": {
-     "index": 1.341,
-     "data_fraction": 0.886
+     "index": 1.351,
+     "data_fraction": 0.8855
     },
     "wa": {
-     "index": 0.637,
-     "data_fraction": 0.2658
+     "index": 0.65,
+     "data_fraction": 0.266
     }
    }
   },
   {
    "month": "2026-09",
    "frames": 5,
-   "data_fraction": 0.4307,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4306,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 1.297,
-     "data_fraction": 0.4549
+     "index": 1.347,
+     "data_fraction": 0.456
     },
     "caribbean": {
-     "index": 0.905,
-     "data_fraction": 0.6885
+     "index": 0.91,
+     "data_fraction": 0.6874
     },
     "cwa": {
-     "index": 0.289,
-     "data_fraction": 0.8852
+     "index": 0.295,
+     "data_fraction": 0.8846
     },
     "wa": {
-     "index": 0.588,
-     "data_fraction": 0.2661
+     "index": 0.608,
+     "data_fraction": 0.2665
     }
    }
   },
   {
    "month": "2026-10",
    "frames": 5,
-   "data_fraction": 0.4308,
-   "width": 667,
-   "height": 458,
+   "data_fraction": 0.4306,
+   "width": 1001,
+   "height": 687,
    "bounds": {
-    "west": -98.045,
-    "south": -0.045006,
-    "east": -38.015,
-    "north": 38.030004
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
    },
    "regions": {
     "gulf": {
-     "index": 0.552,
-     "data_fraction": 0.4557
+     "index": 0.578,
+     "data_fraction": 0.4568
     },
     "caribbean": {
-     "index": 0.581,
-     "data_fraction": 0.6901
+     "index": 0.588,
+     "data_fraction": 0.689
     },
     "cwa": {
-     "index": 0.176,
-     "data_fraction": 0.8828
+     "index": 0.179,
+     "data_fraction": 0.8824
     },
     "wa": {
-     "index": 0.408,
-     "data_fraction": 0.2667
+     "index": 0.431,
+     "data_fraction": 0.2672
     }
    }
   }
@@ -3750,7 +3750,7 @@
  "baseline": {
   "image": "monthly-baseline.png",
   "what": "each pixel's median AFAI over all months; History shows each month above it",
-  "anomaly_max": 0.001606,
+  "anomaly_max": 0.00163,
   "anomaly_percentile": 99.5
  }
 }

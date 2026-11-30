@@ -24,10 +24,12 @@ VARIABLE = "AFAI"
 LAT_MIN, LAT_MAX = 0.0, 38.0
 LON_MIN, LON_MAX = -98.0, -38.0
 
-# Take every 4th grid cell in each direction for the daily map: about 6.7 km
-# per pixel instead of 1.7 km. Every 3rd cell (5 km) made a 330 KB image, over
-# the 300 KB storage gate in docs/PLAN.md; every 4th makes about 190 KB.
-DAILY_STRIDE = 4
+# Take every 3rd grid cell in each direction for the daily map: about 5 km per
+# pixel instead of 1.7 km, about 325 KB per image. Phase 1 used every 4th cell
+# (6.7 km, 190 KB) to meet a 300 KB storage gate; the owner raised it on
+# 2026-11-30 (docs/DECISIONS.md). Full detail for a small area comes from
+# the site's detail route instead.
+DAILY_STRIDE = 3
 
 # The range of AFAI values the dataset reports (its `actual_range` attribute).
 # The PNG encoding maps this range onto values 1..255; anything outside is

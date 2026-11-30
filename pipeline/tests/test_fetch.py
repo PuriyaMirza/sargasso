@@ -76,11 +76,11 @@ def test_skips_the_download_when_already_up_to_date():
 
 def test_frame_url_asks_for_the_whole_region_at_the_daily_stride():
     when = datetime(2026, 11, 25, 12, tzinfo=timezone.utc)
-    url = fetch.griddap_url(sources.SERVERS[0], "nc", fetch.frame_query(when, 4))
+    url = fetch.griddap_url(sources.SERVERS[0], "nc", fetch.frame_query(when, sources.DAILY_STRIDE))
     assert url.startswith(PRIMARY + "/griddap/noaa_aoml_atlantic_oceanwatch_AFAI_7D.nc?AFAI")
     assert "%5B%282026-11-25T12:00:00Z%29%5D" in url
-    assert "%5B%280.0%29:4:%2838.0%29%5D" in url
-    assert "%5B%28-98.0%29:4:%28-38.0%29%5D" in url
+    assert "%5B%280.0%29:3:%2838.0%29%5D" in url
+    assert "%5B%28-98.0%29:3:%28-38.0%29%5D" in url
 
 
 def test_a_garbled_time_reply_is_an_error():
