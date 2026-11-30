@@ -40,7 +40,7 @@ Done-when checklist:
 - [x] Monthly backfill run to the end and committed (111 months, 5 missing)
 - [x] History view with play, and the almanac grid
 - [x] Regional sparklines (approximate regions, labeled as such)
-- [ ] Validation gate: June 2025 map vs the USF bulletin, and Oct→Nov 2025 index falling. Blocked: the bulletins can't be read from here (DECISIONS.md, 2026-11-29); the owner needs to supply them
+- [ ] Validation gate: partially met, Caribbean only (docs/validation/usf-2025-comparison.md). Owner chose **hold** on 2026-11-30: Phase 3 stays open until the Gulf floor is understood
 - [ ] Regional index checked by science-reviewer
 - [x] New months are added by the daily job (owner approved the workflow edit, 2026-11-30)
 
