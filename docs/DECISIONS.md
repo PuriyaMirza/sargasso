@@ -233,3 +233,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Plan deviation: docs/PLAN.md says "no server code". This route is now the one exception, approved by the owner in chat on 2026-11-30. It adds no new hosts (ERDDAP main and mirror only), no keys and no database.
 - Politeness: Boxes snap outward to a 0.25° grid and are at most 3° across (about 200 × 200 cells). The route accepts only snapped boxes, so each area has one URL, and Vercel's CDN caches replies for a day (s-maxage=86400), because a frame's data doesn't change. Each request is one ERDDAP call, with the project's User-Agent and a 12 s timeout. Errors aren't cached.
 - Source: Owner's reply in chat, 2026-11-30 ("Do 2 now"). Puerto Rico before and after: docs/validation/detail-before-puerto-rico.png and detail-after-puerto-rico.png.
+
+## 2026-11-30: Finer detail: daily 5 km, History 6.7 km (owner's "both")
+- Decision: The daily map uses every 3rd grid cell (about 5 km, about 325 KB a frame) instead of every 4th (6.7 km, 190 KB). The monthly History maps use every 4th cell (6.7 km, the old daily detail, about 190 KB a month) instead of every 6th (10 km, 85 KB). The 4 saved daily frames and all monthly maps were rebuilt at the new detail. The regional index and the History baseline are recomputed from the new monthly maps, so their values shift a little.
+- Why: The owner asked for more detail in both views after seeing the Yucatán coast on a phone. This raises Phase 1's 300 KB storage gate, with the owner's approval in chat.
+- Cost: The repo grows about 120 MB a year from daily frames (was about 70 MB) and about 2.3 MB a year from months (was about 1 MB). The one-time History rebuild is about 21 MB. The first page load grows by about 135 KB, the larger daily frame. Measured on 2026-11-28/29 frames: stride 3 = 311–330 KB.
+- Source: Owner's reply in chat, 2026-11-30 ("history detail both").
