@@ -1,6 +1,7 @@
 // Key coastal cities shown as small labeled dots on the map, so people can
 // find their bearings. Tier 1 shows from the start; tier 2 appears once the
-// map is zoomed in a little, so the overview stays uncluttered.
+// map is zoomed in a little, so the overview stays uncluttered. The map also
+// hides any label that would overlap one listed before it (tier 1 first).
 // Coordinates are city centres, to two decimals (about 1 km).
 
 export type City = { name: string; lon: number; lat: number; tier: 1 | 2 };

@@ -160,17 +160,28 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         el.querySelector(".city-name")!.textContent = city.name;
         return { city, el, m: new maplibre.Marker({ element: el, anchor: "left", offset: [-3, 0] }).setLngLat([city.lon, city.lat]) };
       });
+      // Show labels for this zoom, then hide any that would overlap one shown
+      // before it (tier 1 first, then list order), so names never collide.
       const showCities = () => {
         if (!map) return;
         const zoom = map.getZoom();
-        for (const { city, el } of cityMarkers) el.style.display = cityVisible(city, zoom) ? "" : "none";
+        const placed: DOMRect[] = [];
+        for (const { city, el } of cityMarkers) {
+          el.style.display = cityVisible(city, zoom) ? "" : "none";
+          if (el.style.display === "none") continue;
+          const box = el.getBoundingClientRect();
+          const pad = 3;
+          const hits = placed.some((p) => box.left - pad < p.right && box.right + pad > p.left && box.top - pad < p.bottom && box.bottom + pad > p.top);
+          if (hits) el.style.display = "none";
+          else placed.push(box);
+        }
       };
 
       map.on("load", async () => {
         if (!map) return;
         for (const { m } of cityMarkers) m.addTo(map);
         showCities();
-        map.on("zoom", showCities);
+        map.on("moveend", showCities);
         map.addImage("hatch", hatchPattern(), { pixelRatio: 2 });
         map.addLayer({ id: "nodata-hatch", type: "background", paint: { "background-pattern": "hatch" } });
         map.addSource("land", { type: "geojson", data: "/data/land.geojson" });
