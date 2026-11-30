@@ -257,3 +257,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Cost: About 26 × 325 KB = 8.5 MB once. After that, nothing beyond the daily frame already counted in the storage gate.
 - Also: The Coastal risk panel now says why its date can be a day or two older than the map's (NOAA publishes SIR after the satellite data), and the 30 days tab notes that each day is a 7-day average, so neighboring days overlap and drift looks smooth rather than jumping.
 - Source: Owner's message in chat, 2026-11-30.
+
+## 2026-11-30: Calm water is deep navy
+- Decision: The bottom of the map's color scale changes from near-black (#1b1c1a, a hair above the ink ground) to deep navy (#0b0d2e, then #15183c at 30%). The upper stops (dim stone, brass, gold) are unchanged, so lightness still rises from bottom to top and the scale still reads in grayscale. It applies everywhere the scale is used: Now, 30 days, History and full detail, and the legend bar.
+- Why: The owner saw a navy-on-black validation image and found it easier to read: water with data now looks like water, and stands apart from land (gray) and no data (striped ink).
+- Source: Owner's message in chat, 2026-11-30.

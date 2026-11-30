@@ -164,15 +164,15 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (docs/PLAN.md, Design): from the ink ground, through dim
+// The level scale (docs/PLAN.md, Design): from deep navy water, through dim
 // stone and brass, to a bright gold. Each stop is lighter than the one before,
 // so the scale reads in grayscale and for color-blind viewers. The lowest
-// third stays close to ink, so calm ocean looks like the ocean ground and only
-// higher values stand out. It's a continuous display stretch over the data's
-// own range (AFAI -0.002 to 0.004), not level classes.
+// third stays dark navy, so calm ocean reads as water (owner's choice,
+// 2026-11-30) and only higher values stand out. It's a continuous display
+// stretch over the data's own range (AFAI -0.002 to 0.004), not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
-  [0, [0x1b, 0x1c, 0x1a]], // a hair above the ink ground (#191a18)
-  [0.3, [0x2a, 0x29, 0x25]], // still close to ink
+  [0, [0x0b, 0x0d, 0x2e]], // deep navy: calm water
+  [0.3, [0x15, 0x18, 0x3c]], // still navy, a little lighter
   [0.55, [0x6b, 0x64, 0x58]], // dim stone
   [0.8, [0xa8, 0x84, 0x5a]], // brass
   [1, [0xf2, 0xd0, 0x80]], // bright gold
