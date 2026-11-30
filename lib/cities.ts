@@ -11,18 +11,18 @@ export const CITIES: readonly City[] = [
   { name: "Miami", lon: -80.19, lat: 25.76, tier: 1 },
   { name: "Tampa", lon: -82.46, lat: 27.95, tier: 1 },
   { name: "New Orleans", lon: -90.07, lat: 29.95, tier: 1 },
-  { name: "Houston", lon: -95.37, lat: 29.76, tier: 2 },
   { name: "Havana", lon: -82.37, lat: 23.11, tier: 1 },
-  { name: "Nassau", lon: -77.34, lat: 25.05, tier: 2 },
   { name: "Cancún", lon: -86.85, lat: 21.16, tier: 1 },
   { name: "Kingston", lon: -76.79, lat: 17.97, tier: 1 },
-  { name: "Santo Domingo", lon: -69.93, lat: 18.49, tier: 2 },
   { name: "San Juan", lon: -66.11, lat: 18.47, tier: 1 },
   { name: "Bridgetown", lon: -59.62, lat: 13.1, tier: 1 },
   { name: "Port of Spain", lon: -61.52, lat: 10.66, tier: 1 },
   { name: "Cartagena", lon: -75.51, lat: 10.39, tier: 1 },
   // Tier 2: beach towns, smaller capitals and cities too close to a tier 1
   // label, shown when zoomed in.
+  { name: "Houston", lon: -95.37, lat: 29.76, tier: 2 },
+  { name: "Nassau", lon: -77.34, lat: 25.05, tier: 2 },
+  { name: "Santo Domingo", lon: -69.93, lat: 18.49, tier: 2 },
   { name: "Key West", lon: -81.78, lat: 24.56, tier: 2 },
   { name: "Galveston", lon: -94.8, lat: 29.3, tier: 2 },
   { name: "Veracruz", lon: -96.13, lat: 19.17, tier: 2 },
@@ -42,7 +42,7 @@ export const CITIES: readonly City[] = [
   { name: "Willemstad", lon: -68.93, lat: 12.11, tier: 2 },
 ];
 
-// Tier 2 appears at this zoom and above (the overview opens at about zoom 3-4).
+// Tier 2 appears at this zoom and above (the overview opens at about zoom 3 on a phone, 4 on desktop).
 export const TIER2_ZOOM = 5;
 
 /** Whether a city's label should show at this zoom level. */
