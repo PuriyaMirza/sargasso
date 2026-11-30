@@ -12,6 +12,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
+import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
 
 export type Reading =
@@ -28,23 +29,33 @@ const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
 
 type Props = {
   frame: FrameRef;
+  detail?: DetailFrame | null; // full-detail image for a small area, drawn on top
+  onView?: (view: Box) => void; // the visible area, after each move
   onReading: (reading: Reading) => void;
   onStatus: (status: MapStatus) => void;
 };
 
 type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; url: string };
 
-export default function SargassumMap({ frame, onReading, onStatus }: Props) {
+export default function SargassumMap({ frame, detail = null, onReading, onStatus, onView }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
   const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
-  const callbacks = useRef({ onReading, onStatus });
+  const callbacks = useRef({ onReading, onStatus, onView });
+  const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
+  const detailRef = useRef(detail);
   useEffect(() => {
-    callbacks.current = { onReading, onStatus };
+    callbacks.current = { onReading, onStatus, onView };
+    detailRef.current = detail;
     frameRef.current = frame;
   });
+
+  // Show or remove the full-detail image when it changes.
+  useEffect(() => {
+    detailShowRef.current?.(detail);
+  }, [detail]);
 
   // Swap the image when the frame changes (after the map has started).
   useEffect(() => {
@@ -165,6 +176,9 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
         frameReady = true;
         callbacks.current.onStatus("ready");
         showRef.current = show;
+        detailShowRef.current = showDetail;
+        if (detailRef.current) showDetail(detailRef.current);
+        reportView();
         if (wanted !== first) await show(wanted);
       });
 
@@ -174,6 +188,8 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
         console.error("Map error:", event.error ?? event);
         if (!stopped && !frameReady) callbacks.current.onStatus("error");
       });
+
+      map.on("moveend", reportView);
 
       // A tap (or click) gives a reading for that spot.
       map.on("click", (event) => {
@@ -202,12 +218,67 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
       callbacks.current.onStatus("ready");
     }
 
+    // The full-detail image: colored with the same scale, drawn above the
+    // frame and below the land.
+    let detailShown: DetailFrame | null = null;
+    let detailUrl: string | undefined;
+    function showDetail(d: DetailFrame | null) {
+      if (!map) return;
+      for (const id of ["detail", "detail-outline"]) if (map.getLayer(id)) map.removeLayer(id);
+      for (const id of ["detail", "detail-outline"]) if (map.getSource(id)) map.removeSource(id);
+      if (detailUrl) URL.revokeObjectURL(detailUrl);
+      detailUrl = undefined;
+      detailShown = d;
+      if (!d) return;
+      const pixels = colorize(d.codes, buildLut(ENCODING));
+      coloredImageUrl(pixels, d).then((url) => {
+        if (stopped || !map || detailShown !== d) { URL.revokeObjectURL(url); return; }
+        detailUrl = url;
+        const b = d.bounds;
+        map.addSource("detail", {
+          type: "image",
+          url,
+          coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south]],
+        });
+        map.addLayer(
+          { id: "detail", type: "raster", source: "detail", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } },
+          "land",
+        );
+        // A thin paper outline marks where the detail is (paper, not brass:
+        // brass is for data).
+        map.addSource("detail-outline", {
+          type: "geojson",
+          data: {
+            type: "Feature",
+            properties: {},
+            geometry: { type: "LineString", coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south], [b.west, b.north]] },
+          },
+        });
+        map.addLayer({ id: "detail-outline", type: "line", source: "detail-outline", paint: { "line-color": "#f6f3ee", "line-width": 1, "line-dasharray": [3, 2] } });
+      }).catch((err) => console.error("Couldn't draw the detail image:", err));
+    }
+
+    function reportView() {
+      if (!map) return;
+      const b = map.getBounds();
+      callbacks.current.onView?.({ west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() });
+    }
+
     function read(lng: number, lat: number, point: { x: number; y: number }) {
       // Ignore taps until the frame has loaded, so we never say "no data" by mistake.
       if (!map || !marker || !shown || !frameReady) return;
       const { frame: f, codes, baseCodes } = shown;
       marker.setLngLat([lng, lat]).addTo(map);
       const onLand = map.getLayer("land") && map.queryRenderedFeatures([point.x, point.y], { layers: ["land"] }).length > 0;
+      // Inside the full-detail area, read the detailed value instead. A detail
+      // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
+      // shows a value: the frame samples one cell in four, so the detail wins.
+      const dpix = detailShown ? pixelAt(detailShown, lng, lat) : null;
+      if (!onLand && detailShown && dpix) {
+        const code = detailShown.codes[dpix.y * detailShown.width + dpix.x];
+        callbacks.current.onReading(code === 0 ? { kind: "nodata", lng, lat } : { kind: "value", lng, lat, code });
+        return;
+      }
       const pixel = pixelAt(f, lng, lat);
       let reading: Reading;
       if (onLand) reading = { kind: "land", lng, lat };
@@ -232,6 +303,8 @@ export default function SargassumMap({ frame, onReading, onStatus }: Props) {
       showRef.current = null;
       marker?.remove();
       map?.remove();
+      detailShowRef.current = null;
+      if (detailUrl) URL.revokeObjectURL(detailUrl);
       for (const entry of cache.values()) entry.then((l) => URL.revokeObjectURL(l.url), () => {});
     };
   }, []);
@@ -264,7 +337,7 @@ async function loadCodes(url: string, width: number, height: number): Promise<Ui
 }
 
 /** Turn colored pixels into a URL MapLibre can load. */
-async function coloredImageUrl(pixels: Uint8ClampedArray, frame: FrameRef): Promise<string> {
+async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number; height: number }): Promise<string> {
   const canvas = document.createElement("canvas");
   canvas.width = frame.width;
   canvas.height = frame.height;

@@ -6,7 +6,7 @@
 // MapLibre is large, so the map code loads after the page has appeared.
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   anomalyPosition,
@@ -24,6 +24,7 @@ import {
   type Latest,
   type Monthly,
 } from "@/lib/frame";
+import { snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import type { MapStatus, Reading } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
@@ -49,10 +50,12 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
   const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
 
   let frame: FrameRef;
+  let frameDate: string | null = null; // YYYY-MM-DD for daily frames (full detail is possible)
   let shownDate: string;
   let shownKind: string;
   if (view === "days" && days.length > 0) {
     frame = dailyFrame(latest, days[dayIndex]);
+    frameDate = days[dayIndex];
     shownDate = formatDataDate(days[dayIndex]);
     shownKind = "7-day composite";
   } else if ((view === "history" || view === "regions") && monthly && months.length > 0) {
@@ -63,6 +66,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
       : "Monthly mean of 7-day composites";
   } else {
     frame = latestFrame(latest);
+    frameDate = latest.data_date;
     shownDate = formatDataDate(latest.data_date);
     shownKind = "7-day composite (latest)";
   }
@@ -71,8 +75,61 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableFrame = useMemo(() => frame, [frameKey]);
 
-  const reading = tapped && tapped.url === frameKey ? tapped.reading : null;
-  const setReading = (r: Reading) => setTapped({ url: frameKey, reading: r });
+  // Full detail for a small area of a daily frame (lib/detail.ts). It belongs
+  // to one date, so it's only drawn while that frame is on screen.
+  const [mapView, setMapView] = useState<Box | null>(null);
+  // The last good detail stays on screen while a new one loads or if it fails.
+  const [detailFrame, setDetailFrame] = useState<DetailFrame | null>(null);
+  const [detailLoad, setDetailLoad] = useState<{ kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string }>({ kind: "idle" });
+  const detailRequest = useRef(0); // only the newest request's reply is used
+  const detail = detailFrame && detailFrame.date === frameDate ? detailFrame : null;
+  const detailBox = frameDate && mapView ? snapBox(mapView) : null;
+
+  async function loadDetail() {
+    if (!frameDate || !detailBox) return;
+    const id = ++detailRequest.current;
+    setDetailLoad({ kind: "loading" });
+    const q = new URLSearchParams({ date: frameDate, ...Object.fromEntries(Object.entries(detailBox).map(([k, v]) => [k, String(v)])) });
+    try {
+      const response = await fetch(`/api/detail?${q}`);
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `The server answered ${response.status}.`);
+      const frame = unpackFrame(body);
+      if (id !== detailRequest.current) return;
+      setDetailFrame(frame);
+      setDetailLoad({ kind: "idle" });
+    } catch (err) {
+      if (id !== detailRequest.current) return;
+      console.error("Couldn't load full detail:", err);
+      const message = err instanceof TypeError ? "Couldn’t reach the site. Check your connection and try again." : String((err as Error).message);
+      setDetailLoad({ kind: "error", message });
+    }
+  }
+
+  function hideDetail() {
+    detailRequest.current++; // ignore any reply still on its way
+    setDetailFrame(null);
+    setDetailLoad({ kind: "idle" });
+    focusLoadAfterHide.current = true;
+  }
+
+  // "Hide detail" disappears when pressed; keep keyboard focus nearby.
+  const loadButton = useRef<HTMLButtonElement>(null);
+  const detailSection = useRef<HTMLDivElement>(null);
+  const focusLoadAfterHide = useRef(false);
+  useEffect(() => {
+    if (!detail && focusLoadAfterHide.current) {
+      focusLoadAfterHide.current = false;
+      // A disabled button can't take focus (zoomed out); use the section instead.
+      if (loadButton.current && !loadButton.current.disabled) loadButton.current.focus();
+      else detailSection.current?.focus();
+    }
+  }, [detail]);
+
+  // A reading belongs to one image: the frame, or the detail drawn over it.
+  const readingKey = detail ? `${frameKey}#${detail.bounds.west},${detail.bounds.south}` : frameKey;
+  const reading = tapped && tapped.url === readingKey ? tapped.reading : null;
+  const setReading = (r: Reading) => setTapped({ url: readingKey, reading: r });
 
   return (
     <>
@@ -92,7 +149,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
       </nav>
 
       <div className="map-wrap" role="region" aria-label="Map of sargassum levels">
-        <SargassumMap frame={stableFrame} onReading={setReading} onStatus={setStatus} />
+        <SargassumMap frame={stableFrame} detail={detail} onReading={setReading} onStatus={setStatus} onView={setMapView} />
         {status !== "ready" && (
           <p className="map-status" role="status">
             {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
@@ -106,6 +163,52 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
           <p className="showing-date">{shownDate}</p>
           <p className="sub">{shownKind}</p>
         </div>
+
+        {frameDate && (
+          <div className="detail-box" ref={detailSection} tabIndex={-1} aria-label="Full detail">
+            <p className="cap label">Full detail</p>
+            {detail ? (
+              <>
+                <p className="stepper-note" role="status">
+                  {detailLoad.kind === "loading"
+                    ? "Loading full detail from NOAA…"
+                    : detailBox
+                      ? "Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan elsewhere and load again, or hide it."
+                      : "Showing every satellite pixel (about 1.7 km) in the outlined area. To load another area, zoom in to about 3° across (roughly 330 km)."}
+                </p>
+                <div className="detail-actions">
+                  <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox || detailLoad.kind === "loading"}>
+                    {detailLoad.kind === "loading" ? "Loading…" : "Load for this view"}
+                  </button>
+                  <button type="button" className="btn btn-text cap" onClick={hideDetail}>
+                    Hide detail
+                  </button>
+                </div>
+                {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
+              </>
+            ) : (
+              <>
+                <p className="stepper-note" role="status">
+                  {detailLoad.kind === "loading"
+                    ? "Loading full detail from NOAA…"
+                    : detailBox
+                      ? "Load every satellite pixel (about 1.7 km, 4× sharper) for the area on the map."
+                      : "Zoom in to an area about 3° across (roughly 330 km) to load every satellite pixel (about 1.7 km)."}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-text cap detail-load"
+                  ref={loadButton}
+                  onClick={loadDetail}
+                  disabled={!detailBox || detailLoad.kind === "loading"}
+                >
+                  {detailLoad.kind === "loading" ? "Loading…" : "Load full detail"}
+                </button>
+                {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
+              </>
+            )}
+          </div>
+        )}
 
         {view === "days" && (
           <Stepper
