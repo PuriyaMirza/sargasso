@@ -270,7 +270,9 @@ export default function SargassumMap({ frame, detail = null, onReading, onStatus
       const { frame: f, codes, baseCodes } = shown;
       marker.setLngLat([lng, lat]).addTo(map);
       const onLand = map.getLayer("land") && map.queryRenderedFeatures([point.x, point.y], { layers: ["land"] }).length > 0;
-      // Inside the full-detail area, read the detailed value instead.
+      // Inside the full-detail area, read the detailed value instead. A detail
+      // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
+      // shows a value: the frame samples one cell in four, so the detail wins.
       const dpix = detailShown ? pixelAt(detailShown, lng, lat) : null;
       if (!onLand && detailShown && dpix) {
         const code = detailShown.codes[dpix.y * detailShown.width + dpix.x];
