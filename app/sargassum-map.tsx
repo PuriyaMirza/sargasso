@@ -23,7 +23,7 @@ export type Reading =
 export type MapStatus = "loading" | "ready" | "error";
 
 const WATER = "#0b0d2e"; // calm water, the bottom of the color scale; also under the no-data hatch
-const LAND = "#2e2f2b"; // one step lighter than ink
+const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
 
@@ -390,13 +390,13 @@ async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number
 function hatchPattern(): ImageData {
   const size = 16;
   const data = new Uint8ClampedArray(size * size * 4);
-  const ink = [0x0b, 0x0d, 0x2e]; // the bottom of the color scale (lib/frame.ts SCALE_STOPS)
+  const water = [0x0b, 0x0d, 0x2e]; // WATER, the bottom of the color scale (lib/frame.ts SCALE_STOPS)
   const [pr, pg, pb, alpha] = HATCH_LINE;
-  const line = [pr, pg, pb].map((c, k) => Math.round(ink[k] + (c - ink[k]) * alpha));
+  const line = [pr, pg, pb].map((c, k) => Math.round(water[k] + (c - water[k]) * alpha));
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const onLine = (x + y) % size < 2; // a 2-pixel (1 on screen) diagonal
-      data.set([...(onLine ? line : ink), 255], (y * size + x) * 4);
+      data.set([...(onLine ? line : water), 255], (y * size + x) * 4);
     }
   }
   return new ImageData(data, size, size);
