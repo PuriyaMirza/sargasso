@@ -56,6 +56,10 @@ def test_months_between_crosses_year_end():
     assert list(monthly.months_between((2016, 11), (2017, 2))) == [
         (2016, 11), (2016, 12), (2017, 1), (2017, 2)]
     assert monthly.last_complete_month(datetime(2027, 1, 5).date()) == (2026, 12)
+    # Until the 4th, last month may still be missing frames: wait.
+    assert monthly.last_complete_month(datetime(2027, 1, 2).date()) == (2026, 11)
+    assert monthly.last_complete_month(datetime(2027, 3, 3).date()) == (2027, 1)
+    assert monthly.last_complete_month(datetime(2027, 3, 4).date()) == (2027, 2)
 
 
 def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
@@ -88,9 +92,19 @@ def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
     baseline = encode.load_png(data_dir / "monthly-baseline.png")
     assert baseline.shape == (index["height"], index["width"])
 
-    # A second run asks the server for nothing.
+    # A second run asks the server for nothing and rewrites nothing.
+    before = (data_dir / "monthly.json").stat().st_mtime_ns
     assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0
     assert len(calls) == 3
+    assert (data_dir / "monthly.json").stat().st_mtime_ns == before
+
+    # If an earlier run stopped before the regional index, the next run repairs it.
+    index = json.loads((data_dir / "monthly.json").read_text())
+    del index["months"][-1]["regions"]
+    (data_dir / "monthly.json").write_text(json.dumps(index))
+    assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0
+    assert len(calls) == 3
+    assert "regions" in monthly.load_index(data_dir)["2026-01"]
 
 
 def test_regions_do_not_overlap():

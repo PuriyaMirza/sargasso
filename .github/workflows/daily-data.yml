@@ -43,6 +43,14 @@ jobs:
         working-directory: pipeline
         run: uv run --locked sargasso-pipeline
 
+      # Adds last month to the History view once it's complete (one request
+      # to ERDDAP). On other days it finds nothing to do and asks for nothing.
+      # If it fails, the daily frame is still committed and the next run retries.
+      - name: Add last month to the history, if missing
+        working-directory: pipeline
+        continue-on-error: true
+        run: uv run --locked sargasso-monthly
+
       - name: Commit new data, if any
         run: |
           git add public/data
@@ -52,6 +60,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Data: newest 7-day frame"
+          git commit -m "Data: newest frames"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"

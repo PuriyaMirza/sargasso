@@ -99,9 +99,22 @@ def months_between(first, last):
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
 
+SETTLE_DAYS = 4  # wait until this day of the next month before building a month
+
+
 def last_complete_month(today=None):
+    """The newest month safe to build: last month, from the 4th onward.
+
+    NOAA's newest frames can lag by a day or more, so on the 1st to 3rd the
+    previous month may still be missing frames (and a month with none would
+    be marked missing for good). Until the 4th, it's the month before.
+    """
     today = today or date.today()
-    return (today.year - 1, 12) if today.month == 1 else (today.year, today.month - 1)
+    y, m = today.year, today.month
+    back = 1 if today.day >= SETTLE_DAYS else 2
+    for _ in range(back):
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+    return y, m
 
 
 def build_month(server, year, month, out_dir, cache_dir=None, get=http_get):
@@ -280,8 +293,23 @@ def run(data_dir, first=FIRST_MONTH, last=None, cache_dir=None, get=http_get,
         # After every month, so a stop loses nothing. The regional index is
         # slow to recompute, so it's done once at the end (or --rebuild-index).
         write_index(data_dir, records, with_regions=False)
-    write_index(data_dir, records)
+    if built or needs_regions(data_dir, records):
+        # Recompute the baseline and regional index when something was added,
+        # or when an earlier run stopped before doing it (so it repairs
+        # itself). Otherwise the daily job's run is a no-op.
+        write_index(data_dir, records)
     return built
+
+
+def needs_regions(data_dir, records):
+    """True if a month lacks its regional index or the baseline is missing."""
+    present = [m for m in records.values() if not m.get("missing")]
+    if not present:
+        return False
+    if any("regions" not in m for m in present):
+        return True
+    index = load_json(Path(data_dir) / "monthly.json") or {}
+    return "baseline" not in index or not (Path(data_dir) / BASELINE_PNG).exists()
 
 
 def main(argv=None):

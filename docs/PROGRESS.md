@@ -42,7 +42,7 @@ Done-when checklist:
 - [x] Regional sparklines (approximate regions, labeled as such)
 - [ ] Validation gate: June 2025 map vs the USF bulletin, and Oct→Nov 2025 index falling. Blocked: the bulletins can't be read from here (DECISIONS.md, 2026-11-29); the owner needs to supply them
 - [ ] Regional index checked by science-reviewer
-- Open: new months aren't added automatically yet; that needs a step in the daily workflow (.github/, owner approval)
+- [x] New months are added by the daily job (owner approved the workflow edit, 2026-11-30)
 
 ## Phase 4: coastal risk (target Jan 18, v1 live)
 Status: not started
