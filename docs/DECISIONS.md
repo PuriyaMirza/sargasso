@@ -278,3 +278,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: After the filter, the owner saw almost nothing on History. A before/after comparison of April and July 2025 showed the filter hid faint but real-looking drift (e.g. the April band off Honduras), not just noise, and the 99.5th-percentile top left most pixels in the navy end of the scale. The noise floor only distorted the regional totals: on a map the eye ignores scattered specks.
 - Trade-off: The false bright rim along some coasts (Cuba, Yucatán, Florida) is visible on History again. The History note now says scattered faint specks can be noise.
 - Source: Owner's message in chat, 2026-11-30 ("recommended").
+
+## 2026-11-30: No-data sea is navy too, still striped
+- Decision: The map's ocean background and the no-data hatch now sit on the same deep navy as calm water (#0b0d2e) instead of ink. The faint diagonal stripes stay, so cloud and areas outside the satellite's coverage still read as "no data". The legend swatch matches.
+- Why: The owner wanted all sea in the Caribbean, Gulf and Atlantic to be one shade of blue. Plain navy with no stripes would make "no data" look like calm water, so the stripes are kept.
+- Source: Owner's message in chat, 2026-11-30.
