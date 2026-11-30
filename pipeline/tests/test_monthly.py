@@ -34,7 +34,8 @@ def month_bytes(tmp_path, year, month, stack):
 def test_month_query_samples_every_seventh_day_of_the_month():
     q = monthly.month_query(2025, 2)
     assert q.startswith("AFAI[(2025-02-01T12:00:00Z):7:(2025-02-28T12:00:00Z)]")
-    assert "[(0.0):6:(38.0)][(-98.0):6:(-38.0)]" in q
+    s = monthly.MONTHLY_STRIDE
+    assert f"[(0.0):{s}:(38.0)][(-98.0):{s}:(-38.0)]" in q
 
 
 def test_composite_ignores_missing_values_and_keeps_all_missing_as_missing():
