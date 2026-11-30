@@ -45,7 +45,13 @@ Done-when checklist:
 - [x] New months are added by the daily job (owner approved the workflow edit, 2026-11-30)
 
 ## Phase 4: coastal risk (target Jan 18, v1 live)
-Status: not started
+Status: in review (NOAA's own SIR ratings, owner's option A)
+
+Done-when checklist:
+- [x] Coastal risk layer, labeled experimental (NOAA's daily SIR ratings, updated by the daily job)
+- [x] CARICOOS forecast link for Puerto Rico
+- [ ] science-reviewer passes
+- [ ] v1 live on the production URL (https://sargasso-chi.vercel.app)
 
 ## Phase 5: polish and case study (after the trip)
 Status: not started
