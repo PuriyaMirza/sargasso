@@ -1,4 +1,5 @@
-"""Daily update: fetch the newest 7-day AFAI frame and write the map's data files.
+"""Daily update: fetch the newest 7-day AFAI frame and write the map's data files,
+then refresh NOAA's coastal risk ratings (coastal.py).
 
 Run it with `uv run sargasso-pipeline` from the pipeline/ folder.
 It exits with an error (and changes nothing) if every server fails, so the
@@ -9,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import encode, grid, output
+from . import coastal, encode, grid, output
 from .fetch import FetchError, fetch_newest
 
 # pipeline/src/sargasso_pipeline/__init__.py -> repository root
@@ -68,6 +69,17 @@ def run(data_dir, cache_dir=None, force=False, get=None):
     return "updated"
 
 
+def update_coastal(data_dir, force=False):
+    """Refresh NOAA's coastal risk ratings (coastal.py). A failure here never
+    stops the daily map: it's printed, the old ratings stay, and the next run
+    tries again."""
+    try:
+        coastal.run(data_dir, force=force)
+    except (FetchError, ValueError, OSError) as err:
+        print(f"WARNING: coastal risk not updated: {err}", file=sys.stderr)
+        print("The site keeps the last good coastal risk report.", file=sys.stderr)
+
+
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
@@ -76,4 +88,5 @@ def main(argv=None):
         print(f"ERROR: {err}", file=sys.stderr)
         print("Nothing was changed; the site keeps the last good frame.", file=sys.stderr)
         return 1
+    update_coastal(args.data_dir, force=args.force)
     return 0

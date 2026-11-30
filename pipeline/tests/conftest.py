@@ -45,3 +45,14 @@ def netcdf_bytes(tmp_path, lat=SMALL_LAT, lon=SMALL_LON, afai=None, when=FRAME_T
 @pytest.fixture
 def frame_bytes(tmp_path):
     return netcdf_bytes(tmp_path)
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """No test may reach a real server: any real request fails loudly."""
+    import urllib.request
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a test tried to use the network")
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
