@@ -3749,8 +3749,8 @@
  ],
  "baseline": {
   "image": "monthly-baseline.png",
-  "what": "each pixel's median AFAI over all months plus 2x its normal month-to-month wobble (1.4826 x MAD); History and the regional index count only what rises above it",
-  "anomaly_max": 0.002264,
-  "anomaly_percentile": 99.5
+  "what": "each pixel's median AFAI over all months; History shows each month above it (the regional index also subtracts 2x each pixel's normal wobble)",
+  "anomaly_max": 0.00098,
+  "anomaly_percentile": 98
  }
 }

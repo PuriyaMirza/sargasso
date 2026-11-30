@@ -272,3 +272,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Limits: Where sargassum is present most months (the tropical Atlantic), it raises both the median and the wobble, so some real signal is filtered out. The wobble mixes seasons and the 2016–2025 trend. A 2-sigma cut shrinks the noise floor but doesn't remove it entirely.
 - Effect on the site: History is darker where changes are small, and bright only where a month clearly beats a spot's usual range. Regions sparklines are lower and closer to zero in quiet months. The Now and 30 days maps are unchanged.
 - Source: Owner's message in chat, 2026-11-30 ("Approve #2 plus history colors").
+
+## 2026-11-30: History map unfiltered and brighter; regional index keeps the filter
+- Decision: The History map compares each month with each spot's plain median again (monthly-baseline.png holds the median). The top of its color scale moves from the 99.5th to the 98th percentile of how far pixels rise above it. The regional index keeps the wobble filter (median + 2 robust standard deviations).
+- Why: After the filter, the owner saw almost nothing on History. A before/after comparison of April and July 2025 showed the filter hid faint but real-looking drift (e.g. the April band off Honduras), not just noise, and the 99.5th-percentile top left most pixels in the navy end of the scale. The noise floor only distorted the regional totals: on a map the eye ignores scattered specks.
+- Trade-off: The false bright rim along some coasts (Cuba, Yucatán, Florida) is visible on History again. The History note now says scattered faint specks can be noise.
+- Source: Owner's message in chat, 2026-11-30 ("recommended").
