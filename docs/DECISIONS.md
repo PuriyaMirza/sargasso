@@ -250,3 +250,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Failure handling: The update runs inside `sargasso-pipeline` after the daily map, so the workflow doesn't change. A failure prints a WARNING, keeps the last good report and never fails the daily job. The page shows NOAA's report date, so a stale report is visible.
 - Safety: The KML is parsed with a plain-text pattern, not an XML parser, so entity tricks can't expand. Files over 80 MB are refused, and coordinates must fall in the region. Tests block all network access.
 - Source: Owner's answer in chat, 2026-11-30 (option A). Screenshots: docs/validation/coastal-risk-overview.png and coastal-risk-hispaniola.png.
+
+## 2026-11-30: Fill the 30 days view, and explain the two dates
+- Decision: A new step (pipeline/src/sargasso_pipeline/backfill.py) asks the main ERDDAP server which 7-day frames it has in the last 30 days and downloads only the ones the site is missing, one at a time with a 2 s pause. It was run once by hand (`uv run sargasso-backfill`) to fill 26 Nov back to 31 Oct; the daily job now fills at most 3 missing days a run, so a missed day repairs itself. A failure only warns, like the coastal step. latest.json's own date and image are never changed by it.
+- Why: The owner asked for a 30-day timelapse to see drift. The 30 days tab already plays frames, but the site only started saving them on 26 Nov, so it had 4.
+- Cost: About 26 × 325 KB = 8.5 MB once. After that, nothing beyond the daily frame already counted in the storage gate.
+- Also: The Coastal risk panel now says why its date can be a day or two older than the map's (NOAA publishes SIR after the satellite data), and the 30 days tab notes that each day is a 7-day average, so neighboring days overlap and drift looks smooth rather than jumping.
+- Source: Owner's message in chat, 2026-11-30.
