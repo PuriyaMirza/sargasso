@@ -37,14 +37,12 @@ def test_reads_levels_and_lines():
     lines = coastal.read_kmz(KMZ)
     assert [r for r, _ in lines] == [0, 2, 3]
     assert lines[0][1].shape == (50, 2)
-    assert coastal.counts(lines) == {"low": 1, "warning": 0, "medium": 1, "high": 1}
+    assert coastal.counts(lines) == {"low": 1, "warning": 0, "medium": 1, "high": 1, "no_data": 0}
 
 
 def test_rejects_bad_files():
     with pytest.raises(ValueError):
         coastal.read_kmz(b"not a zip")
-    with pytest.raises(ValueError):
-        coastal.read_kmz(make_kmz([placemark(7, LINE)]))  # unknown level
     with pytest.raises(ValueError):
         coastal.read_kmz(make_kmz([placemark(1, [(10.0, 50.0), (10.1, 50.1)])]))  # Europe
     with pytest.raises(ValueError):
@@ -110,3 +108,10 @@ def test_a_coastal_failure_never_fails_the_daily_job(tmp_path, monkeypatch, caps
     monkeypatch.setattr(coastal, "run", boom)
     sp.update_coastal(tmp_path)
     assert "coastal risk not updated" in capsys.readouterr().err
+
+
+def test_unknown_codes_count_as_no_data_and_are_not_drawn():
+    lines = coastal.read_kmz(make_kmz([placemark(-1, LINE), placemark(3, LINE)]))
+    assert coastal.counts(lines)["no_data"] == 1
+    geo = coastal.to_geojson(lines, date(2026, 11, 28))
+    assert [f["properties"]["level"] for f in geo["features"]] == ["high"]

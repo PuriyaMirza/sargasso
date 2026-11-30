@@ -31,6 +31,7 @@ BASE_URL = "https://cwcgom.aoml.noaa.gov/SIR"
 LOOK_BACK_DAYS = 7  # NOAA's newest report is usually 1-2 days old
 SIMPLIFY_DEGREES = 0.01  # about 1 km; lines are simplified to this tolerance
 RISK_NAMES = {0: "low", 1: "warning", 2: "medium", 3: "high"}
+NO_DATA = "no_data"  # any other code (NOAA's map shows "insufficient data" in black)
 KEEP = (1, 2, 3)  # low (0) is left out of the file
 MAX_KML_BYTES = 80_000_000  # refuse anything far larger than usual (12 MB)
 
@@ -84,9 +85,7 @@ def read_kmz(kmz_bytes):
     text = archive.read(names[0]).decode("utf-8", errors="replace")
     lines = []
     for risk, coords in PLACEMARK.findall(text):
-        risk = int(risk)
-        if risk not in RISK_NAMES:
-            raise ValueError(f"Unknown risk level {risk}")
+        risk = int(risk)  # codes other than 0-3 are counted as no data and not drawn
         pts = [p.split(",")[:2] for p in coords.split()]
         arr = np.array(pts, dtype=np.float64) if pts else np.empty((0, 2))
         if len(arr) >= 2:
@@ -151,9 +150,9 @@ def to_geojson(lines, day):
 
 def counts(lines):
     """Number of coastline stretches per level (all levels, including low)."""
-    out = {name: 0 for name in RISK_NAMES.values()}
+    out = {name: 0 for name in RISK_NAMES.values()} | {NO_DATA: 0}
     for risk, _ in lines:
-        out[RISK_NAMES[risk]] += 1
+        out[RISK_NAMES.get(risk, NO_DATA)] += 1
     return out
 
 
@@ -166,7 +165,7 @@ def write_outputs(data_dir, day, lines):
         "source": "NOAA Sargassum Inundation Risk (SIR), NOAA/AOML, NOAA CoastWatch and USF",
         "source_url": f"{BASE_URL}/",
         "image": "coastal-risk.geojson",
-        "note": "simplified from NOAA's daily KMZ (about 1 km tolerance); low-risk stretches left out; experimental, not a forecast",
+        "note": "simplified from NOAA's daily KMZ (about 1 km tolerance); low-risk and no-data stretches left out; experimental, not a forecast",
         "stretches": counts(lines),
     }
     for name, obj in (("coastal-risk.geojson", geo), ("coastal.json", meta)):

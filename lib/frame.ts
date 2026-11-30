@@ -252,7 +252,7 @@ export type Coastal = {
   source_url: string;
   image: string; // e.g. "coastal-risk.geojson", relative to /data/
   note: string;
-  stretches: { low: number; warning: number; medium: number; high: number };
+  stretches: { low: number; warning: number; medium: number; high: number; no_data?: number };
 };
 
 // Coastal risk line colors, shared by the map and its legend: warning,

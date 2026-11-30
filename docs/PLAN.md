@@ -12,7 +12,7 @@ Show where sargassum is this week across the Caribbean, Gulf of Mexico and weste
 - Basemap: Natural Earth 1:10m land (public domain), from the world-atlas npm package or the nvkelso/natural-earth-vector GitHub repo, clipped to the region once.
 
 ## Architecture
-A daily GitHub Actions job (Python) fetches the newest 7-day AFAI frame, classifies it into levels, resamples rows to Web Mercator, encodes an 8-bit grayscale "data PNG" and commits it to public/data. Vercel rebuilds the Next.js site. MapLibre GL JS shows the frame, and the browser colors the data PNG with a lookup table. No database, no API keys, no server code.
+A daily GitHub Actions job (Python) fetches the newest 7-day AFAI frame, classifies it into levels, resamples rows to Web Mercator, encodes an 8-bit grayscale "data PNG" and commits it to public/data. Vercel rebuilds the Next.js site. MapLibre GL JS shows the frame, and the browser colors the data PNG with a lookup table. No database, no API keys. The one piece of server code is the full-detail route, app/api/detail/route.ts (DECISIONS.md, 2026-11-30).
 
 Files under public/data/:
 - latest.json: data date, dataset ID, bounds, class breaks, encoding scale, per-region stats
@@ -63,7 +63,7 @@ Done when: the preview works on a phone at 390 px; the frame lines up with coast
 Done when: the validation gate passes and is written up in DECISIONS.md with screenshots.
 
 ### Phase 4: coastal risk (target Jan 18, v1 live)
-Coastal risk layer modeled on NOAA's method, labeled experimental; CARICOOS forecast link for Puerto Rico. Stretch, only if the owner agrees: CARICOOS station readings; an island lens showing which coasts face sargassum within 50 km.
+Coastal risk layer showing NOAA's own daily SIR ratings, labeled experimental (changed from "modeled on NOAA's method"; DECISIONS.md, 2026-11-30); link to the CARICOOS Sargassum Tracker (it has no 7-day forecast). Stretch, only if the owner agrees: CARICOOS station readings; an island lens showing which coasts face sargassum within 50 km.
 Done when: science-reviewer passes and v1 is live on the production URL.
 
 ### Phase 5: polish and case study (after the trip)

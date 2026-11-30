@@ -331,13 +331,18 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
       </ul>
       <p className="stepper-note">
         NOAA’s Sargassum Inundation Risk rates each stretch of coast by comparing floating sargassum
-        within 50–100 km with a multi-day baseline. It’s experimental and not a forecast. Low-risk
-        and unrated coasts aren’t drawn. Lines are simplified from NOAA’s data; this map isn’t an
-        official NOAA product.{" "}
+        within 50–100 km with a multi-day baseline. It’s experimental and not a forecast. Coasts with
+        no line are rated low or have too little data: no line doesn’t mean no sargassum. Colors
+        differ from NOAA’s own map.
+      </p>
+      <p className="stepper-note">
+        Data courtesy of NOAA/AOML, NOAA CoastWatch and USF; lines simplified for this map, which
+        isn’t an official NOAA product.{" "}
         <a href={coastal.source_url} target="_blank" rel="noopener noreferrer">NOAA’s risk report</a>
         {" · "}
-        Puerto Rico:{" "}
-        <a href="https://www.caricoos.org/sargassum" target="_blank" rel="noopener noreferrer">CARICOOS 7-day sargassum forecast</a>
+        <a href="https://www.caricoos.org/sargassum" target="_blank" rel="noopener noreferrer">
+          CARICOOS Sargassum Tracker (satellite images and USF outlook)
+        </a>
       </p>
     </div>
   );
