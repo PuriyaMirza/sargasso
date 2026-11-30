@@ -203,7 +203,9 @@ a { color: inherit; }
 }
 .map-wrap .maplibregl-ctrl-attrib a { color: var(--stone); }
 .map-wrap .maplibregl-ctrl-attrib-button {
-  width: 44px; height: 44px; filter: invert(1); background-color: transparent; background-position: center;
+  width: 44px; height: 44px; filter: invert(1); background-color: transparent;
+  background-position: center; background-repeat: no-repeat; /* the 24 px icon would tile across 44 px */
+  border-radius: 0; /* square, like the zoom buttons */
 }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
