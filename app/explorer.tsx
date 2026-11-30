@@ -24,6 +24,7 @@ import {
   type Latest,
   type Monthly,
 } from "@/lib/frame";
+import { snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import type { MapStatus, Reading } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
@@ -49,10 +50,12 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
   const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
 
   let frame: FrameRef;
+  let frameDate: string | null = null; // YYYY-MM-DD for daily frames (full detail is possible)
   let shownDate: string;
   let shownKind: string;
   if (view === "days" && days.length > 0) {
     frame = dailyFrame(latest, days[dayIndex]);
+    frameDate = days[dayIndex];
     shownDate = formatDataDate(days[dayIndex]);
     shownKind = "7-day composite";
   } else if ((view === "history" || view === "regions") && monthly && months.length > 0) {
@@ -63,6 +66,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
       : "Monthly mean of 7-day composites";
   } else {
     frame = latestFrame(latest);
+    frameDate = latest.data_date;
     shownDate = formatDataDate(latest.data_date);
     shownKind = "7-day composite (latest)";
   }
@@ -71,8 +75,34 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableFrame = useMemo(() => frame, [frameKey]);
 
-  const reading = tapped && tapped.url === frameKey ? tapped.reading : null;
-  const setReading = (r: Reading) => setTapped({ url: frameKey, reading: r });
+  // Full detail for a small area of a daily frame (lib/detail.ts). It belongs
+  // to one date, so it's only drawn while that frame is on screen.
+  const [mapView, setMapView] = useState<Box | null>(null);
+  const [detailState, setDetailState] = useState<
+    { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "shown"; frame: DetailFrame }
+  >({ kind: "idle" });
+  const detail = detailState.kind === "shown" && detailState.frame.date === frameDate ? detailState.frame : null;
+  const detailBox = frameDate && mapView ? snapBox(mapView) : null;
+
+  async function loadDetail() {
+    if (!frameDate || !detailBox) return;
+    setDetailState({ kind: "loading" });
+    const q = new URLSearchParams({ date: frameDate, ...Object.fromEntries(Object.entries(detailBox).map(([k, v]) => [k, String(v)])) });
+    try {
+      const response = await fetch(`/api/detail?${q}`);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`);
+      setDetailState({ kind: "shown", frame: unpackFrame(body) });
+    } catch (err) {
+      console.error("Couldn't load full detail:", err);
+      setDetailState({ kind: "error", message: "NOAA’s data server didn’t answer. Please try again in a minute." });
+    }
+  }
+
+  // A reading belongs to one image: the frame, or the detail drawn over it.
+  const readingKey = detail ? `${frameKey}#${detail.bounds.west},${detail.bounds.south}` : frameKey;
+  const reading = tapped && tapped.url === readingKey ? tapped.reading : null;
+  const setReading = (r: Reading) => setTapped({ url: readingKey, reading: r });
 
   return (
     <>
@@ -92,7 +122,7 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
       </nav>
 
       <div className="map-wrap" role="region" aria-label="Map of sargassum levels">
-        <SargassumMap frame={stableFrame} onReading={setReading} onStatus={setStatus} />
+        <SargassumMap frame={stableFrame} detail={detail} onReading={setReading} onStatus={setStatus} onView={setMapView} />
         {status !== "ready" && (
           <p className="map-status" role="status">
             {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
@@ -106,6 +136,47 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
           <p className="showing-date">{shownDate}</p>
           <p className="sub">{shownKind}</p>
         </div>
+
+        {frameDate && (
+          <div className="detail-box">
+            <p className="cap label">Full detail</p>
+            {detail ? (
+              <>
+                <p className="stepper-note">
+                  Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan
+                  elsewhere and load again, or hide it.
+                </p>
+                <div className="detail-actions">
+                  <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox}>
+                    Load for this view
+                  </button>
+                  <button type="button" className="btn btn-text cap" onClick={() => setDetailState({ kind: "idle" })}>
+                    Hide detail
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="stepper-note">
+                  {detailState.kind === "loading"
+                    ? "Loading full detail from NOAA…"
+                    : detailBox
+                      ? "Load every satellite pixel (about 1.7 km, 4× sharper) for the area on the map."
+                      : "Zoom in to an area about 3° across (roughly 330 km) to load every satellite pixel (about 1.7 km)."}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-text cap detail-load"
+                  onClick={loadDetail}
+                  disabled={!detailBox || detailState.kind === "loading"}
+                >
+                  {detailState.kind === "loading" ? "Loading…" : "Load full detail"}
+                </button>
+                {detailState.kind === "error" && <p className="stepper-note" role="alert">{detailState.message}</p>}
+              </>
+            )}
+          </div>
+        )}
 
         {view === "days" && (
           <Stepper
