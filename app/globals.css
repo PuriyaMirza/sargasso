@@ -257,3 +257,14 @@ a { color: inherit; }
 /* Outbound links under a panel: each its own 44 px touch target. */
 .link-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .link-list a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* City labels on the map (lib/cities.ts): a small dot and the name. They
+   ignore taps, so tapping still gives a reading for that spot. */
+.city { display: flex; align-items: center; gap: 5px; pointer-events: none; white-space: nowrap; }
+.city-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+.city-name {
+  font-size: 11px; letter-spacing: 0.04em; color: var(--paper);
+  text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink), 0 1px 2px var(--ink);
+}
+.city-t2 .city-name { color: var(--stone); }
+.city-t2 .city-dot { width: 4px; height: 4px; background: var(--stone); }

@@ -1,7 +1,8 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   ocean (navy) → no-data hatch on navy → the shown frame → land → coastline.
+//   ocean (navy) → no-data hatch on navy → the shown frame → land → coastline,
+//   with city labels (HTML markers, lib/cities.ts) on top.
 // The `frame` prop can change (slider, play); the map stays and only the
 // image is swapped.
 // The frame is a grayscale "data PNG"; we color it here with the lookup
@@ -12,6 +13,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
+import { CITIES, cityVisible } from "@/lib/cities";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { RISK_COLORS, buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
 
@@ -148,8 +150,27 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       ring.className = "tap-marker";
       marker = new maplibre.Marker({ element: ring });
 
+      // City labels: plain HTML markers, so they use the page's font and need
+      // no glyph server. They ignore taps, so a tap still reads the map.
+      const cityMarkers = CITIES.map((city) => {
+        const el = document.createElement("div");
+        el.className = `city city-t${city.tier}`;
+        el.setAttribute("aria-hidden", "true");
+        el.innerHTML = '<span class="city-dot"></span><span class="city-name"></span>';
+        el.querySelector(".city-name")!.textContent = city.name;
+        return { city, el, m: new maplibre.Marker({ element: el, anchor: "left", offset: [-3, 0] }).setLngLat([city.lon, city.lat]) };
+      });
+      const showCities = () => {
+        if (!map) return;
+        const zoom = map.getZoom();
+        for (const { city, el } of cityMarkers) el.style.display = cityVisible(city, zoom) ? "" : "none";
+      };
+
       map.on("load", async () => {
         if (!map) return;
+        for (const { m } of cityMarkers) m.addTo(map);
+        showCities();
+        map.on("zoom", showCities);
         map.addImage("hatch", hatchPattern(), { pixelRatio: 2 });
         map.addLayer({ id: "nodata-hatch", type: "background", paint: { "background-pattern": "hatch" } });
         map.addSource("land", { type: "geojson", data: "/data/land.geojson" });
