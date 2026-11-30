@@ -88,9 +88,11 @@ def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
     baseline = encode.load_png(data_dir / "monthly-baseline.png")
     assert baseline.shape == (index["height"], index["width"])
 
-    # A second run asks the server for nothing.
+    # A second run asks the server for nothing and rewrites nothing.
+    before = (data_dir / "monthly.json").stat().st_mtime_ns
     assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0
     assert len(calls) == 3
+    assert (data_dir / "monthly.json").stat().st_mtime_ns == before
 
 
 def test_regions_do_not_overlap():

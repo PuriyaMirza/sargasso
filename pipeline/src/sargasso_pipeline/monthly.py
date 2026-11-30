@@ -280,7 +280,10 @@ def run(data_dir, first=FIRST_MONTH, last=None, cache_dir=None, get=http_get,
         # After every month, so a stop loses nothing. The regional index is
         # slow to recompute, so it's done once at the end (or --rebuild-index).
         write_index(data_dir, records, with_regions=False)
-    write_index(data_dir, records)
+    if built:
+        # Recompute the baseline and regional index only when something was
+        # added, so the daily job's run is a no-op on most days.
+        write_index(data_dir, records)
     return built
 
 

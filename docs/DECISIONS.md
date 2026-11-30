@@ -220,3 +220,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: On the daily scale, monthly means looked almost uniformly dark, and always-bright coasts and shallow banks lit up every month (ui-reviewer, and the owner's phone screenshot of the Yucatán coast). Against each spot's own baseline, the June 2025 belt across the eastern Caribbean and tropical Atlantic stands out, and November 2025 is mostly dark.
 - Trade-off: Colors now mean "more than usual here", not "how much". A spot with sargassum every month reads as usual. The legend and the note under History say so.
 - Source: Owner's reply in chat, 2026-11-29 ("B").
+
+## 2026-11-30: The daily job adds each new month to the history
+- Decision: .github/workflows/daily-data.yml gets one step after the daily fetch: `uv run --locked sargasso-monthly`. It builds any complete month that's missing (normally the previous month, on the 1st or 2nd) with one ERDDAP request, then recomputes the baseline and regional index. On other days it finds nothing to do and contacts no server. The step is `continue-on-error`, so a failed month never blocks the daily frame. The next run retries, because each month's files are written atomically. The bot's commit message is now "Data: newest frames". The monthly baseline and every month's regional index shift a little when a month is added, as logged on 2026-11-29.
+- Why: The owner approved the workflow edit in chat. Without it, History would stop at October 2026.
+- Source: Owner's reply in chat, 2026-11-30 ("Approve").
