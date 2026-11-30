@@ -19,7 +19,9 @@ import {
   legendGradient,
   monthScore,
   monthlyFrame,
+  RISK_COLORS,
   scalePosition,
+  type Coastal,
   type FrameRef,
   type Latest,
   type Monthly,
@@ -38,11 +40,13 @@ const VIEWS: { id: View; label: string }[] = [
 ];
 const PLAY_MS = 900; // time per frame when playing
 
-export default function Explorer({ latest, monthly }: { latest: Latest; monthly: Monthly | null }) {
+export default function Explorer({ latest, monthly, coastal }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null }) {
   const [view, setView] = useState<View>("now");
   // A reading belongs to one frame, so it's stored with that frame's URL.
   const [tapped, setTapped] = useState<{ url: string; reading: Reading } | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
+  // NOAA's coastal risk ratings, shown on the Now view (its own report date).
+  const [coastalOn, setCoastalOn] = useState(true);
 
   const days = latest.daily_frames;
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
@@ -149,7 +153,15 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
       </nav>
 
       <div className="map-wrap" role="region" aria-label="Map of sargassum levels">
-        <SargassumMap frame={stableFrame} detail={detail} onReading={setReading} onStatus={setStatus} onView={setMapView} />
+        <SargassumMap
+          frame={stableFrame}
+          detail={detail}
+          coastalUrl={coastal ? `/data/${coastal.image}` : null}
+          showCoastal={view === "now" && coastalOn && coastal !== null}
+          onReading={setReading}
+          onStatus={setStatus}
+          onView={setMapView}
+        />
         {status !== "ready" && (
           <p className="map-status" role="status">
             {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
@@ -163,6 +175,10 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
           <p className="showing-date">{shownDate}</p>
           <p className="sub">{shownKind}</p>
         </div>
+
+        {view === "now" && coastal && (
+          <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
+        )}
 
         {frameDate && (
           <div className="detail-box" ref={detailSection} tabIndex={-1} aria-label="Full detail">
@@ -283,6 +299,47 @@ export default function Explorer({ latest, monthly }: { latest: Latest; monthly:
         </div>
       </section>
     </>
+  );
+}
+
+/** NOAA's coastal risk ratings: a toggle, a legend and what they mean. */
+function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean; onToggle: () => void }) {
+  const levels: [1 | 2 | 3, string, number][] = [
+    [1, "Warning", coastal.stretches.warning],
+    [2, "Medium", coastal.stretches.medium],
+    [3, "High", coastal.stretches.high],
+  ];
+  return (
+    <div className="coastal">
+      <div className="coastal-head">
+        <p className="cap label">Coastal risk (NOAA, experimental)</p>
+        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} onClick={onToggle}>
+          {on ? "Shown" : "Hidden"}
+        </button>
+      </div>
+      <p className="stepper-note">
+        NOAA report: <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>
+      </p>
+      <ul className="coastal-legend" aria-label="Coastal risk levels">
+        {levels.map(([risk, name, count]) => (
+          <li key={risk}>
+            <span className={`coastal-swatch r${risk}`} style={{ background: RISK_COLORS[risk] }} aria-hidden="true" />
+            {name}
+            <span className="coastal-count">{count.toLocaleString("en-US")} stretches</span>
+          </li>
+        ))}
+      </ul>
+      <p className="stepper-note">
+        NOAA’s Sargassum Inundation Risk rates each stretch of coast by comparing floating sargassum
+        within 50–100 km with a multi-day baseline. It’s experimental and not a forecast. Low-risk
+        and unrated coasts aren’t drawn. Lines are simplified from NOAA’s data; this map isn’t an
+        official NOAA product.{" "}
+        <a href={coastal.source_url} target="_blank" rel="noopener noreferrer">NOAA’s risk report</a>
+        {" · "}
+        Puerto Rico:{" "}
+        <a href="https://www.caricoos.org/sargassum" target="_blank" rel="noopener noreferrer">CARICOOS 7-day sargassum forecast</a>
+      </p>
+    </div>
   );
 }
 
