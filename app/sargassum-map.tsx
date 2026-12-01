@@ -15,7 +15,10 @@ import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
-import { RISK_COLORS, buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
+import {
+  RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
+  buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type FrameRef,
+} from "@/lib/frame";
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
@@ -80,7 +83,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
     let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array } | undefined; // what's on screen
-    const baselines = new Map<string, Promise<Uint8Array>>(); // baseline codes by URL
+    const baselines = new Map<string, Promise<{ raw: Uint8Array; smooth: Uint8Array }>>(); // baseline codes by URL, raw and smoothed
     let frameReady = false;
     let stopped = false; // set when the component unmounts
     let wanted = frameRef.current; // the newest frame asked for
@@ -90,17 +93,25 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       let entry = cache.get(f.url);
       if (!entry) {
         entry = (async () => {
+          // `codes` stay raw for tap readings; only the colored picture is smoothed.
           const codes = await loadCodes(f.url, f.width, f.height);
-          if (!f.baseline) return { codes, url: await coloredImageUrl(colorize(codes, buildLut(f.encoding)), f) };
+          if (!f.baseline) {
+            const smooth = smoothCodes(codes, f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
+            return { codes, url: await coloredImageUrl(colorize(smooth, buildLut(f.encoding)), f) };
+          }
           let base = baselines.get(f.baseline.url);
           if (!base) {
-            base = loadCodes(f.baseline.url, f.width, f.height);
+            base = loadCodes(f.baseline.url, f.width, f.height).then((raw) => ({
+              raw,
+              smooth: smoothCodes(raw, f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
+            }));
             base.catch(() => baselines.delete(f.baseline!.url));
             baselines.set(f.baseline.url, base);
           }
           const baseCodes = await base;
-          const pixels = colorizeAnomaly(codes, baseCodes, f.encoding, f.baseline.anomalyMax);
-          return { codes, baseCodes, url: await coloredImageUrl(pixels, f) };
+          const smooth = smoothCodes(codes, f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
+          const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
+          return { codes, baseCodes: baseCodes.raw, url: await coloredImageUrl(pixels, f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
