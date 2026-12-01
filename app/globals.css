@@ -310,8 +310,8 @@ a { color: inherit; }
 .learn-sources a { color: var(--paper); word-break: break-word; }
 @media (min-width: 1000px) {
   .learn { grid-column: 1 / -1; }
-  .learn-part { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
-  .learn-part:has(.learn-cards) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .learn-part:has(.learn-figures) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .learn-part:has(.learn-cards) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 48px; align-items: start; }
   .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
