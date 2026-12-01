@@ -15,6 +15,10 @@ const WATER = "#0b0d2e";
 const LAND = "#2e2f2b";
 const WEED = "#fe9f6d"; // sargassum (the map's coral)
 
+// The owner asked to hide the illustrations for now (2026-12-01). They stay in
+// this file; set this to true to show them again.
+const SHOW_GRAPHICS = false;
+
 export default function Learn() {
   return (
     <section className="learn" aria-labelledby="learn-title">
@@ -56,16 +60,18 @@ export default function Learn() {
             river and dust nutrients, and in the path of currents that carry it toward Caribbean beaches.
           </p>
         </div>
+        {SHOW_GRAPHICS && (
         <div className="learn-figures">
-          <figure className="learn-figure">
-            <FrondSvg />
-            <figcaption>Floating sargassum: leaf-like blades on branching stems, and gas-filled bladders that keep it at the surface.</figcaption>
-          </figure>
-          <figure className="learn-figure">
-            <AtlanticSvg />
-            <figcaption>Schematic, not to scale: the currents that circle the Sargasso Sea, and where the belt forms in the tropical Atlantic.</figcaption>
-          </figure>
-        </div>
+            <figure className="learn-figure">
+              <FrondSvg />
+              <figcaption>Floating sargassum: leaf-like blades on branching stems, and gas-filled bladders that keep it at the surface.</figcaption>
+            </figure>
+            <figure className="learn-figure">
+              <AtlanticSvg />
+              <figcaption>Schematic, not to scale: the currents that circle the Sargasso Sea, and where the belt forms in the tropical Atlantic.</figcaption>
+            </figure>
+          </div>
+        )}
       </article>
 
       <article className="learn-part" aria-labelledby="learn-2">
@@ -102,16 +108,18 @@ export default function Learn() {
             decline in autumn. What survives the winter is thought to seed the next year’s bloom.<sup className="learn-ref"><a href="#src-1">1</a></sup><sup className="learn-ref"><a href="#src-4">4</a></sup>
           </p>
         </div>
+        {SHOW_GRAPHICS && (
         <div className="learn-figures">
-          <figure className="learn-figure">
-            <DriversSvg />
-            <figcaption>What feeds the belt. Schematic; the arrows show sources, not exact paths.</figcaption>
-          </figure>
-          <figure className="learn-figure">
-            <TimelineSvg />
-            <figcaption>Milestones. Tonnages are published and USF estimates of wet weight, not this map’s relative index.</figcaption>
-          </figure>
-        </div>
+            <figure className="learn-figure">
+              <DriversSvg />
+              <figcaption>What feeds the belt. Schematic; the arrows show sources, not exact paths.</figcaption>
+            </figure>
+            <figure className="learn-figure">
+              <TimelineSvg />
+              <figcaption>Milestones. Tonnages are published and USF estimates of wet weight, not this map’s relative index.</figcaption>
+            </figure>
+          </div>
+        )}
       </article>
 
       <article className="learn-part" aria-labelledby="learn-3">
@@ -129,7 +137,7 @@ export default function Learn() {
         </div>
         <ul className="learn-cards">
           <li className="learn-card">
-            <SatelliteIcon />
+            {SHOW_GRAPHICS && <SatelliteIcon />}
             <h4>Watch and warn</h4>
             <p>
               Satellites track the belt. USF’s Sargassum Watch System publishes monthly outlooks, and NOAA
@@ -138,18 +146,18 @@ export default function Learn() {
             </p>
           </li>
           <li className="learn-card">
-            <BarrierIcon />
+            {SHOW_GRAPHICS && <BarrierIcon />}
             <h4>Barriers at sea</h4>
             <p>
               Floating booms anchored offshore steer or hold sargassum so boats can collect it before it
               reaches the beach; Mexico’s navy runs collection boats and kilometres of barriers off
-              Quintana Roo.<sup className="learn-ref"><a href="#src-10">10</a></sup>
+              Quintana Roo.<sup className="learn-ref"><a href="#src-10">10</a></sup>{" "}
               Barriers need constant upkeep, can break in storms, and must be placed with care for turtles
               and reefs.
             </p>
           </li>
           <li className="learn-card">
-            <RakeIcon />
+            {SHOW_GRAPHICS && <RakeIcon />}
             <h4>Fast cleanup</h4>
             <p>
               Once ashore, sargassum starts to rot within a couple of days (about 48 hours), releasing
@@ -159,7 +167,7 @@ export default function Learn() {
             </p>
           </li>
           <li className="learn-card">
-            <ReuseIcon />
+            {SHOW_GRAPHICS && <ReuseIcon />}
             <h4>Turn it into something</h4>
             <p>
               Researchers and start-ups are testing sargassum as building blocks, biogas, compost, paper and
