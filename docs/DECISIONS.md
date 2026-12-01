@@ -297,3 +297,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: The owner found the pixel map too blocky and wanted more colors than shades of gold, and picked C from five mockups of the same July 2025 data (https://claude.ai/artifact/CQcz5eqWwbbL8wfst5iZra).
 - Trade-offs: Smoothing blurs exact positions by a pixel or two (5–8 km) and lowers isolated single-pixel peaks. Brass and gold were "reserved for sargassum"; that rule now applies to the ember scale, and the coastal risk lines keep their stone, brass and gold.
 - Source: Owner's message in chat, 2026-12-01 ("option C").
+
+## 2026-12-01: A "Learn" section under the map
+- Decision: A static section below the map panel (app/learn.tsx) in three parts: what sargassum is, the Sargasso Sea and the Great Atlantic Sargassum Belt; why the blooms have grown; and what's being done. It has five hand-drawn SVG illustrations (a sargassum branch, a schematic Atlantic with the gyre's currents and the belt, a drivers diagram, a timeline, and four card icons) and a numbered source list. The illustrations use the page's colors, with the map's coral meaning sargassum.
+- Claims are hedged where the science is unsettled ("appear to", "likely sources", "still being studied") and cited: Wang et al. 2019 (Science), Johns et al. 2020 (Progress in Oceanography), Lapointe et al. 2021 (Nature Communications), USF's 2025 bulletins, NOAA SIR and the Sargasso Sea Commission. Tonnages are labeled as USF or published estimates of wet weight, never this map's relative index.
+- The figures are schematic and say so; the Atlantic outline is simplified by hand from rough coordinates, not drawn from map data.
+- Source: Owner's message in chat, 2026-12-01.

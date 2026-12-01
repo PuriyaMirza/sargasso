@@ -7,6 +7,7 @@ import path from "node:path";
 
 import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
 import Explorer from "./explorer";
+import Learn from "./learn";
 
 // No try/catch on purpose: if latest.json is missing or broken, the build
 // fails loudly and Vercel keeps serving the last good version of the site.
@@ -50,6 +51,7 @@ export default function Home() {
         </div>
       </header>
       <Explorer latest={latest} monthly={monthly} coastal={coastal} />
+      <Learn />
     </main>
   );
 }
