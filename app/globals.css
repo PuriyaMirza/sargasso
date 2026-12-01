@@ -287,3 +287,35 @@ a { color: inherit; }
 .city-t2 .city-name { font-size: 10.5px; opacity: 0.85; }
 .city-t2 .city-dot { width: 4px; height: 4px; background: var(--stone); }
 .city-left { flex-direction: row-reverse; } /* name to the left of the dot, over land */
+
+/* Learn section (app/learn.tsx): under the map panel, full width. */
+.learn { display: grid; gap: 40px; margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(246, 243, 238, 0.15); }
+.learn-title { margin: 6px 0 0; font-family: var(--display); font-weight: 300; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; }
+.learn-part { display: grid; gap: 24px; }
+.learn-text h3 { margin: 4px 0 12px; font-family: var(--display); font-weight: 300; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
+.learn-text h4, .learn-card h4 { margin: 20px 0 6px; font-weight: 400; font-size: 17px; }
+.learn-text p, .learn-list li, .learn-card p { margin: 0 0 12px; max-width: 64ch; color: var(--stone); line-height: 1.6; }
+.learn-text strong { color: var(--paper); font-weight: 400; }
+.learn-step { margin: 0; color: var(--stone); }
+.learn-list { margin: 0 0 12px; padding-left: 20px; }
+.learn-figures { display: grid; gap: 20px; align-content: start; }
+.learn-figure { margin: 0; }
+.learn-svg { display: block; width: 100%; height: auto; border: 1px solid var(--frame-line); }
+.learn-figure figcaption { margin-top: 8px; color: var(--stone); font-size: 13px; line-height: 1.5; }
+.learn-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.learn-card { border: 1px solid var(--frame-line); padding: 16px 18px 6px; background: var(--ink); }
+.learn-card h4 { margin-top: 8px; color: var(--paper); }
+.learn-icon { display: block; }
+.learn-sources ol { margin: 8px 0 0; padding-left: 20px; color: var(--stone); font-size: 13px; line-height: 1.6; }
+.learn-sources a { color: var(--paper); word-break: break-word; }
+@media (min-width: 1000px) {
+  .learn { grid-column: 1 / -1; }
+  .learn-part { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .learn-part:has(.learn-cards) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
+.learn-ref a { color: var(--paper); text-decoration: none; padding: 0 1px; }
+.learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
+.learn-sources li { scroll-margin-top: 24px; padding-block: 6px; }
+.learn-sources li:target { color: var(--paper); }
