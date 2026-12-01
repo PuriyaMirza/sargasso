@@ -74,7 +74,8 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .line i { display: none; } }
 
 /* "Now" view. Phone first: header, map, then legend and reading below. */
-.now { flex: 1; display: grid; gap: 24px; align-content: start; padding-block: 32px 56px; margin-inline: 40px; }
+.now { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; padding-block: 32px 56px; margin-inline: 40px; }
+.now > *, .panel > * { min-width: 0; } /* no block may force its column wider (e.g. the History grid) */
 .label { margin: 0; color: var(--stone); }
 
 .now-head h1 {
@@ -135,7 +136,8 @@ a { color: inherit; }
 .notes p { margin: 0 0 10px; max-width: 52ch; color: var(--stone); font-size: 14px; }
 
 /* View tabs and controls: paper and stone only (brass means data). */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--stone); }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--stone); }
+.tab { white-space: nowrap; }
 .tab, .btn {
   min-height: 44px; padding: 0 8px; border: 0; border-radius: 0;
   background: transparent; color: var(--paper); font-family: inherit; cursor: pointer;
@@ -148,7 +150,7 @@ a { color: inherit; }
 .showing .sub { margin: 4px 0 0; color: var(--stone); font-size: 14px; }
 
 .stepper { display: grid; gap: 12px; }
-.stepper-row { display: grid; grid-template-columns: 44px 1fr 44px; border: 1px solid var(--stone); }
+.stepper-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border: 1px solid var(--stone); }
 .btn { font-size: 22px; }
 .btn-play { font-size: 12px; border-inline: 1px solid var(--stone); }
 .btn-play[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
@@ -175,11 +177,11 @@ a { color: inherit; }
 .detail-actions .btn-text + .btn-text { border-left: 0; }
 
 .almanac { display: grid; gap: 10px; }
-.almanac-grid { display: grid; grid-template-columns: 40px repeat(12, 1fr); gap: 3px; }
+.almanac-grid { display: grid; grid-template-columns: 36px repeat(12, minmax(0, 1fr)); gap: 3px; }
 .almanac-row { display: contents; }
 .almanac-head, .almanac-year { color: var(--stone); font-size: 12px; text-align: center; line-height: 1.6; }
 .almanac-year { text-align: left; font-variant-numeric: tabular-nums; }
-.almanac-cell { aspect-ratio: 1; min-height: 24px; padding: 0; border: 1px solid var(--stone); border-radius: 0; cursor: pointer; }
+.almanac-cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--stone); border-radius: 0; cursor: pointer; }
 .almanac-cell.empty { background: transparent; border-style: dotted; cursor: default; }
 .almanac-cell[aria-pressed="true"] { outline: 2px solid var(--paper); outline-offset: 1px; position: relative; }
 
@@ -234,7 +236,7 @@ a { color: inherit; }
    panel below in three columns that each stack on their own. */
 @media (min-width: 1000px) {
   .now {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 1fr); /* the tabs' column never squeezes below 320 px */
     column-gap: 48px;
     row-gap: 32px;
     align-items: start;
@@ -245,9 +247,9 @@ a { color: inherit; }
   }
   .now-head h1, .now-head .lede { grid-column: 1; }
   .date-block { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
-  .showing { grid-column: 3; grid-row: 1; align-self: end; }
+  .showing { grid-column: 3; grid-row: 1; align-self: end; min-height: 104px; } /* room for a two-line subtitle, so the map doesn't jump between tabs */
   .panel { grid-column: 1 / -1; grid-row: 4; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
-  .panel-col { display: grid; gap: 28px; align-content: start; }
+  .panel-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
   .tabs { grid-column: 3; grid-row: 2; align-self: end; }
   .map-wrap { grid-column: 1 / -1; grid-row: 3; height: min(64vh, 640px); }
 }
