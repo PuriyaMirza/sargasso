@@ -226,7 +226,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
             id: "frame",
             type: "raster",
             source: "frame",
-            paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 },
+            paint: { "raster-resampling": "linear", "raster-fade-duration": 0 }, // smooth scaling (option C); full detail stays "nearest"
           },
           "land",
         );
@@ -327,6 +327,18 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!map.getSource("coastal")) {
         if (!on) return;
         map.addSource("coastal", { type: "geojson", data: url });
+        // A dark casing under each line, 2 px wider, so the lines stay visible
+        // over bright (coral, pale yellow) parts of the map.
+        map.addLayer({
+          id: "coastal-casing",
+          type: "line",
+          source: "coastal",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": WATER,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 3.5, 2, 4.5, 5.5], 8, ["match", ["get", "risk"], 1, 5, 2, 7, 9]],
+          },
+        });
         map.addLayer({
           id: "coastal",
           type: "line",
@@ -338,7 +350,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           },
         });
       }
-      map.setLayoutProperty("coastal", "visibility", on ? "visible" : "none");
+      for (const id of ["coastal-casing", "coastal"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     }
 
     function reportView() {
