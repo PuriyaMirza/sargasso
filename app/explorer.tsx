@@ -169,133 +169,140 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
         )}
       </div>
 
+      <div className="showing" aria-live="polite">
+        <p className="cap label">Showing</p>
+        <p className="showing-date">{shownDate}</p>
+        <p className="sub">{shownKind}</p>
+      </div>
+
       <section className="panel" aria-label="Controls, legend and reading">
-        <div className="showing" aria-live="polite">
-          <p className="cap label">Showing</p>
-          <p className="showing-date">{shownDate}</p>
-          <p className="sub">{shownKind}</p>
-        </div>
+        {/* Three columns on desktop (globals.css); on a phone they stack in this order. */}
+        <div className="panel-col">
+          {view === "now" && coastal && (
+            <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
+          )}
 
-        {view === "now" && coastal && (
-          <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
-        )}
-
-        {frameDate && (
-          <div className="detail-box" ref={detailSection} tabIndex={-1} aria-label="Full detail">
-            <p className="cap label">Full detail</p>
-            {detail ? (
-              <>
-                <p className="stepper-note" role="status">
-                  {detailLoad.kind === "loading"
-                    ? "Loading full detail from NOAA…"
-                    : detailBox
-                      ? "Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan elsewhere and load again, or hide it."
-                      : "Showing every satellite pixel (about 1.7 km) in the outlined area. To load another area, zoom in to about 3° across (roughly 330 km)."}
-                </p>
-                <div className="detail-actions">
-                  <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox || detailLoad.kind === "loading"}>
-                    {detailLoad.kind === "loading" ? "Loading…" : "Load for this view"}
-                  </button>
-                  <button type="button" className="btn btn-text cap" onClick={hideDetail}>
-                    Hide detail
-                  </button>
-                </div>
-                {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
-              </>
-            ) : (
-              <>
-                <p className="stepper-note" role="status">
-                  {detailLoad.kind === "loading"
-                    ? "Loading full detail from NOAA…"
-                    : detailBox
-                      ? "Load every satellite pixel (about 1.7 km, 4× sharper) for the area on the map."
-                      : "Zoom in to an area about 3° across (roughly 330 km) to load every satellite pixel (about 1.7 km)."}
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-text cap detail-load"
-                  ref={loadButton}
-                  onClick={loadDetail}
-                  disabled={!detailBox || detailLoad.kind === "loading"}
-                >
-                  {detailLoad.kind === "loading" ? "Loading…" : "Load full detail"}
-                </button>
-                {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
-              </>
-            )}
-          </div>
-        )}
-
-        {view === "days" && (
-          <Stepper
-            label="Day"
-            count={days.length}
-            index={dayIndex}
-            onChange={setDayIndex}
-            format={(i) => formatDataDate(days[i])}
-            note={`Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.${days.length < 30 ? ` Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far.` : ""}`}
-          />
-        )}
-
-        {view === "history" && monthly && (
-          <>
+          {view === "days" && (
             <Stepper
-              label="Month"
-              count={months.length}
-              index={monthIndex}
-              onChange={setMonthIndex}
-              format={(i) => formatMonth(months[i])}
+              label="Day"
+              count={days.length}
+              index={dayIndex}
+              onChange={setDayIndex}
+              format={(i) => formatDataDate(days[i])}
+              note={`Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.${days.length < 30 ? ` Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far.` : ""}`}
             />
-            {monthly.baseline && (
-              <p className="stepper-note">
-                Each spot is compared with its own usual level (its median over every month since
-                2016). Bright means more than usual there; places that are bright every month, such as
-                shallow banks and some coasts, stay dark. Scattered faint specks can be noise.
+          )}
+
+          {view === "history" && monthly && (
+            <>
+              <Stepper
+                label="Month"
+                count={months.length}
+                index={monthIndex}
+                onChange={setMonthIndex}
+                format={(i) => formatMonth(months[i])}
+              />
+              {monthly.baseline && (
+                <p className="stepper-note">
+                  Each spot is compared with its own usual level (its median over every month since
+                  2016). Bright means more than usual there; places that are bright every month, such as
+                  shallow banks and some coasts, stay dark. Scattered faint specks can be noise.
+                </p>
+              )}
+              <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
+            </>
+          )}
+
+          {view === "regions" && monthly && (
+            <Sparklines monthly={monthly} selected={months[monthIndex]} />
+          )}
+
+        </div>
+        <div className="panel-col">
+          {frameDate && (
+            <div className="detail-box" ref={detailSection} tabIndex={-1} aria-label="Full detail">
+              <p className="cap label">Full detail</p>
+              {detail ? (
+                <>
+                  <p className="stepper-note" role="status">
+                    {detailLoad.kind === "loading"
+                      ? "Loading full detail from NOAA…"
+                      : detailBox
+                        ? "Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan elsewhere and load again, or hide it."
+                        : "Showing every satellite pixel (about 1.7 km) in the outlined area. To load another area, zoom in to about 3° across (roughly 330 km)."}
+                  </p>
+                  <div className="detail-actions">
+                    <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox || detailLoad.kind === "loading"}>
+                      {detailLoad.kind === "loading" ? "Loading…" : "Load for this view"}
+                    </button>
+                    <button type="button" className="btn btn-text cap" onClick={hideDetail}>
+                      Hide detail
+                    </button>
+                  </div>
+                  {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
+                </>
+              ) : (
+                <>
+                  <p className="stepper-note" role="status">
+                    {detailLoad.kind === "loading"
+                      ? "Loading full detail from NOAA…"
+                      : detailBox
+                        ? "Load every satellite pixel (about 1.7 km, 4× sharper) for the area on the map."
+                        : "Zoom in to an area about 3° across (roughly 330 km) to load every satellite pixel (about 1.7 km)."}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-text cap detail-load"
+                    ref={loadButton}
+                    onClick={loadDetail}
+                    disabled={!detailBox || detailLoad.kind === "loading"}
+                  >
+                    {detailLoad.kind === "loading" ? "Loading…" : "Load full detail"}
+                  </button>
+                  {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="legend">
+            <p className="cap label">
+              {frame.baseline ? "Sargassum level above usual (relative)" : "Sargassum level (relative)"}
+            </p>
+            <div className="legend-bar" style={{ background: legendGradient() }} />
+            <div className="legend-ends">
+              <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
+              <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
+            </div>
+            <p className="legend-nodata">
+              <span className="swatch-hatch" aria-hidden="true" />
+              No data: cloud, or outside the satellite product’s coverage
+            </p>
+          </div>
+
+        </div>
+        <div className="panel-col">
+          <div className="readout" aria-live="polite" aria-atomic="true">
+            <p className="cap label">Reading</p>
+            <ReadingText reading={reading} frame={frame} />
+          </div>
+
+          <div className="notes">
+            <p>
+              A continuous, relative scale. Named levels (low, moderate, high) will follow once USF’s
+              published method for them is confirmed.
+            </p>
+            <p>
+              Bright pixels near coastlines may be shallow seafloor, sediment or mixed land–water
+              pixels rather than sargassum; this map can’t yet tell them apart.
+            </p>
+            {view === "now" && (
+              <p>
+                {Math.round(latest.data_fraction * 100)}% of the frame has data in this composite; the
+                rest is cloud, land or outside coverage.
               </p>
             )}
-            <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
-          </>
-        )}
-
-        {view === "regions" && monthly && (
-          <Sparklines monthly={monthly} selected={months[monthIndex]} />
-        )}
-
-        <div className="legend">
-          <p className="cap label">
-            {frame.baseline ? "Sargassum level above usual (relative)" : "Sargassum level (relative)"}
-          </p>
-          <div className="legend-bar" style={{ background: legendGradient() }} />
-          <div className="legend-ends">
-            <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
-            <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
           </div>
-          <p className="legend-nodata">
-            <span className="swatch-hatch" aria-hidden="true" />
-            No data: cloud, or outside the satellite product’s coverage
-          </p>
-        </div>
-
-        <div className="readout" aria-live="polite" aria-atomic="true">
-          <p className="cap label">Reading</p>
-          <ReadingText reading={reading} frame={frame} />
-        </div>
-
-        <div className="notes">
-          <p>
-            A continuous, relative scale. Named levels (low, moderate, high) will follow once USF’s
-            published method for them is confirmed.
-          </p>
-          <p>
-            Bright pixels near coastlines may be shallow seafloor, sediment or mixed land–water
-            pixels rather than sargassum; this map can’t yet tell them apart.
-          </p>
-          {view === "now" && (
-            <p>
-              {Math.round(latest.data_fraction * 100)}% of the frame has data in this composite; the
-              rest is cloud, land or outside coverage.
-            </p>
-          )}
         </div>
       </section>
     </>

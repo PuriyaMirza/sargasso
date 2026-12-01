@@ -114,6 +114,7 @@ a { color: inherit; }
 .maplibregl-canvas:focus-visible { outline: none; }
 
 .panel { display: grid; gap: 28px; align-content: start; }
+.panel-col { display: contents; } /* phone: the columns' blocks stack in one list */
 .legend-bar, .meter { height: 12px; margin-top: 10px; border: 1px solid var(--frame-line); }
 .legend-ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--stone); font-size: 14px; }
 .legend-nodata { margin: 12px 0 0; color: var(--stone); font-size: 14px; }
@@ -228,17 +229,31 @@ a { color: inherit; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
 
+/* Desktop (owner's layout, 2026-12-01): a header row (title and lede, the
+   data date, then "Showing" above the tabs), the map at full width, and the
+   panel below in three columns that each stack on their own. */
 @media (min-width: 1000px) {
   .now {
-    grid-template-columns: minmax(300px, 380px) 1fr;
-    grid-template-areas: "head map" "tabs map" "panel map";
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 48px;
     row-gap: 32px;
+    align-items: start;
   }
-  .now-head { grid-area: head; }
-  .tabs { grid-area: tabs; }
-  .panel { grid-area: panel; }
-  .map-wrap { grid-area: map; position: sticky; top: 24px; height: min(80vh, 760px); }
+  .now-head {
+    grid-column: 1 / 3; grid-row: 1 / 3; align-self: end;
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 40px; align-items: end;
+  }
+  .now-head h1, .now-head .lede { grid-column: 1; }
+  .date-block { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+  .showing { grid-column: 3; grid-row: 1; align-self: end; }
+  .panel { grid-column: 1 / -1; grid-row: 4; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
+  .panel-col { display: grid; gap: 28px; align-content: start; }
+  .tabs { grid-column: 3; grid-row: 2; align-self: end; }
+  .map-wrap { grid-column: 1 / -1; grid-row: 3; height: min(64vh, 640px); }
+}
+/* With a mouse, the tabs can be a little smaller (touch screens keep 44 px). */
+@media (min-width: 1000px) and (pointer: fine) {
+  .tab { min-height: 34px; font-size: 11px; letter-spacing: 0.12em; }
 }
 
 /* Footer credit, on every page */
