@@ -164,19 +164,66 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (docs/PLAN.md, Design): from deep navy water, through dim
-// stone and brass, to a bright gold. Each stop is lighter than the one before,
-// so the scale reads in grayscale and for color-blind viewers. The lowest
-// third stays dark navy, so calm ocean reads as water (owner's choice,
-// 2026-11-30) and only higher values stand out. It's a continuous display
-// stretch over the data's own range (AFAI -0.002 to 0.004), not level classes.
+// The level scale (docs/PLAN.md, Design; owner's choice "C", 2026-12-01):
+// deep navy water, then purple, magenta, coral and a pale yellow, lighter at
+// every step so it still reads in grayscale and for color-blind viewers. The
+// lowest fifth stays navy so calm ocean looks like water. It's a continuous
+// display stretch over the data's own range, not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
   [0, [0x0b, 0x0d, 0x2e]], // deep navy: calm water
-  [0.3, [0x15, 0x18, 0x3c]], // still navy, a little lighter
-  [0.55, [0x6b, 0x64, 0x58]], // dim stone
-  [0.8, [0xa8, 0x84, 0x5a]], // brass
-  [1, [0xf2, 0xd0, 0x80]], // bright gold
+  [0.2, [0x1b, 0x18, 0x47]], // navy turning purple
+  [0.38, [0x3b, 0x1c, 0x6e]], // purple
+  [0.54, [0x8c, 0x29, 0x81]], // magenta
+  [0.7, [0xde, 0x49, 0x68]], // rose
+  [0.86, [0xfe, 0x9f, 0x6d]], // coral
+  [1, [0xfc, 0xfd, 0xbf]], // pale yellow
 ];
+
+// Smoothing before coloring (owner's choice "C"): a gentle Gaussian blur, in
+// pixels, so the map reads as a field instead of blocks. Tap readings still
+// use the raw pixel; the full-detail view isn't smoothed.
+export const SMOOTH_SIGMA_DAILY = 1.0;
+export const SMOOTH_SIGMA_MONTHLY = 1.2;
+// The top of History's scale with smoothing: the 99.5th percentile of the
+// smoothed excess is about 1.1 times the raw 98th percentile (anomaly_max),
+// measured on every 6th month, 2026-12-01. So only the brightest half percent
+// of smoothed values reach the top color, as in the owner's mockup.
+export const SMOOTH_ANOMALY_GAIN = 1.1;
+
+/**
+ * Blur a frame's codes with a Gaussian (sigma in pixels), ignoring no-data
+ * pixels and keeping them no data, so cloud edges don't darken the sea.
+ */
+export function smoothCodes(codes: Uint8Array, width: number, height: number, sigma: number, nodata = 0): Uint8Array {
+  const r = Math.ceil(2.5 * sigma);
+  const kernel: number[] = [];
+  let sum = 0;
+  for (let i = -r; i <= r; i++) { const k = Math.exp(-(i * i) / (2 * sigma * sigma)); kernel.push(k); sum += k; }
+  for (let i = 0; i < kernel.length; i++) kernel[i] /= sum;
+  const n = width * height;
+  const val = new Float32Array(n), wgt = new Float32Array(n);
+  for (let i = 0; i < n; i++) if (codes[i] !== nodata) { val[i] = codes[i]; wgt[i] = 1; }
+  // One pass along rows, then one along columns (a 2-D Gaussian is separable).
+  const pass = (src: Float32Array, horizontal: boolean) => {
+    const out = new Float32Array(n);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let acc = 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = horizontal ? x + k : x, yy = horizontal ? y : y + k;
+          if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+          acc += src[yy * width + xx] * kernel[k + r];
+        }
+        out[y * width + x] = acc;
+      }
+    }
+    return out;
+  };
+  const v = pass(pass(val, true), false), w = pass(pass(wgt, true), false);
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = codes[i] === nodata ? nodata : Math.max(1, Math.min(255, Math.round(v[i] / w[i])));
+  return out;
+}
 
 /** The scale's color at position t (0 to 1), blending between stops. */
 export function colorAt(t: number): RGB {

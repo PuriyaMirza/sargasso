@@ -289,3 +289,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Label side: names go on the land side of the dot, so they don't cover the water being shown. Towns on east-facing coasts (Cancún, Playa del Carmen, Tulum, Miami, Belize City, Veracruz, Punta Cana) put the name to the left; the rest to the right. Small islands (e.g. Cozumel) can't fit the name over land (owner's request, 2026-11-30).
 - Why: The owner asked for city markers so people can find their bearings.
 - Source: Owner's message in chat, 2026-11-30.
+
+## 2026-12-01: Smooth, ember-colored map (owner's option C)
+- Decision: The map's color scale becomes deep navy → purple → magenta → rose → coral → pale yellow (the "ember" scale, after the magma family), lighter at every step so it still reads in grayscale and for color-blind viewers. Before coloring, each frame is smoothed in the browser with a no-data-aware Gaussian blur (sigma 1.0 px on the 5 km daily frames, 1.2 px on the 6.7 km monthly frames), so the map reads as a field instead of blocks. On History the top of the scale is the 99.5th percentile of the smoothed excess (anomaly_max × 1.1, measured on every 6th month).
+- The map also scales the colored image smoothly (MapLibre "linear" resampling) instead of as hard squares, so zooming in shows no blocks. Coastal risk lines get a dark casing and city labels a stronger halo, so both stay readable over the bright end of the scale (UI review).
+- Not smoothed: tap readings (raw pixel values) and the full-detail view (every 1.7 km pixel, as it was). The pipeline and the data files are unchanged.
+- Why: The owner found the pixel map too blocky and wanted more colors than shades of gold, and picked C from five mockups of the same July 2025 data (https://claude.ai/artifact/CQcz5eqWwbbL8wfst5iZra).
+- Trade-offs: Smoothing blurs exact positions by a pixel or two (5–8 km) and lowers isolated single-pixel peaks. Brass and gold were "reserved for sargassum"; that rule now applies to the ember scale, and the coastal risk lines keep their stone, brass and gold.
+- Source: Owner's message in chat, 2026-12-01 ("option C").

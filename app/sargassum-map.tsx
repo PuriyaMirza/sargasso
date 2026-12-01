@@ -15,7 +15,10 @@ import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
-import { RISK_COLORS, buildLut, colorize, colorizeAnomaly, pixelAt, type FrameRef } from "@/lib/frame";
+import {
+  RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
+  buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type FrameRef,
+} from "@/lib/frame";
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
@@ -80,7 +83,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
     let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array } | undefined; // what's on screen
-    const baselines = new Map<string, Promise<Uint8Array>>(); // baseline codes by URL
+    const baselines = new Map<string, Promise<{ raw: Uint8Array; smooth: Uint8Array }>>(); // baseline codes by URL, raw and smoothed
     let frameReady = false;
     let stopped = false; // set when the component unmounts
     let wanted = frameRef.current; // the newest frame asked for
@@ -90,17 +93,25 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       let entry = cache.get(f.url);
       if (!entry) {
         entry = (async () => {
+          // `codes` stay raw for tap readings; only the colored picture is smoothed.
           const codes = await loadCodes(f.url, f.width, f.height);
-          if (!f.baseline) return { codes, url: await coloredImageUrl(colorize(codes, buildLut(f.encoding)), f) };
+          if (!f.baseline) {
+            const smooth = smoothCodes(codes, f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
+            return { codes, url: await coloredImageUrl(colorize(smooth, buildLut(f.encoding)), f) };
+          }
           let base = baselines.get(f.baseline.url);
           if (!base) {
-            base = loadCodes(f.baseline.url, f.width, f.height);
+            base = loadCodes(f.baseline.url, f.width, f.height).then((raw) => ({
+              raw,
+              smooth: smoothCodes(raw, f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
+            }));
             base.catch(() => baselines.delete(f.baseline!.url));
             baselines.set(f.baseline.url, base);
           }
           const baseCodes = await base;
-          const pixels = colorizeAnomaly(codes, baseCodes, f.encoding, f.baseline.anomalyMax);
-          return { codes, baseCodes, url: await coloredImageUrl(pixels, f) };
+          const smooth = smoothCodes(codes, f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
+          const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
+          return { codes, baseCodes: baseCodes.raw, url: await coloredImageUrl(pixels, f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
@@ -215,7 +226,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
             id: "frame",
             type: "raster",
             source: "frame",
-            paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 },
+            paint: { "raster-resampling": "linear", "raster-fade-duration": 0 }, // smooth scaling (option C); full detail stays "nearest"
           },
           "land",
         );
@@ -316,6 +327,18 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!map.getSource("coastal")) {
         if (!on) return;
         map.addSource("coastal", { type: "geojson", data: url });
+        // A dark casing under each line, 2 px wider, so the lines stay visible
+        // over bright (coral, pale yellow) parts of the map.
+        map.addLayer({
+          id: "coastal-casing",
+          type: "line",
+          source: "coastal",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": WATER,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 3.5, 2, 4.5, 5.5], 8, ["match", ["get", "risk"], 1, 5, 2, 7, 9]],
+          },
+        });
         map.addLayer({
           id: "coastal",
           type: "line",
@@ -327,7 +350,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           },
         });
       }
-      map.setLayoutProperty("coastal", "visibility", on ? "visible" : "none");
+      for (const id of ["coastal-casing", "coastal"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     }
 
     function reportView() {

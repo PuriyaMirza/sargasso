@@ -95,3 +95,18 @@ test("History colors: at or below a pixel's usual level is the bottom of the sca
   assert.deepEqual([...rgba.slice(4, 8)], [...colorAt(0), 255]);
   assert.deepEqual([...rgba.slice(8, 12)], [...colorAt(1), 255]);
 });
+
+test("smoothing keeps no-data pixels, leaves a flat field alone and spreads a spike", async () => {
+  const { smoothCodes } = await import("./frame.ts");
+  const w = 9, h = 9;
+  const flat = new Uint8Array(w * h).fill(40);
+  flat[0] = 0; // a no-data pixel
+  const out = smoothCodes(flat, w, h, 1.2);
+  assert.equal(out[0], 0);
+  assert.ok([...out].slice(1).every((c) => c === 40), "a flat field stays flat, even next to no data");
+  const spike = new Uint8Array(w * h).fill(20);
+  spike[4 * w + 4] = 220;
+  const s = smoothCodes(spike, w, h, 1.2);
+  assert.ok(s[4 * w + 4] < 220 && s[4 * w + 4] > 20, "the peak is lowered");
+  assert.ok(s[4 * w + 5] > 20, "and spread to its neighbours");
+});
