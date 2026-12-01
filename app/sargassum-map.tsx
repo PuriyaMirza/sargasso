@@ -162,10 +162,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         return { city, el, m: new maplibre.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? 3 : -3, 0] }).setLngLat([city.lon, city.lat]) };
       });
       // Show labels for this zoom, then hide any that would overlap one shown
-      // before it (tier 1 first, then list order), so names never collide.
+      // before it (tier 1 first, then list order), so names never collide, and
+      // any cut off at the map's edge.
       const showCities = () => {
         if (!map) return;
         const zoom = map.getZoom();
+        const frame = map.getContainer().getBoundingClientRect();
         const placed: DOMRect[] = [];
         for (const { city, el } of cityMarkers) {
           el.style.display = cityVisible(city, zoom) ? "" : "none";
@@ -173,7 +175,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const box = el.getBoundingClientRect();
           const pad = 3;
           const hits = placed.some((p) => box.left - pad < p.right && box.right + pad > p.left && box.top - pad < p.bottom && box.bottom + pad > p.top);
-          if (hits) el.style.display = "none";
+          const cut = box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom;
+          if (hits || cut) el.style.display = "none"; // overlapping, or cut off at the map's edge
           else placed.push(box);
         }
       };
