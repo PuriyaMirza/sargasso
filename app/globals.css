@@ -86,6 +86,7 @@ a { color: inherit; }
   line-height: 1;
 }
 .now-head .lede { margin: 12px 0 0; max-width: 46ch; color: var(--stone); }
+.wip { display: inline-block; margin: 0 0 14px; padding: 4px 8px; border: 1px solid var(--stone); color: var(--stone); font-size: 11px; }
 .date-block { margin-top: 24px; }
 .date-block .date {
   margin: 4px 0 0;
@@ -245,8 +246,9 @@ a { color: inherit; }
     grid-column: 1 / 3; grid-row: 1 / 3; align-self: end;
     display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 40px; align-items: end;
   }
-  .now-head h1, .now-head .lede { grid-column: 1; }
-  .date-block { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+  .now-head h1, .now-head .lede, .now-head .wip { grid-column: 1; }
+  .now-head .wip { justify-self: start; }
+  .date-block { grid-column: 2; grid-row: 1 / 4; margin-top: 0; }
   .showing { grid-column: 3; grid-row: 1; align-self: end; min-height: 104px; } /* room for a two-line subtitle, so the map doesn't jump between tabs */
   .panel { grid-column: 1 / -1; grid-row: 4; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
   .panel-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }

@@ -37,6 +37,7 @@ export default function Home() {
   return (
     <main className="now">
       <header className="now-head">
+        <p className="wip cap">Work in progress · may change</p>
         <h1>Sargassum Map</h1>
         <p className="lede">
           A relative index of floating sargassum across the Caribbean, Gulf of Mexico and western
