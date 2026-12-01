@@ -314,3 +314,8 @@ a { color: inherit; }
   .learn-part:has(.learn-cards) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
+.learn-ref a { color: var(--paper); text-decoration: none; padding: 0 1px; }
+.learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
+.learn-sources li { scroll-margin-top: 24px; padding-block: 6px; }
+.learn-sources li:target { color: var(--paper); }

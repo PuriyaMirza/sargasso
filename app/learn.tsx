@@ -31,7 +31,7 @@ export default function Learn() {
             Sargassum is a brown seaweed. Most seaweeds grow anchored to rock, but the two kinds that
             drift in the open Atlantic, <i>Sargassum natans</i> and <i>Sargassum fluitans</i>, spend their
             whole lives floating. Small gas-filled bladders keep them at the surface, and they spread by
-            breaking into pieces that keep growing.
+            breaking into pieces that keep growing.<sup className="learn-ref"><a href="#src-6">6</a></sup>
           </p>
           <p>
             At sea the floating mats are a moving habitat: young sea turtles shelter in them, and fish,
@@ -44,15 +44,15 @@ export default function Learn() {
             Atlantic, around Bermuda, and is defined by the currents that circle it: the Gulf Stream to
             the west, the North Atlantic Current to the north, the Canary Current to the east and the
             North Equatorial Current to the south. Together they turn in a slow clockwise loop, a gyre,
-            whose calmer middle gathers floating weed. Portuguese sailors named it after the weed
-            (<i>sargaço</i>), and European and American eels travel there to spawn.
+            whose calmer middle gathers floating weed. The name is usually traced to Portuguese sailors
+            and their word <i>sargaço</i>, and European and American eels travel there to spawn.<sup className="learn-ref"><a href="#src-6">6</a></sup>
           </p>
           <h4>The Great Atlantic Sargassum Belt</h4>
           <p>
             Since 2011 a second, much larger band of sargassum has formed most years across the tropical
             Atlantic, from West Africa to the Caribbean and the Gulf of Mexico. Scientists call it the
             Great Atlantic Sargassum Belt. In June 2018 it stretched more than 8,850 km and held over 20
-            million tonnes. It is not the Sargasso Sea: it lies farther south, in warmer water, closer to
+            million tonnes.<sup className="learn-ref"><a href="#src-1">1</a></sup> It is not the Sargasso Sea: it lies farther south, in warmer water, closer to
             river and dust nutrients, and in the path of currents that carry it toward Caribbean beaches.
           </p>
         </div>
@@ -74,30 +74,32 @@ export default function Learn() {
           <h3 id="learn-2">Why the blooms have been getting larger</h3>
           <p>
             Before 2011, mass strandings of sargassum in the Caribbean and West Africa were rare. Since
-            then big years have become common, and 2025 set a new record. Scientists point to several
-            causes working together; how much each one matters is still being studied.
+            then big years have become common; USF’s estimate for July 2025, about 38 million tonnes,
+            was a record at the time.<sup className="learn-ref"><a href="#src-4">4</a></sup> Scientists point to several causes working together; how much
+            each one matters is still being studied.
           </p>
           <ul className="learn-list">
             <li>
               <strong>A push south.</strong> Unusual winds and currents in the winter of 2009–2010, during
-              an extreme phase of the North Atlantic Oscillation, appear to have carried sargassum out of
-              the Sargasso Sea region and into the tropical Atlantic, where it took hold.
+              an extreme negative phase of the North Atlantic Oscillation, appear to have carried sargassum
+              from the Sargasso Sea region into the tropical Atlantic, where conditions let it establish a
+              lasting population.<sup className="learn-ref"><a href="#src-2">2</a></sup>
             </li>
             <li>
               <strong>More nutrients.</strong> Sargassum grows faster when nitrogen and phosphorus are
               plentiful. Likely sources include the Amazon River, which carries runoff from farms and
-              cleared land; deep, nutrient-rich water rising to the surface off West Africa; and Saharan
-              dust, which brings iron and phosphorus. Samples show the nitrogen in sargassum has risen
-              since the 1980s.
+              cities; deep, nutrient-rich water rising to the surface off West Africa; and possibly
+              Saharan dust, which brings iron and phosphorus.<sup className="learn-ref"><a href="#src-1">1</a></sup><sup className="learn-ref"><a href="#src-2">2</a></sup> Compared with samples from the 1980s,
+              recent sargassum holds more nitrogen, which points to more nitrogen in the water.<sup className="learn-ref"><a href="#src-3">3</a></sup>
             </li>
             <li>
-              <strong>Warm, sunny water.</strong> The tropical Atlantic stays warm and bright all year, so
-              the belt can grow for months at a time.
+              <strong>Warm, sunny water.</strong> Warm water and plenty of light let the belt grow for
+              months at a time.<sup className="learn-ref"><a href="#src-1">1</a></sup>
             </li>
           </ul>
           <p>
-            Each year follows a rough cycle: growth through spring, a peak around June or July, a decline
-            in autumn, and what survives the winter seeds the next year’s bloom.
+            Each year follows a rough cycle: growth from late winter, a peak around June or July and a
+            decline in autumn. What survives the winter is thought to seed the next year’s bloom.<sup className="learn-ref"><a href="#src-1">1</a></sup><sup className="learn-ref"><a href="#src-4">4</a></sup>
           </p>
         </div>
         <div className="learn-figures">
@@ -107,7 +109,7 @@ export default function Learn() {
           </figure>
           <figure className="learn-figure">
             <TimelineSvg />
-            <figcaption>Milestones. Tonnages are USF and published estimates of wet weight, not this map’s relative index.</figcaption>
+            <figcaption>Milestones. Tonnages are published and USF estimates of wet weight, not this map’s relative index.</figcaption>
           </figure>
         </div>
       </article>
@@ -131,7 +133,7 @@ export default function Learn() {
             <h4>Watch and warn</h4>
             <p>
               Satellites track the belt. USF’s Sargassum Watch System publishes monthly outlooks, and NOAA
-              rates the risk for each stretch of coast daily: the coastal lines on this map. Warnings help
+              rates the risk for each stretch of coast daily: the coastal lines on this map.<sup className="learn-ref"><a href="#src-4">4</a></sup><sup className="learn-ref"><a href="#src-5">5</a></sup> Warnings help
               towns, hotels and fishers plan.
             </p>
           </li>
@@ -140,7 +142,8 @@ export default function Learn() {
             <h4>Barriers at sea</h4>
             <p>
               Floating booms anchored offshore steer or hold sargassum so boats can collect it before it
-              reaches the beach; Mexico’s navy has run collection boats and barriers off Quintana Roo.
+              reaches the beach; Mexico’s navy runs collection boats and kilometres of barriers off
+              Quintana Roo.<sup className="learn-ref"><a href="#src-10">10</a></sup>
               Barriers need constant upkeep, can break in storms, and must be placed with care for turtles
               and reefs.
             </p>
@@ -149,9 +152,10 @@ export default function Learn() {
             <RakeIcon />
             <h4>Fast cleanup</h4>
             <p>
-              Once ashore, sargassum starts to rot within a day or two, releasing hydrogen sulfide (the
-              rotten-egg smell) and ammonia, which can irritate eyes and lungs. Quick removal helps, but
-              heavy machines can compact sand, worsen erosion and disturb turtle nests.
+              Once ashore, sargassum starts to rot within a couple of days (about 48 hours), releasing
+              hydrogen sulfide (the rotten-egg smell) and ammonia, which can irritate eyes and lungs and
+              cause headaches.<sup className="learn-ref"><a href="#src-7">7</a></sup><sup className="learn-ref"><a href="#src-8">8</a></sup> Quick removal helps, but heavy machines can compact sand, worsen
+              erosion and disturb turtle nests.
             </p>
           </li>
           <li className="learn-card">
@@ -159,8 +163,8 @@ export default function Learn() {
             <h4>Turn it into something</h4>
             <p>
               Researchers and start-ups are testing sargassum as building blocks, biogas, compost, paper and
-              bioplastic. One hurdle: it can hold arsenic and other heavy metals, so it isn’t safe as food or
-              animal feed, and products need testing.
+              bioplastic. One hurdle: sargassum often holds arsenic above the limits for animal feed, so any
+              use as food, feed or fertilizer needs testing and treatment first.<sup className="learn-ref"><a href="#src-9">9</a></sup>
             </p>
           </li>
         </ul>
@@ -169,32 +173,51 @@ export default function Learn() {
       <div className="learn-sources">
         <p className="cap label">Sources</p>
         <ol>
-          <li>
+          <li id="src-1">
             Wang, M. et al. (2019). The great Atlantic <i>Sargassum</i> belt. <i>Science</i> 365, 83–87.{" "}
             <a href="https://doi.org/10.1126/science.aaw7912" target="_blank" rel="noopener noreferrer">doi:10.1126/science.aaw7912</a>
           </li>
-          <li>
+          <li id="src-2">
             Johns, E. M. et al. (2020). The establishment of a pelagic <i>Sargassum</i> population in the
-            tropical Atlantic. <i>Progress in Oceanography</i> 182, 102269.{" "}
+            tropical Atlantic: biological consequences of a basin-scale long distance dispersal event.{" "}
+            <i>Progress in Oceanography</i> 182, 102269.{" "}
             <a href="https://doi.org/10.1016/j.pocean.2020.102269" target="_blank" rel="noopener noreferrer">doi:10.1016/j.pocean.2020.102269</a>
           </li>
-          <li>
+          <li id="src-3">
             Lapointe, B. E. et al. (2021). Nutrient content and stoichiometry of pelagic <i>Sargassum</i>{" "}
             reflects increasing nitrogen availability in the Atlantic Basin. <i>Nature Communications</i> 12, 3060.{" "}
             <a href="https://doi.org/10.1038/s41467-021-23135-7" target="_blank" rel="noopener noreferrer">doi:10.1038/s41467-021-23135-7</a>
           </li>
-          <li>
+          <li id="src-4">
             USF Optical Oceanography Lab, <i>Outlook of 2025 Sargassum blooms</i> (monthly bulletins) and
             the Sargassum Watch System.{" "}
             <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">optics.marine.usf.edu</a>
           </li>
-          <li>
+          <li id="src-5">
             NOAA AOML, Sargassum Inundation Risk.{" "}
             <a href="https://cwcgom.aoml.noaa.gov/SIR/" target="_blank" rel="noopener noreferrer">cwcgom.aoml.noaa.gov/SIR</a>
           </li>
-          <li>
+          <li id="src-6">
             Sargasso Sea Commission, About the Sargasso Sea.{" "}
             <a href="https://www.sargassoseacommission.org/" target="_blank" rel="noopener noreferrer">sargassoseacommission.org</a>
+          </li>
+          <li id="src-7">
+            Resiere, D. et al. (2018). <i>Sargassum</i> seaweed on Caribbean islands: an international public
+            health concern. <i>The Lancet</i> 392, 2691.{" "}
+            <a href="https://doi.org/10.1016/S0140-6736(18)32777-6" target="_blank" rel="noopener noreferrer">doi:10.1016/S0140-6736(18)32777-6</a>
+          </li>
+          <li id="src-8">
+            US EPA, <i>Sargassum</i> Inundation Events (SIEs): Impacts on Human Health.{" "}
+            <a href="https://www.epa.gov/habs/sargassum-inundation-events-sies-impacts-human-health" target="_blank" rel="noopener noreferrer">epa.gov</a>
+          </li>
+          <li id="src-9">
+            Rodríguez-Martínez, R. E. et al. (2020). Element concentrations in pelagic <i>Sargassum</i> along
+            the Mexican Caribbean coast in 2018–2019. <i>PeerJ</i>.{" "}
+            <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7049257/" target="_blank" rel="noopener noreferrer">ncbi.nlm.nih.gov/pmc/articles/PMC7049257</a>
+          </li>
+          <li id="src-10">
+            Riviera Maya News, Mexican Navy deploys 7,545 meters of sargassum barriers along Quintana Roo coast.{" "}
+            <a href="https://www.rivieramayanews.mx/mexican-navy-deploys-7545-meters-of-sargassum-barriers-along-quintana-roo-coast/" target="_blank" rel="noopener noreferrer">rivieramayanews.mx</a>
           </li>
         </ol>
       </div>
@@ -287,18 +310,19 @@ function AtlanticSvg() {
       <Arrow d="M 286.0 34.0 L 338.0 22.7 L 405.6 19.8" />
       <Arrow d="M 447.2 56.7 L 431.6 102.0 L 416.0 147.3 L 400.4 175.7" />
       <Arrow d="M 384.8 192.7 L 312.0 198.3 L 249.6 201.2 L 208.0 184.2" />
-      <g fill={PAPER} fontSize="13" fontFamily="inherit">
-        <text x="210" y="116" fontSize="15">Sargasso Sea</text>
-        <text x="188" y="98" fontSize="11" fill={STONE}>Bermuda</text>
-        <text x="118" y="70" fill={STONE}>Gulf Stream</text>
-        <text x="300" y="44" fill={STONE}>North Atlantic Current</text>
-        <text x="352" y="120" fill={STONE}>Canary</text>
-        <text x="352" y="134" fill={STONE}>Current</text>
-        <text x="262" y="190" fill={STONE}>North Equatorial Current</text>
-        <text x="290" y="262" fill={WEED}>Sargassum belt (since 2011)</text>
-        <text x="24" y="60" fontSize="11" fill={STONE}>North America</text>
-        <text x="458" y="150" fontSize="11" fill={STONE}>Africa</text>
-        <text x="200" y="318" fontSize="11" fill={STONE}>South America</text>
+      {/* Labels are 16+ units so they stay about 11 px when a phone scales the figure down. */}
+      <g fill={PAPER} fontSize="16" fontFamily="inherit">
+        <text x="234" y="128" fontSize="19" textAnchor="middle">Sargasso Sea</text>
+        <text x="190" y="106" fill={STONE}>Bermuda</text>
+        <text x="162" y="44" fill={STONE}>Gulf Stream</text>
+        <text x="296" y="54" fill={STONE}>North Atlantic Current</text>
+        <text x="346" y="116" fill={STONE}>Canary</text>
+        <text x="346" y="134" fill={STONE}>Current</text>
+        <text x="250" y="184" fill={STONE}>North Equatorial Current</text>
+        <text x="500" y="276" fill={WEED} textAnchor="end">Sargassum belt (since 2011)</text>
+        <text x="16" y="70" fill={STONE}>North America</text>
+        <text x="510" y="150" fill={STONE} textAnchor="end">Africa</text>
+        <text x="190" y="326" fill={STONE}>South America</text>
       </g>
     </svg>
   );
@@ -312,69 +336,71 @@ function DriversSvg() {
       <rect width="520" height="280" fill={WATER} />
       {/* Belt across the middle */}
       <path d="M40 170 C 120 150, 200 185, 280 160 S 420 150, 480 165" fill="none" stroke={WEED} strokeOpacity="0.7" strokeWidth="18" strokeLinecap="round" />
-      <text x="190" y="205" fill={WEED} fontSize="14" fontFamily="inherit">the belt</text>
+      <text x="215" y="207" fill={WEED} fontSize="18" fontFamily="inherit">the belt</text>
       {/* Sargasso Sea and the 2009–10 push */}
       <ellipse cx="110" cy="48" rx="54" ry="22" fill={WEED} fillOpacity="0.16" stroke={WEED} strokeDasharray="4 4" />
-      <text x="72" y="52" fill={PAPER} fontSize="12" fontFamily="inherit">Sargasso Sea</text>
+      <text x="110" y="54" fill={PAPER} fontSize="16" fontFamily="inherit" textAnchor="middle">Sargasso Sea</text>
       <Arrow d="M150 66 C 175 95, 180 120, 175 145" />
-      <text x="18" y="100" fill={STONE} fontSize="12" fontFamily="inherit">2009–10: unusual winds</text>
-      <text x="18" y="114" fill={STONE} fontSize="12" fontFamily="inherit">carry weed south</text>
+      <text x="14" y="98" fill={STONE} fontSize="16" fontFamily="inherit">2009–10: unusual</text>
+      <text x="14" y="116" fill={STONE} fontSize="16" fontFamily="inherit">winds carry weed</text>
+      <text x="14" y="134" fill={STONE} fontSize="16" fontFamily="inherit">south</text>
       {/* Sun: warm, sunny water */}
       <g stroke={PAPER} strokeWidth="1.6" strokeLinecap="round">
-        <circle cx="300" cy="44" r="13" fill="none" />
+        <circle cx="300" cy="48" r="13" fill="none" />
         {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-          <line key={a} x1={300 + 18 * Math.cos((a * Math.PI) / 180)} y1={44 + 18 * Math.sin((a * Math.PI) / 180)}
-            x2={300 + 25 * Math.cos((a * Math.PI) / 180)} y2={44 + 25 * Math.sin((a * Math.PI) / 180)} />
+          <line key={a} x1={300 + 18 * Math.cos((a * Math.PI) / 180)} y1={48 + 18 * Math.sin((a * Math.PI) / 180)}
+            x2={300 + 25 * Math.cos((a * Math.PI) / 180)} y2={48 + 25 * Math.sin((a * Math.PI) / 180)} />
         ))}
       </g>
-      <text x="275" y="90" fill={STONE} fontSize="12" fontFamily="inherit">warm, sunny water</text>
+      <text x="300" y="98" fill={STONE} fontSize="16" fontFamily="inherit" textAnchor="middle">warm, sunny water</text>
       {/* Saharan dust */}
       <g fill={STONE}>
-        {[[420, 40], [432, 50], [446, 38], [458, 54], [470, 42], [440, 64], [462, 70], [480, 60], [452, 82], [430, 76]].map(([x, y], i) => (
+        {[[420, 62], [432, 72], [446, 60], [458, 76], [470, 64], [440, 86], [462, 92], [480, 82], [452, 104], [430, 98]].map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r="2.2" />
         ))}
       </g>
-      <Arrow d="M450 92 L 440 135" />
-      <text x="508" y="24" fill={STONE} fontSize="12" fontFamily="inherit" textAnchor="end">Saharan dust: iron, phosphorus</text>
+      <Arrow d="M450 112 L 442 140" />
+      <text x="508" y="24" fill={STONE} fontSize="16" fontFamily="inherit" textAnchor="end">Saharan dust:</text>
+      <text x="508" y="42" fill={STONE} fontSize="16" fontFamily="inherit" textAnchor="end">iron, phosphorus</text>
       {/* West African upwelling */}
       <Arrow d="M492 250 C 492 225, 492 205, 490 185" />
       <Arrow d="M470 255 C 470 230, 470 210, 468 188" />
-      <text x="372" y="270" fill={STONE} fontSize="12" fontFamily="inherit">upwelling off West Africa</text>
+      <text x="452" y="272" fill={STONE} fontSize="16" fontFamily="inherit" textAnchor="end">upwelling off West Africa</text>
       {/* Amazon River */}
-      <path d="M20 268 C 50 255, 70 262, 95 248 S 140 238, 160 228" fill="none" stroke={STONE} strokeWidth="3" strokeLinecap="round" />
-      <Arrow d="M160 228 C 170 214, 175 200, 178 186" />
-      <text x="18" y="212" fill={STONE} fontSize="12" fontFamily="inherit">Amazon River:</text>
-      <text x="18" y="226" fill={STONE} fontSize="12" fontFamily="inherit">nutrients from runoff</text>
+      <path d="M20 272 C 60 262, 90 270, 130 258 S 180 250, 200 242" fill="none" stroke={STONE} strokeWidth="3" strokeLinecap="round" />
+      <Arrow d="M200 242 C 202 226, 200 208, 196 188" />
+      <text x="14" y="210" fill={STONE} fontSize="16" fontFamily="inherit">Amazon River:</text>
+      <text x="14" y="228" fill={STONE} fontSize="16" fontFamily="inherit">nutrients from runoff</text>
     </svg>
   );
 }
 
 function TimelineSvg() {
-  const x = (year: number) => 30 + ((year - 2008) / 18) * 460;
+  const x = (year: number) => 40 + ((year - 2008) / 18) * 440;
   const marks: { year: number; top: string[]; up: boolean; anchor?: "end" }[] = [
     { year: 2009.9, top: ["2009–10", "winds push weed", "into the tropics"], up: true },
-    { year: 2011, top: ["2011", "first mass strandings", "in the Caribbean"], up: false },
+    { year: 2011, top: ["2011", "first mass strandings,", "Caribbean and W. Africa"], up: false },
     { year: 2018.4, top: ["2018", "belt over 8,850 km,", "over 20 million t"], up: true },
-    { year: 2025.5, top: ["2025", "record: about", "38 million t (July)"], up: false, anchor: "end" },
+    { year: 2025.5, top: ["2025", "about 38 million t", "(July; a record then)"], up: false, anchor: "end" },
   ];
   return (
-    <svg viewBox="0 0 520 200" role="img" aria-labelledby="tl-t" className="learn-svg">
-      <title id="tl-t">Timeline: 2009–10 winds push weed into the tropics; 2011 first mass strandings; 2018 belt over 8,850 km and 20 million tonnes; 2025 record of about 38 million tonnes in July</title>
-      <rect width="520" height="200" fill={WATER} />
-      <line x1="30" y1="100" x2="490" y2="100" stroke={LINE} strokeWidth="2" />
+    <svg viewBox="0 0 520 206" role="img" aria-labelledby="tl-t" className="learn-svg">
+      <title id="tl-t">Timeline: 2009–10 winds push weed into the tropics; 2011 first mass strandings in the Caribbean and West Africa; 2018 belt over 8,850 km and 20 million tonnes; July 2025 about 38 million tonnes, a record at the time</title>
+      <rect width="520" height="206" fill={WATER} />
+      <line x1="40" y1="100" x2="490" y2="100" stroke={LINE} strokeWidth="2" />
       {[2010, 2015, 2020, 2025].map((y) => (
         <g key={y}>
           <line x1={x(y)} y1="96" x2={x(y)} y2="104" stroke={LINE} />
-          <text x={x(y)} y="118" fill={LINE} fontSize="10" textAnchor="middle" fontFamily="inherit">{y}</text>
+          <text x={x(y)} y="122" fill={STONE} fontSize="16" textAnchor="middle" fontFamily="inherit">{y}</text>
         </g>
       ))}
       {marks.map((m) => (
         <g key={m.year}>
-          <line x1={x(m.year)} y1="100" x2={x(m.year)} y2={m.up ? 62 : 138} stroke={STONE} strokeWidth="1" />
+          <line x1={x(m.year)} y1="100" x2={x(m.year)} y2={m.up ? 66 : 134} stroke={STONE} strokeWidth="1" />
           <circle cx={x(m.year)} cy="100" r="6" fill={WEED} stroke={WATER} strokeWidth="2" />
           {m.top.map((line, i) => (
-            <text key={i} x={m.anchor ? x(m.year) + 8 : x(m.year)} y={m.up ? 22 + i * 14 : 154 + i * 14} fill={i === 0 ? PAPER : STONE}
-              fontSize={i === 0 ? 13 : 11} textAnchor={m.anchor ?? "middle"} fontFamily="inherit">{line}</text>
+            <text key={i} x={m.anchor ? x(m.year) + 8 : x(m.year)} y={m.up ? 20 + i * 19 : 154 + i * 19} fill={i === 0 ? PAPER : STONE}
+              fontSize={i === 0 ? 18 : 16} textAnchor={m.anchor ?? "middle"} fontFamily="inherit">{line}</text>
           ))}
         </g>
       ))}
