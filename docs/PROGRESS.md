@@ -40,7 +40,7 @@ Done-when checklist:
 - [x] Monthly backfill run to the end and committed (111 months, 5 missing)
 - [x] History view with play, and the almanac grid
 - [x] Regional sparklines (approximate regions, labeled as such)
-- [x] Validation gate (revised 2026-12-02, owner approved): June 2025 map matches the bulletin; rank correlation with USF over 2025 is 0.91 (Caribbean) and 0.94 (W Atlantic); Gulf exempt with its coastal limit on screen (docs/validation/usf-2025-comparison.md). The earlier hold (2026-11-30) is lifted
+- [x] Validation gate (revised 2026-12-02, owner approved): June 2025 map matches the bulletin; rank correlation with USF over 2025 is 0.93 (Caribbean) and 0.94 (W Atlantic) after the 10 km coastal mask (was 0.91 and 0.94); Gulf exempt with its coastal limit on screen (docs/validation/usf-2025-comparison.md). The earlier hold (2026-11-30) is lifted
 - [x] Regional index checked by science-reviewer (2026-12-02: method defensible as a relative quicklook index; Regions note reworded to name the coastal-strip limit)
 - [x] New months are added by the daily job (owner approved the workflow edit, 2026-11-30)
 
