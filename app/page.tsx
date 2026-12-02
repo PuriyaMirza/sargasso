@@ -24,8 +24,14 @@ function readMonthly(): Monthly | null {
   return monthly.months.some((m) => !m.missing) ? monthly : null;
 }
 
+// The owner asked to hide NOAA's coastal risk lines for now (2026-12-02): they
+// read as "sargassum on every beach". The daily job still updates coastal.json;
+// set this to true to show the lines and their panel again.
+const SHOW_COASTAL = false;
+
 // coastal.json is optional too: without it, the coastal risk layer is off.
 function readCoastal(): Coastal | null {
+  if (!SHOW_COASTAL) return null;
   const file = path.join(process.cwd(), "public", "data", "coastal.json");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }

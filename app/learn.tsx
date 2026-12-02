@@ -141,7 +141,7 @@ export default function Learn() {
             <h4>Watch and warn</h4>
             <p>
               Satellites track the belt. USF’s Sargassum Watch System publishes monthly outlooks, and NOAA
-              rates the risk for each stretch of coast daily: the coastal lines on this map.<sup className="learn-ref"><a href="#src-4">4</a></sup><sup className="learn-ref"><a href="#src-5">5</a></sup> Warnings help
+              rates the risk for each stretch of coast daily.<sup className="learn-ref"><a href="#src-4">4</a></sup><sup className="learn-ref"><a href="#src-5">5</a></sup> Warnings help
               towns, hotels and fishers plan.
             </p>
           </li>

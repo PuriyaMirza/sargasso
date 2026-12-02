@@ -323,3 +323,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: Dr. Hu confirmed that AFAI images are quicklooks, so matching USF's tonnages isn't a fair test. Ranking months in the same order is what a relative quicklook index can honestly claim.
 - Caveat: the 0.8 bar was set after the results were known, so this redefines the gate rather than passing the original one.
 - Source: Owner's message in chat, 2026-12-02 ("approve").
+
+## 2026-12-02: Coastal risk lines hidden for now
+- Decision: NOAA's coastal risk lines and their panel (legend, report date, NOAA and CARICOOS links) no longer show. `SHOW_COASTAL = false` in app/page.tsx; the code, the daily update of public/data/coastal.json and the pipeline stay, so turning it back on is one line. The Learn section no longer says the lines are on this map.
+- Why: On a phone, the owner read the lines as "this entire stretch of coast has sargassum right now". They are NOAA's risk ratings against a recent baseline, not seaweed on the beach: on 30 November 2026 most of the Yucatán–Belize–Honduras coast was flagged (gray "Warning", Medium, a little High), while USF's November bulletin called the western Caribbean "mostly Sargassum free". The lowest level's name, "Warning", made it read worse. For a casual user that's misleading.
+- Trade-off: Phase 4's visible deliverable (coastal risk layer, CARICOOS link) is off the page. Phase 4 stays marked done; this is a later product decision. A plain-language "pick a beach" view was suggested as a clearer replacement (not built).
+- Source: Owner's message in chat, 2026-12-02 ("Let's remove these coastal lines for now, they are misleading and can be confusing").

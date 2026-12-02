@@ -45,7 +45,7 @@ Done-when checklist:
 - [x] New months are added by the daily job (owner approved the workflow edit, 2026-11-30)
 
 ## Phase 4: coastal risk (target Jan 18, v1 live)
-Status: merged, v1 live (NOAA's own SIR ratings, owner's option A)
+Status: merged, v1 live (NOAA's own SIR ratings, owner's option A). Coastal lines hidden from the page on 2026-12-02 at the owner's request (DECISIONS.md); data still updates
 
 Done-when checklist:
 - [x] Coastal risk layer, labeled experimental (NOAA's daily SIR ratings, updated by the daily job)
