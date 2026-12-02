@@ -31,6 +31,7 @@ export type MapStatus = "loading" | "ready" | "error";
 
 const WATER = "#374b4a"; // calm water, the bottom of the color scale; also under the no-data hatch
 const LAND = "#526760"; // gray-green, a step lighter than the teal water
+const DARK_TEAL = "#1c2726"; // casing under the coastal risk lines; same as the city-name halo
 const COASTLINE = "#88d9e6"; // pale sky blue, at 55% opacity
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
 
@@ -369,7 +370,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           source: "coastal",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": WATER,
+            "line-color": DARK_TEAL,
             "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 3.5, 2, 4.5, 5.5], 8, ["match", ["get", "risk"], 1, 5, 2, 7, 9]],
           },
         });

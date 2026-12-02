@@ -143,7 +143,7 @@ export function applyMask(codes: Uint8Array, mask: Uint8Array): Uint8Array {
 // Masked pixels are painted this dark teal, darker than calm teal water and
 // land so they differ in lightness, not just hue; also distinct
 // water, from the no-data stripes and from land.
-export const COAST_RGB: [number, number, number] = [0x26, 0x35, 0x34];
+export const COAST_RGB: [number, number, number] = [0x1a, 0x25, 0x24];
 
 /** Paint masked pixels dark teal, opaque, in an RGBA image. */
 export function paintMask(rgba: Uint8ClampedArray, mask: Uint8Array): Uint8ClampedArray {

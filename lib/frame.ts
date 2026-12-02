@@ -165,7 +165,7 @@ export function scalePosition(code: number, enc: Encoding): number | null {
 }
 
 // The level scale (docs/PLAN.md, Design; owner's choice "C", 2026-12-01):
-// deep teal water, then purple, rose, coral and a pale yellow, lighter at
+// deep teal water, then violet, rose, coral and a pale yellow, lighter at
 // every step so it still reads in grayscale and for color-blind viewers. The
 // lowest fifth stays teal so calm ocean looks like water. Ground colors from
 // the owner's palette, option B (docs/DECISIONS.md, 2026-12-02). It's a continuous
@@ -173,8 +173,8 @@ export function scalePosition(code: number, enc: Encoding): number | null {
 export const SCALE_STOPS: [number, RGB][] = [
   [0, [0x37, 0x4b, 0x4a]], // deep teal: calm water
   [0.2, [0x37, 0x4b, 0x4a]], // still calm water
-  [0.42, [0x8c, 0x62, 0xae]], // purple
-  [0.64, [0xe4, 0x62, 0x6e]], // rose
+  [0.42, [0xb2, 0x6a, 0xda]], // violet
+  [0.64, [0xea, 0x6a, 0x76]], // rose
   [0.83, [0xfe, 0x9f, 0x6d]], // coral
   [1, [0xfc, 0xfd, 0xbf]], // pale yellow
 ];
