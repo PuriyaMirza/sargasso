@@ -1,6 +1,6 @@
 # Sargassum Map
 
-Mobile-first web map of sargassum levels across the Caribbean, Gulf of Mexico and western Atlantic, built on USF satellite data (AFAI) from NOAA's ERDDAP server. Free portfolio piece by Puriya Mirza.
+Mobile-first quicklook web map of the satellite signal for floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic, built on USF satellite data (AFAI) from NOAA's ERDDAP server. Free portfolio piece by Puriya Mirza.
 Plan: docs/PLAN.md · Decisions: docs/DECISIONS.md · Status: docs/PROGRESS.md
 
 ## How we work
@@ -23,7 +23,7 @@ Plan: docs/PLAN.md · Decisions: docs/DECISIONS.md · Status: docs/PROGRESS.md
 - Source: https://cwcgom.aoml.noaa.gov/erddap, datasets noaa_aoml_atlantic_oceanwatch_AFAI_1D, _3D and _7D. Fallback mirror: upwell.pfeg.noaa.gov.
 - Be polite to the servers: one request at a time, retries with backoff, a User-Agent naming the project and repo URL, and cached downloads during development.
 - Latitude is ascending (0 to 38). Longitude is negative (west).
-- Levels are a relative index derived from AFAI. Never call them tons or a forecast.
+- The map is a quicklook (Hu et al. 2025; DECISIONS.md, 2026-12-02): levels are a relative index derived from AFAI. Never call them tons, percent cover or a forecast.
 - Every view shows the data date. Every page shows the footer credit and disclaimer from docs/PLAN.md.
 - Don't search again for a source already logged as blocked in DECISIONS.md; ask the owner for the file instead.
 
