@@ -343,3 +343,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Trade-offs: No reading at the beach itself. Some glow survives just beyond 10 km in places (e.g. the Cozumel channel); 30 km would remove it but hide the channel and the Belize reef, so 10 km is the owner's compromise. Natural Earth's outline is coarser than the real coast, so the band's edge is approximate.
 - Validation (docs/validation/usf-2025-comparison.md): Caribbean 0.93 (was 0.91), W Atlantic 0.94 (unchanged), Gulf 0.49 (was 0.31); small changes on 12 points, so they show the mask doesn't hurt the comparison rather than prove it. The revised gate is still met.
 - Source: Owner's messages in chat, 2026-12-02 ("Make an artifact of the coastal mask first", "Can we gray out 10k too").
+
+## 2026-12-02: Regions charts start at the first unbroken stretch
+- Decision: The Regions sparklines start at the first run of 3 or more months with data (February 2017). The record's first two months (July–August 2016) are followed by five missing months and drew as a stray stub at the left edge that the owner read as a glitch. They still show in the History almanac.
+- Source: Owner's message in chat, 2026-12-02 ("Fix").

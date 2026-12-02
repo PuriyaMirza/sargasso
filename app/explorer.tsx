@@ -490,9 +490,14 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
 function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
   const W = 300;
   const H = 56;
-  const n = monthly.months.length;
+  // Start at the first unbroken stretch (3+ months in a row). The record's
+  // first two months (July–August 2016) are followed by five missing ones and
+  // drew as a stray stub; they still show in History.
+  const first = monthly.months.findIndex((_, i, ms) => ms.slice(i, i + 3).length === 3 && ms.slice(i, i + 3).every((m) => !m.missing));
+  const months = monthly.months.slice(Math.max(0, first));
+  const n = months.length;
   // A tick at each January; a label every other year so they don't crowd.
-  const years = monthly.months
+  const years = months
     .map((m, i) => ({ i, year: Number(m.month.slice(0, 4)), jan: m.month.endsWith("-01") }))
     .filter((t) => t.jan);
   const pct = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
@@ -500,7 +505,7 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
     <div className="sparks">
       <p className="cap label">Regional index by month</p>
       {monthly.regions.map((region) => {
-        const values = monthly.months.map((m) => (m.missing ? null : m.regions?.[region.id]?.index ?? null));
+        const values = months.map((m) => (m.missing ? null : m.regions?.[region.id]?.index ?? null));
         const max = Math.max(...values.filter((v): v is number => v !== null), 1e-9);
         const x = (i: number) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
         const y = (v: number) => H - 2 - (v / max) * (H - 4);
@@ -512,7 +517,7 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
           d += `${d ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
         });
         if (d) paths.push(d);
-        const sel = monthly.months.findIndex((m) => m.month === selected);
+        const sel = months.findIndex((m) => m.month === selected);
         const selValue = sel >= 0 ? values[sel] : null;
         const latest = [...values].reverse().find((v) => v !== null) ?? null;
         return (
@@ -522,7 +527,7 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
               <span className="spark-value">{latest !== null ? latest.toFixed(2) : "–"}</span>
             </figcaption>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-              aria-label={`${region.name}: regional index from ${formatMonth(monthly.months[0].month)} to ${formatMonth(monthly.months[n - 1].month)}`}>
+              aria-label={`${region.name}: regional index from ${formatMonth(months[0].month)} to ${formatMonth(months[n - 1].month)}`}>
               {years.map((t) => <line key={t.i} x1={x(t.i)} x2={x(t.i)} y1={H - 4} y2={H} className="spark-tick" />)}
               {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
               {selValue !== null && sel >= 0 && <circle cx={x(sel)} cy={y(selValue)} r={3} className="spark-dot" />}
