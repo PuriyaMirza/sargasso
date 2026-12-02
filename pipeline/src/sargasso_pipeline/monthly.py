@@ -224,12 +224,12 @@ def add_regional_index(data_dir, present):
     ]).astype(np.float32)
     baseline, filtered = median_and_background(stack)
     # Leave out the strip within 10 km of land, as the map does (coast.py).
-    # Without the land outline (e.g. in tests), nothing is left out.
+    # The outline must be there: an index without the mask would contradict
+    # what the page says, so a missing file stops the run (the last good data stays).
     land_path = Path(data_dir) / "land.geojson"
-    near_coast = (
-        coast.mask_for(land_path, first["bounds"], first["width"], first["height"])[::-1]  # south to north, like the stack
-        if land_path.exists() else np.zeros(stack.shape[1:], dtype=bool)
-    )
+    if not land_path.exists():
+        raise FileNotFoundError(f"{land_path} is needed for the coastal mask")
+    near_coast = coast.mask_for(land_path, first["bounds"], first["width"], first["height"])[::-1]  # south to north, like the stack
     for m, afai in zip(present, stack):
         m["regions"] = regions.regional_index(np.where(near_coast, np.nan, afai), lat, lon, filtered, area)
 

@@ -14,7 +14,7 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
-import { applyMask, coastMask, landMask, landPolygons, paintMask } from "@/lib/coast";
+import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
@@ -92,8 +92,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     const { west, south, east, north } = wanted.bounds;
 
     // The coastal mask (lib/coast.ts) for each image grid, from the same
-    // land outline the map draws. If the outline can't load, the map still
-    // works, just without the mask.
+    // land outline the map draws. If the outline can't load, the image fails
+    // like any other missing file (the page must not show the coastal rim
+    // while its legend says it's hidden); a later try fetches it again.
     let polys: Promise<ReturnType<typeof landPolygons>> | undefined;
     const masks = new Map<string, Promise<Uint8Array>>();
     function maskFor(g: { bounds: Box; width: number; height: number }): Promise<Uint8Array> {
@@ -104,9 +105,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           if (!r.ok) throw new Error(`land.geojson: HTTP ${r.status}`);
           return r.json();
         }).then(landPolygons);
-        entry = polys.then((p) => coastMask(landMask(p, g), g)).catch((err) => {
-          console.error("Couldn't build the coastal mask; showing the map without it:", err);
-          return new Uint8Array(g.width * g.height);
+        entry = polys.then((p) => coastMaskFor(p, g));
+        entry.catch((err) => {
+          console.error("Couldn't build the coastal mask:", err);
+          polys = undefined;
+          masks.delete(key);
         });
         masks.set(key, entry);
       }

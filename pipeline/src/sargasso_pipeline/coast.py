@@ -93,6 +93,25 @@ def coast_mask(land, bounds, km=COAST_KM):
     return out
 
 
+def padded(bounds, width, height, pad):
+    """The grid grown by `pad` pixels on every side (same pixel size and rows)."""
+    top, bottom = float(grid.mercator_y(bounds["north"])), float(grid.mercator_y(bounds["south"]))
+    dx = (bounds["east"] - bounds["west"]) / width
+    dy = (top - bottom) / height
+    lat = lambda y: float(grid.latitude_from_mercator_y(min(max(y, -3.1), 3.1)))  # noqa: E731  (about 85 degrees)
+    return ({"west": bounds["west"] - pad * dx, "east": bounds["east"] + pad * dx,
+             "north": lat(top + pad * dy), "south": lat(bottom - pad * dy)},
+            width + 2 * pad, height + 2 * pad)
+
+
 def mask_for(land_path, bounds, width, height, km=COAST_KM):
-    """The coastal mask for an image grid, north at the top."""
-    return coast_mask(land_mask(land_polygons(land_path), bounds, width, height), bounds, km)
+    """The coastal mask for an image grid, north at the top. It's built on a
+    grid padded by the mask's reach, so land just outside the image still
+    masks pixels at its edge (lib/coast.ts does the same)."""
+    top, bottom = float(grid.mercator_y(bounds["north"])), float(grid.mercator_y(bounds["south"]))
+    lat_max = max(abs(bounds["north"]), abs(bounds["south"])) + 1
+    km_min = (bounds["east"] - bounds["west"]) / width * KM_PER_DEGREE * math.cos(math.radians(min(lat_max, 85)))
+    pad = math.ceil(km / km_min) + 1
+    pb, pw, ph = padded(bounds, width, height, pad)
+    big = coast_mask(land_mask(land_polygons(land_path), pb, pw, ph), pb, km)
+    return big[pad:pad + height, pad:pad + width]

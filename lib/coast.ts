@@ -106,6 +106,33 @@ export function coastMask(land: Uint8Array, grid: Grid, km = COAST_KM): Uint8Arr
   return out;
 }
 
+/**
+ * The coastal mask for an image grid. It's built on a grid padded by the
+ * mask's reach, so land just outside the image (e.g. next to a small detail
+ * box) still masks pixels at its edge, and no seam shows. The pipeline does
+ * the same (coast.py, mask_for).
+ */
+export function coastMaskFor(polys: Ring[][], grid: Grid, km = COAST_KM): Uint8Array {
+  const { width, height, bounds } = grid;
+  const top = mercatorY(bounds.north);
+  const bottom = mercatorY(bounds.south);
+  const latMax = Math.min(85, Math.max(Math.abs(bounds.north), Math.abs(bounds.south)) + 1);
+  const kmMin = ((bounds.east - bounds.west) / width) * KM_PER_DEGREE * Math.cos((latMax * Math.PI) / 180);
+  const pad = Math.ceil(km / kmMin) + 1;
+  const dx = (bounds.east - bounds.west) / width;
+  const dy = (top - bottom) / height;
+  const lat = (y: number) => (Math.atan(Math.sinh(Math.min(Math.max(y, -3.1), 3.1))) * 180) / Math.PI; // about 85 degrees
+  const big: Grid = {
+    bounds: { west: bounds.west - pad * dx, east: bounds.east + pad * dx, north: lat(top + pad * dy), south: lat(bottom - pad * dy) },
+    width: width + 2 * pad,
+    height: height + 2 * pad,
+  };
+  const mask = coastMask(landMask(polys, big), big, km);
+  const out = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) out.set(mask.subarray((y + pad) * big.width + pad, (y + pad) * big.width + pad + width), y * width);
+  return out;
+}
+
 /** Set masked pixels to no data (0), e.g. before smoothing, so the rim doesn't bleed outward. */
 export function applyMask(codes: Uint8Array, mask: Uint8Array): Uint8Array {
   const out = codes.slice();

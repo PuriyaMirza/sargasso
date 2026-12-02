@@ -36,3 +36,14 @@ def test_real_coast_masks_riviera_maya_not_open_sea():
 
     assert at(-86.7, 21.1) and at(-87.4, 20.2)
     assert not at(-85.5, 19.0)
+
+
+def test_land_just_outside_the_grid_still_masks_its_edge(tmp_path):
+    land = tmp_path / "land.geojson"
+    land.write_text('{"type": "GeometryCollection", "geometries": [{"type": "Polygon", "coordinates": [[[0.9, -0.1], [1.1, -0.1], [1.1, 0.1], [0.9, 0.1], [0.9, -0.1]]]}]}')
+    box = {"west": 0.5, "south": -0.2, "east": 0.9, "north": 0.2}
+    mask = coast.mask_for(land, box, 8, 8)
+    assert mask[4, 7] and not mask[4, 2]
+    # Away from the edges it matches the unpadded mask.
+    plain = coast.coast_mask(coast.land_mask(ISLAND, GRID, 40, 40), GRID)
+    assert (coast.mask_for(land, GRID, 40, 40) == plain).all()

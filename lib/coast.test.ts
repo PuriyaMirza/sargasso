@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { COAST_KM, applyMask, coastMask, landMask, landPolygons } from "./coast.ts";
+import { COAST_KM, applyMask, coastMask, coastMaskFor, landMask, landPolygons } from "./coast.ts";
 import { pixelAt } from "./frame.ts";
 
 // 1 degree = 111.32 km at the equator; this grid has 0.05 degree pixels (about 5.6 km).
@@ -48,4 +48,18 @@ test("on the real coastline, the Riviera Maya shore is masked and the open sea i
 
 test("masked pixels become no data before smoothing", () => {
   assert.deepEqual(applyMask(new Uint8Array([5, 6, 7]), new Uint8Array([0, 1, 0])), new Uint8Array([5, 0, 7]));
+});
+
+test("land just outside the image still masks its edge (no seam on a detail box)", () => {
+  // The island (from 0.9 east) sits just outside a small box ending at 0.9;
+  // the box's last pixel (centre 0.875) is 5.6 km from the island's first.
+  const box = { bounds: { west: 0.5, south: -0.2, east: 0.9, north: 0.2 }, width: 8, height: 8 };
+  const mask = coastMaskFor(island as never, box);
+  const p = pixelAt(box, 0.88, 0.0)!;
+  assert.equal(mask[p.y * box.width + p.x], 1);
+  const q = pixelAt(box, 0.6, 0.0)!;
+  assert.equal(mask[q.y * box.width + q.x], 0);
+  // Inside a big grid it matches the plain mask away from the edges.
+  const plain = coastMask(landMask(island as never, grid), grid);
+  assert.deepEqual(coastMaskFor(island as never, grid), plain);
 });

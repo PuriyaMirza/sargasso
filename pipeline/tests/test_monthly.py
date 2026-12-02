@@ -31,6 +31,9 @@ def month_bytes(tmp_path, year, month, stack):
     return path.read_bytes()
 
 
+NO_LAND = '{"type": "GeometryCollection", "geometries": []}'
+
+
 def test_month_query_samples_every_seventh_day_of_the_month():
     q = monthly.month_query(2025, 2)
     assert q.startswith("AFAI[(2025-02-01T12:00:00Z):7:(2025-02-28T12:00:00Z)]")
@@ -75,6 +78,7 @@ def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
 
     data_dir = tmp_path / "data"
     data_dir.mkdir()
+    (data_dir / "land.geojson").write_text(NO_LAND)  # the coastal mask needs an outline
     sleeps = []
     built = monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get, sleep=sleeps.append)
     assert built == 3 and len(calls) == 3
@@ -160,6 +164,7 @@ def test_a_gap_in_the_record_is_marked_missing_not_an_error(tmp_path):
 
     data_dir = tmp_path / "data"
     data_dir.mkdir()
+    (data_dir / "land.geojson").write_text(NO_LAND)  # the coastal mask needs an outline
     assert monthly.run(data_dir, first=(2016, 9), last=(2016, 9), get=get) == 1
     assert monthly.load_index(data_dir)["2016-09"] == {"month": "2016-09", "missing": True}
     assert monthly.run(data_dir, first=(2016, 9), last=(2016, 9), get=get) == 0
