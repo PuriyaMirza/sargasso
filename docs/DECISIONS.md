@@ -139,7 +139,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-11-27: More context from science-reviewer (all UNVERIFIED unless quoted)
 - SaWS weekly images are labelled by their last day: the README shows "3/10/2023 - 3/16/2023 - 7DAY FA_UNET_DENSITY" under "Composite DOY 075" (day 75 = March 16). That's a different product from ERDDAP's AFAI_7D, and the 16N, 60W sample didn't fit, so the ERDDAP window stays UNVERIFIED. https://optics.marine.usf.edu/projects/SaWS/README.pdf
-- Search snippets (not a primary source) say USF's operational products mask "coastal waters 0–30 km from the shore" because of shallow bottoms, suspended sediment and mixed land–water pixels, citing Hu et al. 2016 and Wang and Hu 2020. That matches the bright coastal edges in our frame. Confirm it before using it in the levels method.
+- Search snippets (not a primary source) say USF's operational products mask "coastal waters 0–30 km from the shore" because of shallow bottoms, suspended sediment and mixed land–water pixels, citing Hu et al. 2016 and Wang and Hu 2020. That matches the bright coastal edges in our frame. Confirm it before using it in the levels method. (Confirmed 2026-12-02 by Hu et al. 2023; see that day's quicklook entry.)
 - For the Phase 3 validation: the SaWS page says "we have applied a wider color stretch after January 2025", so bulletin images from before and after that month aren't directly comparable. https://optics.marine.usf.edu/projects/SaWS.html
 - Source: science-reviewer, 2026-11-27.
 
