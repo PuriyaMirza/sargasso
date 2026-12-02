@@ -253,6 +253,8 @@ a { color: inherit; }
   .showing { grid-column: 3; grid-row: 1; align-self: end; min-height: 104px; } /* room for a two-line subtitle, so the map doesn't jump between tabs */
   .panel { grid-column: 1 / -1; grid-row: 4; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
   .panel-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
+  .panel-col:empty { display: none; } /* e.g. column 1 on Now while the coastal panel is hidden */
+  .panel:has(> .panel-col:empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { grid-column: 3; grid-row: 2; align-self: end; }
   .map-wrap { grid-column: 1 / -1; grid-row: 3; height: min(64vh, 640px); }
 }
