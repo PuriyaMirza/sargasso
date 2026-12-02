@@ -41,7 +41,7 @@ Done-when checklist:
 - [x] History view with play, and the almanac grid
 - [x] Regional sparklines (approximate regions, labeled as such)
 - [ ] Validation gate: partially met, Caribbean only (docs/validation/usf-2025-comparison.md). Owner chose **hold** on 2026-11-30: Phase 3 stays open until the Gulf floor is understood
-- [ ] Regional index checked by science-reviewer
+- [x] Regional index checked by science-reviewer (2026-12-02: method defensible as a relative quicklook index; Regions note reworded to name the coastal-strip limit)
 - [x] New months are added by the daily job (owner approved the workflow edit, 2026-11-30)
 
 ## Phase 4: coastal risk (target Jan 18, v1 live)

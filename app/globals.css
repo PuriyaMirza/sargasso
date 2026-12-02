@@ -135,6 +135,7 @@ a { color: inherit; }
 .meter span { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--paper); }
 
 .notes p { margin: 0 0 10px; max-width: 52ch; color: var(--stone); font-size: 14px; }
+.notes a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 
 /* View tabs and controls: paper and stone only (brass means data). */
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--stone); }
@@ -170,7 +171,7 @@ a { color: inherit; }
 .coastal-swatch.r2 { height: 4px; }
 .coastal-swatch.r3 { height: 6px; }
 .coastal-count { margin-left: auto; color: var(--stone); font-variant-numeric: tabular-nums; }
-.coastal a, .stepper-note a { color: var(--paper); }
+.coastal a, .stepper-note a, .notes a { color: var(--paper); }
 
 .detail-box { display: grid; gap: 10px; }
 .btn-text { font-size: 12px; border: 1px solid var(--stone); }

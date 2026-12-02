@@ -25,7 +25,7 @@ Encoding: 0 = no data (cloud, land, missing); 1 to 255 = scaled index. MapLibre 
 
 ## Levels
 - Classes: none, low, moderate, high, plus no data. Breaks come from USF's published method for turning AFAI into sargassum coverage (main-session research finds it; science-reviewer checks it). No guessed thresholds.
-- On-screen label: "Sargassum level (relative)". Never tons, never "forecast".
+- On-screen label: "Sargassum signal (relative)", and the map is described as a quicklook (changed from "Sargassum level (relative)"; DECISIONS.md, 2026-12-02). Never tons, never "forecast".
 - Validation gate (Phase 3): our June 2025 monthly map shows high levels in the same areas as the USF June 2025 bulletin map, and our regional index falls from October to November 2025 as the bulletin totals did (4.3M to 1.7M metric tons).
 
 ## Design
