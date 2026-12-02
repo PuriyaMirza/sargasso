@@ -26,6 +26,7 @@ import {
   type Latest,
   type Monthly,
 } from "@/lib/frame";
+import { COAST_KM } from "@/lib/coast";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import type { MapStatus, Reading } from "./sargassum-map";
 
@@ -289,6 +290,10 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
               <span className="swatch-hatch" aria-hidden="true" />
               No data: cloud, or outside the satellite product’s coverage
             </p>
+            <p className="legend-nodata">
+              <span className="swatch-coast" aria-hidden="true" />
+              Within {COAST_KM} km of land: too close to shore to read
+            </p>
           </div>
 
         </div>
@@ -307,8 +312,9 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
               <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
             <p>
-              Bright pixels near coastlines may be shallow seafloor, sediment or mixed land–water
-              pixels rather than sargassum; this map can’t yet tell them apart.
+              The gray strip within {COAST_KM} km of land is left out: there, shallow water,
+              sediment and part-land pixels look like seaweed to the satellite. USF’s density maps
+              leave out the same strip.
             </p>
             {view === "now" && (
               <p>
@@ -533,9 +539,9 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
         Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
         The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
         chart has its own vertical scale, so compare months within a region, not regions with each
-        other. Near coasts, shallow or muddy water can raise the index (in the Gulf, about 40% of
-        the autumn 2025 reading came from within about 13 km of land), and sun glint or cloud edges
-        may add more, so Gulf and northern Atlantic values can be too high when sargassum is scarce.
+        other. The strip within 10 km of land is left out, as on the map. Coastal water just beyond
+        it, sun glint and cloud edges can still raise Gulf and northern Atlantic values when sargassum
+        is scarce.
         The index doesn’t match USF’s tonnages in size, and zero doesn’t mean no sargassum. Latest value shown on the right.
       </p>
     </div>
@@ -556,6 +562,15 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
   const place = <p className="coords">{formatLatLng(reading.lat, reading.lng)}</p>;
   if (reading.kind === "land") {
     return <>{place}<p>Land: no reading.</p></>;
+  }
+  if (reading.kind === "coast") {
+    return (
+      <>
+        {place}
+        <p>Within {COAST_KM} km of land: too close to shore to read.</p>
+        <p className="afai">Near coasts, shallow water, sand and mud look like seaweed to the satellite, so the map leaves this strip out, as USF’s maps do.</p>
+      </>
+    );
   }
   if (reading.kind === "nodata") {
     return <>{place}<p>No valid reading here in this composite (for example cloud, or outside the product’s coverage).</p></>;

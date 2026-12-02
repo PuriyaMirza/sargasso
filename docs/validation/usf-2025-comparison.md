@@ -84,3 +84,24 @@ Rank correlation (tied ranks averaged, from unrounded values): Caribbean 0.91 (w
 - Diagnostic script and Gulf map: docs/validation/gulf-diagnostic.py and gulf-octdec-2025.png.
 
 Gate after the fix: June map passes. Oct → Nov falls for the Caribbean (0.10 → 0.04). It doesn't fall for the Gulf. Still **partially met**; the owner's hold stands.
+
+## After the 10 km coastal mask (2026-12-02)
+
+The owner approved leaving out pixels within 10 km of land, on the map and in the regional index (DECISIONS.md, 2026-12-02), the width USF's density maps leave out. Recomputed from the saved monthly PNGs; nothing was downloaded.
+
+| 2025 | Gulf USF | Gulf ours | Caribbean USF | Caribbean ours | W Atl USF | `cwa` ours |
+|---|---|---|---|---|---|---|
+| Jan | <0.1 | 0.03 | 0.15 | 0.04 | 3.5 | 0.15 |
+| Feb | <0.1 | 0.03 | 0.6 | 0.02 | 1.9 | 0.05 |
+| Mar | <0.1 | 0.02 | 1.2 | 0.14 | 6.5 | 0.14 |
+| Apr | 0.2 | 0.04 | 5.9 | 0.27 | 19 | 0.50 |
+| May | 0.4 | 0.09 | 8.9 | 0.36 | 24 | 0.97 |
+| Jun | 1.1 | 0.11 | 10.7 | 0.23 | 22 | 0.71 |
+| Jul | ~2.5 | 0.48 | ~17.5 | 0.73 | ~18 | 0.93 |
+| Aug | 1.9 | 0.39 | 12.5 | 0.76 | 6.0 | 0.20 |
+| Sep | 0.6 | 0.16 | 4.5 | 0.17 | 1.7 | 0.03 |
+| Oct | <0.02 | 0.10 | 0.83 | 0.04 | 0.36 | 0.01 |
+| Nov | <0.01 | 0.12 | 0.19 | 0.01 | 0.67 | 0.01 |
+| Dec | <0.01 | 0.10 | 0.45 | 0.01 | 4.1 | 0.05 |
+
+Rank correlation (tied ranks averaged, from unrounded values): Caribbean 0.93 (was 0.91), W Atlantic vs `cwa` 0.94 (unchanged), Gulf 0.49 (was 0.31). The Gulf's October–December floor roughly halves (0.24–0.28 to 0.10–0.12) but still sits above spring, and Oct → Nov still rises slightly, so the Gulf stays exempt. The revised gate (Caribbean and W Atlantic at 0.8 or more) is still met.

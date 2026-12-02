@@ -25,7 +25,7 @@ from pathlib import Path
 import netCDF4
 import numpy as np
 
-from . import encode, grid, regions, sources
+from . import coast, encode, grid, regions, sources
 from .fetch import TIME_FORMAT, FetchError, griddap_url, http_get
 
 MONTHLY_STRIDE = 4  # about 6.7 km per pixel (was 6, 10 km; docs/DECISIONS.md, 2026-11-30)
@@ -223,8 +223,15 @@ def add_regional_index(data_dir, present):
         for m in present
     ]).astype(np.float32)
     baseline, filtered = median_and_background(stack)
+    # Leave out the strip within 10 km of land, as the map does (coast.py).
+    # Without the land outline (e.g. in tests), nothing is left out.
+    land_path = Path(data_dir) / "land.geojson"
+    near_coast = (
+        coast.mask_for(land_path, first["bounds"], first["width"], first["height"])[::-1]  # south to north, like the stack
+        if land_path.exists() else np.zeros(stack.shape[1:], dtype=bool)
+    )
     for m, afai in zip(present, stack):
-        m["regions"] = regions.regional_index(afai, lat, lon, filtered, area)
+        m["regions"] = regions.regional_index(np.where(near_coast, np.nan, afai), lat, lon, filtered, area)
 
     # Save the plain median as a PNG (north at the top, same encoding as the
     # months), so the History map can show each month relative to it. The map
@@ -255,7 +262,7 @@ def write_index(data_dir, records, with_regions=True):
     index = {
         "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
         "composite": "mean of the 7-day composites sampled every 7th day of each month",
-        "regional_index": "area-weighted mean of AFAI above each pixel's background (its median over all months plus 2x its normal month-to-month wobble), x 10000; regions are approximate boxes",
+        "regional_index": "area-weighted mean of AFAI above each pixel's background (its median over all months plus 2x its normal month-to-month wobble), x 10000; pixels within 10 km of land are left out; regions are approximate boxes",
         "stride": MONTHLY_STRIDE,
         "width": first["width"],
         "height": first["height"],

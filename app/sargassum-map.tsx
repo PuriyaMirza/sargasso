@@ -14,6 +14,7 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
+import { applyMask, coastMask, landMask, landPolygons, paintMask } from "@/lib/coast";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
@@ -23,6 +24,7 @@ import {
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
   | { kind: "nodata"; lng: number; lat: number }
+  | { kind: "coast"; lng: number; lat: number } // within 10 km of land (lib/coast.ts)
   | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number };
 
 export type MapStatus = "loading" | "ready" | "error";
@@ -42,7 +44,7 @@ type Props = {
   onStatus: (status: MapStatus) => void;
 };
 
-type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; url: string };
+type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; url: string };
 
 export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -82,36 +84,60 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     let marker: Marker | undefined;
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
-    let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array } | undefined; // what's on screen
+    let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array } | undefined; // what's on screen
     const baselines = new Map<string, Promise<{ raw: Uint8Array; smooth: Uint8Array }>>(); // baseline codes by URL, raw and smoothed
     let frameReady = false;
     let stopped = false; // set when the component unmounts
     let wanted = frameRef.current; // the newest frame asked for
     const { west, south, east, north } = wanted.bounds;
 
+    // The coastal mask (lib/coast.ts) for each image grid, from the same
+    // land outline the map draws. If the outline can't load, the map still
+    // works, just without the mask.
+    let polys: Promise<ReturnType<typeof landPolygons>> | undefined;
+    const masks = new Map<string, Promise<Uint8Array>>();
+    function maskFor(g: { bounds: Box; width: number; height: number }): Promise<Uint8Array> {
+      const key = `${g.width}x${g.height}@${g.bounds.west},${g.bounds.south},${g.bounds.east},${g.bounds.north}`;
+      let entry = masks.get(key);
+      if (!entry) {
+        polys ??= fetch("/data/land.geojson").then((r) => {
+          if (!r.ok) throw new Error(`land.geojson: HTTP ${r.status}`);
+          return r.json();
+        }).then(landPolygons);
+        entry = polys.then((p) => coastMask(landMask(p, g), g)).catch((err) => {
+          console.error("Couldn't build the coastal mask; showing the map without it:", err);
+          return new Uint8Array(g.width * g.height);
+        });
+        masks.set(key, entry);
+      }
+      return entry;
+    }
+
     function load(f: FrameRef): Promise<Loaded> {
       let entry = cache.get(f.url);
       if (!entry) {
         entry = (async () => {
-          // `codes` stay raw for tap readings; only the colored picture is smoothed.
-          const codes = await loadCodes(f.url, f.width, f.height);
+          // `codes` stay raw for tap readings; only the colored picture is
+          // smoothed. The coastal strip is cleared first, so its false glow
+          // can't bleed outward, then painted slate.
+          const [codes, mask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
           if (!f.baseline) {
-            const smooth = smoothCodes(codes, f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
-            return { codes, url: await coloredImageUrl(colorize(smooth, buildLut(f.encoding)), f) };
+            const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
+            return { codes, mask, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
             base = loadCodes(f.baseline.url, f.width, f.height).then((raw) => ({
               raw,
-              smooth: smoothCodes(raw, f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
+              smooth: smoothCodes(applyMask(raw, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
             }));
             base.catch(() => baselines.delete(f.baseline!.url));
             baselines.set(f.baseline.url, base);
           }
           const baseCodes = await base;
-          const smooth = smoothCodes(codes, f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
+          const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
-          return { codes, baseCodes: baseCodes.raw, url: await coloredImageUrl(pixels, f) };
+          return { codes, baseCodes: baseCodes.raw, mask, url: await coloredImageUrl(paintMask(pixels, mask), f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
@@ -219,7 +245,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         }
         if (stopped || !map) return;
         map.addSource("frame", { type: "image", url: loaded.url, coordinates: corners(first) });
-        shown = { frame: first, codes: loaded.codes, baseCodes: loaded.baseCodes };
+        shown = { frame: first, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask };
         // Insert the frame under the land, so land always covers it.
         map.addLayer(
           {
@@ -273,13 +299,14 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (stopped || !map || wanted !== f) return;
       const source = map.getSource("frame") as import("maplibre-gl").ImageSource | undefined;
       source?.updateImage({ url: loaded.url, coordinates: corners(f) });
-      shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes };
+      shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask };
       callbacks.current.onStatus("ready");
     }
 
     // The full-detail image: colored with the same scale, drawn above the
     // frame and below the land.
     let detailShown: DetailFrame | null = null;
+    let detailMask: Uint8Array | null = null; // detailShown's coastal mask, once drawn
     let detailUrl: string | undefined;
     function showDetail(d: DetailFrame | null) {
       if (!map) return;
@@ -288,10 +315,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (detailUrl) URL.revokeObjectURL(detailUrl);
       detailUrl = undefined;
       detailShown = d;
+      detailMask = null;
       if (!d) return;
-      const pixels = colorize(d.codes, buildLut(ENCODING));
-      coloredImageUrl(pixels, d).then((url) => {
+      maskFor(d).then(async (mask) => {
+        const url = await coloredImageUrl(paintMask(colorize(d.codes, buildLut(ENCODING)), mask), d);
         if (stopped || !map || detailShown !== d) { URL.revokeObjectURL(url); return; }
+        detailMask = mask;
         detailUrl = url;
         const b = d.bounds;
         map.addSource("detail", {
@@ -370,15 +399,17 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       // Inside the full-detail area, read the detailed value instead. A detail
       // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
       // shows a value: the frame samples one cell in four, so the detail wins.
-      const dpix = detailShown ? pixelAt(detailShown, lng, lat) : null;
-      if (!onLand && detailShown && dpix) {
-        const code = detailShown.codes[dpix.y * detailShown.width + dpix.x];
-        callbacks.current.onReading(code === 0 ? { kind: "nodata", lng, lat } : { kind: "value", lng, lat, code });
+      const dpix = detailShown && detailMask ? pixelAt(detailShown, lng, lat) : null;
+      if (!onLand && detailShown && detailMask && dpix) {
+        const i = dpix.y * detailShown.width + dpix.x;
+        const code = detailShown.codes[i];
+        callbacks.current.onReading(detailMask[i] ? { kind: "coast", lng, lat } : code === 0 ? { kind: "nodata", lng, lat } : { kind: "value", lng, lat, code });
         return;
       }
       const pixel = pixelAt(f, lng, lat);
       let reading: Reading;
       if (onLand) reading = { kind: "land", lng, lat };
+      else if (pixel && shown.mask[pixel.y * f.width + pixel.x]) reading = { kind: "coast", lng, lat };
       else if (!pixel || codes[pixel.y * f.width + pixel.x] === 0) reading = { kind: "nodata", lng, lat };
       else {
         const i = pixel.y * f.width + pixel.x;
