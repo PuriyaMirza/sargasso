@@ -26,7 +26,7 @@ Encoding: 0 = no data (cloud, land, missing); 1 to 255 = scaled index. MapLibre 
 ## Levels
 - Classes: none, low, moderate, high, plus no data. Breaks come from USF's published method for turning AFAI into sargassum coverage (main-session research finds it; science-reviewer checks it). No guessed thresholds.
 - On-screen label: "Sargassum signal (relative)", and the map is described as a quicklook (changed from "Sargassum level (relative)"; DECISIONS.md, 2026-12-02). Never tons, never "forecast".
-- Validation gate (Phase 3): our June 2025 monthly map shows high levels in the same areas as the USF June 2025 bulletin map, and our regional index falls from October to November 2025 as the bulletin totals did (4.3M to 1.7M metric tons).
+- Validation gate (Phase 3, revised 2026-12-02 because the map is a quicklook; DECISIONS.md): it tests pattern agreement, not amounts. (1) Our June 2025 monthly map shows high values in the same areas as the USF June 2025 bulletin map. (2) Over the 12 months of 2025, the regional index ranks months like USF's matching regional totals (Spearman rank correlation 0.8 or more) for the Caribbean and the western Atlantic. (3) The Gulf is exempt while its coastal-water limit is stated on screen; it is re-tested if USF shares its density data or a coastal mask is added.
 
 ## Design
 - Style: the owner's portfolio "Almanac" look. Reference implementation (CSS and the column-line pulse script): https://raw.githubusercontent.com/PuriyaMirza/personal-website/main/projects/index.html. Reuse its approach; it's the owner's own code. Dark only (color-scheme: dark).
