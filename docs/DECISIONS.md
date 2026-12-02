@@ -347,3 +347,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-02: Regions charts start at the first unbroken stretch
 - Decision: The Regions sparklines start at the first run of 3 or more months with data (February 2017). The record's first two months (July–August 2016) are followed by five missing months and drew as a stray stub at the left edge that the owner read as a glitch. They still show in the History almanac.
 - Source: Owner's message in chat, 2026-12-02 ("Fix").
+
+## 2026-12-02: Teal water and gray-green land (owner's palette, option B)
+- Decision: Water is deep teal #374b4a (also the bottom fifth of the color scale and the ground under the no-data stripes), land is gray-green #526760, the coastline is pale sky blue #88d9e6 at 55% opacity. The scale above water runs purple #8c62ae (0.42) → rose #e4626e (0.64) → coral #fe9f6d (0.83) → pale yellow #fcfdbf (1). The 10 km coastal mask is dark teal #263534 (was slate #3a3d5c), darker than water and land so it still differs in lightness. City-name halos are a darker teal #1c2726.
+- Why: The owner picked option B from four mockups built on the real 1 December frame (https://claude.ai/artifact/WtXymVvP3pPpTFgNRvF2xK): ground colors from their coolors palette, warm signal kept so sargassum is the warm thing on a cool sea.
+- Deviation from the mockup: the mockup's lavender #8b8bae and rose #de4968 broke the "lighter at every step" rule (lavender is lighter than the rose above it; lib/frame.test.ts). The nearest stops that pass are purple #8c62ae and rose #e4626e, slightly more saturated.
+- Source: Owner's message in chat, 2026-12-02 ("B").

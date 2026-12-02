@@ -3,7 +3,7 @@
 // claim is cited in Sources at the end (checked by science-reviewer).
 //
 // Illustration colors follow the page: paper and stone for lines and words,
-// navy for water, land gray for land, and the map's coral for sargassum
+// teal for water, gray-green for land, and the map's coral for sargassum
 // itself (coral means sargassum, as on the map).
 
 import type { ReactNode } from "react";
@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 const PAPER = "#f6f3ee";
 const STONE = "#a39b8c";
 const LINE = "#5b5d58";
-const WATER = "#0b0d2e";
-const LAND = "#2e2f2b";
+const WATER = "#374b4a";
+const LAND = "#526760";
 const WEED = "#fe9f6d"; // sargassum (the map's coral)
 
 // The owner asked to hide the illustrations for now (2026-12-01). They stay in

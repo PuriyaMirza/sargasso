@@ -1,7 +1,7 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   ocean (navy) → no-data hatch on navy → the shown frame → land → coastline,
+//   ocean (teal) → no-data hatch on teal → the shown frame → land → coastline,
 //   with city labels (HTML markers, lib/cities.ts) on top.
 // The `frame` prop can change (slider, play); the map stays and only the
 // image is swapped.
@@ -29,9 +29,9 @@ export type Reading =
 
 export type MapStatus = "loading" | "ready" | "error";
 
-const WATER = "#0b0d2e"; // calm water, the bottom of the color scale; also under the no-data hatch
-const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
-const FRAME_LINE = "#5b5d58";
+const WATER = "#374b4a"; // calm water, the bottom of the color scale; also under the no-data hatch
+const LAND = "#526760"; // gray-green, a step lighter than the teal water
+const COASTLINE = "#88d9e6"; // pale sky blue, at 55% opacity
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
 
 type Props = {
@@ -122,7 +122,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         entry = (async () => {
           // `codes` stay raw for tap readings; only the colored picture is
           // smoothed. The coastal strip is cleared first, so its false glow
-          // can't bleed outward, then painted slate.
+          // can't bleed outward, then painted dark teal.
           const [codes, mask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
           if (!f.baseline) {
             const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
@@ -234,7 +234,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           id: "coast",
           type: "line",
           source: "land",
-          paint: { "line-color": FRAME_LINE, "line-width": 0.75 },
+          paint: { "line-color": COASTLINE, "line-opacity": 0.55, "line-width": 0.75 },
         });
 
         const first = wanted;
@@ -480,12 +480,12 @@ async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number
   return URL.createObjectURL(blob);
 }
 
-/** A 16 x 16 tile (8 x 8 on screen): calm-water navy with one faint diagonal
+/** A 16 x 16 tile (8 x 8 on screen): calm-water teal with one faint diagonal
  * paper line, so no-data sea reads as water but stays marked as no data. */
 function hatchPattern(): ImageData {
   const size = 16;
   const data = new Uint8ClampedArray(size * size * 4);
-  const water = [0x0b, 0x0d, 0x2e]; // WATER, the bottom of the color scale (lib/frame.ts SCALE_STOPS)
+  const water = [0x37, 0x4b, 0x4a]; // WATER, the bottom of the color scale (lib/frame.ts SCALE_STOPS)
   const [pr, pg, pb, alpha] = HATCH_LINE;
   const line = [pr, pg, pb].map((c, k) => Math.round(water[k] + (c - water[k]) * alpha));
   for (let y = 0; y < size; y++) {

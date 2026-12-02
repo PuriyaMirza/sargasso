@@ -124,10 +124,10 @@ a { color: inherit; }
 .swatch-hatch {
   display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px;
   border: 1px solid var(--frame-line);
-  background: repeating-linear-gradient(135deg, rgba(246, 243, 238, 0.16) 0 1px, transparent 1px 6px), #0b0d2e; /* navy, as on the map */
+  background: repeating-linear-gradient(135deg, rgba(246, 243, 238, 0.16) 0 1px, transparent 1px 6px), #374b4a; /* teal, as on the map */
 }
 
-.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #3a3d5c; } /* lib/coast.ts COAST_RGB */
+.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #263534; } /* lib/coast.ts COAST_RGB */
 
 .readout { min-height: 148px; }
 .readout p { margin: 8px 0 0; }
@@ -290,7 +290,7 @@ a { color: inherit; }
 .city-name {
   font-size: 11px; letter-spacing: 0.04em; color: var(--paper);
   /* A dark halo strong enough to read over the brightest (pale yellow) map. */
-  text-shadow: 0 0 2px #0b0d2e, 0 0 4px #0b0d2e, 0 0 6px #0b0d2e, 0 1px 2px #0b0d2e;
+  text-shadow: 0 0 2px #1c2726, 0 0 4px #1c2726, 0 0 6px #1c2726, 0 1px 2px #1c2726;
 }
 .city-t2 .city-name { font-size: 10.5px; opacity: 0.85; }
 .city-t2 .city-dot { width: 4px; height: 4px; background: var(--stone); }

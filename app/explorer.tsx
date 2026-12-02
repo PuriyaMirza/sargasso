@@ -312,7 +312,7 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
               <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
             <p>
-              The gray strip within {COAST_KM} km of land is left out. Near shore, shallow water,
+              The dark strip within {COAST_KM} km of land is left out. Near shore, shallow water,
               sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
               also leave out a strip along the coast; its width varies by product.
             </p>
