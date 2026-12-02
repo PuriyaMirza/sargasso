@@ -41,9 +41,15 @@ const VIEWS: { id: View; label: string }[] = [
 const PLAY_MS = 900; // time per frame when playing
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
-async function fetchDetail(date: string, box: Box): Promise<DetailFrame> {
+async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {
   const q = new URLSearchParams({ date, ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, String(v)])) });
-  const response = await fetch(`/api/detail?${q}`);
+  let response: Response;
+  try {
+    response = await fetch(`/api/detail?${q}`, { signal });
+  } catch (err) {
+    if (signal.aborted) throw err;
+    throw new Error("Couldn’t reach the site. Check your connection and try again.");
+  }
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `The server answered ${response.status}.`);
   return unpackFrame(body);
@@ -97,13 +103,15 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
   const [detailCache, setDetailCache] = useState<Map<string, DetailFrame>>(() => new Map());
   // The newest reply: it stays on screen while the next area loads.
   const [lastDetail, setLastDetail] = useState<DetailFrame | null>(null);
-  const [detailLoad, setDetailLoad] = useState<{ kind: "idle" } | { kind: "loading" | "error"; key: string; message?: string }>({ kind: "idle" });
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
+  // Areas that failed, with the message; they're not asked again until Try again.
+  const [failed, setFailed] = useState<Map<string, string>>(() => new Map());
   const detailBox = frameDate && mapView ? snapBox(mapView) : null;
   const wantedKey = frameDate && detailBox && !playing ? detailKey(frameDate, detailBox) : null;
   const cachedDetail = wantedKey ? detailCache.get(wantedKey) : undefined;
   const detail = cachedDetail ?? (lastDetail && lastDetail.date === frameDate && detailBox ? lastDetail : null);
-  const detailLoading = detailLoad.kind === "loading" && detailLoad.key === wantedKey;
-  const detailError = detailLoad.kind === "error" && detailLoad.key === wantedKey ? detailLoad.message : null;
+  const detailLoading = loadingKey !== null && loadingKey === wantedKey;
+  const detailError = wantedKey ? failed.get(wantedKey) ?? null : null;
 
   // Load detail for the current view once the map and date settle. Nothing is
   // asked while the timelapse plays, for an area already cached, or again
@@ -113,11 +121,13 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
     const date = frameDate;
     const box = detailBox;
     const key = wantedKey;
-    let current = true;
+    // One request at a time: leaving this view aborts it (and, through the
+    // route, NOAA's request too).
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setDetailLoad({ kind: "loading", key });
+      setLoadingKey(key);
       try {
-        const frame = await fetchDetail(date, box);
+        const frame = await fetchDetail(date, box, controller.signal);
         setDetailCache((old) => {
           const next = new Map(old);
           next.delete(key);
@@ -125,22 +135,25 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
           while (next.size > DETAIL_CACHE_SIZE) next.delete(next.keys().next().value!);
           return next;
         });
-        if (!current) return;
         setLastDetail(frame);
-        setDetailLoad({ kind: "idle" });
       } catch (err) {
-        if (!current) return;
+        if (controller.signal.aborted) return;
         console.error("Couldn't load full detail:", err);
-        const message = err instanceof TypeError ? "Couldn’t reach the site. Check your connection and try again." : String((err as Error).message);
-        setDetailLoad({ kind: "error", key, message });
+        setFailed((old) => new Map(old).set(key, err instanceof Error ? err.message : String(err)));
+      } finally {
+        setLoadingKey((k) => (k === key ? null : k));
       }
     }, AUTO_DETAIL_DELAY_MS);
-    return () => { current = false; clearTimeout(timer); };
+    return () => { clearTimeout(timer); controller.abort(); };
     // frameDate and detailBox are fully described by wantedKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantedKey, cachedDetail, detailError]);
 
-  const retryDetail = () => setDetailLoad({ kind: "idle" });
+  const retryDetail = () => {
+    if (!wantedKey) return;
+    const key = wantedKey;
+    setFailed((old) => { const next = new Map(old); next.delete(key); return next; });
+  };
 
   // A reading belongs to one image: the frame, or the detail drawn over it.
   const readingKey = detail ? `${frameKey}#${detail.bounds.west},${detail.bounds.south}` : frameKey;

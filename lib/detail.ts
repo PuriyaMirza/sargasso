@@ -22,7 +22,7 @@ export const SNAP = 0.25;
 // Full detail loads by itself once the view is small enough. It waits this
 // long after the map (or the date) stops changing, so a pan, a pinch or a
 // dragged slider asks NOAA once, not for every step on the way.
-export const AUTO_DETAIL_DELAY_MS = 700;
+export const AUTO_DETAIL_DELAY_MS = 1000;
 
 // How many recent detail replies the browser keeps, so panning back to an
 // area already seen is instant and asks nobody.
