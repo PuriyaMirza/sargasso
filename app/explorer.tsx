@@ -6,7 +6,7 @@
 // MapLibre is large, so the map code loads after the page has appeared.
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   anomalyPosition,
@@ -26,7 +26,7 @@ import {
   type Latest,
   type Monthly,
 } from "@/lib/frame";
-import { snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
+import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import type { MapStatus, Reading } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
@@ -39,6 +39,15 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "regions", label: "Regions" },
 ];
 const PLAY_MS = 900; // time per frame when playing
+
+/** Ask the site's detail route for every grid cell in one snapped box. */
+async function fetchDetail(date: string, box: Box): Promise<DetailFrame> {
+  const q = new URLSearchParams({ date, ...Object.fromEntries(Object.entries(box).map(([k, v]) => [k, String(v)])) });
+  const response = await fetch(`/api/detail?${q}`);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `The server answered ${response.status}.`);
+  return unpackFrame(body);
+}
 
 export default function Explorer({ latest, monthly, coastal }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null }) {
   const [view, setView] = useState<View>("now");
@@ -79,56 +88,59 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableFrame = useMemo(() => frame, [frameKey]);
 
-  // Full detail for a small area of a daily frame (lib/detail.ts). It belongs
-  // to one date, so it's only drawn while that frame is on screen.
+  // Full detail for a small area of a daily frame (lib/detail.ts). It loads by
+  // itself once the view is about 3 degrees across or less, and belongs to one
+  // date, so it's only drawn while that frame is on screen.
   const [mapView, setMapView] = useState<Box | null>(null);
-  // The last good detail stays on screen while a new one loads or if it fails.
-  const [detailFrame, setDetailFrame] = useState<DetailFrame | null>(null);
-  const [detailLoad, setDetailLoad] = useState<{ kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string }>({ kind: "idle" });
-  const detailRequest = useRef(0); // only the newest request's reply is used
-  const detail = detailFrame && detailFrame.date === frameDate ? detailFrame : null;
+  const [playing, setPlaying] = useState(false); // the 30-day timelapse
+  // Recent replies by detailKey (oldest first), so panning back is instant.
+  const [detailCache, setDetailCache] = useState<Map<string, DetailFrame>>(() => new Map());
+  // The newest reply: it stays on screen while the next area loads.
+  const [lastDetail, setLastDetail] = useState<DetailFrame | null>(null);
+  const [detailLoad, setDetailLoad] = useState<{ kind: "idle" } | { kind: "loading" | "error"; key: string; message?: string }>({ kind: "idle" });
   const detailBox = frameDate && mapView ? snapBox(mapView) : null;
+  const wantedKey = frameDate && detailBox && !playing ? detailKey(frameDate, detailBox) : null;
+  const cachedDetail = wantedKey ? detailCache.get(wantedKey) : undefined;
+  const detail = cachedDetail ?? (lastDetail && lastDetail.date === frameDate && detailBox ? lastDetail : null);
+  const detailLoading = detailLoad.kind === "loading" && detailLoad.key === wantedKey;
+  const detailError = detailLoad.kind === "error" && detailLoad.key === wantedKey ? detailLoad.message : null;
 
-  async function loadDetail() {
-    if (!frameDate || !detailBox) return;
-    const id = ++detailRequest.current;
-    setDetailLoad({ kind: "loading" });
-    const q = new URLSearchParams({ date: frameDate, ...Object.fromEntries(Object.entries(detailBox).map(([k, v]) => [k, String(v)])) });
-    try {
-      const response = await fetch(`/api/detail?${q}`);
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `The server answered ${response.status}.`);
-      const frame = unpackFrame(body);
-      if (id !== detailRequest.current) return;
-      setDetailFrame(frame);
-      setDetailLoad({ kind: "idle" });
-    } catch (err) {
-      if (id !== detailRequest.current) return;
-      console.error("Couldn't load full detail:", err);
-      const message = err instanceof TypeError ? "Couldn’t reach the site. Check your connection and try again." : String((err as Error).message);
-      setDetailLoad({ kind: "error", message });
-    }
-  }
-
-  function hideDetail() {
-    detailRequest.current++; // ignore any reply still on its way
-    setDetailFrame(null);
-    setDetailLoad({ kind: "idle" });
-    focusLoadAfterHide.current = true;
-  }
-
-  // "Hide detail" disappears when pressed; keep keyboard focus nearby.
-  const loadButton = useRef<HTMLButtonElement>(null);
-  const detailSection = useRef<HTMLDivElement>(null);
-  const focusLoadAfterHide = useRef(false);
+  // Load detail for the current view once the map and date settle. Nothing is
+  // asked while the timelapse plays, for an area already cached, or again
+  // for an area that just failed (Try again clears the failure).
   useEffect(() => {
-    if (!detail && focusLoadAfterHide.current) {
-      focusLoadAfterHide.current = false;
-      // A disabled button can't take focus (zoomed out); use the section instead.
-      if (loadButton.current && !loadButton.current.disabled) loadButton.current.focus();
-      else detailSection.current?.focus();
-    }
-  }, [detail]);
+    if (!wantedKey || !frameDate || !detailBox || cachedDetail || detailError !== null) return;
+    const date = frameDate;
+    const box = detailBox;
+    const key = wantedKey;
+    let current = true;
+    const timer = setTimeout(async () => {
+      setDetailLoad({ kind: "loading", key });
+      try {
+        const frame = await fetchDetail(date, box);
+        setDetailCache((old) => {
+          const next = new Map(old);
+          next.delete(key);
+          next.set(key, frame);
+          while (next.size > DETAIL_CACHE_SIZE) next.delete(next.keys().next().value!);
+          return next;
+        });
+        if (!current) return;
+        setLastDetail(frame);
+        setDetailLoad({ kind: "idle" });
+      } catch (err) {
+        if (!current) return;
+        console.error("Couldn't load full detail:", err);
+        const message = err instanceof TypeError ? "Couldn’t reach the site. Check your connection and try again." : String((err as Error).message);
+        setDetailLoad({ kind: "error", key, message });
+      }
+    }, AUTO_DETAIL_DELAY_MS);
+    return () => { current = false; clearTimeout(timer); };
+    // frameDate and detailBox are fully described by wantedKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantedKey, cachedDetail, detailError]);
+
+  const retryDetail = () => setDetailLoad({ kind: "idle" });
 
   // A reading belongs to one image: the frame, or the detail drawn over it.
   const readingKey = detail ? `${frameKey}#${detail.bounds.west},${detail.bounds.south}` : frameKey;
@@ -162,6 +174,9 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
           onStatus={setStatus}
           onView={setMapView}
         />
+        {status === "ready" && detailLoading && (
+          <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
+        )}
         {status !== "ready" && (
           <p className="map-status" role="status">
             {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
@@ -188,6 +203,7 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
               count={days.length}
               index={dayIndex}
               onChange={setDayIndex}
+              onPlayingChange={setPlaying}
               format={(i) => formatDataDate(days[i])}
               note={`Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.${days.length < 30 ? ` Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far.` : ""}`}
             />
@@ -221,46 +237,27 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
         </div>
         <div className="panel-col">
           {frameDate && (
-            <div className="detail-box" ref={detailSection} tabIndex={-1} aria-label="Full detail">
+            <div className="detail-box" aria-label="Full detail">
               <p className="cap label">Full detail</p>
-              {detail ? (
+              <p className="stepper-note" role="status">
+                {playing
+                  ? "Sharpening pauses while the timelapse plays."
+                  : !detailBox
+                    ? "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to every satellite pixel (about 1.7 km)."
+                    : detailLoading
+                      ? "Sharpening: loading every satellite pixel (about 1.7 km) for this view from NOAA…"
+                      : detail
+                        ? "Showing every satellite pixel (about 1.7 km) inside the dashed outline. Pan or zoom and it follows."
+                        : detailError !== null
+                          ? "Couldn’t sharpen this view."
+                          : "Sharpening this view…"}
+              </p>
+              {detailError !== null && (
                 <>
-                  <p className="stepper-note" role="status">
-                    {detailLoad.kind === "loading"
-                      ? "Loading full detail from NOAA…"
-                      : detailBox
-                        ? "Showing every satellite pixel (about 1.7 km) in the outlined area, for this date. Pan elsewhere and load again, or hide it."
-                        : "Showing every satellite pixel (about 1.7 km) in the outlined area. To load another area, zoom in to about 3° across (roughly 330 km)."}
-                  </p>
-                  <div className="detail-actions">
-                    <button type="button" className="btn btn-text cap" onClick={loadDetail} disabled={!detailBox || detailLoad.kind === "loading"}>
-                      {detailLoad.kind === "loading" ? "Loading…" : "Load for this view"}
-                    </button>
-                    <button type="button" className="btn btn-text cap" onClick={hideDetail}>
-                      Hide detail
-                    </button>
-                  </div>
-                  {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
-                </>
-              ) : (
-                <>
-                  <p className="stepper-note" role="status">
-                    {detailLoad.kind === "loading"
-                      ? "Loading full detail from NOAA…"
-                      : detailBox
-                        ? "Load every satellite pixel (about 1.7 km, 4× sharper) for the area on the map."
-                        : "Zoom in to an area about 3° across (roughly 330 km) to load every satellite pixel (about 1.7 km)."}
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-text cap detail-load"
-                    ref={loadButton}
-                    onClick={loadDetail}
-                    disabled={!detailBox || detailLoad.kind === "loading"}
-                  >
-                    {detailLoad.kind === "loading" ? "Loading…" : "Load full detail"}
+                  <p className="stepper-note" role="alert">{detailError}</p>
+                  <button type="button" className="btn btn-text cap detail-load" onClick={retryDetail}>
+                    Try again
                   </button>
-                  {detailLoad.kind === "error" && <p className="stepper-note" role="alert">{detailLoad.message}</p>}
                 </>
               )}
             </div>
@@ -368,15 +365,18 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
 }
 
 /** Previous / play / next buttons and a slider over a list of frames. */
-function Stepper({ label, count, index, onChange, format, note }: {
+function Stepper({ label, count, index, onChange, format, note, onPlayingChange }: {
   label: string;
   count: number;
   index: number;
   onChange: (i: number) => void;
   format: (i: number) => string;
   note?: string;
+  onPlayingChange?: (playing: boolean) => void;
 }) {
   const [playing, setPlaying] = useState(false);
+  useEffect(() => { onPlayingChange?.(playing); }, [playing, onPlayingChange]);
+  useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]); // stops when the view changes
 
   // While playing, step forward one frame at a time; stop on the last one.
   useEffect(() => {

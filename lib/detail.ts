@@ -19,6 +19,15 @@ export const MAX_SPAN = 3;
 // Boxes snap outward to this grid, so nearby views share one cached reply.
 export const SNAP = 0.25;
 
+// Full detail loads by itself once the view is small enough. It waits this
+// long after the map (or the date) stops changing, so a pan, a pinch or a
+// dragged slider asks NOAA once, not for every step on the way.
+export const AUTO_DETAIL_DELAY_MS = 700;
+
+// How many recent detail replies the browser keeps, so panning back to an
+// area already seen is instant and asks nobody.
+export const DETAIL_CACHE_SIZE = 12;
+
 // The pipeline's encoding (encode.py): code 0 = no data, 1..255 = AFAI scaled
 // linearly between these values, clipped at the ends.
 export const ENCODING: Encoding = { nodata: 0, first_code: 1, last_code: 255, afai_min: -0.002, afai_max: 0.004 };
@@ -34,6 +43,11 @@ export type DetailFrame = {
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** One string per date and snapped box: the browser cache's key. */
+export function detailKey(date: string, box: Box): string {
+  return `${date}|${box.west},${box.south},${box.east},${box.north}`;
+}
 
 /**
  * The box to fetch for a map view: snapped outward to SNAP and clipped to the
