@@ -312,9 +312,9 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
               <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
             <p>
-              The gray strip within {COAST_KM} km of land is left out: there, shallow water,
-              sediment and part-land pixels look like seaweed to the satellite. USF’s density maps
-              leave out the same strip.
+              The gray strip within {COAST_KM} km of land is left out. Near shore, shallow water,
+              sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
+              also leave out a strip along the coast; its width varies by product.
             </p>
             {view === "now" && (
               <p>
@@ -568,7 +568,7 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
       <>
         {place}
         <p>Within {COAST_KM} km of land: too close to shore to read.</p>
-        <p className="afai">Near coasts, shallow water, sand and mud look like seaweed to the satellite, so the map leaves this strip out, as USF’s maps do.</p>
+        <p className="afai">Near coasts, shallow water and sediment can look like seaweed to the satellite, so the map leaves this strip out.</p>
       </>
     );
   }

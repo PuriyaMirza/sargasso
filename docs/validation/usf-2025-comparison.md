@@ -87,7 +87,7 @@ Gate after the fix: June map passes. Oct → Nov falls for the Caribbean (0.10 �
 
 ## After the 10 km coastal mask (2026-12-02)
 
-The owner approved leaving out pixels within 10 km of land, on the map and in the regional index (DECISIONS.md, 2026-12-02), the width USF's density maps leave out. Recomputed from the saved monthly PNGs; nothing was downloaded.
+The owner approved leaving out pixels within 10 km of land, on the map and in the regional index (DECISIONS.md, 2026-12-02): the distance Hu et al. 2023 uses as the closest its U-net model reads. USF's older AFAI-threshold products mask up to 30 km. Recomputed from the saved monthly PNGs; nothing was downloaded.
 
 | 2025 | Gulf USF | Gulf ours | Caribbean USF | Caribbean ours | W Atl USF | `cwa` ours |
 |---|---|---|---|---|---|---|
@@ -104,4 +104,4 @@ The owner approved leaving out pixels within 10 km of land, on the map and in th
 | Nov | <0.01 | 0.12 | 0.19 | 0.01 | 0.67 | 0.01 |
 | Dec | <0.01 | 0.10 | 0.45 | 0.01 | 4.1 | 0.05 |
 
-Rank correlation (tied ranks averaged, from unrounded values): Caribbean 0.93 (was 0.91), W Atlantic vs `cwa` 0.94 (unchanged), Gulf 0.49 (was 0.31). The Gulf's October–December floor roughly halves (0.24–0.28 to 0.10–0.12) but still sits above spring, and Oct → Nov still rises slightly, so the Gulf stays exempt. The revised gate (Caribbean and W Atlantic at 0.8 or more) is still met.
+Rank correlation (tied ranks averaged, from unrounded values): Caribbean 0.93 (was 0.91), W Atlantic vs `cwa` 0.94 (unchanged), Gulf 0.49 (was 0.31). With 12 monthly points these changes are small and not statistically meaningful; they show the mask doesn't hurt the comparison, not that it proves the mask right. The Gulf's October–December floor roughly halves (0.24–0.28 to 0.10–0.12) but still sits above spring, and Oct → Nov still rises slightly, so the Gulf stays exempt. The revised gate (Caribbean and W Atlantic at 0.8 or more; set on 2026-12-02 after the earlier results were known, replacing the original "index falls from October to November 2025 as the bulletin totals did") is still met.
