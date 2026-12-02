@@ -10,6 +10,7 @@ import {
   packFrame,
   parseErddapJson,
   parseRequest,
+  detailKey,
   snapBox,
   toDetailFrame,
   unpackFrame,
@@ -21,6 +22,14 @@ test("boxes snap outward to the 0.25 degree grid and stay inside the region", ()
   assert.deepEqual(snapBox({ west: -99, south: -1, east: -97.5, north: 1 }), { west: -98, south: 0, east: -97.5, north: 1 });
   assert.equal(snapBox({ west: -70, south: 15, east: -70 + MAX_SPAN + 0.5, north: 16 }), null); // too wide
   assert.equal(snapBox({ west: -30, south: 10, east: -28, north: 11 }), null); // outside
+});
+
+test("each date and box has one cache key", () => {
+  const box = snapBox({ west: -66.9, south: 17.8, east: -65.1, north: 18.6 })!;
+  assert.equal(detailKey("2026-12-01", box), "2026-12-01|-67,17.75,-65,18.75");
+  assert.notEqual(detailKey("2026-12-01", box), detailKey("2026-11-30", box));
+  // Small pans inside the same snapped box share the key, so nothing is refetched.
+  assert.equal(detailKey("2026-12-01", snapBox({ west: -66.8, south: 17.9, east: -65.2, north: 18.6 })!), detailKey("2026-12-01", box));
 });
 
 test("requests must be valid, snapped, small and for one of the map's dates", () => {

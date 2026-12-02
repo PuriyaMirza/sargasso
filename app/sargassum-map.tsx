@@ -226,7 +226,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
             id: "frame",
             type: "raster",
             source: "frame",
-            paint: { "raster-resampling": "linear", "raster-fade-duration": 0 }, // smooth scaling (option C); full detail stays "nearest"
+            paint: { "raster-resampling": "linear", "raster-fade-duration": 0 }, // smooth scaling (option C)
           },
           "land",
         );
@@ -300,7 +300,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south]],
         });
         map.addLayer(
-          { id: "detail", type: "raster", source: "detail", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } },
+          // Linear too: detail now loads by itself on zoom, so it scales smoothly
+          // like the frame (its pixel values aren't blurred, only the scaling).
+          { id: "detail", type: "raster", source: "detail", paint: { "raster-resampling": "linear", "raster-fade-duration": 0 } },
           "land",
         );
         // A thin paper outline marks where the detail is (paper, not brass:

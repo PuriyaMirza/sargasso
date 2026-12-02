@@ -22,10 +22,11 @@ const SERVERS = [
   { base: "https://upwell.pfeg.noaa.gov/erddap", dataset: "noaa_aoml_ae10_d11a_85ab" },
 ];
 
-async function fetchJson(url: string): Promise<unknown> {
+async function fetchJson(url: string, viewerLeft: AbortSignal): Promise<unknown> {
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
-    signal: AbortSignal.timeout(12_000),
+    // Stop when the viewer moved on (the browser aborted) or after 12 s.
+    signal: AbortSignal.any([viewerLeft, AbortSignal.timeout(12_000)]),
     cache: "no-store", // our own reply is what gets cached, at the CDN
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
   const failures: string[] = [];
   for (const server of SERVERS) {
     try {
-      const json = await fetchJson(`${server.base}/griddap/${server.dataset}.json?${query}`);
+      const json = await fetchJson(`${server.base}/griddap/${server.dataset}.json?${query}`, request.signal);
       const { lat, lon, afai } = parseErddapJson(json);
       const frame = toDetailFrame(parsed.date, lat, lon, afai);
       return Response.json(
@@ -48,6 +49,7 @@ export async function GET(request: Request) {
         { headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" } },
       );
     } catch (err) {
+      if (request.signal.aborted) return new Response(null, { status: 499, headers: { "Cache-Control": "no-store" } });
       failures.push(`${server.base}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
