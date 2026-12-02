@@ -152,7 +152,7 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
         ))}
       </nav>
 
-      <div className="map-wrap" role="region" aria-label="Map of sargassum levels">
+      <div className="map-wrap" role="region" aria-label="Quicklook map of the sargassum signal">
         <SargassumMap
           frame={stableFrame}
           detail={detail}
@@ -267,7 +267,7 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
 
           <div className="legend">
             <p className="cap label">
-              {frame.baseline ? "Sargassum level above usual (relative)" : "Sargassum level (relative)"}
+              {frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
             </p>
             <div className="legend-bar" style={{ background: legendGradient() }} />
             <div className="legend-ends">
@@ -289,8 +289,10 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
 
           <div className="notes">
             <p>
-              A continuous, relative scale. Named levels (low, moderate, high) will follow once USF’s
-              published method for them is confirmed.
+              A quicklook, not a measurement. Colors show how strongly the satellite sees a
+              seaweed-like signal (AFAI). Turning that into percent cover or tons needs USF’s detection
+              and coverage models, which this map doesn’t run.{" "}
+              <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
             <p>
               Bright pixels near coastlines may be shallow seafloor, sediment or mixed land–water
@@ -514,7 +516,7 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
       </div>
       <p className="stepper-note">
         Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
-        The index is relative, for comparing months: not tons, percent cover or a forecast. Each
+        The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
         chart has its own vertical scale, so compare months within a region, not regions with each
         other. Winter rises in the Gulf and the northern Atlantic may partly be sun glint or cloud
         edges rather than sargassum. Latest value shown on the right.
@@ -557,7 +559,7 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
         <p>This spot this month: {level}</p>
         <p className="afai">
           AFAI {above >= 0 ? "+" : "−"}{Math.abs(above).toFixed(4)} compared with this spot’s median
-          over every month since 2016. A relative index: not tons, percent cover or a forecast.
+          over every month since 2016. A quicklook signal: not tons, percent cover or a forecast.
         </p>
       </>
     );
@@ -578,12 +580,12 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
       <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
         <span style={{ left: `${position * 100}%` }} />
       </div>
-      <p>Relative level: {where}</p>
+      <p>Relative signal: {where}</p>
       <p className="afai">
         AFAI index {afai.toFixed(4)}
         {reading.code === enc.last_code ? " or more" : ""}
-        {reading.code === enc.first_code ? " or less" : ""}. A relative index: not tons, percent
-        cover or a forecast.
+        {reading.code === enc.first_code ? " or less" : ""}. A quicklook signal: not tons,
+        percent cover or a forecast.
       </p>
     </>
   );

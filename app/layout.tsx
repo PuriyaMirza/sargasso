@@ -22,7 +22,7 @@ const jost = Jost({
 export const metadata: Metadata = {
   title: "Sargassum Map",
   description:
-    "A free map of sargassum levels across the Caribbean, Gulf of Mexico and western Atlantic, from USF satellite data.",
+    "A free quicklook map of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic, from USF satellite data.",
 };
 
 export const viewport: Viewport = {
