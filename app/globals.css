@@ -135,6 +135,7 @@ a { color: inherit; }
 .meter span { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--paper); }
 
 .notes p { margin: 0 0 10px; max-width: 52ch; color: var(--stone); font-size: 14px; }
+.notes a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 
 /* View tabs and controls: paper and stone only (brass means data). */
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--stone); }

@@ -206,7 +206,8 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
                 <p className="stepper-note">
                   Each spot is compared with its own usual level (its median over every month since
                   2016). Bright means more than usual there; places that are bright every month, such as
-                  shallow banks and some coasts, stay dark. Scattered faint specks can be noise.
+                  shallow banks and some coasts, stay dark. Scattered faint specks can be noise. Each month
+                  averages 7-day composites, so it’s a quicklook too.
                 </p>
               )}
               <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
@@ -290,8 +291,9 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
           <div className="notes">
             <p>
               A quicklook, not a measurement. Colors show how strongly the satellite sees a
-              seaweed-like signal (AFAI). Turning that into percent cover or tons needs USF’s detection
-              and coverage models, which this map doesn’t run.{" "}
+              floating-algae-like signal (AFAI). Sun glint, cloud edges, other floating material and
+              shallow or muddy water can also raise it. Turning it into percent cover or tons needs
+              USF’s detection and coverage models, which this map doesn’t run.{" "}
               <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
             <p>
@@ -518,8 +520,10 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
         Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
         The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
         chart has its own vertical scale, so compare months within a region, not regions with each
-        other. Winter rises in the Gulf and the northern Atlantic may partly be sun glint or cloud
-        edges rather than sargassum. Latest value shown on the right.
+        other. Near coasts, shallow or muddy water can raise the index (in the Gulf, about 40% of
+        the autumn 2025 reading came from within about 13 km of land), and sun glint or cloud edges
+        may add more, so Gulf and northern Atlantic values can be too high when sargassum is scarce.
+        The index doesn’t match USF’s tonnages in size, and zero doesn’t mean no sargassum. Latest value shown on the right.
       </p>
     </div>
   );
