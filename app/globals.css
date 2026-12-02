@@ -127,7 +127,7 @@ a { color: inherit; }
   background: repeating-linear-gradient(135deg, rgba(246, 243, 238, 0.16) 0 1px, transparent 1px 6px), #0b0d2e; /* navy, as on the map */
 }
 
-.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #2a2c44; } /* lib/coast.ts COAST_RGB */
+.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #3a3d5c; } /* lib/coast.ts COAST_RGB */
 
 .readout { min-height: 148px; }
 .readout p { margin: 8px 0 0; }
