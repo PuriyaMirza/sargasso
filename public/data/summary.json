@@ -1,0 +1,356 @@
+{
+ "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
+ "window": [
+  "2026-11-10",
+  "2026-11-17",
+  "2026-11-24",
+  "2026-12-01"
+ ],
+ "compare_month": 11,
+ "history_from": "2016-07",
+ "ring_km": [
+  10.0,
+  50
+ ],
+ "regions": [
+  {
+   "id": "gulf",
+   "name": "Gulf of Mexico",
+   "value": 0.152,
+   "data_fraction": 0.4408,
+   "amount": "unreliable",
+   "level": null,
+   "trend": null,
+   "usually_quiet": null
+  },
+  {
+   "id": "caribbean",
+   "name": "Caribbean Sea",
+   "value": 0.027,
+   "data_fraction": 0.6642,
+   "amount": "quiet",
+   "level": "above",
+   "trend": "falling",
+   "usually_quiet": true
+  },
+  {
+   "id": "cwa",
+   "name": "Central West Atlantic",
+   "value": 0.014,
+   "data_fraction": 0.8786,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": "steady",
+   "usually_quiet": true
+  },
+  {
+   "id": "wa",
+   "name": "Western Atlantic (north)",
+   "value": 0.375,
+   "data_fraction": 0.2618,
+   "amount": "cloudy",
+   "level": null,
+   "trend": null,
+   "usually_quiet": false
+  }
+ ],
+ "places": [
+  {
+   "name": "Miami",
+   "lon": -80.19,
+   "lat": 25.76,
+   "value": 0.234,
+   "data_fraction": 1.0,
+   "amount": "some",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": false
+  },
+  {
+   "name": "Havana",
+   "lon": -82.37,
+   "lat": 23.11,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "unreliable",
+   "level": null,
+   "trend": null,
+   "usually_quiet": null
+  },
+  {
+   "name": "Cancún",
+   "lon": -86.85,
+   "lat": 21.16,
+   "value": 0.044,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Kingston",
+   "lon": -76.79,
+   "lat": 17.97,
+   "value": 0.018,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "San Juan",
+   "lon": -66.11,
+   "lat": 18.47,
+   "value": 0.05,
+   "data_fraction": 1.0,
+   "amount": "some",
+   "level": "well_above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Bridgetown",
+   "lon": -59.62,
+   "lat": 13.1,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Port of Spain",
+   "lon": -61.52,
+   "lat": 10.66,
+   "value": 0.062,
+   "data_fraction": 0.9882,
+   "amount": "some",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Cartagena",
+   "lon": -75.51,
+   "lat": 10.39,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Nassau",
+   "lon": -77.34,
+   "lat": 25.05,
+   "value": 0.134,
+   "data_fraction": 1.0,
+   "amount": "busy",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": false
+  },
+  {
+   "name": "Santo Domingo",
+   "lon": -69.93,
+   "lat": 18.49,
+   "value": 0.005,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Key West",
+   "lon": -81.78,
+   "lat": 24.56,
+   "value": 2.442,
+   "data_fraction": 0.939,
+   "amount": "unreliable",
+   "level": null,
+   "trend": null,
+   "usually_quiet": null
+  },
+  {
+   "name": "Galveston",
+   "lon": -94.8,
+   "lat": 29.3,
+   "value": null,
+   "data_fraction": 0.0,
+   "amount": "unreliable",
+   "level": null,
+   "trend": null,
+   "usually_quiet": null
+  },
+  {
+   "name": "Veracruz",
+   "lon": -96.13,
+   "lat": 19.17,
+   "value": null,
+   "data_fraction": 0.0,
+   "amount": "unreliable",
+   "level": null,
+   "trend": null,
+   "usually_quiet": null
+  },
+  {
+   "name": "Playa del Carmen",
+   "lon": -87.08,
+   "lat": 20.63,
+   "value": 0.082,
+   "data_fraction": 1.0,
+   "amount": "some",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Cozumel",
+   "lon": -86.95,
+   "lat": 20.51,
+   "value": 0.037,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Tulum",
+   "lon": -87.46,
+   "lat": 20.21,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Belize City",
+   "lon": -88.2,
+   "lat": 17.5,
+   "value": 0.784,
+   "data_fraction": 0.95,
+   "amount": "busy",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": false
+  },
+  {
+   "name": "George Town",
+   "lon": -81.38,
+   "lat": 19.29,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Montego Bay",
+   "lon": -77.92,
+   "lat": 18.47,
+   "value": 0.125,
+   "data_fraction": 1.0,
+   "amount": "some",
+   "level": "well_above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Port-au-Prince",
+   "lon": -72.34,
+   "lat": 18.54,
+   "value": 0.116,
+   "data_fraction": 1.0,
+   "amount": "some",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Punta Cana",
+   "lon": -68.37,
+   "lat": 18.58,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "below",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Charlotte Amalie",
+   "lon": -64.93,
+   "lat": 18.34,
+   "value": 0.071,
+   "data_fraction": 0.9872,
+   "amount": "some",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "St. John’s",
+   "lon": -61.85,
+   "lat": 17.12,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Pointe-à-Pitre",
+   "lon": -61.53,
+   "lat": 16.24,
+   "value": 0.016,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "above",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Fort-de-France",
+   "lon": -61.07,
+   "lat": 14.6,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Castries",
+   "lon": -60.99,
+   "lat": 14.01,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  },
+  {
+   "name": "Willemstad",
+   "lon": -68.93,
+   "lat": 12.11,
+   "value": 0.0,
+   "data_fraction": 1.0,
+   "amount": "quiet",
+   "level": "usual",
+   "trend": null,
+   "usually_quiet": true
+  }
+ ]
+}

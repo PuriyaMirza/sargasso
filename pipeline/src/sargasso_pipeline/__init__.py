@@ -1,5 +1,6 @@
 """Daily update: fetch the newest 7-day AFAI frame and write the map's data files,
-then refresh NOAA's coastal risk ratings (coastal.py).
+then refresh NOAA's coastal risk ratings (coastal.py) and the plain-language
+summary (summary.py).
 
 Run it with `uv run sargasso-pipeline` from the pipeline/ folder.
 It exits with an error (and changes nothing) if every server fails, so the
@@ -10,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import backfill, coastal, encode, grid, output
+from . import backfill, coastal, encode, grid, output, summary
 from .fetch import FetchError, fetch_newest
 
 # pipeline/src/sargasso_pipeline/__init__.py -> repository root
@@ -94,6 +95,16 @@ def fill_gaps(data_dir):
         print(f"WARNING: missing days not filled: {err}", file=sys.stderr)
 
 
+def update_summary(data_dir, cache_dir=None):
+    """Refresh the plain-language summary (summary.py). Like the coastal step,
+    a failure only warns: the old summary.json stays and the next run tries again."""
+    try:
+        summary.run(data_dir, cache_dir=cache_dir)
+        print("Updated the summary")
+    except (FetchError, ValueError, OSError) as err:
+        print(f"WARNING: summary not updated: {err}", file=sys.stderr)
+
+
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
@@ -104,4 +115,5 @@ def main(argv=None):
         return 1
     fill_gaps(args.data_dir)
     update_coastal(args.data_dir, force=args.force)
+    update_summary(args.data_dir, cache_dir=args.cache_dir)
     return 0

@@ -27,6 +27,7 @@ import {
   type Monthly,
 } from "@/lib/frame";
 import { COAST_KM } from "@/lib/coast";
+import { placeSentence, windowLabel, type Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import type { MapStatus, Reading } from "./sargassum-map";
 
@@ -56,7 +57,7 @@ async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise
   return unpackFrame(body);
 }
 
-export default function Explorer({ latest, monthly, coastal }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null }) {
+export default function Explorer({ latest, monthly, coastal, summary }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null }) {
   const [view, setView] = useState<View>("now");
   // A reading belongs to one frame, so it's stored with that frame's URL.
   const [tapped, setTapped] = useState<{ url: string; reading: Reading } | null>(null);
@@ -207,6 +208,8 @@ export default function Explorer({ latest, monthly, coastal }: { latest: Latest;
       <section className="panel" aria-label="Controls, legend and reading">
         {/* Three columns on desktop (globals.css); on a phone they stack in this order. */}
         <div className="panel-col">
+          {view === "now" && summary && summary.places.length > 0 && <PlaceCard summary={summary} />}
+
           {view === "now" && coastal && (
             <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
           )}
@@ -379,6 +382,30 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
           </a>
         </li>
       </ul>
+    </div>
+  );
+}
+
+/** Pick a place and get a plain answer about the sea near it (summary.json, places). */
+function PlaceCard({ summary }: { summary: Summary }) {
+  const places = useMemo(() => [...summary.places].sort((a, b) => a.name.localeCompare(b.name)), [summary]);
+  const [name, setName] = useState(places.find((p) => p.name === "Cancún")?.name ?? places[0].name);
+  const place = places.find((p) => p.name === name) ?? places[0];
+  const [inner, outer] = summary.ring_km;
+  return (
+    <div className="place">
+      <label className="cap label" htmlFor="place-pick">Near a place</label>
+      <select id="place-pick" className="place-pick" value={place.name} onChange={(e) => setName(e.target.value)}>
+        {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+      </select>
+      <p className="place-answer" aria-live="polite">
+        <strong>{place.name}:</strong> {placeSentence(place, summary.compare_month)}
+      </p>
+      <p className="stepper-note">
+        The sea {inner}–{outer} km from {place.name}, {windowLabel(summary)}, against the same time of
+        year since 2016. A quicklook signal: it can’t say what’s on the beach, and it isn’t a
+        forecast. Shallow water and cloud edges can raise it.
+      </p>
     </div>
   );
 }

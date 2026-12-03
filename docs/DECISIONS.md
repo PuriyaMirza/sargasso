@@ -347,3 +347,16 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-02: Regions charts start at the first unbroken stretch
 - Decision: The Regions sparklines start at the first run of 3 or more months with data (February 2017). The record's first two months (July–August 2016) are followed by five missing months and drew as a stray stub at the left edge that the owner read as a glitch. They still show in the History almanac.
 - Source: Owner's message in chat, 2026-12-02 ("Fix").
+
+## 2026-12-03: Plain-language summary and "Near a place"
+- Decision: The header gets a summary ("Lately: 10 November to 1 December"): one or two sentences such as "Quiet in the Caribbean and the Atlantic east of the islands", plus a line per region. The Now panel gets "Near a place": pick one of the map's cities and get e.g. "Quiet offshore lately. That's normal for November." Words only, never amounts.
+- How (pipeline/src/sargasso_pipeline/summary.py, run by the daily job; public/data/summary.json; words in lib/summary.ts):
+  - "Past four weeks" = the mean of the 7-day composites on the newest day and 7, 14 and 21 days before, downloaded in one request on the monthly grid (every 4th cell), exactly how History months are built, so they compare like for like. A first version reused the saved daily frames (every 3rd cell) and flagged reef and bank areas as busy because the two grids sample different cells; the matching download fixed that.
+  - Scored with the regional index (excess over median + 2 sigma), leaving out the 10 km coastal strip. For a place: the sea within 50 km of the city, outside the strip; cities with too little sea nearby (e.g. Houston, New Orleans) are left out.
+  - amount: quiet / some / busy against the place's "big month" level (90th percentile of all its months since 2016): under 15% is quiet, over 50% busy. level: below / about / busier / much busier than usual, as a percentile among the same calendar month in past years; shown only when the amount isn't quiet, because in a month that's usually near zero a small blip ranks high.
+  - Too little data (under 30% of pixels): "too cloudy to tell".
+  - Gulf of Mexico, October to December: "not reliable this time of year" for the region and for places whose sea is mostly in the Gulf box (e.g. Key West, Havana), because the Gulf's index runs high then while USF reports almost none (validation file).
+  - Trend (rising/falling/steady): regions only, newest two weeks against the two before. Near one city, single weekly composites swing too much (e.g. 0.12, 1.7, 0.7, 0.17) to read a trend.
+- Politeness: one extra ERDDAP request per run (about 2.5 MB, main server, retries, User-Agent), as the monthly job does. A failure only warns; the old summary stays.
+- Known limits: shallow reefs and banks beyond 10 km (e.g. Belize, the Bahamas) can still read "busy"; the place note says shallow water and cloud edges can raise the signal.
+- Source: Owner's message in chat, 2026-12-03 ("1 and 2").

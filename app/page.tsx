@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
+import { headline, monthName, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import Explorer from "./explorer";
 import Learn from "./learn";
 
@@ -24,6 +25,12 @@ function readMonthly(): Monthly | null {
   return monthly.months.some((m) => !m.missing) ? monthly : null;
 }
 
+// summary.json is optional too (pipeline summary.py): without it, no summary line.
+function readSummary(): Summary | null {
+  const file = path.join(process.cwd(), "public", "data", "summary.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
 // The owner asked to hide NOAA's coastal risk lines for now (2026-12-02): they
 // read as "sargassum on every beach". The daily job still updates coastal.json;
 // set this to true to show the lines and their panel again.
@@ -40,6 +47,7 @@ export default function Home() {
   const latest = readLatest();
   const monthly = readMonthly();
   const coastal = readCoastal();
+  const summary = readSummary();
   return (
     <main className="now">
       <header className="now-head">
@@ -50,6 +58,24 @@ export default function Home() {
           Atlantic, from USF satellite data: where the satellite sees a seaweed-like signal, not how
           much is there.
         </p>
+        {summary && (
+          <section className="summary" aria-labelledby="summary-title">
+            <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
+            <p className="summary-line">{headline(summary)}</p>
+            <ul className="summary-regions">
+              {summary.regions.map((r) => (
+                <li key={r.id}>
+                  <span>{r.name}</span>
+                  <span>{regionStatus(r, summary.compare_month)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="summary-note">
+              The past four weeks against every {monthName(summary.compare_month)} since 2016, for the
+              signal more than 10 km from shore. A quicklook, not amounts or a forecast.
+            </p>
+          </section>
+        )}
         <div className="date-block">
           <p className="cap label">Latest data</p>
           <p className="date">
@@ -58,7 +84,7 @@ export default function Home() {
           <p className="sub">7-day composite</p>
         </div>
       </header>
-      <Explorer latest={latest} monthly={monthly} coastal={coastal} />
+      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} />
       <Learn />
     </main>
   );
