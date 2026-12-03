@@ -26,7 +26,7 @@ import {
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
-  | { kind: "nodata"; lng: number; lat: number } // inside coverage: cloud, glint or haze
+  | { kind: "nodata"; lng: number; lat: number } // inside coverage: for example cloud
   | { kind: "outside"; lng: number; lat: number } // outside the product's coverage in this frame
   | { kind: "coast"; lng: number; lat: number } // within 10 km of land (lib/coast.ts)
   | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number };
@@ -38,7 +38,7 @@ const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct
 const FRAME_LINE = "#5b5d58";
 // No data: neutral charcoal (no blue, so it can't read as calm water), darker
 // than land. Solid outside the product's coverage; with paper stripes at 30%
-// inside it (cloud, glint or haze).
+// inside it (for example cloud).
 const GAP_BASE = [0x17, 0x18, 0x1b] as const;
 const OUTSIDE = "#17181b"; // GAP_BASE
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
@@ -329,9 +329,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     let coverageKey = "";
     function setCoverage(rects: Rect[]) {
       const key = JSON.stringify(rects);
-      if (!map || key === coverageKey) return;
+      const source = map?.getSource("coverage") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (!source || key === coverageKey) return;
       coverageKey = key;
-      (map.getSource("coverage") as import("maplibre-gl").GeoJSONSource | undefined)?.setData(rectsGeoJSON(rects));
+      source.setData(rectsGeoJSON(rects));
     }
 
     // The full-detail image: colored with the same scale, drawn above the
@@ -348,7 +349,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       detailShown = d;
       detailMask = null;
       if (!d) return;
-      maskFor(d).then(async (mask) => {
+      maskFor(d).then(async (landMask) => {
+        // The coastal strip only inside the coverage, as on the frame.
+        const mask = clipToRects(d, landMask, shown?.rects ?? []);
         const url = await coloredImageUrl(paintMask(colorize(d.codes, buildLut(ENCODING)), mask), d);
         if (stopped || !map || detailShown !== d) { URL.revokeObjectURL(url); return; }
         detailMask = mask;
@@ -431,7 +434,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
       // shows a value: the frame samples one cell in four, so the detail wins.
       const dpix = detailShown && detailMask ? pixelAt(detailShown, lng, lat) : null;
-      if (!onLand && !inRects(rects, lng, lat)) {
+      // Outside the coverage boxes, unless the full-detail image has data there.
+      const detailHasData = detailShown && dpix ? detailShown.codes[dpix.y * detailShown.width + dpix.x] !== 0 : false;
+      if (!onLand && !detailHasData && !inRects(rects, lng, lat)) {
         callbacks.current.onReading({ kind: "outside", lng, lat });
         return;
       }

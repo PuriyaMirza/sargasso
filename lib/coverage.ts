@@ -2,12 +2,12 @@
 //
 // The product covers a few lat/lon rectangles inside 0–38N, 98–38W. Outside
 // them every frame is "no data". Inside them, "no data" means cloud, sun
-// glint or haze for that composite. A single frame can't tell the two apart,
+// or another reason for that composite. A single frame can't tell the two apart,
 // so we use the rectangles: measured from the union of every frame on the
 // site (docs/DECISIONS.md, 2026-12-03).
 //
-// Coverage changes over time: the western Gulf (west of 92W) has no data
-// from August 2024 on. So a group of rectangles counts as covered in a frame
+// Coverage changes over time: in the frames on the site, the western Gulf
+// (west of 92W) has no data from August 2024 on. So a group of rectangles counts as covered in a frame
 // only when that frame has some data inside it.
 
 import { pixelAt, type FrameRef } from "./frame.ts";
