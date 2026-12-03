@@ -27,9 +27,9 @@ import {
   type Monthly,
 } from "@/lib/frame";
 import { COAST_KM } from "@/lib/coast";
-import { placeSentence, windowLabel, type Summary } from "@/lib/summary";
+import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceSummary, type Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
-import type { MapStatus, Reading } from "./sargassum-map";
+import type { MapFocus, MapStatus, Reading } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
@@ -64,6 +64,8 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
   const [status, setStatus] = useState<MapStatus>("loading");
   // NOAA's coastal risk ratings, shown on the Now view (its own report date).
   const [coastalOn, setCoastalOn] = useState(true);
+  // A focus place shown up close (its ring on the map), until the place changes.
+  const [mapFocus, setMapFocus] = useState<MapFocus | null>(null);
 
   const days = latest.daily_frames;
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
@@ -188,6 +190,7 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
           onReading={setReading}
           onStatus={setStatus}
           onView={setMapView}
+          focus={view === "now" ? mapFocus : null}
         />
         {status === "ready" && detailLoading && (
           <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
@@ -208,7 +211,9 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
       <section className="panel" aria-label="Controls, legend and reading">
         {/* Three columns on desktop (globals.css); on a phone they stack in this order. */}
         <div className="panel-col">
-          {view === "now" && summary && summary.places.length > 0 && <PlaceCard summary={summary} />}
+          {view === "now" && summary && summary.places.length > 0 && (
+            <PlaceCard summary={summary} onShow={setMapFocus} />
+          )}
 
           {view === "now" && coastal && (
             <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
@@ -391,15 +396,19 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
 }
 
 /** Pick a place and get a plain answer about the sea near it (summary.json, places). */
-function PlaceCard({ summary }: { summary: Summary }) {
+function PlaceCard({ summary, onShow }: { summary: Summary; onShow: (focus: MapFocus | null) => void }) {
   const places = useMemo(() => [...summary.places].sort((a, b) => a.name.localeCompare(b.name)), [summary]);
   const [name, setName] = useState(places.find((p) => p.name === "Cancún")?.name ?? places[0].name);
   const place = places.find((p) => p.name === name) ?? places[0];
   const [inner, outer] = summary.ring_km;
+  const pick = (next: string) => {
+    setName(next);
+    onShow(null); // the ring belongs to the old place
+  };
   return (
     <div className="place">
       <label className="cap label" htmlFor="place-pick">Near a place</label>
-      <select id="place-pick" className="place-pick" value={place.name} onChange={(e) => setName(e.target.value)}>
+      <select id="place-pick" className="place-pick" value={place.name} onChange={(e) => pick(e.target.value)}>
         {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
       </select>
       <p className="place-answer" aria-live="polite">
@@ -410,7 +419,70 @@ function PlaceCard({ summary }: { summary: Summary }) {
         time of year since 2016. A quicklook signal: it can’t say what’s on the beach, and it isn’t a
         forecast. Shallow water and cloud edges can raise it.
       </p>
+      {place.focus && <PlaceDetail place={place} ringKm={summary.ring_km} onShow={onShow} />}
     </div>
+  );
+}
+
+/** The breakdown for a focus place: a button that zooms the map to it, its
+ * last 30 days, and every month since 2016 (summary.json, places[].focus). */
+function PlaceDetail({ place, ringKm, onShow }: { place: PlaceSummary; ringKm: [number, number]; onShow: (focus: MapFocus) => void }) {
+  const focus = place.focus!;
+  const show = () => {
+    onShow({ name: place.name, lon: place.lon, lat: place.lat, ringKm, at: Date.now() });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(".map-wrap")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+  const days = focus.days;
+  const months = focus.months;
+  const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  return (
+    <div className="place-detail">
+      <button type="button" className="btn btn-text cap place-show" onClick={show}>Show {place.name} up close</button>
+      {days.length > 1 && (
+        <MiniChart
+          title="Last 30 days"
+          values={days.map(([, v]) => v)}
+          start={dayLabel(days[0][0])}
+          end={dayLabel(days[days.length - 1][0])}
+          label={`${place.name}: index for each day from ${dayLabel(days[0][0])} to ${dayLabel(days[days.length - 1][0])}`}
+        />
+      )}
+      <p className="place-answer">{recentTrendSentence(place)}</p>
+      {months.length > 1 && (
+        <MiniChart
+          title="Every month since 2016"
+          values={months.map(([, v]) => v)}
+          start={formatMonth(months[0][0])}
+          end={formatMonth(months[months.length - 1][0])}
+          label={`${place.name}: index for each month from ${formatMonth(months[0][0])} to ${formatMonth(months[months.length - 1][0])}`}
+        />
+      )}
+      <p className="stepper-note">
+        Both charts show the index for the sea inside the dashed {ringKm[1]} km circle on the map,
+        leaving out the strip within {ringKm[0]} km of land (slate): how far the signal rises above
+        each spot’s usual level. Each day is a 7-day composite, so neighbouring days share most of
+        their data. Gaps: too cloudy. Each chart has its own vertical scale.
+        {focus.in_gulf ? " Gulf readings run high from October to December." : ""}
+      </p>
+    </div>
+  );
+}
+
+/** A small line chart with its start and end labels. */
+function MiniChart({ title, values, start, end, label }: { title: string; values: (number | null)[]; start: string; end: string; label: string }) {
+  const W = 300;
+  const H = 56;
+  const max = Math.max(...values.filter((v): v is number => v !== null), 0);
+  const paths = linePaths(values, W, H, max);
+  return (
+    <figure className="spark">
+      <figcaption><span>{title}</span></figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
+        {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
+      </svg>
+      <div className="spark-ends" aria-hidden="true"><span>{start}</span><span>{end}</span></div>
+    </figure>
   );
 }
 

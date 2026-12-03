@@ -17,7 +17,15 @@ type Entry = {
   usually_quiet: boolean | null;
 };
 export type RegionSummary = Entry & { id: string; name: string };
-export type PlaceSummary = Entry & { name: string; lon: number; lat: number };
+// Focus places only (lib/cities.ts): the index in the place's ring for each
+// daily frame on the site and for every month, null where too cloudy.
+export type Focus = {
+  in_gulf: boolean;
+  days: [string, number | null][]; // YYYY-MM-DD, oldest first; each a 7-day composite
+  recent_trend: Trend; // newest 14 days against the 14 before
+  months: [string, number | null][]; // YYYY-MM, oldest first
+};
+export type PlaceSummary = Entry & { name: string; lon: number; lat: number; focus?: Focus };
 export type Summary = {
   window: string[]; // YYYY-MM-DD of each weekly composite, oldest first
   compare_month: number; // 1-12
@@ -107,4 +115,32 @@ export function placeSentence(p: PlaceSummary, s: Summary): string {
 export function windowLabel(s: Summary): string {
   const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
   return `${fmt(s.window[0])} to ${fmt(s.window[s.window.length - 1])}`;
+}
+
+/** One sentence on the focus place's last four weeks. */
+export function recentTrendSentence(p: PlaceSummary): string {
+  if (p.amount === "unreliable") return "No trend: readings in the Gulf run high at this time of year.";
+  switch (p.focus?.recent_trend) {
+    case "rising": return "The signal rose over the last two weeks, compared with the two weeks before.";
+    case "falling": return "The signal fell over the last two weeks, compared with the two weeks before.";
+    case "steady": return "The signal stayed about the same over the last two weeks.";
+    default: return "Too many cloudy days to tell which way it’s going.";
+  }
+}
+
+/** SVG path strings for a line chart of `values` across width w and height h
+ * (0 at the bottom, `max` at the top), broken where a value is null. */
+export function linePaths(values: (number | null)[], w: number, h: number, max: number): string[] {
+  const n = values.length;
+  const top = max > 0 ? max : 1;
+  const x = (i: number) => (n === 1 ? w / 2 : (i / (n - 1)) * w);
+  const y = (v: number) => h - 2 - (Math.min(v, top) / top) * (h - 4);
+  const paths: string[] = [];
+  let d = "";
+  values.forEach((v, i) => {
+    if (v === null) { if (d) paths.push(d); d = ""; return; }
+    d += `${d ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+  });
+  if (d) paths.push(d);
+  return paths;
 }

@@ -110,6 +110,8 @@ a { color: inherit; }
 .place-pick option { color: #191a18; }
 .place-answer { margin: 0; font-size: 17px; }
 .place-answer strong { font-weight: 400; }
+.place-detail { display: grid; gap: 14px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(91, 93, 88, 0.5); }
+.spark-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--stone); font-size: 12px; }
 .date-block .date {
   margin: 4px 0 0;
   font-family: var(--display);

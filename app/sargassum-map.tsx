@@ -33,6 +33,11 @@ export type Reading =
 
 export type MapStatus = "loading" | "ready" | "error";
 
+// A focus place to show up close: the map fits and draws its outer ring. The
+// inner edge isn't a circle: it's the strip within ringKm[0] of any land,
+// which the map already paints slate. `at` changes on every press, so pressing again moves the map back.
+export type MapFocus = { name: string; lon: number; lat: number; ringKm: [number, number]; at: number };
+
 const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
@@ -51,11 +56,12 @@ type Props = {
   onView?: (view: Box) => void; // the visible area, after each move
   onReading: (reading: Reading) => void;
   onStatus: (status: MapStatus) => void;
+  focus?: MapFocus | null;
 };
 
 type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[]; url: string };
 
-export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView }: Props) {
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
@@ -66,12 +72,20 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
   const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
   const detailRef = useRef(detail);
+  const focusShowRef = useRef<((f: MapFocus | null) => void) | null>(null);
+  const focusRef = useRef(focus);
   useEffect(() => {
     callbacks.current = { onReading, onStatus, onView };
     detailRef.current = detail;
     coastalRef.current = { url: coastalUrl, on: showCoastal };
     frameRef.current = frame;
+    focusRef.current = focus;
   });
+
+  // Move to a focus place, or remove its rings.
+  useEffect(() => {
+    focusShowRef.current?.(focus);
+  }, [focus]);
 
   // Show or hide NOAA's coastal risk lines.
   useEffect(() => {
@@ -283,6 +297,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         detailShowRef.current = showDetail;
         coastalShowRef.current = showCoastalLines;
         showCoastalLines(coastalRef.current.on);
+        focusShowRef.current = showFocus;
+        if (focusRef.current) showFocus(focusRef.current);
         if (detailRef.current) showDetail(detailRef.current);
         reportView();
         if (wanted !== first) await show(wanted);
@@ -418,6 +434,26 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       for (const id of ["coastal-casing", "coastal"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     }
 
+    // A focus place: a thin ring at the outer edge of the area its numbers
+    // cover, and the map fitted to it. At that size the
+    // full-detail image loads by itself (explorer.tsx).
+    function showFocus(f: MapFocus | null) {
+      if (!map) return;
+      const data = f ? ringsGeoJSON(f) : { type: "FeatureCollection" as const, features: [] };
+      const source = map.getSource("focus") as import("maplibre-gl").GeoJSONSource | undefined;
+      if (source) source.setData(data);
+      else {
+        map.addSource("focus", { type: "geojson", data });
+        map.addLayer({ id: "focus", type: "line", source: "focus", paint: { "line-color": "#f6f3ee", "line-width": 1, "line-dasharray": [2, 2] } });
+      }
+      if (!f) return;
+      const [, outer] = f.ringKm;
+      const dLat = outer / 111.32;
+      const dLon = dLat / Math.cos((f.lat * Math.PI) / 180);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      map.fitBounds([[f.lon - dLon, f.lat - dLat], [f.lon + dLon, f.lat + dLat]], { padding: 24, animate: !reduce, maxZoom: 9 });
+    }
+
     function reportView() {
       if (!map) return;
       const b = map.getBounds();
@@ -478,6 +514,26 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   }, []);
 
   return <div ref={containerRef} className="map" />;
+}
+
+/** A circle of the focus place's outer ring radius, 64 points. */
+function ringsGeoJSON(f: MapFocus): GeoJSON.FeatureCollection<GeoJSON.LineString> {
+  const kmPerDegLat = 111.32;
+  const cos = Math.cos((f.lat * Math.PI) / 180);
+  return {
+    type: "FeatureCollection",
+    features: [f.ringKm[1]].map((km) => ({
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "LineString",
+        coordinates: Array.from({ length: 65 }, (_, i) => {
+          const a = (i / 64) * 2 * Math.PI;
+          return [f.lon + (km * Math.sin(a)) / (kmPerDegLat * cos), f.lat + (km * Math.cos(a)) / kmPerDegLat];
+        }),
+      },
+    })),
+  };
 }
 
 /** Read the data PNG's raw values: one byte (0–255) per pixel. */
