@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
-import { headline, monthName, regionStatus, windowLabel, type Summary } from "@/lib/summary";
+import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import Explorer from "./explorer";
 import Learn from "./learn";
 
@@ -43,6 +43,18 @@ function readCoastal(): Coastal | null {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
+const SUMMARY_NOTE =
+  "The past four weeks against about the same time of year in every year since 2016 (ten years; sensor changes not corrected), for the signal more than 10 km from shore. A quicklook, not amounts or a forecast.";
+
+function regionRows(summary: Summary) {
+  return summary.regions.map((r) => (
+    <li key={r.id}>
+      <span>{r.name}</span>
+      <span>{regionStatus(r, summary)}</span>
+    </li>
+  ));
+}
+
 export default function Home() {
   const latest = readLatest();
   const monthly = readMonthly();
@@ -58,24 +70,6 @@ export default function Home() {
           Atlantic, from USF satellite data: where the satellite sees a seaweed-like signal, not how
           much is there.
         </p>
-        {summary && (
-          <section className="summary" aria-labelledby="summary-title">
-            <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
-            <p className="summary-line">{headline(summary)}</p>
-            <ul className="summary-regions">
-              {summary.regions.map((r) => (
-                <li key={r.id}>
-                  <span>{r.name}</span>
-                  <span>{regionStatus(r, summary.compare_month)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="summary-note">
-              The past four weeks against every {monthName(summary.compare_month)} since 2016, for the
-              signal more than 10 km from shore. A quicklook, not amounts or a forecast.
-            </p>
-          </section>
-        )}
         <div className="date-block">
           <p className="cap label">Latest data</p>
           <p className="date">
@@ -84,6 +78,20 @@ export default function Home() {
           <p className="sub">7-day composite</p>
         </div>
       </header>
+      {summary && (
+        <section className="summary" aria-labelledby="summary-title">
+          <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
+          <p className="summary-line">{headline(summary)}</p>
+          {/* The region list shows in full on wider screens; on a phone it folds away so the map stays near the top. */}
+          <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
+          <p className="summary-note summary-wide">{SUMMARY_NOTE}</p>
+          <details className="summary-more">
+            <summary>By region</summary>
+            <ul className="summary-regions">{regionRows(summary)}</ul>
+            <p className="summary-note">{SUMMARY_NOTE}</p>
+          </details>
+        </section>
+      )}
       <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} />
       <Learn />
     </main>

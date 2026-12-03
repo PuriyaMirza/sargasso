@@ -38,7 +38,7 @@ from .fetch import TIME_FORMAT, griddap_url, http_get
 WEEKS = 4
 RING_KM = 50  # the sea within this distance of a city (beyond the 10 km strip)
 MIN_RING_CELLS = 20  # cities with less sea than this nearby are left out
-MIN_DATA = 0.3  # below this share of pixels with data, say "too cloudy"
+MIN_DATA = 0.5  # below this share of pixels with data, say "too cloudy"
 QUIET = 0.02  # index below this always counts as quiet
 # How much, next to the place's big-month level (busy_level): under QUIET_SHARE of it is
 # "quiet", over BUSY_SHARE is "busy", in between is "some".
@@ -48,6 +48,9 @@ BUSY_SHARE = 0.5
 # none (docs/validation/usf-2025-comparison.md), so in those months Gulf
 # answers say "unreliable" instead of guessing.
 GULF_UNRELIABLE_MONTHS = {10, 11, 12}
+BUSY_PERCENTILE = 90  # a place's "big month" level: this percentile of all its months
+# All thresholds here are this project's heuristics, not USF or NOAA values
+# (docs/DECISIONS.md, 2026-12-03).
 CITIES_TS = Path(__file__).resolve().parents[3] / "lib" / "cities.ts"
 
 
@@ -95,9 +98,6 @@ def compare_month(dates):
     """The calendar month (1-12) of the window's middle day."""
     first, last = date.fromisoformat(dates[0]), date.fromisoformat(dates[-1])
     return (first + (last - first) / 2).month
-
-
-BUSY_PERCENTILE = 90  # a place's "big month" level: this percentile of all its months
 
 
 def busy_level(history_by_month):
@@ -173,11 +173,14 @@ def index_in(afai, background, area, cells):
 
 
 def read_cities(path=CITIES_TS):
-    """The map's city list (lib/cities.ts), so both use the same places."""
+    """The map's city list (lib/cities.ts), so both use the same places. Fails
+    loudly if any entry doesn't match the expected `name, lon, lat` shape."""
+    text = Path(path).read_text()
     pattern = re.compile(r'name: "([^"]+)", lon: (-?[\d.]+), lat: (-?[\d.]+)')
-    cities = [(n, float(lo), float(la)) for n, lo, la in pattern.findall(Path(path).read_text())]
-    if not cities:
-        raise ValueError(f"no cities found in {path}")
+    cities = [(n, float(lo), float(la)) for n, lo, la in pattern.findall(text)]
+    expected = len(re.findall(r'\bname: "', text))
+    if not cities or len(cities) != expected:
+        raise ValueError(f"read {len(cities)} of {expected} cities from {path}; has its format changed?")
     return cities
 
 
@@ -204,12 +207,19 @@ def build(data_dir, cache_dir=None, get=http_get):
     """The summary as a dict, from files in data_dir plus one download."""
     data_dir = Path(data_dir)
     latest = json.loads((data_dir / "latest.json").read_text())
-    got = fetch_weeks(latest["data_date"], cache_dir=cache_dir, get=get)
-    if len(got) < 2:
-        raise ValueError(f"need at least 2 weekly composites for the summary, got {[d for d, _ in got]}")
+    newest = latest["data_date"]
+    got = fetch_weeks(newest, cache_dir=cache_dir, get=get)
+    # ERDDAP snaps to the nearest frame where one is missing, which could
+    # shift the window; keep only the exact weekly days, and insist on the newest.
+    wanted = {(date.fromisoformat(newest) - timedelta(days=7 * k)).isoformat() for k in range(WEEKS)}
+    got = [(d, f) for d, f in got if d in wanted]
     dates = [d for d, _ in got]
+    if len(got) < 2 or dates[-1] != newest:
+        raise ValueError(f"need the newest day ({newest}) and at least one earlier week; got {dates}")
     records = monthly.load_index(data_dir)
     present = [records[k] for k in sorted(records) if not records[k].get("missing")]
+    if not present:
+        raise ValueError("no monthly history to compare with")
     first = present[0]
     lat, lon, area = monthly.png_grid(first["bounds"], first["width"], first["height"])
     stack = np.stack([
@@ -237,8 +247,9 @@ def build(data_dir, cache_dir=None, get=http_get):
         for mo, afai in zip(month_of, stack):
             history.setdefault(mo, []).append(index_in(afai, background, area, cells)[0])
         history = {mo: [v for v in vs if v is not None] for mo, vs in history.items()}
-        weekly = [v if f >= MIN_DATA else None for v, f in (index_in(w, background, area, cells) for w in weeks)]
-        if unreliable:
+        by_day = {d: (v if f >= MIN_DATA else None) for d, (v, f) in zip(dates, (index_in(w, background, area, cells) for w in weeks))}
+        weekly = [by_day.get(d) for d in sorted(wanted)]
+        if unreliable and frac >= MIN_DATA:
             return {"value": value, "data_fraction": frac, "amount": "unreliable", "level": None, "trend": None,
                     "usually_quiet": None}
         return {

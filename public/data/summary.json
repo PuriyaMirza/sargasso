@@ -18,10 +18,10 @@
    "name": "Gulf of Mexico",
    "value": 0.152,
    "data_fraction": 0.4408,
-   "amount": "unreliable",
+   "amount": "cloudy",
    "level": null,
    "trend": null,
-   "usually_quiet": null
+   "usually_quiet": false
   },
   {
    "id": "caribbean",
@@ -182,10 +182,10 @@
    "lat": 29.3,
    "value": null,
    "data_fraction": 0.0,
-   "amount": "unreliable",
+   "amount": "cloudy",
    "level": null,
    "trend": null,
-   "usually_quiet": null
+   "usually_quiet": true
   },
   {
    "name": "Veracruz",
@@ -193,10 +193,10 @@
    "lat": 19.17,
    "value": null,
    "data_fraction": 0.0,
-   "amount": "unreliable",
+   "amount": "cloudy",
    "level": null,
    "trend": null,
-   "usually_quiet": null
+   "usually_quiet": true
   },
   {
    "name": "Playa del Carmen",

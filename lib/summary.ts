@@ -38,14 +38,10 @@ const REGION_PHRASE: Record<string, string> = {
   wa: "the Atlantic off the US",
 };
 
-const AMOUNT_WORD: Record<Exclude<Amount, "cloudy" | "unreliable">, string> = { busy: "Busy", some: "Some signal", quiet: "Quiet" };
-
-const LEVEL_PHRASE: Record<Exclude<Level, null>, string> = {
-  below: "quieter than usual",
-  usual: "about usual",
-  above: "busier than usual",
-  well_above: "much busier than usual",
-};
+// Lead words. "Little signal" rather than "quiet", so it doesn't read as
+// "no sargassum"; "high signal" rather than "busy", since near shallow reefs
+// and banks a high signal can be the sea floor (science review, 2026-12-03).
+const AMOUNT_WORD: Record<Exclude<Amount, "cloudy" | "unreliable">, string> = { busy: "High signal", some: "Some signal", quiet: "Little signal" };
 
 /** "a", "a and b", "a, b and c" */
 export function joinList(items: string[]): string {
@@ -54,9 +50,23 @@ export function joinList(items: string[]): string {
 }
 
 /**
- * One or two sentences for the top of the page, e.g. "Quiet in the Caribbean
- * and the Atlantic east of the islands. Busy in the Gulf of Mexico. Too cloudy
- * to tell in the Atlantic off the US."
+ * How the value ranks against the same time of year, or "" when that adds
+ * nothing (about usual) or would overstate (a top rank on a small value).
+ * "Among the highest" only for a high signal: with ten or so years, the top
+ * 10% is one or two years.
+ */
+function levelPhrase(e: Entry, s: Summary): string {
+  const m = monthName(s.compare_month);
+  if (e.amount === "quiet" || e.amount === "cloudy" || e.amount === "unreliable" || !e.level || e.level === "usual") return "";
+  if (e.level === "below") return `lower than usual for ${m}`;
+  if (e.level === "well_above" && e.amount === "busy") return `among the highest for ${m} since ${s.history_from.slice(0, 4)}`;
+  return `higher than usual for ${m}`;
+}
+
+/**
+ * One or two sentences for the top of the page, e.g. "Little signal in the
+ * Caribbean and the Atlantic east of the islands. Too cloudy to tell in the
+ * Atlantic off the US."
  */
 export function headline(s: Summary): string {
   const parts: string[] = [];
@@ -71,25 +81,26 @@ export function headline(s: Summary): string {
   return parts.join(" ");
 }
 
-/** A short status for one region, e.g. "Quiet, falling" or "Busy, busier than usual for November". */
-export function regionStatus(r: RegionSummary, month: number): string {
+/** A short status for one region, e.g. "Little signal, falling" or "High signal, higher than usual for November". */
+export function regionStatus(r: RegionSummary, s: Summary): string {
   if (r.amount === "cloudy") return "Too cloudy to tell";
   if (r.amount === "unreliable") return "Not reliable this time of year";
   const bits = [AMOUNT_WORD[r.amount]];
-  if (r.amount !== "quiet" && r.level) bits.push(`${LEVEL_PHRASE[r.level]} for ${monthName(month)}`);
-  if (r.amount === "quiet" && r.usually_quiet) bits.push(`normal for ${monthName(month)}`);
+  const level = levelPhrase(r, s);
+  if (level) bits.push(level);
   if (r.trend && r.trend !== "steady") bits.push(r.trend);
   return bits.join(", ");
 }
 
-/** The answer for one place, e.g. "Quiet offshore lately. That's normal for November." */
-export function placeSentence(p: PlaceSummary, month: number): string {
-  const m = monthName(month);
+/** The answer for one place, e.g. "Little signal offshore lately. November is usually a low month here." */
+export function placeSentence(p: PlaceSummary, s: Summary): string {
+  const m = monthName(s.compare_month);
   if (p.amount === "cloudy") return "Too cloudy lately to tell.";
   if (p.amount === "unreliable") return `No call: readings in the Gulf run high in ${m}, so they aren’t reliable this time of year.`;
-  if (p.amount === "quiet") return `Quiet offshore lately.${p.usually_quiet ? ` That’s normal for ${m}.` : ""}`;
-  const how = p.amount === "busy" ? "A strong signal offshore lately" : "Some signal offshore lately";
-  return p.level ? `${how}, ${LEVEL_PHRASE[p.level]} for ${m}.` : `${how}.`;
+  if (p.amount === "quiet") return `Little signal offshore lately.${p.usually_quiet ? ` ${m} is usually a low month here.` : ""}`;
+  const level = levelPhrase(p, s);
+  const first = `${AMOUNT_WORD[p.amount]} offshore lately${level ? `, ${level}` : ""}.`;
+  return p.amount === "busy" ? `${first} Near shallow reefs or banks, this can be the sea floor rather than sargassum.` : first;
 }
 
 /** "10 November to 1 December" */

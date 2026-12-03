@@ -101,8 +101,8 @@ def update_summary(data_dir, cache_dir=None):
     try:
         summary.run(data_dir, cache_dir=cache_dir)
         print("Updated the summary")
-    except (FetchError, ValueError, OSError) as err:
-        print(f"WARNING: summary not updated: {err}", file=sys.stderr)
+    except (FetchError, ValueError, OSError, KeyError, IndexError, RuntimeError) as err:
+        print(f"WARNING: summary not updated: {err!r}", file=sys.stderr)
 
 
 def main(argv=None):

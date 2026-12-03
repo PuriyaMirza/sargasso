@@ -399,11 +399,11 @@ function PlaceCard({ summary }: { summary: Summary }) {
         {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
       </select>
       <p className="place-answer" aria-live="polite">
-        <strong>{place.name}:</strong> {placeSentence(place, summary.compare_month)}
+        <strong>{place.name}:</strong> {placeSentence(place, summary)}
       </p>
       <p className="stepper-note">
-        The sea {inner}–{outer} km from {place.name}, {windowLabel(summary)}, against the same time of
-        year since 2016. A quicklook signal: it can’t say what’s on the beach, and it isn’t a
+        The sea {inner}–{outer} km from {place.name}, {windowLabel(summary)}, against about the same
+        time of year since 2016. A quicklook signal: it can’t say what’s on the beach, and it isn’t a
         forecast. Shallow water and cloud edges can raise it.
       </p>
     </div>
