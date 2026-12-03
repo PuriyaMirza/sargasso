@@ -72,6 +72,13 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
   const [mapFocus, setMapFocus] = useState<MapFocus | null>(null);
   const pickPlace = (name: string | null) => {
     setPlaceName(name);
+    // On a phone the map starts low on the screen: bring the picker to the
+    // top so the map below it is in view while it zooms.
+    const map = document.querySelector(".map-wrap");
+    if (map && map.getBoundingClientRect().bottom > window.innerHeight) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelector(".place-picker")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
     const p = places.find((x) => x.name === name);
     setMapFocus(p && summary
       ? { kind: "place", name: p.name, lon: p.lon, lat: p.lat, ringKm: summary.ring_km, at: Date.now() }
