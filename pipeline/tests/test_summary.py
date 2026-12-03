@@ -72,3 +72,28 @@ def test_ring_leaves_out_the_coastal_strip():
     cells = summary.ring(lat, lon, -87.0, 21.0, near)
     assert not cells[20, 20] and cells[20, 21]
     assert not cells[0, 0]  # about 150 km away
+
+
+def test_focus_places_come_from_the_maps_list():
+    focus = summary.read_focus()
+    assert set(focus) == {"Cancún", "Playa del Carmen", "Tulum", "Bridgetown", "San Juan"}
+
+
+def test_recent_trend_compares_two_smoothed_fortnights():
+    flat = [0.5] * 30
+    assert summary.recent_trend(flat) == "steady"
+    rising = [0.2] * 16 + [0.6] * 14
+    assert summary.recent_trend(rising) == "rising"
+    falling = [0.6] * 16 + [0.2] * 14
+    assert summary.recent_trend(falling) == "falling"
+    assert summary.recent_trend([0.5] * 20) is None  # fewer than 28 days
+    cloudy = [0.5] * 16 + [None] * 5 + [0.5] * 9  # only 9 values in the newest 14
+    assert summary.recent_trend(cloudy) is None
+    assert summary.recent_trend([0.0] * 16 + [0.01] * 14) == "steady"  # both below QUIET
+    # Tripling, but both halves below the place's quiet level: steady.
+    assert summary.recent_trend([0.02] * 16 + [0.06] * 14, floor=0.1) == "steady"
+
+
+def test_nearest_picks_the_closest_index():
+    src = np.array([0.0, 1.0, 2.0, 3.0])
+    assert list(summary.nearest(src, np.array([0.2, 1.6, 3.0, -1.0]))) == [0, 2, 3, 0]

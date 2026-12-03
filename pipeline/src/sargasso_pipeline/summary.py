@@ -17,6 +17,10 @@ Method, chosen so the comparison is like for like:
   percentile. Too little data (clouds) says so instead of guessing.
 - Trend (regions only): the newest two weeks against the two before. Single
   weekly composites near one city swing too much to read a trend from.
+- Focus places (`focus: true` in lib/cities.ts) also get a breakdown: the
+  index in their ring for each of the daily frames on the site (each a 7-day
+  composite, so neighbouring days overlap), a smoothed 30-day trend, and the
+  index for every month since 2016 (docs/DECISIONS.md, 2026-12-03).
 
 One small download per run (about 2.5 MB, main server, with retries and the
 project's User-Agent, like the monthly job); everything else is already in
@@ -51,6 +55,13 @@ GULF_UNRELIABLE_MONTHS = {10, 11, 12}
 BUSY_PERCENTILE = 90  # a place's "big month" level: this percentile of all its months
 # All thresholds here are this project's heuristics, not USF or NOAA values
 # (docs/DECISIONS.md, 2026-12-03).
+# Focus trend: the mean of the newest RECENT_DAYS daily values against the
+# RECENT_DAYS before, each needing MIN_RECENT_DAYS with enough data. Averaging
+# two weeks of overlapping daily composites smooths the swings that make a
+# single week near one city unreadable. Same ratio as trend().
+RECENT_DAYS = 14
+MIN_RECENT_DAYS = 10
+TREND_RATIO = 1.5
 CITIES_TS = Path(__file__).resolve().parents[3] / "lib" / "cities.ts"
 
 
@@ -144,10 +155,30 @@ def trend(weekly):
     if len(weekly) != WEEKS or any(v is None for v in weekly):
         return None
     previous, current = (weekly[0] + weekly[1]) / 2, (weekly[2] + weekly[3]) / 2
-    if current < QUIET and previous < QUIET:
+    return compare(previous, current)
+
+
+def compare(previous, current, floor=QUIET):
+    """rising, falling or steady from two values of the index; steady while
+    both are below `floor` (changes among tiny values mean nothing)."""
+    if current < floor and previous < floor:
         return "steady"
     ratio = (current + QUIET) / (previous + QUIET)
-    return "rising" if ratio > 1.5 else "falling" if ratio < 1 / 1.5 else "steady"
+    return "rising" if ratio > TREND_RATIO else "falling" if ratio < 1 / TREND_RATIO else "steady"
+
+
+def recent_trend(daily, floor=QUIET):
+    """rising, falling or steady over the daily values (oldest first, None for
+    too little data): the newest RECENT_DAYS against the RECENT_DAYS before.
+    None unless both halves have MIN_RECENT_DAYS values. `floor`: the
+    place's "quiet" level (amount()), so a quiet place never reads as rising."""
+    if len(daily) < 2 * RECENT_DAYS:
+        return None
+    halves = [daily[-2 * RECENT_DAYS:-RECENT_DAYS], daily[-RECENT_DAYS:]]
+    kept = [[v for v in h if v is not None] for h in halves]
+    if any(len(k) < MIN_RECENT_DAYS for k in kept):
+        return None
+    return compare(*(sum(k) / len(k) for k in kept), floor=floor)
 
 
 def usually_quiet(history_by_month, month):
@@ -182,6 +213,34 @@ def read_cities(path=CITIES_TS):
     if not cities or len(cities) != expected:
         raise ValueError(f"read {len(cities)} of {expected} cities from {path}; has its format changed?")
     return cities
+
+
+def read_focus(path=CITIES_TS):
+    """Names of the focus places (`focus: true` on the city's line)."""
+    return [m.group(1) for line in Path(path).read_text().splitlines()
+            if "focus: true" in line and (m := re.search(r'name: "([^"]+)"', line))]
+
+
+def nearest(src, dst):
+    """For each value in dst, the index of the nearest value in src (both ascending)."""
+    return np.rint(np.interp(dst, src, np.arange(len(src)))).astype(int)
+
+
+def daily_on_grid(data_dir, latest, lat, lon):
+    """[(date, AFAI)] for each daily frame on the site, sampled onto the
+    monthly grid (nearest cell; both grids are evenly spaced in Mercator)."""
+    dlat, dlon, _ = monthly.png_grid(latest["bounds"], latest["width"], latest["height"])
+    rows, cols = nearest(dlat, lat), nearest(dlon, lon)
+    out = []
+    for day in latest.get("daily_frames", []):
+        path = Path(data_dir) / "daily" / f"{day}.png"
+        if not path.exists():
+            continue
+        afai = encode.decode(encode.load_png(path))[::-1]
+        if afai.shape != (latest["height"], latest["width"]):
+            raise ValueError(f"{path} is {afai.shape}, latest.json says {latest['height']}x{latest['width']}")
+        out.append((day, afai[np.ix_(rows, cols)].astype(np.float32)))
+    return out
 
 
 def ring(lat, lon, city_lon, city_lat, near_coast):
@@ -237,9 +296,29 @@ def build(data_dir, cache_dir=None, get=http_get):
         raise ValueError(f"weekly grid {weeks[0].shape} doesn't match the monthly grid {stack.shape[1:]}")
     for w in weeks:
         w[near_coast] = np.nan
+    daily = daily_on_grid(data_dir, latest, lat, lon)
+    for _, d in daily:
+        d[near_coast] = np.nan
+    focus = set(read_focus())
     window = monthly.composite(np.stack(weeks))
     month = compare_month(dates)
     month_of = [int(m["month"][5:7]) for m in present]
+
+    def value_or_none(afai, cells):
+        value, frac = index_in(afai, background, area, cells)
+        return value if frac >= MIN_DATA else None
+
+    def breakdown(cells, unreliable):
+        """The focus places' extra detail: daily and monthly values. No trend
+        word when the place's answer is unreliable (the Gulf late in the year)."""
+        days = [[d, value_or_none(a, cells)] for d, a in daily]
+        history = [v for v in (value_or_none(a, cells) for a in stack) if v is not None]
+        floor = max(QUIET, QUIET_SHARE * busy_level({0: history}))
+        return {
+            "days": days,
+            "recent_trend": None if unreliable else recent_trend([v for _, v in days], floor),
+            "months": [[m["month"], value_or_none(a, cells)] for m, a in zip(present, stack)],
+        }
 
     def describe(cells, with_trend, unreliable=False):
         value, frac = index_in(window, background, area, cells)
@@ -271,7 +350,10 @@ def build(data_dir, cache_dir=None, get=http_get):
         if cells.sum() < MIN_RING_CELLS:
             continue
         in_gulf = bool((cells & masks["gulf"]).sum() > cells.sum() / 2)
-        out_places.append({"name": name, "lon": city_lon, "lat": city_lat, **describe(cells, False, gulf_off and in_gulf)})
+        entry = {"name": name, "lon": city_lon, "lat": city_lat, **describe(cells, False, gulf_off and in_gulf)}
+        if name in focus:
+            entry["focus"] = {"in_gulf": in_gulf, **breakdown(cells, gulf_off and in_gulf)}
+        out_places.append(entry)
     return {
         "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
         "window": dates,
