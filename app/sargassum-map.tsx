@@ -1,7 +1,7 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   ocean (navy) → no-data hatch on navy → the shown frame → land → coastline,
+//   ocean (navy) → no-data hatch on charcoal → the shown frame → land → coastline,
 //   with city labels (HTML markers, lib/cities.ts) on top.
 // The `frame` prop can change (slider, play); the map stays and only the
 // image is swapped.
@@ -29,10 +29,13 @@ export type Reading =
 
 export type MapStatus = "loading" | "ready" | "error";
 
-const WATER = "#0b0d2e"; // calm water, the bottom of the color scale; also under the no-data hatch
+const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
-const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.12] as const; // paper at 12%
+// No data: neutral charcoal (no blue, so it can't read as calm water) with
+// paper stripes at 30%. Darker than land, which is solid.
+const GAP_BASE = [0x17, 0x18, 0x1b] as const;
+const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
 
 type Props = {
   frame: FrameRef;
@@ -483,18 +486,18 @@ async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number
   return URL.createObjectURL(blob);
 }
 
-/** A 16 x 16 tile (8 x 8 on screen): calm-water navy with one faint diagonal
- * paper line, so no-data sea reads as water but stays marked as no data. */
+/** A 16 x 16 tile (8 x 8 on screen): neutral charcoal with one diagonal paper
+ * line, so no-data sea is clearly told apart from calm (navy) water. */
 function hatchPattern(): ImageData {
   const size = 16;
   const data = new Uint8ClampedArray(size * size * 4);
-  const water = [0x0b, 0x0d, 0x2e]; // WATER, the bottom of the color scale (lib/frame.ts SCALE_STOPS)
+  const base = [...GAP_BASE];
   const [pr, pg, pb, alpha] = HATCH_LINE;
-  const line = [pr, pg, pb].map((c, k) => Math.round(water[k] + (c - water[k]) * alpha));
+  const line = [pr, pg, pb].map((c, k) => Math.round(base[k] + (c - base[k]) * alpha));
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const onLine = (x + y) % size < 2; // a 2-pixel (1 on screen) diagonal
-      data.set([...(onLine ? line : water), 255], (y * size + x) * 4);
+      data.set([...(onLine ? line : base), 255], (y * size + x) * 4);
     }
   }
   return new ImageData(data, size, size);

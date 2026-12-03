@@ -374,3 +374,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-03: Header sentence reworded
 - Decision: The lede now reads "A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a measured amount." It tells first-time visitors how to read the colors. Science review kept "seaweed-like" (glint, cloud edges and shallow water raise it too); the History legend already says its colors are the signal above usual.
 - Source: Owner's message in chat, 2026-12-03 (option "A").
+
+## 2026-12-03: No-data areas drawn in charcoal, not navy
+- Decision: The no-data hatch now sits on neutral charcoal (#17181b) with paper stripes at 30% (was navy #0b0d2e with stripes at 12%). On a phone the old hatch was nearly the same color as calm water, the bottom of the scale, so gaps looked like "no sargassum". Charcoal has no blue, so it can't be read as part of the color scale, and it stays darker than solid land. The legend swatch matches.
+- Source: Owner's message in chat, 2026-12-03 ("the shades of blue are too identical").
