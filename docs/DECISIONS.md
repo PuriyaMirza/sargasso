@@ -374,3 +374,14 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-03: Header sentence reworded
 - Decision: The lede now reads "A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a measured amount." It tells first-time visitors how to read the colors. Science review kept "seaweed-like" (glint, cloud edges and shallow water raise it too); the History legend already says its colors are the signal above usual.
 - Source: Owner's message in chat, 2026-12-03 (option "A").
+
+## 2026-12-03: No-data areas drawn in charcoal, not navy
+- Decision: The no-data hatch now sits on neutral charcoal (#17181b) with paper stripes at 30% (was navy #0b0d2e with stripes at 12%). On a phone the old hatch was nearly the same color as calm water, the bottom of the scale, so gaps looked like "no sargassum". Charcoal has no blue, so it can't be read as part of the color scale, and it stays darker than solid land. The legend swatch matches.
+- Source: Owner's message in chat, 2026-12-03 ("the shades of blue are too identical").
+
+## 2026-12-03: Outside coverage drawn solid, cloud gaps striped
+- Decision: The map now separates two kinds of "no data". Outside the product's coverage is solid charcoal (#17181b). Inside the coverage, no data (for example cloud) keeps the charcoal stripes. The legend has two rows, and a tap outside the coverage says so. The slate coastal strip is drawn only inside the coverage.
+- How: lib/coverage.ts lists the coverage as six groups of lat/lon rectangles. They were measured from the union of all 30 daily frames and 119 monthly frames on the site. The edges are at 98, 92, 90, 84, 75, 69, 60, 59 and 38 W, and 0, 7.5, 16, 18, 21, 22, 23, 27, 37 and 38 N. On the grid of those edges, every cell is 0.00–0.06 or 0.97–1.00 covered (sea pixels more than 3 px from land). A group counts as covered in a frame when at least 0.2% of its pixels have data, because coverage changes over time: the western Gulf (west of 92W, and 92–90W south of 21N) has data until July 2024 and none from August 2024.
+- Limit: if USF changes its coverage boxes again, the rectangles need a new measurement. A box that is under cloud for a whole composite would show as solid; with 0.2% that has not happened in the frames on the site.
+- Source: Owner's message in chat, 2026-12-03 (asked for this after the explanation of why there are gaps).
+- Fix (2026-12-03): the coverage check now counts only pixels at least 0.25 degrees inside each rectangle. At 92W in the monthly frames, data from the box to the east spilled one pixel column over the edge, so the western Gulf counted as covered after July 2024 and showed stripes (seen by the owner on November 2025 in History). With the inset, November 2025 has 0.00% data in the western Gulf and June 2024 has 47%.

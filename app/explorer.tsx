@@ -291,7 +291,11 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
             </div>
             <p className="legend-nodata">
               <span className="swatch-hatch" aria-hidden="true" />
-              No data: cloud, or outside the satellite product’s coverage
+              No data this time (for example cloud)
+            </p>
+            <p className="legend-nodata">
+              <span className="swatch-outside" aria-hidden="true" />
+              Outside the satellite product’s coverage
             </p>
             <p className="legend-nodata">
               <span className="swatch-coast" aria-hidden="true" />
@@ -604,8 +608,11 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
       </>
     );
   }
+  if (reading.kind === "outside") {
+    return <>{place}<p>Outside the satellite product’s coverage for this date, so there is no data here.</p></>;
+  }
   if (reading.kind === "nodata") {
-    return <>{place}<p>No valid reading here in this composite (for example cloud, or outside the product’s coverage).</p></>;
+    return <>{place}<p>No valid reading here in this composite (for example cloud).</p></>;
   }
 
   if (frame.baseline && reading.baseCode !== undefined) {
