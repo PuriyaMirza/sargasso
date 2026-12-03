@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
+import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import Explorer from "./explorer";
 import Learn from "./learn";
 
@@ -24,6 +25,12 @@ function readMonthly(): Monthly | null {
   return monthly.months.some((m) => !m.missing) ? monthly : null;
 }
 
+// summary.json is optional too (pipeline summary.py): without it, no summary line.
+function readSummary(): Summary | null {
+  const file = path.join(process.cwd(), "public", "data", "summary.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
 // The owner asked to hide NOAA's coastal risk lines for now (2026-12-02): they
 // read as "sargassum on every beach". The daily job still updates coastal.json;
 // set this to true to show the lines and their panel again.
@@ -36,10 +43,23 @@ function readCoastal(): Coastal | null {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
+const SUMMARY_NOTE =
+  "The past four weeks against about the same time of year in every year since 2016 (ten years; sensor changes not corrected), for the signal more than 10 km from shore. A quicklook, not amounts or a forecast.";
+
+function regionRows(summary: Summary) {
+  return summary.regions.map((r) => (
+    <li key={r.id}>
+      <span>{r.name}</span>
+      <span>{regionStatus(r, summary)}</span>
+    </li>
+  ));
+}
+
 export default function Home() {
   const latest = readLatest();
   const monthly = readMonthly();
   const coastal = readCoastal();
+  const summary = readSummary();
   return (
     <main className="now">
       <header className="now-head">
@@ -58,7 +78,21 @@ export default function Home() {
           <p className="sub">7-day composite</p>
         </div>
       </header>
-      <Explorer latest={latest} monthly={monthly} coastal={coastal} />
+      {summary && (
+        <section className="summary" aria-labelledby="summary-title">
+          <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
+          <p className="summary-line">{headline(summary)}</p>
+          {/* The region list shows in full on wider screens; on a phone it folds away so the map stays near the top. */}
+          <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
+          <p className="summary-note summary-wide">{SUMMARY_NOTE}</p>
+          <details className="summary-more">
+            <summary>By region</summary>
+            <ul className="summary-regions">{regionRows(summary)}</ul>
+            <p className="summary-note">{SUMMARY_NOTE}</p>
+          </details>
+        </section>
+      )}
+      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} />
       <Learn />
     </main>
   );
