@@ -33,10 +33,13 @@ export type Reading =
 
 export type MapStatus = "loading" | "ready" | "error";
 
-// A focus place to show up close: the map fits and draws its outer ring. The
+// A place picked above the map: the map fits and draws its outer ring. The
 // inner edge isn't a circle: it's the strip within ringKm[0] of any land,
-// which the map already paints slate. `at` changes on every press, so pressing again moves the map back.
-export type MapFocus = { name: string; lon: number; lat: number; ringKm: [number, number]; at: number };
+// which the map already paints slate. "whole" zooms back out to the frame.
+// `at` changes on every pick, so picking the same place again moves back to it.
+export type MapFocus =
+  | { kind: "place"; name: string; lon: number; lat: number; ringKm: [number, number]; at: number }
+  | { kind: "whole"; at: number };
 
 const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
@@ -439,7 +442,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // full-detail image loads by itself (explorer.tsx).
     function showFocus(f: MapFocus | null) {
       if (!map) return;
-      const data = f ? ringsGeoJSON(f) : { type: "FeatureCollection" as const, features: [] };
+      const data = f?.kind === "place" ? ringsGeoJSON(f) : { type: "FeatureCollection" as const, features: [] };
       const source = map.getSource("focus") as import("maplibre-gl").GeoJSONSource | undefined;
       if (source) source.setData(data);
       else {
@@ -447,10 +450,14 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         map.addLayer({ id: "focus", type: "line", source: "focus", paint: { "line-color": "#f6f3ee", "line-width": 1, "line-dasharray": [2, 2] } });
       }
       if (!f) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (f.kind === "whole") {
+        map.fitBounds([[west, south], [east, north]], { padding: 8, animate: !reduce });
+        return;
+      }
       const [, outer] = f.ringKm;
       const dLat = outer / 111.32;
       const dLon = dLat / Math.cos((f.lat * Math.PI) / 180);
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       map.fitBounds([[f.lon - dLon, f.lat - dLat], [f.lon + dLon, f.lat + dLat]], { padding: 24, animate: !reduce, maxZoom: 9 });
     }
 
@@ -517,7 +524,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 }
 
 /** A circle of the focus place's outer ring radius, 64 points. */
-function ringsGeoJSON(f: MapFocus): GeoJSON.FeatureCollection<GeoJSON.LineString> {
+function ringsGeoJSON(f: Extract<MapFocus, { kind: "place" }>): GeoJSON.FeatureCollection<GeoJSON.LineString> {
   const kmPerDegLat = 111.32;
   const km = f.ringKm[1];
   const cos = Math.cos((f.lat * Math.PI) / 180);

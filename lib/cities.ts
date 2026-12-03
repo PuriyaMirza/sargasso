@@ -7,8 +7,8 @@
 // side: which side of the dot the name goes on. "left" for towns on
 // east-facing coasts (e.g. the Mexican Caribbean), so the name sits over land
 // instead of covering the water we're showing.
-// focus: a key coast with a detailed breakdown under "Near a place" (a zoomed
-// map, the last 30 days and every month since 2016). pipeline/summary.py
+// focus: a key coast with a detailed breakdown below the map when picked
+// under "Near a place" (the last 30 days and every month since 2016). pipeline/summary.py
 // reads this flag too, so keep `focus: true` on the same line as the name.
 export type City = { name: string; lon: number; lat: number; tier: 1 | 2; side?: "left" | "right"; focus?: true };
 

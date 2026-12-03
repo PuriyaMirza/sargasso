@@ -64,8 +64,19 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
   const [status, setStatus] = useState<MapStatus>("loading");
   // NOAA's coastal risk ratings, shown on the Now view (its own report date).
   const [coastalOn, setCoastalOn] = useState(true);
-  // A focus place shown up close (its ring on the map), until the place changes.
+  // The place picked above the map (null: the whole map). Picking one zooms
+  // the map to it and draws its 50 km circle; "Whole map" zooms back out.
+  const places = useMemo(() => (summary ? [...summary.places].sort((a, b) => a.name.localeCompare(b.name)) : []), [summary]);
+  const [placeName, setPlaceName] = useState<string | null>(null);
+  const place = places.find((p) => p.name === placeName) ?? null;
   const [mapFocus, setMapFocus] = useState<MapFocus | null>(null);
+  const pickPlace = (name: string | null) => {
+    setPlaceName(name);
+    const p = places.find((x) => x.name === name);
+    setMapFocus(p && summary
+      ? { kind: "place", name: p.name, lon: p.lon, lat: p.lat, ringKm: summary.ring_km, at: Date.now() }
+      : { kind: "whole", at: Date.now() });
+  };
 
   const days = latest.daily_frames;
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
@@ -174,16 +185,22 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
             className="tab cap"
             aria-pressed={view === v.id}
             disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-            onClick={() => {
-              setView(v.id);
-              // The place card (and its picked place) only lives on Now, so its ring goes too.
-              if (v.id !== "now") setMapFocus(null);
-            }}
+            onClick={() => setView(v.id)}
           >
             {v.label}
           </button>
         ))}
       </nav>
+
+      {places.length > 0 && (
+        <div className="place-picker">
+          <label className="cap label" htmlFor="place-pick">Near a place</label>
+          <select id="place-pick" className="place-pick" value={placeName ?? ""} onChange={(e) => pickPlace(e.target.value || null)}>
+            <option value="">Whole map</option>
+            {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+          </select>
+        </div>
+      )}
 
       <div className="map-wrap" role="region" aria-label="Quicklook map of the sargassum signal">
         <SargassumMap
@@ -215,9 +232,7 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
       <section className="panel" aria-label="Controls, legend and reading">
         {/* Three columns on desktop (globals.css); on a phone they stack in this order. */}
         <div className="panel-col">
-          {view === "now" && summary && summary.places.length > 0 && (
-            <PlaceCard summary={summary} onShow={setMapFocus} />
-          )}
+          {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
           {view === "now" && coastal && (
             <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
@@ -399,22 +414,12 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
   );
 }
 
-/** Pick a place and get a plain answer about the sea near it (summary.json, places). */
-function PlaceCard({ summary, onShow }: { summary: Summary; onShow: (focus: MapFocus | null) => void }) {
-  const places = useMemo(() => [...summary.places].sort((a, b) => a.name.localeCompare(b.name)), [summary]);
-  const [name, setName] = useState(places.find((p) => p.name === "Cancún")?.name ?? places[0].name);
-  const place = places.find((p) => p.name === name) ?? places[0];
+/** A plain answer about the sea near the place picked above the map (summary.json, places). */
+function PlaceCard({ place, summary }: { place: PlaceSummary; summary: Summary }) {
   const [inner, outer] = summary.ring_km;
-  const pick = (next: string) => {
-    setName(next);
-    onShow(null); // the ring belongs to the old place
-  };
   return (
     <div className="place">
-      <label className="cap label" htmlFor="place-pick">Near a place</label>
-      <select id="place-pick" className="place-pick" value={place.name} onChange={(e) => pick(e.target.value)}>
-        {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-      </select>
+      <p className="cap label">Near {place.name}</p>
       <p className="place-answer" aria-live="polite">
         <strong>{place.name}:</strong> {placeSentence(place, summary)}
       </p>
@@ -423,26 +428,20 @@ function PlaceCard({ summary, onShow }: { summary: Summary; onShow: (focus: MapF
         time of year since 2016. A quicklook signal: it can’t say what’s on the beach, and it isn’t a
         forecast. Shallow water and cloud edges can raise it.
       </p>
-      {place.focus && <PlaceDetail place={place} ringKm={summary.ring_km} onShow={onShow} />}
+      {place.focus && <PlaceDetail place={place} ringKm={summary.ring_km} />}
     </div>
   );
 }
 
-/** The breakdown for a focus place: a button that zooms the map to it, its
- * last 30 days, and every month since 2016 (summary.json, places[].focus). */
-function PlaceDetail({ place, ringKm, onShow }: { place: PlaceSummary; ringKm: [number, number]; onShow: (focus: MapFocus) => void }) {
+/** The breakdown for a focus place: its last 30 days and every month since
+ * 2016 (summary.json, places[].focus). */
+function PlaceDetail({ place, ringKm }: { place: PlaceSummary; ringKm: [number, number] }) {
   const focus = place.focus!;
-  const show = () => {
-    onShow({ name: place.name, lon: place.lon, lat: place.lat, ringKm, at: Date.now() });
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.querySelector(".map-wrap")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  };
   const days = focus.days;
   const months = focus.months;
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   return (
     <div className="place-detail">
-      <button type="button" className="btn btn-text cap place-show" onClick={show}>Show {place.name} up close</button>
       {days.length > 1 && (
         <MiniChart
           title="Last 30 days"
