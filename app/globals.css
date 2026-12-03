@@ -149,6 +149,8 @@ a { color: inherit; }
   background: repeating-linear-gradient(135deg, rgba(246, 243, 238, 0.3) 0 1px, transparent 1px 6px), #17181b; /* charcoal, as on the map (GAP_BASE) */
 }
 
+.swatch-outside { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #17181b; } /* solid charcoal, as on the map (OUTSIDE) */
+
 .swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #3a3d5c; } /* lib/coast.ts COAST_RGB */
 
 .readout { min-height: 148px; }

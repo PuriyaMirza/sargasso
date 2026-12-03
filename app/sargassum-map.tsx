@@ -1,7 +1,9 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   ocean (navy) → no-data hatch on charcoal → the shown frame → land → coastline,
+//   outside coverage (solid charcoal) → striped charcoal inside the product's
+//   coverage boxes (lib/coverage.ts), so no data there means cloud → the shown
+//   frame → land → coastline,
 //   with city labels (HTML markers, lib/cities.ts) on top.
 // The `frame` prop can change (slider, play); the map stays and only the
 // image is swapped.
@@ -15,6 +17,7 @@ import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
+import { clipToRects, coveredRects, inRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
@@ -23,7 +26,8 @@ import {
 
 export type Reading =
   | { kind: "land"; lng: number; lat: number }
-  | { kind: "nodata"; lng: number; lat: number }
+  | { kind: "nodata"; lng: number; lat: number } // inside coverage: cloud, glint or haze
+  | { kind: "outside"; lng: number; lat: number } // outside the product's coverage in this frame
   | { kind: "coast"; lng: number; lat: number } // within 10 km of land (lib/coast.ts)
   | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number };
 
@@ -32,9 +36,11 @@ export type MapStatus = "loading" | "ready" | "error";
 const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
-// No data: neutral charcoal (no blue, so it can't read as calm water) with
-// paper stripes at 30%. Darker than land, which is solid.
+// No data: neutral charcoal (no blue, so it can't read as calm water), darker
+// than land. Solid outside the product's coverage; with paper stripes at 30%
+// inside it (cloud, glint or haze).
 const GAP_BASE = [0x17, 0x18, 0x1b] as const;
+const OUTSIDE = "#17181b"; // GAP_BASE
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
 
 type Props = {
@@ -47,7 +53,7 @@ type Props = {
   onStatus: (status: MapStatus) => void;
 };
 
-type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; url: string };
+type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[]; url: string };
 
 export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,7 +93,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     let marker: Marker | undefined;
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
-    let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array } | undefined; // what's on screen
+    let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[] } | undefined; // what's on screen
     const baselines = new Map<string, Promise<{ raw: Uint8Array; smooth: Uint8Array }>>(); // baseline codes by URL, raw and smoothed
     let frameReady = false;
     let stopped = false; // set when the component unmounts
@@ -126,10 +132,13 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           // `codes` stay raw for tap readings; only the colored picture is
           // smoothed. The coastal strip is cleared first, so its false glow
           // can't bleed outward, then painted slate.
-          const [codes, mask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
+          const [codes, landMask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
+          const rects = coveredRects(f, codes, f.encoding.nodata);
+          // The slate coastal strip only where the product has coverage.
+          const mask = clipToRects(f, landMask, rects);
           if (!f.baseline) {
             const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
-            return { codes, mask, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
+            return { codes, mask, rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
@@ -143,7 +152,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const baseCodes = await base;
           const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
-          return { codes, baseCodes: baseCodes.raw, mask, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+          return { codes, baseCodes: baseCodes.raw, mask, rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
@@ -169,7 +178,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         style: {
           version: 8,
           sources: {},
-          layers: [{ id: "ocean", type: "background", paint: { "background-color": WATER } }],
+          layers: [{ id: "outside", type: "background", paint: { "background-color": OUTSIDE } }],
         },
         bounds: [[west, south], [east, north]],
         fitBoundsOptions: { padding: 8 },
@@ -233,7 +242,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         showCities();
         map.on("moveend", showCities);
         map.addImage("hatch", hatchPattern(), { pixelRatio: 2 });
-        map.addLayer({ id: "nodata-hatch", type: "background", paint: { "background-pattern": "hatch" } });
+        // Stripes inside the coverage boxes; filled in once the frame loads.
+        map.addSource("coverage", { type: "geojson", data: rectsGeoJSON([]) });
+        map.addLayer({ id: "coverage-hatch", type: "fill", source: "coverage", paint: { "fill-pattern": "hatch", "fill-antialias": false } });
         map.addSource("land", { type: "geojson", data: "/data/land.geojson" });
         map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": LAND } });
         map.addLayer({
@@ -254,7 +265,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         }
         if (stopped || !map) return;
         map.addSource("frame", { type: "image", url: loaded.url, coordinates: corners(first) });
-        shown = { frame: first, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask };
+        setCoverage(loaded.rects);
+        shown = { frame: first, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask, rects: loaded.rects };
         // Insert the frame under the land, so land always covers it.
         map.addLayer(
           {
@@ -308,8 +320,18 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (stopped || !map || wanted !== f) return;
       const source = map.getSource("frame") as import("maplibre-gl").ImageSource | undefined;
       source?.updateImage({ url: loaded.url, coordinates: corners(f) });
-      shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask };
+      setCoverage(loaded.rects);
+      shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask, rects: loaded.rects };
       callbacks.current.onStatus("ready");
+    }
+
+    // Stripe the coverage boxes for this frame (skipped when they are the same).
+    let coverageKey = "";
+    function setCoverage(rects: Rect[]) {
+      const key = JSON.stringify(rects);
+      if (!map || key === coverageKey) return;
+      coverageKey = key;
+      (map.getSource("coverage") as import("maplibre-gl").GeoJSONSource | undefined)?.setData(rectsGeoJSON(rects));
     }
 
     // The full-detail image: colored with the same scale, drawn above the
@@ -402,13 +424,17 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     function read(lng: number, lat: number, point: { x: number; y: number }) {
       // Ignore taps until the frame has loaded, so we never say "no data" by mistake.
       if (!map || !marker || !shown || !frameReady) return;
-      const { frame: f, codes, baseCodes } = shown;
+      const { frame: f, codes, baseCodes, rects } = shown;
       marker.setLngLat([lng, lat]).addTo(map);
       const onLand = map.getLayer("land") && map.queryRenderedFeatures([point.x, point.y], { layers: ["land"] }).length > 0;
       // Inside the full-detail area, read the detailed value instead. A detail
       // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
       // shows a value: the frame samples one cell in four, so the detail wins.
       const dpix = detailShown && detailMask ? pixelAt(detailShown, lng, lat) : null;
+      if (!onLand && !inRects(rects, lng, lat)) {
+        callbacks.current.onReading({ kind: "outside", lng, lat });
+        return;
+      }
       if (!onLand && detailShown && detailMask && dpix) {
         const i = dpix.y * detailShown.width + dpix.x;
         const code = detailShown.codes[i];
