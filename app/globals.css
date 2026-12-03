@@ -303,6 +303,8 @@ a { color: inherit; }
 .credits dd { margin: 0; max-width: 72ch; }
 .credits a, .disclaimer a, .data-credit a { color: var(--paper); }
 .data-credit { margin: 6px 0 0; color: var(--stone); font-size: 13px; }
+.link-button { font: inherit; color: var(--paper); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.link-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 @media (min-width: 700px) {
   .credits div { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 16px; }
 }

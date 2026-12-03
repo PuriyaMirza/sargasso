@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <a href="https://optics.marine.usf.edu/" target="_blank" rel="noopener noreferrer">USF Optical Oceanography Lab</a>,
                   College of Marine Science (see its{" "}
                   <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">Sargassum Watch System</a>).
-                  Distributed by{" "}
+                  Made available by{" "}
                   <a href="https://www.aoml.noaa.gov/phod/" target="_blank" rel="noopener noreferrer">NOAA AOML’s Physical Oceanography Division</a>{" "}
                   through the{" "}
                   <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">CoastWatch/OceanWatch ERDDAP server</a>.
