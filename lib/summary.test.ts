@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { headline, joinList, placeSentence, regionStatus, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
+import { headline, joinList, linePaths, placeSentence, recentTrendSentence, regionStatus, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
 
 const region = (id: string, amount: RegionSummary["amount"], extra: Partial<RegionSummary> = {}): RegionSummary =>
   ({ id, name: id, value: 0.1, data_fraction: 0.8, amount, level: "usual", trend: null, usually_quiet: false, ...extra });
@@ -50,4 +50,19 @@ test("a place's sentence never claims more than the category", () => {
 
 test("the window reads as dates", () => {
   assert.equal(windowLabel(S), "10 November to 1 December");
+});
+
+test("the focus trend sentence follows the pipeline's word", () => {
+  const focus = (recent_trend: PlaceSummary["trend"]) => ({ in_gulf: false, days: [], months: [], recent_trend });
+  assert.match(recentTrendSentence(place("some", { focus: focus("rising") })), /rose/);
+  assert.match(recentTrendSentence(place("some", { focus: focus("falling") })), /fell/);
+  assert.match(recentTrendSentence(place("quiet", { focus: focus("steady") })), /about the same/);
+  assert.match(recentTrendSentence(place("some", { focus: focus(null) })), /cloudy/);
+  assert.match(recentTrendSentence(place("unreliable", { focus: focus(null) })), /Gulf/);
+});
+
+test("linePaths breaks the line at missing values and scales to the box", () => {
+  assert.deepEqual(linePaths([0, 1, null, 1], 30, 10, 1), ["M0.0,8.0L10.0,2.0", "M30.0,2.0"]);
+  assert.deepEqual(linePaths([null, null], 30, 10, 1), []);
+  assert.deepEqual(linePaths([5], 30, 10, 0), ["M15.0,2.0"]); // clipped to the top; a zero max doesn't divide by zero
 });

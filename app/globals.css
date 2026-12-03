@@ -105,11 +105,14 @@ a { color: inherit; }
   .summary-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
 }
 .place { display: grid; gap: 10px; }
+.place-picker { display: grid; gap: 8px; }
 .place-pick:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .place-pick { font: inherit; font-size: 16px; color: var(--paper); background: transparent; border: 1px solid var(--frame-line); min-height: 44px; padding: 0 12px; }
 .place-pick option { color: #191a18; }
 .place-answer { margin: 0; font-size: 17px; }
 .place-answer strong { font-weight: 400; }
+.place-detail { display: grid; gap: 14px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(91, 93, 88, 0.5); }
+.spark-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--stone); font-size: 13px; }
 .date-block .date {
   margin: 4px 0 0;
   font-family: var(--display);
@@ -279,12 +282,13 @@ a { color: inherit; }
   .now-head .wip { justify-self: start; }
   .date-block { grid-column: 2; grid-row: 1 / 4; margin-top: 0; }
   .showing { grid-column: 3; grid-row: 1; align-self: end; min-height: 104px; } /* room for a two-line subtitle, so the map doesn't jump between tabs */
-  .panel { grid-column: 1 / -1; grid-row: 5; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
+  .panel { grid-column: 1 / -1; grid-row: 6; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
   .panel-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
   .panel-col:empty { display: none; } /* e.g. column 1 on Now while the coastal panel is hidden */
   .panel:has(> .panel-col:empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tabs { grid-column: 3; grid-row: 2; align-self: end; }
-  .map-wrap { grid-column: 1 / -1; grid-row: 4; height: min(64vh, 640px); }
+  .place-picker { grid-column: 3; grid-row: 4; } /* under the tabs, just above the map */
+  .map-wrap { grid-column: 1 / -1; grid-row: 5; height: min(64vh, 640px); }
 }
 /* With a mouse, the tabs can be a little smaller (touch screens keep 44 px). */
 @media (min-width: 1000px) and (pointer: fine) {

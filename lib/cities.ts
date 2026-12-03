@@ -7,7 +7,10 @@
 // side: which side of the dot the name goes on. "left" for towns on
 // east-facing coasts (e.g. the Mexican Caribbean), so the name sits over land
 // instead of covering the water we're showing.
-export type City = { name: string; lon: number; lat: number; tier: 1 | 2; side?: "left" | "right" };
+// focus: a key coast with a detailed breakdown below the map when picked
+// under "Near a place" (the last 30 days and every month since 2016). pipeline/summary.py
+// reads this flag too, so keep `focus: true` on the same line as the name.
+export type City = { name: string; lon: number; lat: number; tier: 1 | 2; side?: "left" | "right"; focus?: true };
 
 export const CITIES: readonly City[] = [
   // Tier 1: big cities and main hubs, spread out so labels don't overlap at
@@ -16,10 +19,10 @@ export const CITIES: readonly City[] = [
   { name: "Tampa", lon: -82.46, lat: 27.95, tier: 1 },
   { name: "New Orleans", lon: -90.07, lat: 29.95, tier: 1 },
   { name: "Havana", lon: -82.37, lat: 23.11, tier: 1 },
-  { name: "Cancún", lon: -86.85, lat: 21.16, tier: 1, side: "left" },
+  { name: "Cancún", lon: -86.85, lat: 21.16, tier: 1, side: "left", focus: true },
   { name: "Kingston", lon: -76.79, lat: 17.97, tier: 1 },
-  { name: "San Juan", lon: -66.11, lat: 18.47, tier: 1 },
-  { name: "Bridgetown", lon: -59.62, lat: 13.1, tier: 1 },
+  { name: "San Juan", lon: -66.11, lat: 18.47, tier: 1, focus: true },
+  { name: "Bridgetown", lon: -59.62, lat: 13.1, tier: 1, focus: true },
   { name: "Port of Spain", lon: -61.52, lat: 10.66, tier: 1 },
   { name: "Cartagena", lon: -75.51, lat: 10.39, tier: 1 },
   // Tier 2: beach towns, smaller capitals and cities too close to a tier 1
@@ -30,9 +33,9 @@ export const CITIES: readonly City[] = [
   { name: "Key West", lon: -81.78, lat: 24.56, tier: 2 },
   { name: "Galveston", lon: -94.8, lat: 29.3, tier: 2 },
   { name: "Veracruz", lon: -96.13, lat: 19.17, tier: 2, side: "left" },
-  { name: "Playa del Carmen", lon: -87.08, lat: 20.63, tier: 2, side: "left" },
+  { name: "Playa del Carmen", lon: -87.08, lat: 20.63, tier: 2, side: "left", focus: true },
   { name: "Cozumel", lon: -86.95, lat: 20.51, tier: 2 },
-  { name: "Tulum", lon: -87.46, lat: 20.21, tier: 2, side: "left" },
+  { name: "Tulum", lon: -87.46, lat: 20.21, tier: 2, side: "left", focus: true },
   { name: "Belize City", lon: -88.2, lat: 17.5, tier: 2, side: "left" },
   { name: "George Town", lon: -81.38, lat: 19.29, tier: 2 },
   { name: "Montego Bay", lon: -77.92, lat: 18.47, tier: 2 },
