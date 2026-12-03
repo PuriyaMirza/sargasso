@@ -67,9 +67,9 @@ export default function Home() {
         <p className="wip cap">Work in progress · may change</p>
         <h1>Sargassum Map</h1>
         <p className="lede">
-          A quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western
-          Atlantic, from USF satellite data: where the satellite sees a seaweed-like signal, not how
-          much is there.
+          A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and
+          western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a
+          measured amount.
         </p>
         <div className="date-block">
           <p className="cap label">Latest data</p>
