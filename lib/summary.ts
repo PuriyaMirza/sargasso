@@ -124,7 +124,7 @@ export function recentTrendSentence(p: PlaceSummary): string {
     case "rising": return "The signal rose over the last two weeks, compared with the two weeks before.";
     case "falling": return "The signal fell over the last two weeks, compared with the two weeks before.";
     case "steady": return "The signal stayed about the same over the last two weeks.";
-    default: return "Too many cloudy days to tell which way it’s going.";
+    default: return "Too many cloudy days to tell whether it rose or fell.";
   }
 }
 

@@ -174,7 +174,11 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
             className="tab cap"
             aria-pressed={view === v.id}
             disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-            onClick={() => setView(v.id)}
+            onClick={() => {
+              setView(v.id);
+              // The place card (and its picked place) only lives on Now, so its ring goes too.
+              if (v.id !== "now") setMapFocus(null);
+            }}
           >
             {v.label}
           </button>
@@ -190,7 +194,7 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
           onReading={setReading}
           onStatus={setStatus}
           onView={setMapView}
-          focus={view === "now" ? mapFocus : null}
+          focus={mapFocus}
         />
         {status === "ready" && detailLoading && (
           <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
@@ -461,8 +465,9 @@ function PlaceDetail({ place, ringKm, onShow }: { place: PlaceSummary; ringKm: [
       <p className="stepper-note">
         Both charts show the index for the sea inside the dashed {ringKm[1]} km circle on the map,
         leaving out the strip within {ringKm[0]} km of land (slate): how far the signal rises above
-        each spot’s usual level. Each day is a 7-day composite, so neighbouring days share most of
-        their data. Gaps: too cloudy. Each chart has its own vertical scale.
+        each spot’s usual range. Each day is a 7-day composite, so neighbouring days share most of
+        their data. Gaps: too cloudy. Each chart has its own vertical scale, so compare days or months
+        within one place, not places with each other.
         {focus.in_gulf ? " Gulf readings run high from October to December." : ""}
       </p>
     </div>

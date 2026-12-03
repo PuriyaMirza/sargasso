@@ -519,10 +519,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 /** A circle of the focus place's outer ring radius, 64 points. */
 function ringsGeoJSON(f: MapFocus): GeoJSON.FeatureCollection<GeoJSON.LineString> {
   const kmPerDegLat = 111.32;
+  const km = f.ringKm[1];
   const cos = Math.cos((f.lat * Math.PI) / 180);
   return {
     type: "FeatureCollection",
-    features: [f.ringKm[1]].map((km) => ({
+    features: [{
       type: "Feature",
       properties: {},
       geometry: {
@@ -532,7 +533,7 @@ function ringsGeoJSON(f: MapFocus): GeoJSON.FeatureCollection<GeoJSON.LineString
           return [f.lon + (km * Math.sin(a)) / (kmPerDegLat * cos), f.lat + (km * Math.cos(a)) / kmPerDegLat];
         }),
       },
-    })),
+    }],
   };
 }
 
