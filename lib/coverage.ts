@@ -30,6 +30,12 @@ export const COVERAGE_GROUPS: CoverageGroup[] = [
  * outside the boxes stay below it. */
 export const MIN_DATA_SHARE = 0.002;
 
+/** Pixels are counted only this far (degrees) inside each rectangle. A
+ * neighbouring box's data can spill one pixel over a shared edge: at 92W in
+ * the monthly frames, one such column made the western Gulf count as covered
+ * after July 2024. 0.25 degrees is several pixels on every grid. */
+export const EDGE_INSET = 0.25;
+
 type Grid = Pick<FrameRef, "bounds" | "width" | "height">;
 
 /** The pixel index range [x0, x1) x [y0, y1) a rectangle covers on the grid. */
@@ -55,7 +61,7 @@ export function coveredRects(grid: Grid, codes: Uint8Array, nodata = 0, groups =
     let total = 0;
     let valid = 0;
     for (const r of g.rects) {
-      const p = pixelRange(grid, r);
+      const p = pixelRange(grid, { west: r.west + EDGE_INSET, south: r.south + EDGE_INSET, east: r.east - EDGE_INSET, north: r.north - EDGE_INSET });
       if (!p) continue;
       for (let y = p.y0; y < p.y1; y++) {
         for (let x = p.x0; x < p.x1; x++) {

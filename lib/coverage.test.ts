@@ -75,3 +75,19 @@ test("clipToRects keeps the mask only inside the rectangles", () => {
   assert.equal(clipped[outside.y * grid.width + outside.x], 0);
   assert.equal(all[outside.y * grid.width + outside.x], 1); // the input is not changed
 });
+
+test("data spilling over a shared edge doesn't cover the neighbour", () => {
+  // A column of data just inside group a's west edge (at -90), as from a box
+  // to the west, stays within the edge inset, so a stays uncovered.
+  const fine = { bounds: grid.bounds, width: 600, height: 380 }; // 0.1 degree pixels
+  const codes = new Uint8Array(fine.width * fine.height);
+  for (let lat = 10.05; lat < 20; lat += 0.1) {
+    const p = pixelAt(fine, -89.95, lat)!;
+    codes[p.y * fine.width + p.x] = 100;
+  }
+  assert.deepEqual(coveredRects(fine, codes, 0, groups), []);
+  const inner = pixelAt(fine, -85.05, 15.05)!;
+  codes[inner.y * fine.width + inner.x] = 100;
+  for (let i = 0; i < 30; i++) codes[(inner.y + i) * fine.width + inner.x] = 100; // 30 of about 9,000 counted pixels
+  assert.deepEqual(coveredRects(fine, codes, 0, groups), groups[0].rects);
+});
