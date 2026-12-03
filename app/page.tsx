@@ -7,6 +7,7 @@ import path from "node:path";
 
 import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
 import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
+import CreditsLink from "./credits-link";
 import Explorer from "./explorer";
 import Learn from "./learn";
 
@@ -76,6 +77,11 @@ export default function Home() {
             <time dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
           </p>
           <p className="sub">7-day composite</p>
+          <p className="data-credit">
+            Data: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
+            <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>{" "}
+            · <CreditsLink />
+          </p>
         </div>
       </header>
       {summary && (

@@ -40,11 +40,49 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ColumnField />
         <div className="frame">
           {children}
-          <footer className="foot">
-            <p>
-              Data: USF Optical Oceanography Lab, College of Marine Science, via NOAA AOML
-              CoastWatch/OceanWatch ERDDAP. Experimental; may contain inaccuracies; not for
-              navigation or legal use. Basemap: Made with Natural Earth.
+          <footer className="foot" aria-labelledby="credits-title">
+            <h2 className="cap label" id="credits-title">Credits and sources</h2>
+            <dl className="credits">
+              <div>
+                <dt>Satellite data</dt>
+                <dd>
+                  The Alternate Floating Algae Index (AFAI), 7-day composite, by Chuanmin Hu at the{" "}
+                  <a href="https://optics.marine.usf.edu/" target="_blank" rel="noopener noreferrer">USF Optical Oceanography Lab</a>,
+                  College of Marine Science (see its{" "}
+                  <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">Sargassum Watch System</a>).
+                  Made available by{" "}
+                  <a href="https://www.aoml.noaa.gov/phod/" target="_blank" rel="noopener noreferrer">NOAA AOML’s Physical Oceanography Division</a>{" "}
+                  through the{" "}
+                  <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">CoastWatch/OceanWatch ERDDAP server</a>.
+                </dd>
+              </div>
+              <div>
+                <dt>Method</dt>
+                <dd>
+                  AFAI:{" "}
+                  <a href="https://doi.org/10.1016/j.rse.2015.05.022" target="_blank" rel="noopener noreferrer">Hu et al. 2015</a> and{" "}
+                  <a href="https://doi.org/10.1016/j.rse.2016.04.019" target="_blank" rel="noopener noreferrer">Wang &amp; Hu 2016</a>. Why
+                  this map is a quicklook:{" "}
+                  <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>. The
+                  smoothing, coastal band, regional index and summary are this site’s own.
+                </dd>
+              </div>
+              <div>
+                <dt>Coastlines</dt>
+                <dd>
+                  Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.
+                </dd>
+              </div>
+              <div>
+                <dt>Code</dt>
+                <dd>
+                  <a href="https://github.com/PuriyaMirza/sargasso" target="_blank" rel="noopener noreferrer">github.com/PuriyaMirza/sargasso</a>
+                </dd>
+              </div>
+            </dl>
+            <p className="disclaimer">
+              Experimental; may contain inaccuracies; not for navigation or legal use. A quicklook signal,
+              not amounts or a forecast. Not an official USF or NOAA product, and not endorsed by them.
             </p>
           </footer>
         </div>

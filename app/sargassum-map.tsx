@@ -180,7 +180,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         hash: "map", // keeps the view in the address, e.g. #map=6/18.2/-66.4, so links can be shared
         attributionControl: {
           compact: true,
-          customAttribution: "USF Optical Oceanography Lab · NOAA ERDDAP · Natural Earth",
+          customAttribution:
+            '<a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF Optical Oceanography Lab</a> · ' +
+            '<a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a> · ' +
+            '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>',
         },
       });
       map.touchZoomRotate.disableRotation();
