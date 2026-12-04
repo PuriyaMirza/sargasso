@@ -126,3 +126,20 @@ def test_http_get_does_not_retry_a_client_error(monkeypatch):
     with pytest.raises(fetch.FetchError, match="HTTP 404"):
         fetch.http_get("https://example.test/x", sleep=waits.append)
     assert waits == []
+
+
+def test_http_get_refuses_a_body_over_max_bytes(monkeypatch):
+    import io
+    import urllib.request
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: Reply(b"x" * 11))
+    with pytest.raises(fetch.FetchError, match="larger than 10"):
+        fetch.http_get("https://example.test/big", max_bytes=10)
+    assert fetch.http_get("https://example.test/big", max_bytes=11) == b"x" * 11

@@ -229,3 +229,14 @@ def test_a_density_failure_never_fails_the_daily_job(tmp_path, monkeypatch, caps
     monkeypatch.setattr(density, "run", boom)
     sp.update_density(tmp_path)
     assert "USF density not updated" in capsys.readouterr().err
+
+
+def test_a_region_stuck_on_an_old_week_is_left_out(tmp_path, capsys):
+    images = region_images()
+    old = region_images(end_doy=300)
+    images["PANAMA"] = old["PANAMA"]
+    get, _ = fake_server(images)
+    assert density.run(tmp_path, get=get, sleep=lambda s: None) == "updated"
+    meta = json.loads((tmp_path / "density.json").read_text())
+    assert "PANAMA" not in meta["regions"] and meta["same_dates"]
+    assert "PANAMA is stuck" in capsys.readouterr().err

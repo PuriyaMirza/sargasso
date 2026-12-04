@@ -192,7 +192,7 @@ a { color: inherit; }
 
 .coastal { display: grid; gap: 10px; }
 .coastal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.coastal-toggle { min-width: 96px; }
+.coastal-toggle { min-width: 96px; white-space: nowrap; }
 .coastal-toggle[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 .coastal-legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .coastal-legend li { display: flex; align-items: center; gap: 10px; }

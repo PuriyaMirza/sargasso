@@ -21,13 +21,19 @@ class FetchError(RuntimeError):
     """A download failed after all retries, or the server sent something unexpected."""
 
 
-def http_get(url, attempts=4, timeout=180, sleep=time.sleep):
-    """GET a URL and return the body as bytes. Retries after 2, 4 and 8 seconds."""
+def http_get(url, attempts=4, timeout=180, sleep=time.sleep, max_bytes=None):
+    """GET a URL and return the body as bytes. Retries after 2, 4 and 8 seconds.
+    With max_bytes, a longer body is refused without reading all of it."""
     request = urllib.request.Request(url, headers={"User-Agent": sources.USER_AGENT})
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
-                return response.read()
+                if max_bytes is None:
+                    return response.read()
+                body = response.read(max_bytes + 1)
+                if len(body) > max_bytes:
+                    raise FetchError(f"{url} is larger than {max_bytes:,} bytes")
+                return body
         except urllib.error.HTTPError as err:
             # A 4xx error means the request itself is wrong (except 429, "too
             # many requests"), so asking again won't help.

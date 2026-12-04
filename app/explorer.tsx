@@ -371,8 +371,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           <div className="notes">
             {showDensity ? (
               <p>
-                USF’s estimate of how much of the sea surface sargassum covers, from its detection and
-                coverage model, averaged over about 5 km squares. Values are small: 0.1% means a tenth of a
+                USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
+                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: 0.1% means a tenth of a
                 percent of each square. Thin lines of weed are spread over their square, so they look
                 fainter than on USF’s own maps. Not a forecast.{" "}
                 <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
@@ -409,9 +409,9 @@ function DensityToggle({ density, on, onToggle }: { density: Density; on: boolea
   return (
     <div className="coastal">
       <div className="coastal-head">
-        <p className="cap label" id="density-label">USF weekly density</p>
-        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-describedby="density-label" onClick={onToggle}>
-          {on ? "Shown" : "Hidden"}
+        <p className="cap label">USF weekly density</p>
+        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label="Show on map: USF weekly density" onClick={onToggle}>
+          Show on map
         </button>
       </div>
       <p className="stepper-note">
@@ -419,7 +419,7 @@ function DensityToggle({ density, on, onToggle }: { density: Density; on: boolea
           ? "The map shows USF’s estimate of sargassum cover for "
           : "Show USF’s estimate of sargassum cover for "}
         <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time>
-        {on ? ", instead of this site’s AFAI signal." : ", from its detection and coverage model, instead of this site’s AFAI signal."}
+        {on ? ", instead of this site’s AFAI signal." : ", from USF’s satellite-derived estimate, instead of this site’s AFAI signal."}
       </p>
       <p className="stepper-note">
         Data: USF Optical Oceanography Lab, Sargassum Watch System (7-day density). Redrawn for this map
@@ -793,7 +793,7 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
         </div>
         <p>
           {cover <= 0
-            ? "No sargassum detected in this square this week."
+            ? "USF detected no sargassum in this square this week."
             : `About ${formatCover(cover)}% cover${reading.code === enc.last_code ? " or more" : ""}.`}
         </p>
         <p className="afai">USF’s estimate for this 5 km square, averaged over 7 days. Not a forecast.</p>

@@ -23,6 +23,7 @@ import io
 import json
 import os
 import re
+import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -70,6 +71,8 @@ MAX_COLOR_DISTANCE = 12  # a sea pixel this close to a bar color takes its value
 MAX_UNKNOWN_SHARE = 0.01  # more unknown colors than this means the style changed
 
 MAX_PNG_BYTES = 20_000_000  # USF's images are 0.1-2 MB
+MAX_PAGE_BYTES = 5_000_000  # region pages are about 150 KB
+MAX_LAG_DAYS = 14  # a region this far behind the newest week is left out
 REQUEST_GAP = 1.0  # seconds between requests
 
 
@@ -212,9 +215,11 @@ def run(data_dir, force=False, cache_dir=None, get=http_get, sleep=time.sleep):
     ValueError if anything fails; the caller keeps the old files then."""
     data_dir = Path(data_dir)
 
-    def fetch(path, first=False):
+    def fetch(path, first=False, max_bytes=MAX_PAGE_BYTES):
         if not first:
             sleep(REQUEST_GAP)
+        if get is http_get:
+            return get(BASE_URL + path, max_bytes=max_bytes)
         return get(BASE_URL + path)
 
     # 1. The newest image of each region.
@@ -226,8 +231,15 @@ def run(data_dir, force=False, cache_dir=None, get=http_get, sleep=time.sleep):
             raise ValueError(f"{roi}: no 7-day density image on its page")
         newest[roi] = found
 
+    # A region stuck on an old week is left out (its area shows as outside
+    # coverage) rather than mixed with newer weeks.
+    newest_end = max(end for _, end, _ in newest.values())
+    for roi in [r for r, (_, end, _) in newest.items() if (newest_end - end).days > MAX_LAG_DAYS]:
+        print(f"WARNING: USF density: {roi} is stuck on {newest[roi][1]}; left out", file=sys.stderr)
+        del newest[roi]
+
     current = read_current(data_dir)
-    if not force and current and all(
+    if not force and current and set(current.get("regions", {})) == set(newest) and all(
         current.get("regions", {}).get(roi, {}).get("end") == end.isoformat() for roi, (_, end, _) in newest.items()
     ):
         print("USF density: already up to date")
@@ -237,7 +249,7 @@ def run(data_dir, force=False, cache_dir=None, get=http_get, sleep=time.sleep):
     colors, values = read_color_bar(fetch(COLORBAR))
     mosaic, counts = empty_grid()
     for roi, (start, end, path) in newest.items():
-        png = cached(cache_dir, path, lambda: fetch(path))
+        png = cached(cache_dir, path, lambda: fetch(path, max_bytes=MAX_PNG_BYTES))
         with Image.open(io.BytesIO(png)) as image:
             width, height = image.size
         name = path.rsplit("/", 1)[1]
