@@ -240,3 +240,22 @@ def test_a_region_stuck_on_an_old_week_is_left_out(tmp_path, capsys):
     meta = json.loads((tmp_path / "density.json").read_text())
     assert "PANAMA" not in meta["regions"] and meta["same_dates"]
     assert "PANAMA is stuck" in capsys.readouterr().err
+
+
+def test_fine_tiles_hold_the_1km_pixels_and_old_weeks_are_removed(tmp_path):
+    get, _ = fake_server(region_images(bright="GCOOS"))
+    density.run(tmp_path, get=get, sleep=lambda s: None)
+    meta = json.loads((tmp_path / "density.json").read_text())
+    fine = meta["fine"]
+    assert fine["dir"] == "density-1km/2026-12-02" and fine["tile_deg"] == 2
+    # GCOOS's north-west corner (31 N, 98 W) is in the tile from 30 N, 98 W;
+    # its top row is 32 N, so 31 N is 110 rows down.
+    tile = encode.load_png(tmp_path / fine["dir"] / "30N98W.png")
+    assert tile.shape == (220, 220)
+    assert tile[110:115, 0:5].min() > 1 and tile[115, 0] == 1  # 5 x 5 bright pixels, then zero cover
+    assert tile[:110].max() == 0  # north of 31 N: no region
+    assert "36N60W" not in fine["tiles"]  # the open Atlantic north of 23 N: no tile
+    old = tmp_path / "density-1km" / "2026-11-25"
+    old.mkdir()
+    density.run(tmp_path, force=True, get=fake_server(region_images())[0], sleep=lambda s: None)
+    assert not old.exists() and (tmp_path / fine["dir"]).exists()

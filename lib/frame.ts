@@ -57,6 +57,15 @@ export type Density = {
   rows: string;
   encoding: { nodata: number; first_code: number; last_code: number; cover_min: number; cover_max: number };
   regions: Record<string, { bounds: [number, number, number, number]; start: string; end: string }>;
+  // USF's 1 km pixels as 2 x 2 degree tiles, for zoomed-in views (lib/density.ts).
+  fine?: {
+    dir: string; // e.g. "density-1km/2026-12-02", relative to /data/
+    tile_deg: number;
+    pixels_per_degree: number;
+    rows: string;
+    encoding: { nodata: number; first_code: number; last_code: number; cover_min: number; cover_max: number };
+    tiles: string[]; // e.g. "16N60W": south-west corner
+  };
 };
 
 /** The USF density frame. Its encoding reuses the AFAI fields for percent cover. */
@@ -79,19 +88,23 @@ export function densityFrame(d: Density): FrameRef {
  * scale follows the square root, because most cells are well under a tenth
  * of the top (median 0.008% of 0.1%, on 2 Dec 2026).
  */
-export function densityPosition(code: number, enc: Encoding): number | null {
+export function densityPosition(code: number, enc: Encoding, top = DENSITY_TOP): number | null {
   const value = decode(code, enc);
   if (value === null) return null;
   if (value <= 0) return 0;
-  return DENSITY_FLOOR + (1 - DENSITY_FLOOR) * Math.sqrt(Math.min(1, value / enc.afai_max));
+  return DENSITY_FLOOR + (1 - DENSITY_FLOOR) * Math.sqrt(Math.min(1, value / top));
 }
 export const DENSITY_FLOOR = 0.2;
+// The top of the density color scale, percent cover. The 5 km map stores
+// 0-0.1 (density.py's ENCODE_MAX); the 1 km tiles store 0-0.4 but use the
+// same scale, so colors don't jump when the map sharpens.
+export const DENSITY_TOP = 0.1;
 
 /** Lookup table for the density frame (code 0, no data, is transparent). */
-export function buildDensityLut(enc: Encoding): Uint8ClampedArray {
+export function buildDensityLut(enc: Encoding, top = DENSITY_TOP): Uint8ClampedArray {
   const lut = new Uint8ClampedArray(256 * 4);
   for (let code = enc.first_code; code <= enc.last_code; code++) {
-    const t = densityPosition(code, enc);
+    const t = densityPosition(code, enc, top);
     if (t === null) continue;
     const [r, g, b] = colorAt(t);
     lut.set([r, g, b, 255], code * 4);

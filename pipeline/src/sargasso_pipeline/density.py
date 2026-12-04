@@ -15,14 +15,16 @@ We don't copy the pictures. For each region we:
 Then we join the regions, and save a data PNG in the same layout as the
 daily frames, which the site colors in its own style.
 
-Output: public/data/density.png and public/data/density.json. Only the newest
-week is kept.
+Output: public/data/density.png and public/data/density.json, plus the 1 km
+pixels as 2 x 2 degree tiles under public/data/density-1km/<end date>/, which
+the map loads when you zoom in. Only the newest week is kept.
 """
 
 import io
 import json
 import os
 import re
+import shutil
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -69,6 +71,12 @@ ENCODE_MAX = 0.1
 LAND, COAST, NO_DATA = (101, 67, 33), (255, 255, 255), (0, 0, 0)
 MAX_COLOR_DISTANCE = 12  # a sea pixel this close to a bar color takes its value
 MAX_UNKNOWN_SHARE = 0.01  # more unknown colors than this means the style changed
+
+# 1 km tiles for zoomed-in views: plain lat/lon rows, north at the top, codes
+# 1-255 over 0-FINE_MAX percent cover (the bar's full range), 0 = no data.
+FINE_DIR = "density-1km"
+TILE_DEG = 2
+FINE_MAX = COVER_MAX
 
 MAX_PNG_BYTES = 20_000_000  # USF's images are 0.1-2 MB
 MAX_PAGE_BYTES = 5_000_000  # region pages are about 150 KB
@@ -204,6 +212,50 @@ def encode_cover(cover):
     return codes
 
 
+def encode_fine(cover):
+    """Per-pixel percent cover to codes 1-255 over 0-FINE_MAX; NaN = 0."""
+    codes = np.zeros(cover.shape, dtype=np.uint8)
+    ok = np.isfinite(cover)
+    scaled = np.clip(cover[ok], 0, FINE_MAX) / FINE_MAX
+    codes[ok] = encode.FIRST_CODE + np.rint(scaled * (encode.LAST_CODE - encode.FIRST_CODE)).astype(np.uint8)
+    return codes
+
+
+def place_fine(fine, roi, codes):
+    """Put a region's 1 km codes on the full 1 km grid (north at the top).
+    Where regions overlap, the first readable value stays."""
+    west, _, _, north = REGIONS[roi]
+    r0 = round((NORTH - north) * USF_PIXELS_PER_DEGREE)
+    c0 = round((west - WEST) * USF_PIXELS_PER_DEGREE)
+    h, w = codes.shape
+    view = fine[r0 : r0 + h, c0 : c0 + w]
+    empty = view == encode.NODATA
+    view[empty] = codes[empty]
+
+
+def tile_name(south, west):
+    """'16N60W' for the tile whose south-west corner is 16 N, 60 W."""
+    return f"{south}N{-west}W"
+
+
+def write_tiles(fine, folder):
+    """Save every 2 x 2 degree tile that has any readable pixel. Returns their names."""
+    folder.mkdir(parents=True, exist_ok=True)
+    step = TILE_DEG * USF_PIXELS_PER_DEGREE
+    names = []
+    for south in range(int(SOUTH), int(NORTH), TILE_DEG):
+        for west in range(int(WEST), int(EAST), TILE_DEG):
+            r0 = round((NORTH - south - TILE_DEG) * USF_PIXELS_PER_DEGREE)
+            c0 = round((west - WEST) * USF_PIXELS_PER_DEGREE)
+            tile = fine[r0 : r0 + step, c0 : c0 + step]
+            if not tile.any():
+                continue
+            name = tile_name(south, west)
+            encode.save_png(np.ascontiguousarray(tile), folder / f"{name}.png")
+            names.append(name)
+    return names
+
+
 def read_current(data_dir):
     path = Path(data_dir) / "density.json"
     return json.loads(path.read_text()) if path.exists() else None
@@ -248,13 +300,16 @@ def run(data_dir, force=False, cache_dir=None, get=http_get, sleep=time.sleep):
     # 2. Decode each region onto our grid.
     colors, values = read_color_bar(fetch(COLORBAR))
     mosaic, counts = empty_grid()
+    fine = np.zeros((round((NORTH - SOUTH) * USF_PIXELS_PER_DEGREE), round((EAST - WEST) * USF_PIXELS_PER_DEGREE)), dtype=np.uint8)
     for roi, (start, end, path) in newest.items():
         png = cached(cache_dir, path, lambda: fetch(path, max_bytes=MAX_PNG_BYTES))
         with Image.open(io.BytesIO(png)) as image:
             width, height = image.size
         name = path.rsplit("/", 1)[1]
         check_geo_reference(fetch(f"/cgi-bin/geo_reference?name=/{name}").decode("ascii", "replace"), roi, width, height)
-        cells, valid = to_cells(decode_image(png, colors, values))
+        cover = decode_image(png, colors, values)
+        place_fine(fine, roi, encode_fine(cover))
+        cells, valid = to_cells(cover)
         place(mosaic, counts, roi, cells, valid)
         print(f"  {roi}: {start} to {end}, {np.isfinite(cells).mean():.0%} of cells readable")
 
@@ -290,11 +345,38 @@ def run(data_dir, force=False, cache_dir=None, get=http_get, sleep=time.sleep):
             for roi, (s, e, _) in newest.items()
         },
     }
+    # The 1 km tiles go in a folder named after the week, so a browser never
+    # mixes an old cached tile with a new week, and density.json points at
+    # the folder only once it's complete.
+    fine_dir = data_dir / FINE_DIR
+    week_dir = fine_dir / meta["end"]
+    if week_dir.exists():
+        shutil.rmtree(week_dir)
+    tiles = write_tiles(fine, week_dir)
+    meta["fine"] = {
+        "dir": f"{FINE_DIR}/{meta['end']}",
+        "tile_deg": TILE_DEG,
+        "pixels_per_degree": USF_PIXELS_PER_DEGREE,
+        "rows": "plain latitude/longitude, north at the top; tile name = its south-west corner",
+        "encoding": {
+            "nodata": encode.NODATA,
+            "first_code": encode.FIRST_CODE,
+            "last_code": encode.LAST_CODE,
+            "cover_min": 0.0,
+            "cover_max": FINE_MAX,
+        },
+        "tiles": tiles,
+    }
     write_atomically(data_dir / "density.png", lambda tmp: encode.save_png(codes, tmp))
     text = json.dumps(meta, indent=2) + "\n"
     write_atomically(data_dir / "density.json", lambda tmp: tmp.write_text(text))
+    # Older weeks' tiles, now that nothing points at them.
+    for old in fine_dir.iterdir():
+        if old.is_dir() and old != week_dir:
+            shutil.rmtree(old)
     size = (data_dir / "density.png").stat().st_size
-    print(f"USF density: wrote {meta['start']} to {meta['end']} ({size:,} bytes)")
+    tiles_size = sum(f.stat().st_size for f in week_dir.iterdir())
+    print(f"USF density: wrote {meta['start']} to {meta['end']} ({size:,} bytes; {len(tiles)} tiles, {tiles_size:,} bytes)")
     return "updated"
 
 

@@ -33,6 +33,8 @@ import {
 import { COAST_KM } from "@/lib/coast";
 import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceSummary, type Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
+import { assembleFine, tilesFor } from "@/lib/density";
+import { loadCodes } from "./load-codes";
 import type { MapFocus, MapStatus, Reading } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
@@ -59,6 +61,23 @@ async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `The server answered ${response.status}.`);
   return unpackFrame(body);
+}
+
+/** USF density at 1 km for one box, from the pipeline's tiles (lib/density.ts). */
+async function fetchDensityDetail(density: Density, key: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {
+  const fine = density.fine!;
+  const side = fine.tile_deg * fine.pixels_per_degree;
+  const tiles = new Map<string, Uint8Array>();
+  // At most 9 small files; one at a time is quick enough and stays polite.
+  for (const t of tilesFor(box, fine)) {
+    try {
+      tiles.set(t.name, await loadCodes(`/data/${fine.dir}/${t.name}.png`, side, side, signal));
+    } catch (err) {
+      if (signal.aborted) throw err;
+      throw new Error("Couldn’t load USF’s 1 km pixels for this area. Check your connection and try again.");
+    }
+  }
+  return assembleFine(key, box, fine, tiles);
 }
 
 export default function Explorer({ latest, monthly, coastal, summary, density }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null; density: Density | null }) {
@@ -141,10 +160,12 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
   // Areas that failed, with the message; they're not asked again until Try again.
   const [failed, setFailed] = useState<Map<string, string>>(() => new Map());
-  const detailBox = frameDate && mapView ? snapBox(mapView) : null;
-  const wantedKey = frameDate && detailBox && !playing ? detailKey(frameDate, detailBox) : null;
+  // What full detail belongs to: a daily frame's date, or USF's week.
+  const detailSource = showDensity ? (density.fine ? `usf-${density.end}` : null) : frameDate;
+  const detailBox = detailSource && mapView ? snapBox(mapView) : null;
+  const wantedKey = detailSource && detailBox && !playing ? detailKey(detailSource, detailBox) : null;
   const cachedDetail = wantedKey ? detailCache.get(wantedKey) : undefined;
-  const detail = cachedDetail ?? (lastDetail && lastDetail.date === frameDate && detailBox ? lastDetail : null);
+  const detail = cachedDetail ?? (lastDetail && lastDetail.date === detailSource && detailBox ? lastDetail : null);
   const detailLoading = loadingKey !== null && loadingKey === wantedKey;
   const detailError = wantedKey ? failed.get(wantedKey) ?? null : null;
 
@@ -152,8 +173,9 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
   // asked while the timelapse plays, for an area already cached, or again
   // for an area that just failed (Try again clears the failure).
   useEffect(() => {
-    if (!wantedKey || !frameDate || !detailBox || cachedDetail || detailError !== null) return;
-    const date = frameDate;
+    if (!wantedKey || !detailSource || !detailBox || cachedDetail || detailError !== null) return;
+    const date = detailSource;
+    const usf = showDensity ? density : null;
     const box = detailBox;
     const key = wantedKey;
     // One request at a time: leaving this view aborts it (and, through the
@@ -162,7 +184,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
     const timer = setTimeout(async () => {
       setLoadingKey(key);
       try {
-        const frame = await fetchDetail(date, box, controller.signal);
+        const frame = usf ? await fetchDensityDetail(usf, date, box, controller.signal) : await fetchDetail(date, box, controller.signal);
         setDetailCache((old) => {
           const next = new Map(old);
           next.delete(key);
@@ -180,7 +202,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
       }
     }, AUTO_DETAIL_DELAY_MS);
     return () => { clearTimeout(timer); controller.abort(); };
-    // frameDate and detailBox are fully described by wantedKey.
+    // detailSource, detailBox and the density toggle are fully described by wantedKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantedKey, cachedDetail, detailError]);
 
@@ -301,18 +323,24 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
         </div>
         <div className="panel-col">
-          {frameDate && (
+          {detailSource && (
             <div className="detail-box" aria-label="Full detail">
               <p className="cap label">Full detail</p>
               <p className="stepper-note" role="status">
                 {playing
                   ? "Sharpening pauses while the timelapse plays."
                   : !detailBox
-                    ? "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to every satellite pixel (about 1.7 km)."
+                    ? showDensity
+                      ? "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to USF’s 1 km pixels."
+                      : "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to every satellite pixel (about 1.7 km)."
                     : detailLoading
-                      ? "Sharpening: loading every satellite pixel (about 1.7 km) for this view from NOAA…"
+                      ? showDensity
+                        ? "Sharpening: loading USF’s 1 km pixels for this view…"
+                        : "Sharpening: loading every satellite pixel (about 1.7 km) for this view from NOAA…"
                       : detail
-                        ? "Showing every satellite pixel (about 1.7 km) inside the dashed outline. Pan or zoom and it follows."
+                        ? showDensity
+                          ? "Showing USF’s 1 km pixels inside the dashed outline. Pan or zoom and it follows."
+                          : "Showing every satellite pixel (about 1.7 km) inside the dashed outline. Pan or zoom and it follows."
                         : detailError !== null
                           ? "Couldn’t sharpen this view."
                           : "Sharpening this view…"}
@@ -783,8 +811,9 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
   }
 
   if (frame.density) {
-    const position = densityPosition(reading.code, enc) ?? 0;
-    const cover = decode(reading.code, enc) ?? 0;
+    const e = reading.fine?.enc ?? enc; // a 1 km pixel has its own encoding
+    const position = densityPosition(reading.code, e) ?? 0;
+    const cover = decode(reading.code, e) ?? 0;
     return (
       <>
         {place}
@@ -793,10 +822,12 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
         </div>
         <p>
           {cover <= 0
-            ? "USF detected no sargassum in this square this week."
-            : `About ${formatCover(cover)}% cover${reading.code === enc.last_code ? " or more" : ""}.`}
+            ? `USF detected no sargassum in this ${reading.fine ? "pixel" : "square"} this week.`
+            : `About ${formatCover(cover)}% cover${reading.code === e.last_code ? " or more" : ""}.`}
         </p>
-        <p className="afai">USF’s estimate for this 5 km square, averaged over 7 days. Not a forecast.</p>
+        <p className="afai">
+          USF’s estimate for this {reading.fine ? "1 km pixel" : "5 km square"}, over 7 days. Not a forecast.
+        </p>
       </>
     );
   }
