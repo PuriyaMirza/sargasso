@@ -1,6 +1,6 @@
 """Daily update: fetch the newest 7-day AFAI frame and write the map's data files,
-then refresh NOAA's coastal risk ratings (coastal.py) and the plain-language
-summary (summary.py).
+then refresh NOAA's coastal risk ratings (coastal.py), USF's weekly density
+map (density.py) and the plain-language summary (summary.py).
 
 Run it with `uv run sargasso-pipeline` from the pipeline/ folder.
 It exits with an error (and changes nothing) if every server fails, so the
@@ -11,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import backfill, coastal, encode, grid, output, summary
+from . import backfill, coastal, density, encode, grid, output, summary
 from .fetch import FetchError, fetch_newest
 
 # pipeline/src/sargasso_pipeline/__init__.py -> repository root
@@ -81,6 +81,16 @@ def update_coastal(data_dir, force=False):
         print("The site keeps the last good coastal risk report.", file=sys.stderr)
 
 
+def update_density(data_dir, force=False, cache_dir=None):
+    """Refresh USF's weekly density map (density.py). Like the coastal step,
+    a failure only warns: the old density files stay and the next run tries again."""
+    try:
+        density.run(data_dir, force=force, cache_dir=cache_dir)
+    except (FetchError, ValueError, OSError) as err:
+        print(f"WARNING: USF density not updated: {err}", file=sys.stderr)
+        print("The site keeps the last good USF density map.", file=sys.stderr)
+
+
 GAPS_PER_RUN = 3  # the daily job fills at most this many missing days per run
 
 
@@ -115,5 +125,6 @@ def main(argv=None):
         return 1
     fill_gaps(args.data_dir)
     update_coastal(args.data_dir, force=args.force)
+    update_density(args.data_dir, force=args.force, cache_dir=args.cache_dir)
     update_summary(args.data_dir, cache_dir=args.cache_dir)
     return 0
