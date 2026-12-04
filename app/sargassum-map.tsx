@@ -17,11 +17,12 @@ import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
+import { loadCodes } from "./load-codes";
 import { clipToRects, coveredRects, inRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type Encoding, type FrameRef,
 } from "@/lib/frame";
 
 export type Reading =
@@ -29,7 +30,7 @@ export type Reading =
   | { kind: "nodata"; lng: number; lat: number } // inside coverage: for example cloud
   | { kind: "outside"; lng: number; lat: number } // outside the product's coverage in this frame
   | { kind: "coast"; lng: number; lat: number } // within 10 km of land (lib/coast.ts)
-  | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number };
+  | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number; fine?: { enc: Encoding } }; // fine: a USF 1 km pixel
 
 export type MapStatus = "loading" | "ready" | "error";
 
@@ -153,6 +154,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const rects = coveredRects(f, codes, f.encoding.nodata);
           // The slate coastal strip only where the product has coverage.
           const mask = clipToRects(f, landMask, rects);
+          if (f.density) {
+            // USF density is already a 5 km average, so it isn't smoothed.
+            const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
+            return { codes, mask, rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+          }
           if (!f.baseline) {
             const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
             return { codes, mask, rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
@@ -371,7 +377,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       maskFor(d).then(async (landMask) => {
         // The coastal strip only inside the coverage, as on the frame.
         const mask = clipToRects(d, landMask, shown?.rects ?? []);
-        const url = await coloredImageUrl(paintMask(colorize(d.codes, buildLut(ENCODING)), mask), d);
+        const lut = d.density ? buildDensityLut(d.encoding!) : buildLut(d.encoding ?? ENCODING);
+        const url = await coloredImageUrl(paintMask(colorize(d.codes, lut), mask), d);
         if (stopped || !map || detailShown !== d) { URL.revokeObjectURL(url); return; }
         detailMask = mask;
         detailUrl = url;
@@ -486,7 +493,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!onLand && detailShown && detailMask && dpix) {
         const i = dpix.y * detailShown.width + dpix.x;
         const code = detailShown.codes[i];
-        callbacks.current.onReading(detailMask[i] ? { kind: "coast", lng, lat } : code === 0 ? { kind: "nodata", lng, lat } : { kind: "value", lng, lat, code });
+        const fine = detailShown.density ? { enc: detailShown.encoding! } : undefined;
+        callbacks.current.onReading(detailMask[i] ? { kind: "coast", lng, lat } : code === 0 ? { kind: "nodata", lng, lat } : { kind: "value", lng, lat, code, fine });
         return;
       }
       const pixel = pixelAt(f, lng, lat);
@@ -544,29 +552,6 @@ function ringsGeoJSON(f: Extract<MapFocus, { kind: "place" }>): GeoJSON.FeatureC
   };
 }
 
-/** Read the data PNG's raw values: one byte (0–255) per pixel. */
-async function loadCodes(url: string, width: number, height: number): Promise<Uint8Array> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-  // Turn off color management so every pixel keeps its exact number.
-  const bitmap = await createImageBitmap(await response.blob(), {
-    colorSpaceConversion: "none",
-    premultiplyAlpha: "none",
-  });
-  if (bitmap.width !== width || bitmap.height !== height) {
-    throw new Error("The image size doesn't match latest.json");
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("No 2D canvas");
-  context.drawImage(bitmap, 0, 0);
-  const rgba = context.getImageData(0, 0, width, height).data;
-  const codes = new Uint8Array(width * height);
-  for (let i = 0; i < codes.length; i++) codes[i] = rgba[i * 4]; // gray: R = G = B
-  return codes;
-}
 
 /** Turn colored pixels into a URL MapLibre can load. */
 async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number; height: number }): Promise<string> {

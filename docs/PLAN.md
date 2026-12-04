@@ -66,5 +66,9 @@ Done when: the validation gate passes and is written up in DECISIONS.md with scr
 Coastal risk layer showing NOAA's own daily SIR ratings, labeled experimental (changed from "modeled on NOAA's method"; DECISIONS.md, 2026-11-30); link to the CARICOOS Sargassum Tracker (it has no 7-day forecast). Stretch, only if the owner agrees: CARICOOS station readings; an island lens showing which coasts face sargassum within 50 km.
 Done when: science-reviewer passes and v1 is live on the production URL. (The coastal lines were hidden from the page on 2026-12-02 at the owner's request; DECISIONS.md.)
 
+### Phase 4b: USF weekly density (added 2026-12-03, owner approved; DECISIONS.md)
+A toggle on the Now map that shows USF's weekly 7-day density (% cover estimate) for 7 USF regions, decoded from USF's images and redrawn in this site's colors with USF credit. The daily job updates it.
+Done when: the toggle works on a phone, the decoded grid lines up with coastlines, and science-reviewer passes the wording.
+
 ### Phase 5: polish and case study (after the trip)
 Speed, empty and error states, a share link per date (#YYYY-MM-DD in the URL), and a case-study draft in docs/CASE_STUDY.md.

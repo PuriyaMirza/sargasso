@@ -13,7 +13,10 @@ import {
   colorAt,
   dailyFrame,
   decode,
+  densityFrame,
+  densityPosition,
   formatDataDate,
+  formatDateRange,
   formatMonth,
   latestFrame,
   legendGradient,
@@ -22,6 +25,7 @@ import {
   RISK_COLORS,
   scalePosition,
   type Coastal,
+  type Density,
   type FrameRef,
   type Latest,
   type Monthly,
@@ -29,6 +33,8 @@ import {
 import { COAST_KM } from "@/lib/coast";
 import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceSummary, type Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
+import { assembleFine, tilesFor } from "@/lib/density";
+import { loadCodes } from "./load-codes";
 import type { MapFocus, MapStatus, Reading } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
@@ -57,8 +63,28 @@ async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise
   return unpackFrame(body);
 }
 
-export default function Explorer({ latest, monthly, coastal, summary }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null }) {
+/** USF density at 1 km for one box, from the pipeline's tiles (lib/density.ts). */
+async function fetchDensityDetail(density: Density, key: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {
+  const fine = density.fine!;
+  const side = fine.tile_deg * fine.pixels_per_degree;
+  const tiles = new Map<string, Uint8Array>();
+  // At most 9 small files; one at a time is quick enough and stays polite.
+  for (const t of tilesFor(box, fine)) {
+    try {
+      tiles.set(t.name, await loadCodes(`/data/${fine.dir}/${t.name}.png`, side, side, signal));
+    } catch (err) {
+      if (signal.aborted) throw err;
+      throw new Error("Couldn’t load USF’s 1 km pixels for this area. Check your connection and try again.", { cause: err });
+    }
+  }
+  return assembleFine(key, box, fine, tiles);
+}
+
+export default function Explorer({ latest, monthly, coastal, summary, density }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null; density: Density | null }) {
   const [view, setView] = useState<View>("now");
+  // Now view only: show USF's weekly density instead of our AFAI signal.
+  const [densityOn, setDensityOn] = useState(false);
+  const showDensity = view === "now" && densityOn && density !== null;
   // A reading belongs to one frame, so it's stored with that frame's URL.
   const [tapped, setTapped] = useState<{ url: string; reading: Reading } | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
@@ -105,6 +131,12 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
     shownKind = monthly.baseline
       ? "Monthly mean, compared with each spot’s usual level"
       : "Monthly mean of 7-day composites";
+  } else if (showDensity) {
+    frame = densityFrame(density);
+    shownDate = formatDateRange(density.start, density.end);
+    shownKind = density.same_dates
+      ? "USF weekly density (7-day estimate of percent cover)"
+      : "USF weekly density (7-day estimate of percent cover; weeks differ by region)";
   } else {
     frame = latestFrame(latest);
     frameDate = latest.data_date;
@@ -128,10 +160,12 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
   // Areas that failed, with the message; they're not asked again until Try again.
   const [failed, setFailed] = useState<Map<string, string>>(() => new Map());
-  const detailBox = frameDate && mapView ? snapBox(mapView) : null;
-  const wantedKey = frameDate && detailBox && !playing ? detailKey(frameDate, detailBox) : null;
+  // What full detail belongs to: a daily frame's date, or USF's week.
+  const detailSource = showDensity ? (density.fine ? `usf-${density.end}` : null) : frameDate;
+  const detailBox = detailSource && mapView ? snapBox(mapView) : null;
+  const wantedKey = detailSource && detailBox && !playing ? detailKey(detailSource, detailBox) : null;
   const cachedDetail = wantedKey ? detailCache.get(wantedKey) : undefined;
-  const detail = cachedDetail ?? (lastDetail && lastDetail.date === frameDate && detailBox ? lastDetail : null);
+  const detail = cachedDetail ?? (lastDetail && lastDetail.date === detailSource && detailBox ? lastDetail : null);
   const detailLoading = loadingKey !== null && loadingKey === wantedKey;
   const detailError = wantedKey ? failed.get(wantedKey) ?? null : null;
 
@@ -139,8 +173,9 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
   // asked while the timelapse plays, for an area already cached, or again
   // for an area that just failed (Try again clears the failure).
   useEffect(() => {
-    if (!wantedKey || !frameDate || !detailBox || cachedDetail || detailError !== null) return;
-    const date = frameDate;
+    if (!wantedKey || !detailSource || !detailBox || cachedDetail || detailError !== null) return;
+    const date = detailSource;
+    const usf = showDensity ? density : null;
     const box = detailBox;
     const key = wantedKey;
     // One request at a time: leaving this view aborts it (and, through the
@@ -149,7 +184,7 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
     const timer = setTimeout(async () => {
       setLoadingKey(key);
       try {
-        const frame = await fetchDetail(date, box, controller.signal);
+        const frame = usf ? await fetchDensityDetail(usf, date, box, controller.signal) : await fetchDetail(date, box, controller.signal);
         setDetailCache((old) => {
           const next = new Map(old);
           next.delete(key);
@@ -167,7 +202,7 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
       }
     }, AUTO_DETAIL_DELAY_MS);
     return () => { clearTimeout(timer); controller.abort(); };
-    // frameDate and detailBox are fully described by wantedKey.
+    // detailSource, detailBox and the density toggle are fully described by wantedKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantedKey, cachedDetail, detailError]);
 
@@ -241,6 +276,10 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
         <div className="panel-col">
           {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
+          {view === "now" && density && (
+            <DensityToggle density={density} on={densityOn} onToggle={() => setDensityOn(!densityOn)} />
+          )}
+
           {view === "now" && coastal && (
             <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
           )}
@@ -284,18 +323,24 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
 
         </div>
         <div className="panel-col">
-          {frameDate && (
+          {detailSource && (
             <div className="detail-box" aria-label="Full detail">
               <p className="cap label">Full detail</p>
               <p className="stepper-note" role="status">
                 {playing
                   ? "Sharpening pauses while the timelapse plays."
                   : !detailBox
-                    ? "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to every satellite pixel (about 1.7 km)."
+                    ? showDensity
+                      ? "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to USF’s 1 km pixels."
+                      : "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to every satellite pixel (about 1.7 km)."
                     : detailLoading
-                      ? "Sharpening: loading every satellite pixel (about 1.7 km) for this view from NOAA…"
+                      ? showDensity
+                        ? "Sharpening: loading USF’s 1 km pixels for this view…"
+                        : "Sharpening: loading every satellite pixel (about 1.7 km) for this view from NOAA…"
                       : detail
-                        ? "Showing every satellite pixel (about 1.7 km) inside the dashed outline. Pan or zoom and it follows."
+                        ? showDensity
+                          ? "Showing USF’s 1 km pixels inside the dashed outline. Pan or zoom and it follows."
+                          : "Showing every satellite pixel (about 1.7 km) inside the dashed outline. Pan or zoom and it follows."
                         : detailError !== null
                           ? "Couldn’t sharpen this view."
                           : "Sharpening this view…"}
@@ -313,13 +358,23 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
 
           <div className="legend">
             <p className="cap label">
-              {frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
+              {frame.density
+                ? "Sargassum cover (USF estimate)"
+                : frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
             </p>
             <div className="legend-bar" style={{ background: legendGradient() }} />
-            <div className="legend-ends">
-              <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
-              <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
-            </div>
+            {frame.density ? (
+              <div className="legend-ticks">
+                {DENSITY_TICKS.map(([value, label]) => (
+                  <span key={label} style={{ left: `${densityTick(value, frame.encoding) * 100}%` }}>{label}</span>
+                ))}
+              </div>
+            ) : (
+              <div className="legend-ends">
+                <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
+                <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
+              </div>
+            )}
             <p className="legend-nodata">
               <span className="swatch-hatch" aria-hidden="true" />
               No data this time (for example cloud)
@@ -342,6 +397,15 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
           </div>
 
           <div className="notes">
+            {showDensity ? (
+              <p>
+                USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
+                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: 0.1% means a tenth of a
+                percent of each square. Thin lines of weed are spread over their square, so they look
+                fainter than on USF’s own maps. Not a forecast.{" "}
+                <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
+              </p>
+            ) : (
             <p>
               A quicklook, not a measurement. Colors show how strongly the satellite sees a
               floating-algae-like signal (AFAI). Sun glint, cloud edges, other floating material and
@@ -349,12 +413,13 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
               USF’s detection and coverage models, which this map doesn’t run.{" "}
               <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
+            )}
             <p>
               The gray strip within {COAST_KM} km of land is left out. Near shore, shallow water,
               sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
               also leave out a strip along the coast; its width varies by product.
             </p>
-            {view === "now" && (
+            {view === "now" && !frame.density && (
               <p>
                 {Math.round(latest.data_fraction * 100)}% of the frame has data in this composite; the
                 rest is cloud, land or outside coverage.
@@ -364,6 +429,32 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
         </div>
       </section>
     </>
+  );
+}
+
+/** Switch the Now map between our AFAI signal and USF's weekly density. */
+function DensityToggle({ density, on, onToggle }: { density: Density; on: boolean; onToggle: () => void }) {
+  return (
+    <div className="coastal">
+      <div className="coastal-head">
+        <p className="cap label">USF weekly density</p>
+        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label="Show on map: USF weekly density" onClick={onToggle}>
+          Show on map
+        </button>
+      </div>
+      <p className="stepper-note">
+        {on
+          ? "The map shows USF’s estimate of sargassum cover for "
+          : "Show USF’s estimate of sargassum cover for "}
+        <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time>
+        {on ? ", instead of this site’s AFAI signal." : ", from USF’s satellite-derived estimate, instead of this site’s AFAI signal."}
+      </p>
+      <p className="stepper-note">
+        Data: USF Optical Oceanography Lab, Sargassum Watch System (7-day density). Redrawn for this map
+        from USF’s images; not an official USF product. No USF region covers the open Atlantic north of
+        about 23° N and east of 75° W, so it shows as outside coverage.
+      </p>
+    </div>
   );
 }
 
@@ -719,6 +810,28 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
     );
   }
 
+  if (frame.density) {
+    const e = reading.fine?.enc ?? enc; // a 1 km pixel has its own encoding
+    const position = densityPosition(reading.code, e) ?? 0;
+    const cover = decode(reading.code, e) ?? 0;
+    return (
+      <>
+        {place}
+        <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
+          <span style={{ left: `${position * 100}%` }} />
+        </div>
+        <p>
+          {cover <= 0
+            ? `USF detected no sargassum in this ${reading.fine ? "pixel" : "square"} this week.`
+            : `About ${formatCover(cover)}% cover${reading.code === e.last_code ? " or more" : ""}.`}
+        </p>
+        <p className="afai">
+          USF’s estimate for this {reading.fine ? "1 km pixel" : "5 km square"}, over 7 days. Not a forecast.
+        </p>
+      </>
+    );
+  }
+
   // No number on a 0–100 scale: it would read like percent cover, and the
   // bottom of the scale isn't "no sargassum". The marker shows where the
   // reading sits on the legend, and the AFAI value is given as is.
@@ -743,6 +856,19 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
       </p>
     </>
   );
+}
+
+// Legend ticks for USF density (percent cover), placed on its square-root scale.
+const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.01, "0.01%"], [0.04, "0.04%"], [Infinity, "0.1%+"]];
+function densityTick(value: number, enc: FrameRef["encoding"]): number {
+  const top = enc.afai_max;
+  const code = enc.first_code + Math.round((Math.min(value, top) / top) * (enc.last_code - enc.first_code));
+  return densityPosition(code, enc) ?? 0;
+}
+
+/** Percent cover with two significant digits: 0.0083 → "0.0083", 0.057 → "0.057". */
+function formatCover(cover: number): string {
+  return cover >= 0.1 ? cover.toFixed(2) : cover.toPrecision(2);
 }
 
 function formatLatLng(lat: number, lng: number): string {

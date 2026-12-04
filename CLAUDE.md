@@ -21,6 +21,7 @@ Plan: docs/PLAN.md · Decisions: docs/DECISIONS.md · Status: docs/PROGRESS.md
 
 ## Data rules
 - Source: https://cwcgom.aoml.noaa.gov/erddap, datasets noaa_aoml_atlantic_oceanwatch_AFAI_1D, _3D and _7D. Fallback mirror: upwell.pfeg.noaa.gov.
+- Second source (owner approved, 2026-12-03): USF's weekly 7-day density ("FAD", % cover) images from optics.marine.usf.edu, decoded to values and redrawn in our style, with USF credit. We never show USF's pictures themselves.
 - Be polite to the servers: one request at a time, retries with backoff, a User-Agent naming the project and repo URL, and cached downloads during development.
 - Latitude is ascending (0 to 38). Longitude is negative (west).
 - The map is a quicklook (Hu et al. 2025; DECISIONS.md, 2026-12-02): levels are a relative index derived from AFAI. Never call them tons, percent cover or a forecast.
@@ -35,7 +36,7 @@ Plan: docs/PLAN.md · Decisions: docs/DECISIONS.md · Status: docs/PROGRESS.md
 - Edits to CLAUDE.md, .claude/, .github/ and .git/hooks/ need the owner's approval (ask rules plus a Bash hook in .claude/settings.json). Never work around this, for example with a script that writes those paths indirectly. If a task needs such an edit, say why before asking.
 - A PR that changes CLAUDE.md, .claude/ or .github/ says so in its first line, with the reason.
 - No secrets in the repo. Pin third-party GitHub Actions to a full commit SHA. Give write permission only to the job that commits data.
-- Allowed network hosts (what code, scripts and workflows may contact; links that appear only in docs don't count): cwcgom.aoml.noaa.gov, upwell.pfeg.noaa.gov, *.caricoos.org, Google Fonts, package registries, Playwright's browser download hosts, and GitHub (including raw.githubusercontent.com). Anything else needs the owner's approval.
+- Allowed network hosts (what code, scripts and workflows may contact; links that appear only in docs don't count): cwcgom.aoml.noaa.gov, upwell.pfeg.noaa.gov, optics.marine.usf.edu, *.caricoos.org, Google Fonts, package registries, Playwright's browser download hosts, and GitHub (including raw.githubusercontent.com). Anything else needs the owner's approval.
 
 ## Commands
 Web app (repo root; Node 22, npm):

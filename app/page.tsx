@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { formatDataDate, type Coastal, type Latest, type Monthly } from "@/lib/frame";
+import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
 import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import CreditsLink from "./credits-link";
 import Explorer from "./explorer";
@@ -29,6 +29,12 @@ function readMonthly(): Monthly | null {
 // summary.json is optional too (pipeline summary.py): without it, no summary line.
 function readSummary(): Summary | null {
   const file = path.join(process.cwd(), "public", "data", "summary.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+// density.json is optional too (pipeline density.py): without it, no USF density toggle.
+function readDensity(): Density | null {
+  const file = path.join(process.cwd(), "public", "data", "density.json");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
@@ -60,6 +66,7 @@ export default function Home() {
   const latest = readLatest();
   const monthly = readMonthly();
   const coastal = readCoastal();
+  const density = readDensity();
   const summary = readSummary();
   return (
     <main className="now">
@@ -98,7 +105,7 @@ export default function Home() {
           </details>
         </section>
       )}
-      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} />
+      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
       <Learn />
     </main>
   );

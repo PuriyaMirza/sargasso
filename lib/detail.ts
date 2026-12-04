@@ -40,6 +40,10 @@ export type DetailFrame = {
   height: number;
   bounds: Box; // outer edges of the image, degrees
   codes: Uint8Array; // one byte per pixel, rows north to south
+  // USF density at 1 km (lib/density.ts): its own encoding (percent cover in
+  // the AFAI fields), colored with the density scale. AFAI detail leaves these out.
+  encoding?: Encoding;
+  density?: true;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

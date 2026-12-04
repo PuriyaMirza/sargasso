@@ -192,7 +192,7 @@ a { color: inherit; }
 
 .coastal { display: grid; gap: 10px; }
 .coastal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.coastal-toggle { min-width: 96px; }
+.coastal-toggle { min-width: 96px; white-space: nowrap; }
 .coastal-toggle[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 .coastal-legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .coastal-legend li { display: flex; align-items: center; gap: 10px; }
@@ -368,3 +368,9 @@ a { color: inherit; }
 .learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
 .learn-sources li { scroll-margin-top: 24px; padding-block: 6px; }
 .learn-sources li:target { color: var(--paper); }
+
+/* USF density legend: ticks at their true places on the square-root scale. */
+.legend-ticks { position: relative; height: 1.4em; margin-top: 6px; font-size: 14px; color: var(--stone); }
+.legend-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.legend-ticks span:first-child { transform: none; }
+.legend-ticks span:last-child { transform: translateX(-100%); }
