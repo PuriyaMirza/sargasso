@@ -38,7 +38,7 @@ COLORBAR = "/images/cb/colorbar_fa_density_0.0_to_0.4.png"
 
 # USF's regions with a 7-day density image, and the bounds from each region's
 # "Region & Data Description" box (west, south, east, north). Together they
-# cover our map except the Sargasso Sea box east of 69W and north of 22N.
+# cover our map except the open Atlantic north of about 23N and east of 75W.
 REGIONS = {
     "GCOOS": (-98.0, 18.0, -79.0, 31.0),
     "SECOORA": (-92.0, 21.0, -75.0, 38.0),

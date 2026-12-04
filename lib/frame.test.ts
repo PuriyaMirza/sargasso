@@ -5,15 +5,21 @@ import { test } from "node:test";
 
 import {
   anomalyPosition,
+  buildDensityLut,
   buildLut,
   colorAt,
   colorize,
   colorizeAnomaly,
   decode,
+  densityFrame,
+  densityPosition,
+  DENSITY_FLOOR,
   formatDataDate,
+  formatDateRange,
   luminance,
   pixelAt,
   scalePosition,
+  type Density,
   type Latest,
 } from "./frame.ts";
 
@@ -109,4 +115,42 @@ test("smoothing keeps no-data pixels, leaves a flat field alone and spreads a sp
   const s = smoothCodes(spike, w, h, 1.2);
   assert.ok(s[4 * w + 4] < 220 && s[4 * w + 4] > 20, "the peak is lowered");
   assert.ok(s[4 * w + 5] > 20, "and spread to its neighbours");
+});
+
+const density: Density = JSON.parse(readFileSync("public/data/density.json", "utf8"));
+
+test("USF density: points land on the pixels Python computes for density.json", () => {
+  // Expected values computed in Python from density.json (grid.py's formulas).
+  const f = densityFrame(density);
+  assert.deepEqual(pixelAt(f, -86.65, 21.0), { x: 249, y: 432 }, "Cancún");
+  assert.deepEqual(pixelAt(f, -59.55, 13.17), { x: 845, y: 613 }, "Barbados");
+});
+
+test("USF density: zero is calm water, any cover starts past the navy, the top is 1", () => {
+  const enc = densityFrame(density).encoding;
+  assert.equal(densityPosition(0, enc), null);
+  assert.equal(densityPosition(1, enc), 0); // zero cover
+  const faint = densityPosition(2, enc)!; // the smallest cover the PNG can hold
+  assert.ok(faint > DENSITY_FLOOR && faint < DENSITY_FLOOR + 0.06);
+  assert.equal(densityPosition(255, enc), 1);
+  // Square root: a quarter of the top sits halfway up the part above the floor.
+  const quarter = 1 + Math.round(254 / 4);
+  assert.ok(Math.abs(densityPosition(quarter, enc)! - (DENSITY_FLOOR + (1 - DENSITY_FLOOR) * 0.5)) < 0.01);
+});
+
+test("USF density: the lookup table leaves no data transparent and colors zero navy", () => {
+  const enc = densityFrame(density).encoding;
+  const lut = buildDensityLut(enc);
+  assert.equal(lut[3], 0);
+  assert.deepEqual([...lut.slice(4, 8)], [...colorAt(0), 255]);
+});
+
+test("USF density: the frame URL changes with the week", () => {
+  assert.ok(densityFrame(density).url.endsWith(`?v=${density.end}`));
+});
+
+test("date ranges read naturally", () => {
+  assert.equal(formatDateRange("2026-11-26", "2026-12-02"), "26 November – 2 December 2026");
+  assert.equal(formatDateRange("2026-12-03", "2026-12-09"), "3–9 December 2026");
+  assert.equal(formatDateRange("2026-12-27", "2027-01-02"), "27 December 2026 – 2 January 2027");
 });

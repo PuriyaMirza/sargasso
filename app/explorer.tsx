@@ -13,7 +13,10 @@ import {
   colorAt,
   dailyFrame,
   decode,
+  densityFrame,
+  densityPosition,
   formatDataDate,
+  formatDateRange,
   formatMonth,
   latestFrame,
   legendGradient,
@@ -22,6 +25,7 @@ import {
   RISK_COLORS,
   scalePosition,
   type Coastal,
+  type Density,
   type FrameRef,
   type Latest,
   type Monthly,
@@ -57,8 +61,11 @@ async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise
   return unpackFrame(body);
 }
 
-export default function Explorer({ latest, monthly, coastal, summary }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null }) {
+export default function Explorer({ latest, monthly, coastal, summary, density }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null; density: Density | null }) {
   const [view, setView] = useState<View>("now");
+  // Now view only: show USF's weekly density instead of our AFAI signal.
+  const [densityOn, setDensityOn] = useState(false);
+  const showDensity = view === "now" && densityOn && density !== null;
   // A reading belongs to one frame, so it's stored with that frame's URL.
   const [tapped, setTapped] = useState<{ url: string; reading: Reading } | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
@@ -105,6 +112,12 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
     shownKind = monthly.baseline
       ? "Monthly mean, compared with each spot’s usual level"
       : "Monthly mean of 7-day composites";
+  } else if (showDensity) {
+    frame = densityFrame(density);
+    shownDate = formatDateRange(density.start, density.end);
+    shownKind = density.same_dates
+      ? "USF weekly density (7-day estimate of percent cover)"
+      : "USF weekly density (7-day estimate of percent cover; weeks differ by region)";
   } else {
     frame = latestFrame(latest);
     frameDate = latest.data_date;
@@ -241,6 +254,10 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
         <div className="panel-col">
           {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
+          {view === "now" && density && (
+            <DensityToggle density={density} on={densityOn} onToggle={() => setDensityOn(!densityOn)} />
+          )}
+
           {view === "now" && coastal && (
             <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
           )}
@@ -313,13 +330,23 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
 
           <div className="legend">
             <p className="cap label">
-              {frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
+              {frame.density
+                ? "Sargassum cover (USF estimate)"
+                : frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
             </p>
             <div className="legend-bar" style={{ background: legendGradient() }} />
-            <div className="legend-ends">
-              <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
-              <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
-            </div>
+            {frame.density ? (
+              <div className="legend-ticks">
+                {DENSITY_TICKS.map(([value, label]) => (
+                  <span key={label} style={{ left: `${densityTick(value, frame.encoding) * 100}%` }}>{label}</span>
+                ))}
+              </div>
+            ) : (
+              <div className="legend-ends">
+                <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
+                <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
+              </div>
+            )}
             <p className="legend-nodata">
               <span className="swatch-hatch" aria-hidden="true" />
               No data this time (for example cloud)
@@ -342,6 +369,15 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
           </div>
 
           <div className="notes">
+            {showDensity ? (
+              <p>
+                USF’s estimate of how much of the sea surface sargassum covers, from its detection and
+                coverage model, averaged over about 5 km squares. Values are small: 0.1% means a tenth of a
+                percent of each square. Thin lines of weed are spread over their square, so they look
+                fainter than on USF’s own maps. Not a forecast.{" "}
+                <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
+              </p>
+            ) : (
             <p>
               A quicklook, not a measurement. Colors show how strongly the satellite sees a
               floating-algae-like signal (AFAI). Sun glint, cloud edges, other floating material and
@@ -349,12 +385,13 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
               USF’s detection and coverage models, which this map doesn’t run.{" "}
               <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
             </p>
+            )}
             <p>
               The gray strip within {COAST_KM} km of land is left out. Near shore, shallow water,
               sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
               also leave out a strip along the coast; its width varies by product.
             </p>
-            {view === "now" && (
+            {view === "now" && !frame.density && (
               <p>
                 {Math.round(latest.data_fraction * 100)}% of the frame has data in this composite; the
                 rest is cloud, land or outside coverage.
@@ -364,6 +401,32 @@ export default function Explorer({ latest, monthly, coastal, summary }: { latest
         </div>
       </section>
     </>
+  );
+}
+
+/** Switch the Now map between our AFAI signal and USF's weekly density. */
+function DensityToggle({ density, on, onToggle }: { density: Density; on: boolean; onToggle: () => void }) {
+  return (
+    <div className="coastal">
+      <div className="coastal-head">
+        <p className="cap label" id="density-label">USF weekly density</p>
+        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-describedby="density-label" onClick={onToggle}>
+          {on ? "Shown" : "Hidden"}
+        </button>
+      </div>
+      <p className="stepper-note">
+        {on
+          ? "The map shows USF’s estimate of sargassum cover for "
+          : "Show USF’s estimate of sargassum cover for "}
+        <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time>
+        {on ? ", instead of this site’s AFAI signal." : ", from its detection and coverage model, instead of this site’s AFAI signal."}
+      </p>
+      <p className="stepper-note">
+        Data: USF Optical Oceanography Lab, Sargassum Watch System (7-day density). Redrawn for this map
+        from USF’s images; not an official USF product. No USF region covers the open Atlantic north of
+        about 23° N and east of 75° W, so it shows as outside coverage.
+      </p>
+    </div>
   );
 }
 
@@ -719,6 +782,25 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
     );
   }
 
+  if (frame.density) {
+    const position = densityPosition(reading.code, enc) ?? 0;
+    const cover = decode(reading.code, enc) ?? 0;
+    return (
+      <>
+        {place}
+        <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
+          <span style={{ left: `${position * 100}%` }} />
+        </div>
+        <p>
+          {cover <= 0
+            ? "No sargassum detected in this square this week."
+            : `About ${formatCover(cover)}% cover${reading.code === enc.last_code ? " or more" : ""}.`}
+        </p>
+        <p className="afai">USF’s estimate for this 5 km square, averaged over 7 days. Not a forecast.</p>
+      </>
+    );
+  }
+
   // No number on a 0–100 scale: it would read like percent cover, and the
   // bottom of the scale isn't "no sargassum". The marker shows where the
   // reading sits on the legend, and the AFAI value is given as is.
@@ -743,6 +825,19 @@ function ReadingText({ reading, frame }: { reading: Reading | null; frame: Frame
       </p>
     </>
   );
+}
+
+// Legend ticks for USF density (percent cover), placed on its square-root scale.
+const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.01, "0.01%"], [0.04, "0.04%"], [Infinity, "0.1%+"]];
+function densityTick(value: number, enc: FrameRef["encoding"]): number {
+  const top = enc.afai_max;
+  const code = enc.first_code + Math.round((Math.min(value, top) / top) * (enc.last_code - enc.first_code));
+  return densityPosition(code, enc) ?? 0;
+}
+
+/** Percent cover with two significant digits: 0.0083 → "0.0083", 0.057 → "0.057". */
+function formatCover(cover: number): string {
+  return cover >= 0.1 ? cover.toFixed(2) : cover.toPrecision(2);
 }
 
 function formatLatLng(lat: number, lng: number): string {

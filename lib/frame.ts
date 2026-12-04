@@ -37,7 +37,76 @@ export type FrameRef = {
   // When set, pixels are colored by how far they rise above this baseline
   // image (same size and encoding), with `anomalyMax` at the top of the scale.
   baseline?: { url: string; anomalyMax: number };
+  // USF's weekly density: codes are percent cover (encoding.afai_min/max hold
+  // 0 and the top of the range), colored on a square-root scale.
+  density?: true;
 };
+
+/** The shape of public/data/density.json (written by pipeline/density.py). */
+export type Density = {
+  start: string; // YYYY-MM-DD, first day of the 7-day window
+  end: string;
+  same_dates: boolean; // false if USF's regions were on different weeks
+  source: string;
+  source_url: string;
+  values: string;
+  image: string; // "density.png", relative to /data/
+  width: number;
+  height: number;
+  bounds: { west: number; south: number; east: number; north: number };
+  rows: string;
+  encoding: { nodata: number; first_code: number; last_code: number; cover_min: number; cover_max: number };
+  regions: Record<string, { bounds: [number, number, number, number]; start: string; end: string }>;
+};
+
+/** The USF density frame. Its encoding reuses the AFAI fields for percent cover. */
+export function densityFrame(d: Density): FrameRef {
+  const e = d.encoding;
+  return {
+    url: `/data/${d.image}?v=${d.end}`, // a new week gets a new URL, so no cached old picture
+    width: d.width,
+    height: d.height,
+    bounds: d.bounds,
+    encoding: { nodata: e.nodata, first_code: e.first_code, last_code: e.last_code, afai_min: e.cover_min, afai_max: e.cover_max },
+    density: true,
+  };
+}
+
+/**
+ * Where a density code sits on the scale (0 to 1), or null for no data.
+ * Zero cover is the bottom (calm navy). Any cover starts at 0.2, past the
+ * navy stops, so a faint streak never looks like empty water; above that the
+ * scale follows the square root, because most cells are well under a tenth
+ * of the top (median 0.008% of 0.1%, on 2 Dec 2026).
+ */
+export function densityPosition(code: number, enc: Encoding): number | null {
+  const value = decode(code, enc);
+  if (value === null) return null;
+  if (value <= 0) return 0;
+  return DENSITY_FLOOR + (1 - DENSITY_FLOOR) * Math.sqrt(Math.min(1, value / enc.afai_max));
+}
+export const DENSITY_FLOOR = 0.2;
+
+/** Lookup table for the density frame (code 0, no data, is transparent). */
+export function buildDensityLut(enc: Encoding): Uint8ClampedArray {
+  const lut = new Uint8ClampedArray(256 * 4);
+  for (let code = enc.first_code; code <= enc.last_code; code++) {
+    const t = densityPosition(code, enc);
+    if (t === null) continue;
+    const [r, g, b] = colorAt(t);
+    lut.set([r, g, b, 255], code * 4);
+  }
+  return lut;
+}
+
+/** "2026-11-26", "2026-12-02" → "26 November – 2 December 2026". */
+export function formatDateRange(start: string, end: string): string {
+  const [ys, ms, ds] = start.split("-").map(Number);
+  const [ye, me, de] = end.split("-").map(Number);
+  if (ys !== ye) return `${formatDataDate(start)} – ${formatDataDate(end)}`;
+  if (ms !== me) return `${ds} ${MONTHS[ms - 1]} – ${de} ${MONTHS[me - 1]} ${ye}`;
+  return `${ds}–${de} ${MONTHS[me - 1]} ${ye}`;
+}
 
 /** The shape of public/data/monthly.json (written by pipeline/monthly.py). */
 export type Monthly = {

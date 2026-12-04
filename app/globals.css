@@ -368,3 +368,9 @@ a { color: inherit; }
 .learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
 .learn-sources li { scroll-margin-top: 24px; padding-block: 6px; }
 .learn-sources li:target { color: var(--paper); }
+
+/* USF density legend: ticks at their true places on the square-root scale. */
+.legend-ticks { position: relative; height: 1.4em; margin-top: 6px; font-size: 14px; color: var(--stone); }
+.legend-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.legend-ticks span:first-child { transform: none; }
+.legend-ticks span:last-child { transform: translateX(-100%); }

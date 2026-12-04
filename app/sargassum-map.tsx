@@ -21,7 +21,7 @@ import { clipToRects, coveredRects, inRects, rectsGeoJSON, type Rect } from "@/l
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 
 export type Reading =
@@ -153,6 +153,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const rects = coveredRects(f, codes, f.encoding.nodata);
           // The slate coastal strip only where the product has coverage.
           const mask = clipToRects(f, landMask, rects);
+          if (f.density) {
+            // USF density is already a 5 km average, so it isn't smoothed.
+            const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
+            return { codes, mask, rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+          }
           if (!f.baseline) {
             const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
             return { codes, mask, rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };

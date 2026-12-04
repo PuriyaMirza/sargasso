@@ -53,5 +53,15 @@ Done-when checklist:
 - [x] science-reviewer passes (after fixes: CARICOOS label, "no line isn't no sargassum", NOAA credit)
 - [x] v1 live on the production URL (https://sargasso-chi.vercel.app), on merging this PR
 
+## Phase 4b: USF weekly density (added 2026-12-03)
+Status: in review (PR open)
+
+Done-when checklist:
+- [x] Pipeline decodes 7 USF regions onto our grid (density.png, about 50 KB); pytest covers the color bar, the grid check, averaging, joining and the polite pacing
+- [x] Grid lines up: our coastline lies on USF's at Cancún and Cozumel; overlapping regions agree in 99.9-100% of cells
+- [x] Toggle on the Now map with its own legend, date and tap reading (Playwright at 390 and 1280 px)
+- [ ] science-reviewer passes the wording
+- [ ] Owner checks the preview on a phone
+
 ## Phase 5: polish and case study (after the trip)
 Status: not started
