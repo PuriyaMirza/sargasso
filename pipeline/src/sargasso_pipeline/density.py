@@ -350,9 +350,15 @@ def run(data_dir, force=False, cache_dir=None, get=http_get, sleep=time.sleep):
     # the folder only once it's complete.
     fine_dir = data_dir / FINE_DIR
     week_dir = fine_dir / meta["end"]
+    # Build the folder under a temporary name and rename it when complete, so
+    # a crash never leaves the live density.json pointing at half the tiles.
+    building = fine_dir / f"{meta['end']}.tmp"
+    if building.exists():
+        shutil.rmtree(building)
+    tiles = write_tiles(fine, building)
     if week_dir.exists():
-        shutil.rmtree(week_dir)
-    tiles = write_tiles(fine, week_dir)
+        shutil.rmtree(week_dir)  # only with --force on the same week
+    os.replace(building, week_dir)
     meta["fine"] = {
         "dir": f"{FINE_DIR}/{meta['end']}",
         "tile_deg": TILE_DEG,

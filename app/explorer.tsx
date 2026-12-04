@@ -74,7 +74,7 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
       tiles.set(t.name, await loadCodes(`/data/${fine.dir}/${t.name}.png`, side, side, signal));
     } catch (err) {
       if (signal.aborted) throw err;
-      throw new Error("Couldn’t load USF’s 1 km pixels for this area. Check your connection and try again.");
+      throw new Error("Couldn’t load USF’s 1 km pixels for this area. Check your connection and try again.", { cause: err });
     }
   }
   return assembleFine(key, box, fine, tiles);
