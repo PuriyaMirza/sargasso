@@ -55,15 +55,15 @@
      "data_fraction": 0.7218
     },
     "caribbean": {
-     "index": 0.036,
+     "index": 0.035,
      "data_fraction": 0.6066
     },
     "cwa": {
-     "index": 0.13,
+     "index": 0.129,
      "data_fraction": 0.8625
     },
     "wa": {
-     "index": 0.543,
+     "index": 0.538,
      "data_fraction": 0.2606
     }
    }
@@ -82,19 +82,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 1.062,
+     "index": 1.064,
      "data_fraction": 0.6019
     },
     "caribbean": {
-     "index": 0.302,
+     "index": 0.3,
      "data_fraction": 0.4382
     },
     "cwa": {
-     "index": 0.475,
+     "index": 0.473,
      "data_fraction": 0.6639
     },
     "wa": {
-     "index": 0.78,
+     "index": 0.776,
      "data_fraction": 0.2226
     }
    }
@@ -133,19 +133,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.116,
+     "index": 0.117,
      "data_fraction": 0.7157
     },
     "caribbean": {
-     "index": 0.031,
-     "data_fraction": 0.6474
+     "index": 0.032,
+     "data_fraction": 0.6475
     },
     "cwa": {
      "index": 0.018,
      "data_fraction": 0.7077
     },
     "wa": {
-     "index": 0.118,
+     "index": 0.117,
      "data_fraction": 0.1875
     }
    }
@@ -169,7 +169,7 @@
     },
     "caribbean": {
      "index": 0.022,
-     "data_fraction": 0.6626
+     "data_fraction": 0.6627
     },
     "cwa": {
      "index": 0.007,
@@ -231,14 +231,14 @@
     },
     "caribbean": {
      "index": 0.004,
-     "data_fraction": 0.6607
+     "data_fraction": 0.6608
     },
     "cwa": {
      "index": 0.046,
      "data_fraction": 0.8749
     },
     "wa": {
-     "index": 0.023,
+     "index": 0.022,
      "data_fraction": 0.2612
     }
    }
@@ -262,14 +262,14 @@
     },
     "caribbean": {
      "index": 0.004,
-     "data_fraction": 0.6611
+     "data_fraction": 0.6612
     },
     "cwa": {
      "index": 0.067,
      "data_fraction": 0.8781
     },
     "wa": {
-     "index": 0.023,
+     "index": 0.022,
      "data_fraction": 0.2611
     }
    }
@@ -323,7 +323,7 @@
      "data_fraction": 0.7228
     },
     "caribbean": {
-     "index": 0.018,
+     "index": 0.017,
      "data_fraction": 0.6621
     },
     "cwa": {
@@ -354,8 +354,8 @@
      "data_fraction": 0.7228
     },
     "caribbean": {
-     "index": 0.028,
-     "data_fraction": 0.6624
+     "index": 0.027,
+     "data_fraction": 0.6625
     },
     "cwa": {
      "index": 0.007,
@@ -386,7 +386,7 @@
     },
     "caribbean": {
      "index": 0.006,
-     "data_fraction": 0.6596
+     "data_fraction": 0.6597
     },
     "cwa": {
      "index": 0.007,
@@ -417,14 +417,14 @@
     },
     "caribbean": {
      "index": 0.016,
-     "data_fraction": 0.6634
+     "data_fraction": 0.6635
     },
     "cwa": {
      "index": 0.019,
      "data_fraction": 0.8775
     },
     "wa": {
-     "index": 0.13,
+     "index": 0.128,
      "data_fraction": 0.2614
     }
    }
@@ -448,14 +448,14 @@
     },
     "caribbean": {
      "index": 0.01,
-     "data_fraction": 0.6635
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.046,
      "data_fraction": 0.8758
     },
     "wa": {
-     "index": 0.104,
+     "index": 0.103,
      "data_fraction": 0.2579
     }
    }
@@ -482,11 +482,11 @@
      "data_fraction": 0.6632
     },
     "cwa": {
-     "index": 0.119,
+     "index": 0.118,
      "data_fraction": 0.8696
     },
     "wa": {
-     "index": 0.122,
+     "index": 0.121,
      "data_fraction": 0.2536
     }
    }
@@ -505,19 +505,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.042,
+     "index": 0.041,
      "data_fraction": 0.7222
     },
     "caribbean": {
      "index": 0.027,
-     "data_fraction": 0.6631
+     "data_fraction": 0.6632
     },
     "cwa": {
-     "index": 0.215,
+     "index": 0.214,
      "data_fraction": 0.8534
     },
     "wa": {
-     "index": 0.091,
+     "index": 0.09,
      "data_fraction": 0.2593
     }
    }
@@ -540,11 +540,11 @@
      "data_fraction": 0.722
     },
     "caribbean": {
-     "index": 0.103,
-     "data_fraction": 0.663
+     "index": 0.102,
+     "data_fraction": 0.6631
     },
     "cwa": {
-     "index": 0.411,
+     "index": 0.409,
      "data_fraction": 0.873
     },
     "wa": {
@@ -571,11 +571,11 @@
      "data_fraction": 0.722
     },
     "caribbean": {
-     "index": 0.107,
+     "index": 0.106,
      "data_fraction": 0.6628
     },
     "cwa": {
-     "index": 0.255,
+     "index": 0.254,
      "data_fraction": 0.8608
     },
     "wa": {
@@ -603,7 +603,7 @@
     },
     "caribbean": {
      "index": 0.222,
-     "data_fraction": 0.6575
+     "data_fraction": 0.6576
     },
     "cwa": {
      "index": 0.218,
@@ -633,7 +633,7 @@
      "data_fraction": 0.7229
     },
     "caribbean": {
-     "index": 0.33,
+     "index": 0.328,
      "data_fraction": 0.6578
     },
     "cwa": {
@@ -664,8 +664,8 @@
      "data_fraction": 0.7232
     },
     "caribbean": {
-     "index": 0.245,
-     "data_fraction": 0.6444
+     "index": 0.244,
+     "data_fraction": 0.6445
     },
     "cwa": {
      "index": 0.176,
@@ -695,7 +695,7 @@
      "data_fraction": 0.7229
     },
     "caribbean": {
-     "index": 0.172,
+     "index": 0.171,
      "data_fraction": 0.6615
     },
     "cwa": {
@@ -703,7 +703,7 @@
      "data_fraction": 0.8771
     },
     "wa": {
-     "index": 0.052,
+     "index": 0.051,
      "data_fraction": 0.2612
     }
    }
@@ -758,7 +758,7 @@
     },
     "caribbean": {
      "index": 0.047,
-     "data_fraction": 0.6629
+     "data_fraction": 0.663
     },
     "cwa": {
      "index": 0.026,
@@ -792,7 +792,7 @@
      "data_fraction": 0.6632
     },
     "cwa": {
-     "index": 0.031,
+     "index": 0.03,
      "data_fraction": 0.8758
     },
     "wa": {
@@ -820,7 +820,7 @@
     },
     "caribbean": {
      "index": 0.033,
-     "data_fraction": 0.663
+     "data_fraction": 0.6631
     },
     "cwa": {
      "index": 0.16,
@@ -858,7 +858,7 @@
      "data_fraction": 0.8711
     },
     "wa": {
-     "index": 0.038,
+     "index": 0.037,
      "data_fraction": 0.2562
     }
    }
@@ -881,11 +881,11 @@
      "data_fraction": 0.7211
     },
     "caribbean": {
-     "index": 0.088,
-     "data_fraction": 0.6631
+     "index": 0.087,
+     "data_fraction": 0.6632
     },
     "cwa": {
-     "index": 0.131,
+     "index": 0.13,
      "data_fraction": 0.8698
     },
     "wa": {
@@ -912,11 +912,11 @@
      "data_fraction": 0.7221
     },
     "caribbean": {
-     "index": 0.074,
-     "data_fraction": 0.6618
+     "index": 0.073,
+     "data_fraction": 0.6619
     },
     "cwa": {
-     "index": 0.03,
+     "index": 0.029,
      "data_fraction": 0.8664
     },
     "wa": {
@@ -944,7 +944,7 @@
     },
     "caribbean": {
      "index": 0.128,
-     "data_fraction": 0.663
+     "data_fraction": 0.6631
     },
     "cwa": {
      "index": 0.048,
@@ -970,12 +970,12 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.036,
+     "index": 0.037,
      "data_fraction": 0.7221
     },
     "caribbean": {
      "index": 0.058,
-     "data_fraction": 0.6524
+     "data_fraction": 0.6525
     },
     "cwa": {
      "index": 0.056,
@@ -1006,7 +1006,7 @@
     },
     "caribbean": {
      "index": 0.057,
-     "data_fraction": 0.6624
+     "data_fraction": 0.6625
     },
     "cwa": {
      "index": 0.113,
@@ -1036,7 +1036,7 @@
      "data_fraction": 0.7223
     },
     "caribbean": {
-     "index": 0.068,
+     "index": 0.067,
      "data_fraction": 0.6594
     },
     "cwa": {
@@ -1068,10 +1068,10 @@
     },
     "caribbean": {
      "index": 0.043,
-     "data_fraction": 0.6627
+     "data_fraction": 0.6628
     },
     "cwa": {
-     "index": 0.056,
+     "index": 0.055,
      "data_fraction": 0.8777
     },
     "wa": {
@@ -1099,7 +1099,7 @@
     },
     "caribbean": {
      "index": 0.036,
-     "data_fraction": 0.6635
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.024,
@@ -1137,7 +1137,7 @@
      "data_fraction": 0.8775
     },
     "wa": {
-     "index": 0.014,
+     "index": 0.013,
      "data_fraction": 0.2617
     }
    }
@@ -1161,7 +1161,7 @@
     },
     "caribbean": {
      "index": 0.015,
-     "data_fraction": 0.6635
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.019,
@@ -1187,7 +1187,7 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.02,
+     "index": 0.019,
      "data_fraction": 0.7227
     },
     "caribbean": {
@@ -1223,7 +1223,7 @@
     },
     "caribbean": {
      "index": 0.014,
-     "data_fraction": 0.6637
+     "data_fraction": 0.6638
     },
     "cwa": {
      "index": 0.017,
@@ -1254,7 +1254,7 @@
     },
     "caribbean": {
      "index": 0.019,
-     "data_fraction": 0.6632
+     "data_fraction": 0.6633
     },
     "cwa": {
      "index": 0.037,
@@ -1280,11 +1280,11 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.009,
+     "index": 0.008,
      "data_fraction": 0.7213
     },
     "caribbean": {
-     "index": 0.063,
+     "index": 0.062,
      "data_fraction": 0.6633
     },
     "cwa": {
@@ -1315,11 +1315,11 @@
      "data_fraction": 0.7209
     },
     "caribbean": {
-     "index": 0.112,
+     "index": 0.111,
      "data_fraction": 0.6613
     },
     "cwa": {
-     "index": 0.086,
+     "index": 0.085,
      "data_fraction": 0.8719
     },
     "wa": {
@@ -1347,7 +1347,7 @@
     },
     "caribbean": {
      "index": 0.057,
-     "data_fraction": 0.6591
+     "data_fraction": 0.6592
     },
     "cwa": {
      "index": 0.158,
@@ -1377,11 +1377,11 @@
      "data_fraction": 0.722
     },
     "caribbean": {
-     "index": 0.06,
-     "data_fraction": 0.6602
+     "index": 0.059,
+     "data_fraction": 0.6603
     },
     "cwa": {
-     "index": 0.295,
+     "index": 0.294,
      "data_fraction": 0.8754
     },
     "wa": {
@@ -1409,7 +1409,7 @@
     },
     "caribbean": {
      "index": 0.047,
-     "data_fraction": 0.6615
+     "data_fraction": 0.6616
     },
     "cwa": {
      "index": 0.153,
@@ -1440,7 +1440,7 @@
     },
     "caribbean": {
      "index": 0.021,
-     "data_fraction": 0.6629
+     "data_fraction": 0.663
     },
     "cwa": {
      "index": 0.038,
@@ -1470,8 +1470,8 @@
      "data_fraction": 0.7224
     },
     "caribbean": {
-     "index": 0.035,
-     "data_fraction": 0.6633
+     "index": 0.034,
+     "data_fraction": 0.6634
     },
     "cwa": {
      "index": 0.011,
@@ -1502,7 +1502,7 @@
     },
     "caribbean": {
      "index": 0.018,
-     "data_fraction": 0.6634
+     "data_fraction": 0.6635
     },
     "cwa": {
      "index": 0.03,
@@ -1533,14 +1533,14 @@
     },
     "caribbean": {
      "index": 0.015,
-     "data_fraction": 0.6634
+     "data_fraction": 0.6635
     },
     "cwa": {
      "index": 0.008,
      "data_fraction": 0.8715
     },
     "wa": {
-     "index": 0.037,
+     "index": 0.036,
      "data_fraction": 0.2612
     }
    }
@@ -1564,14 +1564,14 @@
     },
     "caribbean": {
      "index": 0.027,
-     "data_fraction": 0.6634
+     "data_fraction": 0.6635
     },
     "cwa": {
      "index": 0.044,
      "data_fraction": 0.875
     },
     "wa": {
-     "index": 0.065,
+     "index": 0.064,
      "data_fraction": 0.2606
     }
    }
@@ -1594,15 +1594,15 @@
      "data_fraction": 0.7231
     },
     "caribbean": {
-     "index": 0.03,
-     "data_fraction": 0.6636
+     "index": 0.029,
+     "data_fraction": 0.6637
     },
     "cwa": {
-     "index": 0.087,
+     "index": 0.086,
      "data_fraction": 0.876
     },
     "wa": {
-     "index": 0.061,
+     "index": 0.06,
      "data_fraction": 0.2563
     }
    }
@@ -1626,14 +1626,14 @@
     },
     "caribbean": {
      "index": 0.029,
-     "data_fraction": 0.6633
+     "data_fraction": 0.6634
     },
     "cwa": {
-     "index": 0.196,
+     "index": 0.194,
      "data_fraction": 0.8583
     },
     "wa": {
-     "index": 0.062,
+     "index": 0.061,
      "data_fraction": 0.2509
     }
    }
@@ -1652,15 +1652,15 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.016,
+     "index": 0.015,
      "data_fraction": 0.7234
     },
     "caribbean": {
-     "index": 0.087,
-     "data_fraction": 0.6633
+     "index": 0.085,
+     "data_fraction": 0.6634
     },
     "cwa": {
-     "index": 0.108,
+     "index": 0.107,
      "data_fraction": 0.8755
     },
     "wa": {
@@ -1687,11 +1687,11 @@
      "data_fraction": 0.7227
     },
     "caribbean": {
-     "index": 0.074,
-     "data_fraction": 0.6623
+     "index": 0.073,
+     "data_fraction": 0.6624
     },
     "cwa": {
-     "index": 0.108,
+     "index": 0.107,
      "data_fraction": 0.8682
     },
     "wa": {
@@ -1718,15 +1718,15 @@
      "data_fraction": 0.723
     },
     "caribbean": {
-     "index": 0.266,
-     "data_fraction": 0.6611
+     "index": 0.264,
+     "data_fraction": 0.6612
     },
     "cwa": {
      "index": 0.201,
      "data_fraction": 0.8763
     },
     "wa": {
-     "index": 0.06,
+     "index": 0.059,
      "data_fraction": 0.2615
     }
    }
@@ -1749,15 +1749,15 @@
      "data_fraction": 0.7226
     },
     "caribbean": {
-     "index": 0.305,
-     "data_fraction": 0.6626
+     "index": 0.303,
+     "data_fraction": 0.6627
     },
     "cwa": {
      "index": 0.409,
      "data_fraction": 0.8791
     },
     "wa": {
-     "index": 0.054,
+     "index": 0.053,
      "data_fraction": 0.2614
     }
    }
@@ -1780,7 +1780,7 @@
      "data_fraction": 0.723
     },
     "caribbean": {
-     "index": 0.274,
+     "index": 0.273,
      "data_fraction": 0.6631
     },
     "cwa": {
@@ -1788,7 +1788,7 @@
      "data_fraction": 0.8798
     },
     "wa": {
-     "index": 0.058,
+     "index": 0.057,
      "data_fraction": 0.2615
     }
    }
@@ -1811,8 +1811,8 @@
      "data_fraction": 0.7229
     },
     "caribbean": {
-     "index": 0.292,
-     "data_fraction": 0.6628
+     "index": 0.291,
+     "data_fraction": 0.6629
     },
     "cwa": {
      "index": 0.094,
@@ -1843,7 +1843,7 @@
     },
     "caribbean": {
      "index": 0.34,
-     "data_fraction": 0.6635
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.043,
@@ -1874,14 +1874,14 @@
     },
     "caribbean": {
      "index": 0.043,
-     "data_fraction": 0.6637
+     "data_fraction": 0.6638
     },
     "cwa": {
      "index": 0.021,
      "data_fraction": 0.8789
     },
     "wa": {
-     "index": 0.046,
+     "index": 0.045,
      "data_fraction": 0.2616
     }
    }
@@ -1936,14 +1936,14 @@
     },
     "caribbean": {
      "index": 0.018,
-     "data_fraction": 0.6633
+     "data_fraction": 0.6634
     },
     "cwa": {
      "index": 0.02,
      "data_fraction": 0.8771
     },
     "wa": {
-     "index": 0.084,
+     "index": 0.083,
      "data_fraction": 0.2617
     }
    }
@@ -1966,11 +1966,11 @@
      "data_fraction": 0.7235
     },
     "caribbean": {
-     "index": 0.193,
-     "data_fraction": 0.6639
+     "index": 0.19,
+     "data_fraction": 0.664
     },
     "cwa": {
-     "index": 0.171,
+     "index": 0.168,
      "data_fraction": 0.8769
     },
     "wa": {
@@ -1997,15 +1997,15 @@
      "data_fraction": 0.7232
     },
     "caribbean": {
-     "index": 0.451,
+     "index": 0.448,
      "data_fraction": 0.6638
     },
     "cwa": {
-     "index": 0.196,
+     "index": 0.193,
      "data_fraction": 0.8694
     },
     "wa": {
-     "index": 0.072,
+     "index": 0.071,
      "data_fraction": 0.2594
     }
    }
@@ -2028,15 +2028,15 @@
      "data_fraction": 0.7231
     },
     "caribbean": {
-     "index": 0.382,
-     "data_fraction": 0.663
+     "index": 0.378,
+     "data_fraction": 0.6631
     },
     "cwa": {
-     "index": 0.103,
+     "index": 0.101,
      "data_fraction": 0.857
     },
     "wa": {
-     "index": 0.032,
+     "index": 0.031,
      "data_fraction": 0.2616
     }
    }
@@ -2059,15 +2059,15 @@
      "data_fraction": 0.7231
     },
     "caribbean": {
-     "index": 0.351,
-     "data_fraction": 0.663
+     "index": 0.35,
+     "data_fraction": 0.6631
     },
     "cwa": {
-     "index": 0.361,
+     "index": 0.357,
      "data_fraction": 0.875
     },
     "wa": {
-     "index": 0.028,
+     "index": 0.027,
      "data_fraction": 0.2613
     }
    }
@@ -2090,11 +2090,11 @@
      "data_fraction": 0.7232
     },
     "caribbean": {
-     "index": 0.312,
-     "data_fraction": 0.6593
+     "index": 0.311,
+     "data_fraction": 0.6594
     },
     "cwa": {
-     "index": 0.604,
+     "index": 0.602,
      "data_fraction": 0.879
     },
     "wa": {
@@ -2121,8 +2121,8 @@
      "data_fraction": 0.723
     },
     "caribbean": {
-     "index": 0.496,
-     "data_fraction": 0.6622
+     "index": 0.493,
+     "data_fraction": 0.6623
     },
     "cwa": {
      "index": 0.939,
@@ -2152,11 +2152,11 @@
      "data_fraction": 0.723
     },
     "caribbean": {
-     "index": 0.424,
-     "data_fraction": 0.6616
+     "index": 0.422,
+     "data_fraction": 0.6617
     },
     "cwa": {
-     "index": 0.368,
+     "index": 0.367,
      "data_fraction": 0.8793
     },
     "wa": {
@@ -2183,7 +2183,7 @@
      "data_fraction": 0.7232
     },
     "caribbean": {
-     "index": 0.324,
+     "index": 0.323,
      "data_fraction": 0.6631
     },
     "cwa": {
@@ -2214,15 +2214,15 @@
      "data_fraction": 0.7234
     },
     "caribbean": {
-     "index": 0.328,
-     "data_fraction": 0.6635
+     "index": 0.327,
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.109,
      "data_fraction": 0.8786
     },
     "wa": {
-     "index": 0.029,
+     "index": 0.028,
      "data_fraction": 0.2616
     }
    }
@@ -2246,7 +2246,7 @@
     },
     "caribbean": {
      "index": 0.034,
-     "data_fraction": 0.6633
+     "data_fraction": 0.6634
     },
     "cwa": {
      "index": 0.016,
@@ -2277,7 +2277,7 @@
     },
     "caribbean": {
      "index": 0.021,
-     "data_fraction": 0.6637
+     "data_fraction": 0.6638
     },
     "cwa": {
      "index": 0.005,
@@ -2303,12 +2303,12 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.008,
+     "index": 0.007,
      "data_fraction": 0.7231
     },
     "caribbean": {
      "index": 0.017,
-     "data_fraction": 0.6633
+     "data_fraction": 0.6634
     },
     "cwa": {
      "index": 0.038,
@@ -2369,11 +2369,11 @@
      "data_fraction": 0.7229
     },
     "caribbean": {
-     "index": 0.074,
-     "data_fraction": 0.6636
+     "index": 0.073,
+     "data_fraction": 0.6637
     },
     "cwa": {
-     "index": 0.211,
+     "index": 0.21,
      "data_fraction": 0.8665
     },
     "wa": {
@@ -2400,11 +2400,11 @@
      "data_fraction": 0.7229
     },
     "caribbean": {
-     "index": 0.172,
-     "data_fraction": 0.6634
+     "index": 0.17,
+     "data_fraction": 0.6635
     },
     "cwa": {
-     "index": 0.326,
+     "index": 0.324,
      "data_fraction": 0.8745
     },
     "wa": {
@@ -2435,7 +2435,7 @@
      "data_fraction": 0.6635
     },
     "cwa": {
-     "index": 0.212,
+     "index": 0.211,
      "data_fraction": 0.8779
     },
     "wa": {
@@ -2463,7 +2463,7 @@
     },
     "caribbean": {
      "index": 0.136,
-     "data_fraction": 0.6635
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.264,
@@ -2501,7 +2501,7 @@
      "data_fraction": 0.8799
     },
     "wa": {
-     "index": 0.002,
+     "index": 0.003,
      "data_fraction": 0.2613
     }
    }
@@ -2525,7 +2525,7 @@
     },
     "caribbean": {
      "index": 0.019,
-     "data_fraction": 0.659
+     "data_fraction": 0.6591
     },
     "cwa": {
      "index": 0.129,
@@ -2556,7 +2556,7 @@
     },
     "caribbean": {
      "index": 0.041,
-     "data_fraction": 0.6633
+     "data_fraction": 0.6634
     },
     "cwa": {
      "index": 0.079,
@@ -2587,7 +2587,7 @@
     },
     "caribbean": {
      "index": 0.041,
-     "data_fraction": 0.6637
+     "data_fraction": 0.6638
     },
     "cwa": {
      "index": 0.033,
@@ -2617,8 +2617,8 @@
      "data_fraction": 0.7232
     },
     "caribbean": {
-     "index": 0.081,
-     "data_fraction": 0.6638
+     "index": 0.08,
+     "data_fraction": 0.6639
     },
     "cwa": {
      "index": 0.014,
@@ -2648,8 +2648,8 @@
      "data_fraction": 0.723
     },
     "caribbean": {
-     "index": 0.007,
-     "data_fraction": 0.6635
+     "index": 0.006,
+     "data_fraction": 0.6636
     },
     "cwa": {
      "index": 0.005,
@@ -2680,10 +2680,10 @@
     },
     "caribbean": {
      "index": 0.009,
-     "data_fraction": 0.6635
+     "data_fraction": 0.6636
     },
     "cwa": {
-     "index": 0.08,
+     "index": 0.079,
      "data_fraction": 0.8787
     },
     "wa": {
@@ -2714,11 +2714,11 @@
      "data_fraction": 0.6639
     },
     "cwa": {
-     "index": 0.158,
+     "index": 0.157,
      "data_fraction": 0.8762
     },
     "wa": {
-     "index": 0.013,
+     "index": 0.012,
      "data_fraction": 0.2576
     }
    }
@@ -2742,10 +2742,10 @@
     },
     "caribbean": {
      "index": 0.015,
-     "data_fraction": 0.6636
+     "data_fraction": 0.6637
     },
     "cwa": {
-     "index": 0.142,
+     "index": 0.141,
      "data_fraction": 0.8761
     },
     "wa": {
@@ -2773,7 +2773,7 @@
     },
     "caribbean": {
      "index": 0.057,
-     "data_fraction": 0.664
+     "data_fraction": 0.6641
     },
     "cwa": {
      "index": 0.085,
@@ -2804,10 +2804,10 @@
     },
     "caribbean": {
      "index": 0.074,
-     "data_fraction": 0.6634
+     "data_fraction": 0.6635
     },
     "cwa": {
-     "index": 0.121,
+     "index": 0.12,
      "data_fraction": 0.8717
     },
     "wa": {
@@ -2835,7 +2835,7 @@
     },
     "caribbean": {
      "index": 0.028,
-     "data_fraction": 0.6627
+     "data_fraction": 0.6628
     },
     "cwa": {
      "index": 0.132,
@@ -2866,7 +2866,7 @@
     },
     "caribbean": {
      "index": 0.04,
-     "data_fraction": 0.6575
+     "data_fraction": 0.6576
     },
     "cwa": {
      "index": 0.241,
@@ -2897,7 +2897,7 @@
     },
     "caribbean": {
      "index": 0.013,
-     "data_fraction": 0.6537
+     "data_fraction": 0.6538
     },
     "cwa": {
      "index": 0.132,
@@ -2923,11 +2923,11 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.024,
+     "index": 0.025,
      "data_fraction": 0.4404
     },
     "caribbean": {
-     "index": 0.026,
+     "index": 0.025,
      "data_fraction": 0.6644
     },
     "cwa": {
@@ -2954,12 +2954,12 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.043,
+     "index": 0.042,
      "data_fraction": 0.4405
     },
     "caribbean": {
      "index": 0.023,
-     "data_fraction": 0.6644
+     "data_fraction": 0.6645
     },
     "cwa": {
      "index": 0.021,
@@ -2990,10 +2990,10 @@
     },
     "caribbean": {
      "index": 0.037,
-     "data_fraction": 0.6645
+     "data_fraction": 0.6646
     },
     "cwa": {
-     "index": 0.02,
+     "index": 0.021,
      "data_fraction": 0.8757
     },
     "wa": {
@@ -3020,8 +3020,8 @@
      "data_fraction": 0.4405
     },
     "caribbean": {
-     "index": 0.039,
-     "data_fraction": 0.6644
+     "index": 0.038,
+     "data_fraction": 0.6645
     },
     "cwa": {
      "index": 0.009,
@@ -3052,7 +3052,7 @@
     },
     "caribbean": {
      "index": 0.017,
-     "data_fraction": 0.6642
+     "data_fraction": 0.6643
     },
     "cwa": {
      "index": 0.049,
@@ -3083,14 +3083,14 @@
     },
     "caribbean": {
      "index": 0.042,
-     "data_fraction": 0.6643
+     "data_fraction": 0.6644
     },
     "cwa": {
      "index": 0.149,
      "data_fraction": 0.8744
     },
     "wa": {
-     "index": 0.101,
+     "index": 0.1,
      "data_fraction": 0.2614
     }
    }
@@ -3117,7 +3117,7 @@
      "data_fraction": 0.6617
     },
     "cwa": {
-     "index": 0.046,
+     "index": 0.045,
      "data_fraction": 0.8223
     },
     "wa": {
@@ -3145,14 +3145,14 @@
     },
     "caribbean": {
      "index": 0.136,
-     "data_fraction": 0.6638
+     "data_fraction": 0.6639
     },
     "cwa": {
-     "index": 0.135,
+     "index": 0.134,
      "data_fraction": 0.8695
     },
     "wa": {
-     "index": 0.027,
+     "index": 0.026,
      "data_fraction": 0.2613
     }
    }
@@ -3175,11 +3175,11 @@
      "data_fraction": 0.44
     },
     "caribbean": {
-     "index": 0.268,
-     "data_fraction": 0.6619
+     "index": 0.267,
+     "data_fraction": 0.662
     },
     "cwa": {
-     "index": 0.504,
+     "index": 0.503,
      "data_fraction": 0.8759
     },
     "wa": {
@@ -3202,15 +3202,15 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.091,
+     "index": 0.09,
      "data_fraction": 0.4405
     },
     "caribbean": {
-     "index": 0.365,
-     "data_fraction": 0.6637
+     "index": 0.363,
+     "data_fraction": 0.6638
     },
     "cwa": {
-     "index": 0.967,
+     "index": 0.966,
      "data_fraction": 0.8798
     },
     "wa": {
@@ -3238,10 +3238,10 @@
     },
     "caribbean": {
      "index": 0.23,
-     "data_fraction": 0.6527
+     "data_fraction": 0.6528
     },
     "cwa": {
-     "index": 0.706,
+     "index": 0.705,
      "data_fraction": 0.8809
     },
     "wa": {
@@ -3268,11 +3268,11 @@
      "data_fraction": 0.4405
     },
     "caribbean": {
-     "index": 0.734,
-     "data_fraction": 0.6591
+     "index": 0.733,
+     "data_fraction": 0.6592
     },
     "cwa": {
-     "index": 0.929,
+     "index": 0.928,
      "data_fraction": 0.8821
     },
     "wa": {
@@ -3299,8 +3299,8 @@
      "data_fraction": 0.4405
     },
     "caribbean": {
-     "index": 0.761,
-     "data_fraction": 0.6641
+     "index": 0.76,
+     "data_fraction": 0.6642
     },
     "cwa": {
      "index": 0.203,
@@ -3331,7 +3331,7 @@
     },
     "caribbean": {
      "index": 0.167,
-     "data_fraction": 0.6644
+     "data_fraction": 0.6645
     },
     "cwa": {
      "index": 0.031,
@@ -3357,12 +3357,12 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.101,
+     "index": 0.1,
      "data_fraction": 0.4408
     },
     "caribbean": {
      "index": 0.044,
-     "data_fraction": 0.6645
+     "data_fraction": 0.6646
     },
     "cwa": {
      "index": 0.009,
@@ -3388,19 +3388,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.119,
+     "index": 0.118,
      "data_fraction": 0.4408
     },
     "caribbean": {
      "index": 0.011,
-     "data_fraction": 0.663
+     "data_fraction": 0.6631
     },
     "cwa": {
      "index": 0.006,
      "data_fraction": 0.8777
     },
     "wa": {
-     "index": 0.187,
+     "index": 0.185,
      "data_fraction": 0.2613
     }
    }
@@ -3419,19 +3419,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.099,
+     "index": 0.098,
      "data_fraction": 0.4409
     },
     "caribbean": {
      "index": 0.014,
-     "data_fraction": 0.6641
+     "data_fraction": 0.6642
     },
     "cwa": {
      "index": 0.052,
      "data_fraction": 0.8777
     },
     "wa": {
-     "index": 0.284,
+     "index": 0.282,
      "data_fraction": 0.2605
     }
    }
@@ -3450,19 +3450,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.115,
+     "index": 0.114,
      "data_fraction": 0.4408
     },
     "caribbean": {
-     "index": 0.035,
-     "data_fraction": 0.6641
+     "index": 0.034,
+     "data_fraction": 0.6642
     },
     "cwa": {
      "index": 0.084,
      "data_fraction": 0.8752
     },
     "wa": {
-     "index": 0.367,
+     "index": 0.365,
      "data_fraction": 0.2616
     }
    }
@@ -3486,14 +3486,14 @@
     },
     "caribbean": {
      "index": 0.096,
-     "data_fraction": 0.6638
+     "data_fraction": 0.6639
     },
     "cwa": {
      "index": 0.247,
      "data_fraction": 0.8626
     },
     "wa": {
-     "index": 0.292,
+     "index": 0.291,
      "data_fraction": 0.2553
     }
    }
@@ -3517,10 +3517,10 @@
     },
     "caribbean": {
      "index": 0.068,
-     "data_fraction": 0.6641
+     "data_fraction": 0.6642
     },
     "cwa": {
-     "index": 0.175,
+     "index": 0.174,
      "data_fraction": 0.8766
     },
     "wa": {
@@ -3547,11 +3547,11 @@
      "data_fraction": 0.4404
     },
     "caribbean": {
-     "index": 0.39,
-     "data_fraction": 0.6642
+     "index": 0.389,
+     "data_fraction": 0.6643
     },
     "cwa": {
-     "index": 0.265,
+     "index": 0.264,
      "data_fraction": 0.8776
     },
     "wa": {
@@ -3578,8 +3578,8 @@
      "data_fraction": 0.4405
     },
     "caribbean": {
-     "index": 0.529,
-     "data_fraction": 0.6638
+     "index": 0.528,
+     "data_fraction": 0.6639
     },
     "cwa": {
      "index": 0.44,
@@ -3605,19 +3605,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 1.718,
+     "index": 1.72,
      "data_fraction": 0.4405
     },
     "caribbean": {
-     "index": 0.504,
-     "data_fraction": 0.6607
+     "index": 0.503,
+     "data_fraction": 0.6608
     },
     "cwa": {
-     "index": 0.77,
+     "index": 0.769,
      "data_fraction": 0.881
     },
     "wa": {
-     "index": 0.115,
+     "index": 0.114,
      "data_fraction": 0.2612
     }
    }
@@ -3636,19 +3636,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 2.069,
+     "index": 2.071,
      "data_fraction": 0.4404
     },
     "caribbean": {
-     "index": 0.596,
-     "data_fraction": 0.6584
+     "index": 0.594,
+     "data_fraction": 0.6585
     },
     "cwa": {
      "index": 0.603,
      "data_fraction": 0.8819
     },
     "wa": {
-     "index": 0.117,
+     "index": 0.116,
      "data_fraction": 0.2613
     }
    }
@@ -3667,19 +3667,19 @@
    },
    "regions": {
     "gulf": {
-     "index": 0.613,
+     "index": 0.615,
      "data_fraction": 0.4406
     },
     "caribbean": {
-     "index": 0.325,
-     "data_fraction": 0.6619
+     "index": 0.324,
+     "data_fraction": 0.662
     },
     "cwa": {
-     "index": 0.286,
+     "index": 0.285,
      "data_fraction": 0.882
     },
     "wa": {
-     "index": 0.064,
+     "index": 0.063,
      "data_fraction": 0.2613
     }
    }
@@ -3702,8 +3702,8 @@
      "data_fraction": 0.4407
     },
     "caribbean": {
-     "index": 0.178,
-     "data_fraction": 0.664
+     "index": 0.177,
+     "data_fraction": 0.6641
     },
     "cwa": {
      "index": 0.067,
@@ -3733,8 +3733,8 @@
      "data_fraction": 0.4409
     },
     "caribbean": {
-     "index": 0.082,
-     "data_fraction": 0.6645
+     "index": 0.081,
+     "data_fraction": 0.6646
     },
     "cwa": {
      "index": 0.04,
@@ -3743,6 +3743,37 @@
     "wa": {
      "index": 0.051,
      "data_fraction": 0.2619
+    }
+   }
+  },
+  {
+   "month": "2026-11",
+   "frames": 5,
+   "data_fraction": 0.4305,
+   "width": 1001,
+   "height": 687,
+   "bounds": {
+    "west": -98.03,
+    "south": -0.030004,
+    "east": -37.97,
+    "north": 38.015002
+   },
+   "regions": {
+    "gulf": {
+     "index": 0.101,
+     "data_fraction": 0.4408
+    },
+    "caribbean": {
+     "index": 0.025,
+     "data_fraction": 0.6646
+    },
+    "cwa": {
+     "index": 0.016,
+     "data_fraction": 0.8798
+    },
+    "wa": {
+     "index": 0.235,
+     "data_fraction": 0.2618
     }
    }
   }

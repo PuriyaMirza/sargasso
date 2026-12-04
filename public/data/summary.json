@@ -1,10 +1,10 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-11-11",
-  "2026-11-18",
-  "2026-11-25",
-  "2026-12-02"
+  "2026-11-12",
+  "2026-11-19",
+  "2026-11-26",
+  "2026-12-03"
  ],
  "compare_month": 11,
  "history_from": "2016-07",
@@ -16,7 +16,7 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.15,
+   "value": 0.129,
    "data_fraction": 0.4408,
    "amount": "cloudy",
    "level": null,
@@ -26,8 +26,8 @@
   {
    "id": "caribbean",
    "name": "Caribbean Sea",
-   "value": 0.027,
-   "data_fraction": 0.6642,
+   "value": 0.026,
+   "data_fraction": 0.664,
    "amount": "quiet",
    "level": "above",
    "trend": "falling",
@@ -37,7 +37,7 @@
    "id": "cwa",
    "name": "Central West Atlantic",
    "value": 0.014,
-   "data_fraction": 0.8779,
+   "data_fraction": 0.8781,
    "amount": "quiet",
    "level": "usual",
    "trend": "steady",
@@ -46,7 +46,7 @@
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.351,
+   "value": 0.309,
    "data_fraction": 0.2618,
    "amount": "cloudy",
    "level": null,
@@ -59,7 +59,7 @@
    "name": "Miami",
    "lon": -80.19,
    "lat": 25.76,
-   "value": 0.234,
+   "value": 0.237,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "usual",
@@ -90,10 +90,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-03",
-      0.318
-     ],
      [
       "2026-11-04",
       0.318
@@ -209,6 +205,10 @@
      [
       "2026-12-02",
       null
+     ],
+     [
+      "2026-12-03",
+      0.0
      ]
     ],
     "recent_trend": null,
@@ -696,7 +696,7 @@
    "name": "Kingston",
    "lon": -76.79,
    "lat": 17.97,
-   "value": 0.018,
+   "value": 0.082,
    "data_fraction": 1.0,
    "amount": "quiet",
    "level": "usual",
@@ -716,10 +716,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-03",
-      0.012
-     ],
      [
       "2026-11-04",
       0.012
@@ -834,6 +830,10 @@
      ],
      [
       "2026-12-02",
+      0.0
+     ],
+     [
+      "2026-12-03",
       0.0
      ]
     ],
@@ -1332,10 +1332,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-03",
-      0.0
-     ],
-     [
       "2026-11-04",
       0.0
      ],
@@ -1449,6 +1445,10 @@
      ],
      [
       "2026-12-02",
+      0.044
+     ],
+     [
+      "2026-12-03",
       0.044
      ]
     ],
@@ -1937,7 +1937,7 @@
    "name": "Port of Spain",
    "lon": -61.52,
    "lat": 10.66,
-   "value": 0.06,
+   "value": 0.058,
    "data_fraction": 0.9882,
    "amount": "some",
    "level": "above",
@@ -1959,7 +1959,7 @@
    "name": "Nassau",
    "lon": -77.34,
    "lat": 25.05,
-   "value": 0.111,
+   "value": 0.108,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "usual",
@@ -1981,7 +1981,7 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 2.381,
+   "value": 2.13,
    "data_fraction": 0.939,
    "amount": "unreliable",
    "level": null,
@@ -2023,10 +2023,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-03",
-      0.424
-     ],
      [
       "2026-11-04",
       0.424
@@ -2141,6 +2137,10 @@
      ],
      [
       "2026-12-02",
+      0.0
+     ],
+     [
+      "2026-12-03",
       0.0
      ]
     ],
@@ -2650,10 +2650,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-03",
-      0.547
-     ],
-     [
       "2026-11-04",
       2.902
      ],
@@ -2767,6 +2763,10 @@
      ],
      [
       "2026-12-02",
+      0.0
+     ],
+     [
+      "2026-12-03",
       0.0
      ]
     ],
@@ -3255,9 +3255,9 @@
    "name": "Belize City",
    "lon": -88.2,
    "lat": 17.5,
-   "value": 0.497,
+   "value": 0.275,
    "data_fraction": 0.95,
-   "amount": "busy",
+   "amount": "some",
    "level": "above",
    "trend": null,
    "usually_quiet": false
@@ -3277,7 +3277,7 @@
    "name": "Montego Bay",
    "lon": -77.92,
    "lat": 18.47,
-   "value": 0.125,
+   "value": 0.114,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
@@ -3310,10 +3310,10 @@
    "name": "Charlotte Amalie",
    "lon": -64.93,
    "lat": 18.34,
-   "value": 0.007,
+   "value": 0.0,
    "data_fraction": 0.9872,
    "amount": "quiet",
-   "level": "usual",
+   "level": "below",
    "trend": null,
    "usually_quiet": true
   },
@@ -3332,10 +3332,10 @@
    "name": "Pointe-à-Pitre",
    "lon": -61.53,
    "lat": 16.24,
-   "value": 0.015,
+   "value": 0.0,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "above",
+   "level": "usual",
    "trend": null,
    "usually_quiet": true
   },
