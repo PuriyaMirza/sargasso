@@ -1,10 +1,10 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-11-12",
-  "2026-11-19",
-  "2026-11-26",
-  "2026-12-03"
+  "2026-11-13",
+  "2026-11-20",
+  "2026-11-27",
+  "2026-12-04"
  ],
  "compare_month": 11,
  "history_from": "2016-07",
@@ -16,8 +16,8 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.122,
-   "data_fraction": 0.4408,
+   "value": 0.115,
+   "data_fraction": 0.4407,
    "amount": "cloudy",
    "level": null,
    "trend": null,
@@ -26,18 +26,18 @@
   {
    "id": "caribbean",
    "name": "Caribbean Sea",
-   "value": 0.026,
+   "value": 0.022,
    "data_fraction": 0.664,
    "amount": "quiet",
-   "level": "above",
+   "level": "usual",
    "trend": "falling",
    "usually_quiet": true
   },
   {
    "id": "cwa",
    "name": "Central West Atlantic",
-   "value": 0.013,
-   "data_fraction": 0.8782,
+   "value": 0.012,
+   "data_fraction": 0.8779,
    "amount": "quiet",
    "level": "usual",
    "trend": "steady",
@@ -46,7 +46,7 @@
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.309,
+   "value": 0.292,
    "data_fraction": 0.2618,
    "amount": "cloudy",
    "level": null,
@@ -90,10 +90,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-04",
-      0.324
-     ],
      [
       "2026-11-05",
       0.48
@@ -208,6 +204,10 @@
      ],
      [
       "2026-12-03",
+      0.0
+     ],
+     [
+      "2026-12-04",
       0.0
      ]
     ],
@@ -711,7 +711,7 @@
    "name": "San Juan",
    "lon": -66.11,
    "lat": 18.47,
-   "value": 0.05,
+   "value": 0.052,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
@@ -720,10 +720,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-04",
-      0.013
-     ],
      [
       "2026-11-05",
       0.013
@@ -838,6 +834,10 @@
      ],
      [
       "2026-12-03",
+      0.0
+     ],
+     [
+      "2026-12-04",
       0.0
      ]
     ],
@@ -1340,10 +1340,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-04",
-      0.0
-     ],
-     [
       "2026-11-05",
       0.002
      ],
@@ -1458,6 +1454,10 @@
      [
       "2026-12-03",
       0.047
+     ],
+     [
+      "2026-12-04",
+      0.0
      ]
     ],
     "recent_trend": "steady",
@@ -1971,7 +1971,7 @@
    "name": "Nassau",
    "lon": -77.34,
    "lat": 25.05,
-   "value": 0.108,
+   "value": 0.107,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "usual",
@@ -1993,7 +1993,7 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 1.874,
+   "value": 1.907,
    "data_fraction": 0.939,
    "amount": "unreliable",
    "level": null,
@@ -2035,10 +2035,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-04",
-      0.419
-     ],
      [
       "2026-11-05",
       1.081
@@ -2153,6 +2149,10 @@
      ],
      [
       "2026-12-03",
+      0.0
+     ],
+     [
+      "2026-12-04",
       0.0
      ]
     ],
@@ -2666,10 +2666,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-04",
-      2.867
-     ],
-     [
       "2026-11-05",
       3.378
      ],
@@ -2783,6 +2779,10 @@
      ],
      [
       "2026-12-03",
+      0.0
+     ],
+     [
+      "2026-12-04",
       0.0
      ]
     ],
@@ -3275,7 +3275,7 @@
    "name": "Belize City",
    "lon": -88.2,
    "lat": 17.5,
-   "value": 0.273,
+   "value": 0.297,
    "data_fraction": 0.95,
    "amount": "some",
    "level": "usual",
@@ -3297,7 +3297,7 @@
    "name": "Montego Bay",
    "lon": -77.92,
    "lat": 18.47,
-   "value": 0.107,
+   "value": 0.094,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
