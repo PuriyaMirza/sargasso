@@ -1,6 +1,6 @@
 {
-  "start": "2026-11-27",
-  "end": "2026-12-03",
+  "start": "2026-11-28",
+  "end": "2026-12-04",
   "same_dates": true,
   "source": "USF Optical Oceanography Lab, Sargassum Watch System: 7-day FAD (floating algae density)",
   "source_url": "https://optics.marine.usf.edu/projects/saws.html",
@@ -30,8 +30,8 @@
         -79.0,
         31.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     },
     "SECOORA": {
       "bounds": [
@@ -40,8 +40,8 @@
         -75.0,
         38.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     },
     "YUCATAN": {
       "bounds": [
@@ -50,8 +50,8 @@
         -82.0,
         22.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     },
     "JAMAICA": {
       "bounds": [
@@ -60,8 +60,8 @@
         -75.0,
         22.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     },
     "PANAMA": {
       "bounds": [
@@ -70,8 +70,8 @@
         -75.0,
         15.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     },
     "ECARIB": {
       "bounds": [
@@ -80,8 +80,8 @@
         -60.0,
         23.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     },
     "C_ATLANTIC": {
       "bounds": [
@@ -90,12 +90,12 @@
         -38.0,
         22.0
       ],
-      "start": "2026-11-27",
-      "end": "2026-12-03"
+      "start": "2026-11-28",
+      "end": "2026-12-04"
     }
   },
   "fine": {
-    "dir": "density-1km/2026-12-03",
+    "dir": "density-1km/2026-12-04",
     "tile_deg": 2,
     "pixels_per_degree": 110,
     "rows": "plain latitude/longitude, north at the top; tile name = its south-west corner",
@@ -374,6 +374,7 @@
       "28N80W",
       "28N78W",
       "28N76W",
+      "30N94W",
       "30N92W",
       "30N90W",
       "30N88W",
