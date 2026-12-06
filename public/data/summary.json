@@ -1,10 +1,10 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-11-13",
-  "2026-11-20",
-  "2026-11-27",
-  "2026-12-04"
+  "2026-11-14",
+  "2026-11-21",
+  "2026-11-28",
+  "2026-12-05"
  ],
  "compare_month": 11,
  "history_from": "2016-07",
@@ -16,8 +16,8 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.115,
-   "data_fraction": 0.4407,
+   "value": 0.085,
+   "data_fraction": 0.4405,
    "amount": "cloudy",
    "level": null,
    "trend": null,
@@ -26,11 +26,11 @@
   {
    "id": "caribbean",
    "name": "Caribbean Sea",
-   "value": 0.022,
-   "data_fraction": 0.664,
+   "value": 0.018,
+   "data_fraction": 0.6639,
    "amount": "quiet",
    "level": "usual",
-   "trend": "falling",
+   "trend": "steady",
    "usually_quiet": true
   },
   {
@@ -46,7 +46,7 @@
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.292,
+   "value": 0.296,
    "data_fraction": 0.2618,
    "amount": "cloudy",
    "level": null,
@@ -59,9 +59,9 @@
    "name": "Miami",
    "lon": -80.19,
    "lat": 25.76,
-   "value": 0.224,
+   "value": 0.059,
    "data_fraction": 1.0,
-   "amount": "some",
+   "amount": "quiet",
    "level": "usual",
    "trend": null,
    "usually_quiet": false
@@ -90,10 +90,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-05",
-      0.48
-     ],
      [
       "2026-11-06",
       0.513
@@ -208,6 +204,10 @@
      ],
      [
       "2026-12-04",
+      0.0
+     ],
+     [
+      "2026-12-05",
       0.0
      ]
     ],
@@ -711,7 +711,7 @@
    "name": "San Juan",
    "lon": -66.11,
    "lat": 18.47,
-   "value": 0.052,
+   "value": 0.039,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
@@ -720,10 +720,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-05",
-      0.013
-     ],
      [
       "2026-11-06",
       0.013
@@ -838,6 +834,10 @@
      ],
      [
       "2026-12-04",
+      0.0
+     ],
+     [
+      "2026-12-05",
       0.0
      ]
     ],
@@ -1340,10 +1340,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-05",
-      0.002
-     ],
-     [
       "2026-11-06",
       0.002
      ],
@@ -1457,6 +1453,10 @@
      ],
      [
       "2026-12-04",
+      0.0
+     ],
+     [
+      "2026-12-05",
       0.0
      ]
     ],
@@ -1949,7 +1949,7 @@
    "name": "Port of Spain",
    "lon": -61.52,
    "lat": 10.66,
-   "value": 0.054,
+   "value": 0.018,
    "data_fraction": 0.9882,
    "amount": "quiet",
    "level": "usual",
@@ -1971,7 +1971,7 @@
    "name": "Nassau",
    "lon": -77.34,
    "lat": 25.05,
-   "value": 0.107,
+   "value": 0.105,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "usual",
@@ -1993,7 +1993,7 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 1.907,
+   "value": 1.2,
    "data_fraction": 0.939,
    "amount": "unreliable",
    "level": null,
@@ -2035,10 +2035,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-05",
-      1.081
-     ],
      [
       "2026-11-06",
       0.705
@@ -2153,6 +2149,10 @@
      ],
      [
       "2026-12-04",
+      0.0
+     ],
+     [
+      "2026-12-05",
       0.0
      ]
     ],
@@ -2666,10 +2666,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-05",
-      3.378
-     ],
-     [
       "2026-11-06",
       3.378
      ],
@@ -2783,6 +2779,10 @@
      ],
      [
       "2026-12-04",
+      0.0
+     ],
+     [
+      "2026-12-05",
       0.0
      ]
     ],
@@ -3275,7 +3275,7 @@
    "name": "Belize City",
    "lon": -88.2,
    "lat": 17.5,
-   "value": 0.297,
+   "value": 0.325,
    "data_fraction": 0.95,
    "amount": "some",
    "level": "usual",
@@ -3297,7 +3297,7 @@
    "name": "Montego Bay",
    "lon": -77.92,
    "lat": 18.47,
-   "value": 0.094,
+   "value": 0.102,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
@@ -3308,9 +3308,9 @@
    "name": "Port-au-Prince",
    "lon": -72.34,
    "lat": 18.54,
-   "value": 0.002,
+   "value": 0.124,
    "data_fraction": 1.0,
-   "amount": "quiet",
+   "amount": "some",
    "level": "well_above",
    "trend": null,
    "usually_quiet": true
