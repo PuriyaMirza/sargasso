@@ -1,6 +1,6 @@
 {
-  "start": "2026-11-28",
-  "end": "2026-12-04",
+  "start": "2026-11-29",
+  "end": "2026-12-05",
   "same_dates": true,
   "source": "USF Optical Oceanography Lab, Sargassum Watch System: 7-day FAD (floating algae density)",
   "source_url": "https://optics.marine.usf.edu/projects/saws.html",
@@ -30,8 +30,8 @@
         -79.0,
         31.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     },
     "SECOORA": {
       "bounds": [
@@ -40,8 +40,8 @@
         -75.0,
         38.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     },
     "YUCATAN": {
       "bounds": [
@@ -50,8 +50,8 @@
         -82.0,
         22.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     },
     "JAMAICA": {
       "bounds": [
@@ -60,8 +60,8 @@
         -75.0,
         22.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     },
     "PANAMA": {
       "bounds": [
@@ -70,8 +70,8 @@
         -75.0,
         15.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     },
     "ECARIB": {
       "bounds": [
@@ -80,8 +80,8 @@
         -60.0,
         23.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     },
     "C_ATLANTIC": {
       "bounds": [
@@ -90,12 +90,12 @@
         -38.0,
         22.0
       ],
-      "start": "2026-11-28",
-      "end": "2026-12-04"
+      "start": "2026-11-29",
+      "end": "2026-12-05"
     }
   },
   "fine": {
-    "dir": "density-1km/2026-12-04",
+    "dir": "density-1km/2026-12-05",
     "tile_deg": 2,
     "pixels_per_degree": 110,
     "rows": "plain latitude/longitude, north at the top; tile name = its south-west corner",
