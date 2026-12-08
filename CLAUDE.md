@@ -46,6 +46,7 @@ Web app (repo root; Node 22, npm):
 - `npm run build`: production build (what Vercel runs)
 - `npm test`: tests for the browser-side map logic (lib/*.test.ts, Node's built-in runner)
 - `npm run land`: regenerate public/data/land.geojson from Natural Earth (one-off)
+- `npm run land-detail`: regenerate public/data/land-detail/ (zoomed-in coastline tiles) from GSHHG high (one-off; downloads about 150 MB once into .cache/)
 
 Pipeline (`cd pipeline`; Python 3.13, uv):
 - `uv sync`: create .venv and install dependencies

@@ -486,8 +486,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // Zoomed in (DETAIL_MIN_ZOOM and up), swap Natural Earth's land for the
     // GSHHG tiles around the view. The swap waits until every tile in view has
     // loaded, so land never blinks out; if a tile fails, Natural Earth stays.
-    const landTiles = new Map<string, GeoJSON.Feature[]>();
+    const landTiles = new Map<string, Promise<GeoJSON.Feature[]>>(); // by tile id; a failed tile is dropped so it's tried again
     let landIndex: Promise<Set<string>> | undefined;
+    let landShown = ""; // tile ids now in the source
     let landSeq = 0;
     let landDetailOn = false;
     function setLandDetail(on: boolean) {
@@ -497,7 +498,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       for (const id of ["land-detail", "coast-detail"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     }
     async function updateLand() {
-      if (!map) return;
+      if (!map || stopped) return;
       const seq = ++landSeq;
       if (map.getZoom() < DETAIL_MIN_ZOOM) return setLandDetail(false);
       try {
@@ -506,25 +507,33 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           return r.json();
         }).then((j: { cells: string[] }) => new Set(j.cells));
         const index = await landIndex;
-        if (!map || seq !== landSeq) return;
+        if (!map || stopped || seq !== landSeq) return;
         // The view plus a quarter of its size on each side, so a short pan
         // stays on loaded tiles.
         const b = map.getBounds();
         const padX = (b.getEast() - b.getWest()) / 4, padY = (b.getNorth() - b.getSouth()) / 4;
         const ids = cellsInView({ west: b.getWest() - padX, south: b.getSouth() - padY, east: b.getEast() + padX, north: b.getNorth() + padY }).filter((id) => index.has(id));
-        const missing = ids.filter((id) => !landTiles.has(id));
-        if (missing.length) {
-          await Promise.all(missing.map(async (id) => {
-            const r = await fetch(`/data/land-detail/${id}.json`);
+        for (const id of ids) {
+          if (landTiles.has(id)) continue;
+          const tile = fetch(`/data/land-detail/${id}.json`).then(async (r) => {
             if (!r.ok) throw new Error(`land-detail/${id}.json: HTTP ${r.status}`);
-            landTiles.set(id, ((await r.json()) as GeoJSON.FeatureCollection).features);
-          }));
-          if (!map || stopped) return;
-          const all = [...landTiles.values()].flat();
-          (map.getSource("land-detail") as import("maplibre-gl").GeoJSONSource).setData({ type: "FeatureCollection", features: all });
+            return ((await r.json()) as GeoJSON.FeatureCollection).features;
+          });
+          tile.catch(() => landTiles.delete(id));
+          landTiles.set(id, tile);
         }
-        if (seq === landSeq && map.getZoom() >= DETAIL_MIN_ZOOM) setLandDetail(true);
+        const features = (await Promise.all(ids.map((id) => landTiles.get(id)!))).flat();
+        if (!map || stopped || seq !== landSeq) return;
+        // Only the tiles around the view, so the map's worker re-reads a few
+        // tiles after a pan, not every tile seen so far.
+        const key = ids.join(",");
+        if (key !== landShown) {
+          (map.getSource("land-detail") as import("maplibre-gl").GeoJSONSource).setData({ type: "FeatureCollection", features });
+          landShown = key;
+        }
+        if (map.getZoom() >= DETAIL_MIN_ZOOM) setLandDetail(true);
       } catch (err) {
+        if (stopped) return;
         console.error("Couldn't load the detailed coastline; keeping Natural Earth:", err);
         landIndex = undefined; // try again on the next move
         if (seq === landSeq) setLandDetail(false);

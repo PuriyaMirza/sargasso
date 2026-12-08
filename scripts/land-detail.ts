@@ -7,6 +7,8 @@
 // 3. Clips it to a box a degree wider than the grid with mapshaper.
 // 4. Cuts it into CELL-degree tiles (lib/land-detail.ts) and writes one GeoJSON
 //    per tile with land, plus index.json listing them.
+// Steps 2 and 3 are cached in .cache/gshhg/; after changing GRID, delete
+// clipped-h.json there. Needs `unzip` and Node 22.18+ (runs .ts directly).
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -49,7 +51,7 @@ async function download() {
 async function main() {
   mkdirSync(CACHE, { recursive: true });
   if (!existsSync(ZIP)) await download();
-  if (!existsSync(SHP)) execFileSync("unzip", ["-o", "-q", ZIP, "GSHHS_shp/h/GSHHS_h_L1.*", "-d", CACHE], { stdio: "inherit" });
+  if (![".shp", ".shx", ".dbf"].every((ext) => existsSync(SHP.replace(".shp", ext)))) execFileSync("unzip", ["-o", "-q", ZIP, "GSHHS_shp/h/GSHHS_h_L1.*", "-d", CACHE], { stdio: "inherit" });
   if (!existsSync(CLIPPED)) {
     const bbox = [GRID.west - 1, GRID.south - 1, GRID.east + 1, GRID.north + 1].join(",");
     execFileSync("npx", ["--yes", "mapshaper@0.7.101", SHP, "-clip", `bbox=${bbox}`, "-filter-fields", "-o", CLIPPED, "format=geojson", "precision=0.0001"], { stdio: "inherit" });
