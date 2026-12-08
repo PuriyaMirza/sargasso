@@ -9,7 +9,7 @@ Show where sargassum is this week across the Caribbean, Gulf of Mexico and weste
 - Validation only: USF monthly outlook bulletins, https://optics.marine.usf.edu/projects/saws.html (regional totals in metric tons). Don't copy their images.
 - Coastal method model: NOAA Sargassum Inundation Risk, https://cwcgom.aoml.noaa.gov/SIR/ (AFAI within 50 km of each coastal pixel compared with a multi-day baseline; thresholds 0.001 and 0.003; experimental).
 - Phase 4 stretch: CARICOOS biomass stations, https://dm3.caricoos.org/erddap/tabledap/Sargassum_Biomass_SC.html
-- Basemap: Natural Earth 1:10m land (public domain), from the world-atlas npm package or the nvkelso/natural-earth-vector GitHub repo, clipped to the region once.
+- Basemap: Natural Earth 1:10m land (public domain), from the world-atlas npm package or the nvkelso/natural-earth-vector GitHub repo, clipped to the region once. Zoomed in (zoom 7 and up), GSHHG "high" coastline tiles (LGPL; DECISIONS.md, 2026-12-08).
 
 ## Architecture
 A daily GitHub Actions job (Python) fetches the newest 7-day AFAI frame, classifies it into levels, resamples rows to Web Mercator, encodes an 8-bit grayscale "data PNG" and commits it to public/data. Vercel rebuilds the Next.js site. MapLibre GL JS shows the frame, and the browser colors the data PNG with a lookup table. No database, no API keys. The one piece of server code is the full-detail route, app/api/detail/route.ts (DECISIONS.md, 2026-11-30).
@@ -20,6 +20,7 @@ Files under public/data/:
 - monthly/YYYY-MM.png: monthly composite at stride 4 (about 6.7 km), Jun 2016 to now
 - series.csv: date, region, index
 - land.geojson: Natural Earth land clipped to the region
+- land-detail/: GSHHG high land in 2-degree tiles, for zoom 7 and up (`npm run land-detail`, one-off)
 
 Encoding: 0 = no data (cloud, land, missing); 1 to 255 = scaled index. MapLibre draws an image as a straight quad between its corners in Web Mercator, so latitude rows must be resampled to Mercator spacing before encoding. Test it.
 
@@ -37,7 +38,7 @@ Encoding: 0 = no data (cloud, land, missing); 1 to 255 = scaled index. MapLibre 
 - Map: ocean is the ink ground; land is one step lighter than ink with a frame-line coastline; no data is a faint paper hatch.
 - Mobile first at 390 px: map on top, controls below. 44 px touch targets, WCAG AA contrast (on ink: paper 15.8:1, stone 6.3:1, brass 5.1:1).
 - Views: Now (latest map, legend, data date, tap readout); Last 30 days (slider with play); History (monthly frames with play, plus an almanac grid of years by months that echoes the column rhythm); Regions (sparklines; regions approximate USF's and say so).
-- Footer on every page: "Credits and sources", with links: satellite data (AFAI 7-day composite by Chuanmin Hu, USF Optical Oceanography Lab, College of Marine Science; Sargassum Watch System; made available by NOAA AOML's Physical Oceanography Division through the CoastWatch/OceanWatch ERDDAP server), method (Hu et al. 2015, Wang & Hu 2016, Hu et al. 2025), coastlines (Natural Earth), code (GitHub), then: "Experimental; may contain inaccuracies; not for navigation or legal use. A quicklook signal, not amounts or a forecast. Not an official USF or NOAA product, and not endorsed by them." (expanded 2026-12-03; DECISIONS.md)
+- Footer on every page: "Credits and sources", with links: satellite data (AFAI 7-day composite by Chuanmin Hu, USF Optical Oceanography Lab, College of Marine Science; Sargassum Watch System; made available by NOAA AOML's Physical Oceanography Division through the CoastWatch/OceanWatch ERDDAP server), method (Hu et al. 2015, Wang & Hu 2016, Hu et al. 2025), coastlines (Natural Earth; GSHHG when zoomed in), code (GitHub), then: "Experimental; may contain inaccuracies; not for navigation or legal use. A quicklook signal, not amounts or a forecast. Not an official USF or NOAA product, and not endorsed by them." (expanded 2026-12-03; DECISIONS.md)
 
 ## Phases (each ends with /phase-check and a PR)
 

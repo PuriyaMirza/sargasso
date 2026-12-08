@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test lib/*.test.ts",
-    "land": "npx --yes mapshaper@0.7.101 node_modules/world-atlas/land-10m.json -clip bbox=-100,-2,-36,40 -simplify 30% keep-shapes -o public/data/land.geojson format=geojson precision=0.001"
+    "land": "npx --yes mapshaper@0.7.101 node_modules/world-atlas/land-10m.json -clip bbox=-100,-2,-36,40 -simplify 30% keep-shapes -o public/data/land.geojson format=geojson precision=0.001",
+    "land-detail": "node scripts/land-detail.ts"
   },
   "dependencies": {
     "maplibre-gl": "6.17.0",

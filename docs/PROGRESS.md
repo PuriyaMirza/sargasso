@@ -23,7 +23,7 @@ Done-when checklist:
 - Open: the levels method isn't confirmed, so `LEVEL_BREAKS` stays None
 
 ## Phase 2: map MVP (target Dec 14)
-Status: done (PR #3 merged 2026-11-28)
+Status: done (PR #3 merged 2026-11-28). Fix in review (2026-12-08): detailed GSHHG coastline from zoom 7 (DECISIONS.md)
 
 Done-when checklist:
 - [x] Preview works on a phone at 390 px (the owner asked to merge, 2026-11-28)

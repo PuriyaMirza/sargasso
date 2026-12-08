@@ -70,7 +70,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <div>
                 <dt>Coastlines</dt>
                 <dd>
-                  Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.
+                  Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>, and
+                  zoomed in, <a href="https://www.soest.hawaii.edu/pwessel/gshhg/" target="_blank" rel="noopener noreferrer">GSHHG</a> by
+                  Wessel and Smith (LGPL).
                 </dd>
               </div>
               <div>
