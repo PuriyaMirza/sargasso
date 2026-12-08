@@ -36,7 +36,7 @@ Plan: docs/PLAN.md · Decisions: docs/DECISIONS.md · Status: docs/PROGRESS.md
 - Edits to CLAUDE.md, .claude/, .github/ and .git/hooks/ need the owner's approval (ask rules plus a Bash hook in .claude/settings.json). Never work around this, for example with a script that writes those paths indirectly. If a task needs such an edit, say why before asking.
 - A PR that changes CLAUDE.md, .claude/ or .github/ says so in its first line, with the reason.
 - No secrets in the repo. Pin third-party GitHub Actions to a full commit SHA. Give write permission only to the job that commits data.
-- Allowed network hosts (what code, scripts and workflows may contact; links that appear only in docs don't count): cwcgom.aoml.noaa.gov, upwell.pfeg.noaa.gov, optics.marine.usf.edu, *.caricoos.org, Google Fonts, package registries, Playwright's browser download hosts, and GitHub (including raw.githubusercontent.com). Anything else needs the owner's approval.
+- Allowed network hosts (what code, scripts and workflows may contact; links that appear only in docs don't count): cwcgom.aoml.noaa.gov, upwell.pfeg.noaa.gov, optics.marine.usf.edu, *.caricoos.org, www.soest.hawaii.edu (GSHHG coastlines, one-off `npm run land-detail`; owner approved 2026-12-08), Google Fonts, package registries, Playwright's browser download hosts, and GitHub (including raw.githubusercontent.com). Anything else needs the owner's approval.
 
 ## Commands
 Web app (repo root; Node 22, npm):
@@ -46,6 +46,7 @@ Web app (repo root; Node 22, npm):
 - `npm run build`: production build (what Vercel runs)
 - `npm test`: tests for the browser-side map logic (lib/*.test.ts, Node's built-in runner)
 - `npm run land`: regenerate public/data/land.geojson from Natural Earth (one-off)
+- `npm run land-detail`: regenerate public/data/land-detail/ (zoomed-in coastline tiles) from GSHHG high (one-off; downloads about 150 MB once into .cache/)
 
 Pipeline (`cd pipeline`; Python 3.13, uv):
 - `uv sync`: create .venv and install dependencies

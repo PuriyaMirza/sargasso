@@ -3,7 +3,8 @@
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
 //   outside coverage (solid charcoal) → striped charcoal inside the product's
 //   coverage boxes (lib/coverage.ts), so no data there means cloud → the shown
-//   frame → land → coastline,
+//   frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
+//   zoom 7, lib/land-detail.ts),
 //   with city labels (HTML markers, lib/cities.ts) on top.
 // The `frame` prop can change (slider, play); the map stays and only the
 // image is swapped.
@@ -20,6 +21,7 @@ import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
 import { loadCodes } from "./load-codes";
 import { clipToRects, coveredRects, inRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
+import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
   buildDensityLut, buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type Encoding, type FrameRef,
@@ -218,7 +220,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           customAttribution:
             '<a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF Optical Oceanography Lab</a> · ' +
             '<a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a> · ' +
-            '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>',
+            '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> · ' +
+            '<a href="https://www.soest.hawaii.edu/pwessel/gshhg/" target="_blank" rel="noopener noreferrer">GSHHG</a>',
         },
       });
       map.touchZoomRotate.disableRotation();
@@ -276,6 +279,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           source: "land",
           paint: { "line-color": FRAME_LINE, "line-width": 0.75 },
         });
+        // Detailed land, filled in tile by tile when zoomed in (updateLand).
+        map.addSource("land-detail", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        map.addLayer({ id: "land-detail", type: "fill", source: "land-detail", filter: ["==", "$type", "Polygon"], layout: { visibility: "none" }, paint: { "fill-color": LAND } });
+        map.addLayer({ id: "coast-detail", type: "line", source: "land-detail", filter: ["==", "$type", "LineString"], layout: { visibility: "none" }, paint: { "line-color": FRAME_LINE, "line-width": 0.75 } });
+        map.on("moveend", updateLand);
+        updateLand();
 
         const first = wanted;
         let loaded: Loaded;
@@ -474,12 +483,70 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       callbacks.current.onView?.({ west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() });
     }
 
+    // Zoomed in (DETAIL_MIN_ZOOM and up), swap Natural Earth's land for the
+    // GSHHG tiles around the view. The swap waits until every tile in view has
+    // loaded, so land never blinks out; if a tile fails, Natural Earth stays.
+    const landTiles = new Map<string, Promise<GeoJSON.Feature[]>>(); // by tile id; a failed tile is dropped so it's tried again
+    let landIndex: Promise<Set<string>> | undefined;
+    let landShown = ""; // tile ids now in the source
+    let landSeq = 0;
+    let landDetailOn = false;
+    function setLandDetail(on: boolean) {
+      if (!map || on === landDetailOn) return;
+      landDetailOn = on;
+      for (const id of ["land", "coast"]) map.setLayoutProperty(id, "visibility", on ? "none" : "visible");
+      for (const id of ["land-detail", "coast-detail"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+    }
+    async function updateLand() {
+      if (!map || stopped) return;
+      const seq = ++landSeq;
+      if (map.getZoom() < DETAIL_MIN_ZOOM) return setLandDetail(false);
+      try {
+        landIndex ??= fetch("/data/land-detail/index.json").then((r) => {
+          if (!r.ok) throw new Error(`land-detail/index.json: HTTP ${r.status}`);
+          return r.json();
+        }).then((j: { cells: string[] }) => new Set(j.cells));
+        const index = await landIndex;
+        if (!map || stopped || seq !== landSeq) return;
+        // The view plus a quarter of its size on each side, so a short pan
+        // stays on loaded tiles.
+        const b = map.getBounds();
+        const padX = (b.getEast() - b.getWest()) / 4, padY = (b.getNorth() - b.getSouth()) / 4;
+        const ids = cellsInView({ west: b.getWest() - padX, south: b.getSouth() - padY, east: b.getEast() + padX, north: b.getNorth() + padY }).filter((id) => index.has(id));
+        for (const id of ids) {
+          if (landTiles.has(id)) continue;
+          const tile = fetch(`/data/land-detail/${id}.json`).then(async (r) => {
+            if (!r.ok) throw new Error(`land-detail/${id}.json: HTTP ${r.status}`);
+            return ((await r.json()) as GeoJSON.FeatureCollection).features;
+          });
+          tile.catch(() => landTiles.delete(id));
+          landTiles.set(id, tile);
+        }
+        const features = (await Promise.all(ids.map((id) => landTiles.get(id)!))).flat();
+        if (!map || stopped || seq !== landSeq) return;
+        // Only the tiles around the view, so the map's worker re-reads a few
+        // tiles after a pan, not every tile seen so far.
+        const key = ids.join(",");
+        if (key !== landShown) {
+          (map.getSource("land-detail") as import("maplibre-gl").GeoJSONSource).setData({ type: "FeatureCollection", features });
+          landShown = key;
+        }
+        if (map.getZoom() >= DETAIL_MIN_ZOOM) setLandDetail(true);
+      } catch (err) {
+        if (stopped) return;
+        console.error("Couldn't load the detailed coastline; keeping Natural Earth:", err);
+        landIndex = undefined; // try again on the next move
+        if (seq === landSeq) setLandDetail(false);
+      }
+    }
+
     function read(lng: number, lat: number, point: { x: number; y: number }) {
       // Ignore taps until the frame has loaded, so we never say "no data" by mistake.
       if (!map || !marker || !shown || !frameReady) return;
       const { frame: f, codes, baseCodes, rects } = shown;
       marker.setLngLat([lng, lat]).addTo(map);
-      const onLand = map.getLayer("land") && map.queryRenderedFeatures([point.x, point.y], { layers: ["land"] }).length > 0;
+      const landLayers = ["land", "land-detail"].filter((id) => map!.getLayer(id));
+      const onLand = landLayers.length > 0 && map.queryRenderedFeatures([point.x, point.y], { layers: landLayers }).length > 0;
       // Inside the full-detail area, read the detailed value instead. A detail
       // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
       // shows a value: the frame samples one cell in four, so the detail wins.
