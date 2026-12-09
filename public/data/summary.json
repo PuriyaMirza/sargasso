@@ -1,10 +1,10 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-11-16",
-  "2026-11-23",
-  "2026-11-30",
-  "2026-12-07"
+  "2026-11-17",
+  "2026-11-24",
+  "2026-12-01",
+  "2026-12-08"
  ],
  "compare_month": 11,
  "history_from": "2016-07",
@@ -16,7 +16,7 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.092,
+   "value": 0.081,
    "data_fraction": 0.4401,
    "amount": "cloudy",
    "level": null,
@@ -37,7 +37,7 @@
    "id": "cwa",
    "name": "Central West Atlantic",
    "value": 0.01,
-   "data_fraction": 0.8774,
+   "data_fraction": 0.8772,
    "amount": "quiet",
    "level": "usual",
    "trend": "steady",
@@ -46,8 +46,8 @@
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.313,
-   "data_fraction": 0.2617,
+   "value": 0.319,
+   "data_fraction": 0.2607,
    "amount": "cloudy",
    "level": null,
    "trend": null,
@@ -90,10 +90,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-08",
-      1.028
-     ],
      [
       "2026-11-09",
       0.753
@@ -209,6 +205,10 @@
      [
       "2026-12-07",
       0.187
+     ],
+     [
+      "2026-12-08",
+      0.185
      ]
     ],
     "recent_trend": null,
@@ -711,7 +711,7 @@
    "name": "San Juan",
    "lon": -66.11,
    "lat": 18.47,
-   "value": 0.046,
+   "value": 0.047,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
@@ -720,10 +720,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-08",
-      0.454
-     ],
      [
       "2026-11-09",
       0.47
@@ -838,6 +834,10 @@
      ],
      [
       "2026-12-07",
+      0.0
+     ],
+     [
+      "2026-12-08",
       0.0
      ]
     ],
@@ -1340,10 +1340,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-08",
-      0.002
-     ],
-     [
       "2026-11-09",
       0.034
      ],
@@ -1457,6 +1453,10 @@
      ],
      [
       "2026-12-07",
+      0.0
+     ],
+     [
+      "2026-12-08",
       0.0
      ]
     ],
@@ -1949,10 +1949,10 @@
    "name": "Port of Spain",
    "lon": -61.52,
    "lat": 10.66,
-   "value": 0.013,
+   "value": 0.008,
    "data_fraction": 0.9882,
    "amount": "quiet",
-   "level": "usual",
+   "level": "below",
    "trend": null,
    "usually_quiet": true
   },
@@ -1993,7 +1993,7 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 1.753,
+   "value": 1.332,
    "data_fraction": 0.939,
    "amount": "unreliable",
    "level": null,
@@ -2035,10 +2035,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-08",
-      0.662
-     ],
      [
       "2026-11-09",
       0.662
@@ -2153,6 +2149,10 @@
      ],
      [
       "2026-12-07",
+      0.176
+     ],
+     [
+      "2026-12-08",
       0.176
      ]
     ],
@@ -2666,10 +2666,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-08",
-      2.993
-     ],
-     [
       "2026-11-09",
       2.867
      ],
@@ -2784,9 +2780,13 @@
      [
       "2026-12-07",
       0.0
+     ],
+     [
+      "2026-12-08",
+      0.0
      ]
     ],
-    "recent_trend": "falling",
+    "recent_trend": "steady",
     "months": [
      [
       "2016-07",
@@ -3275,7 +3275,7 @@
    "name": "Belize City",
    "lon": -88.2,
    "lat": 17.5,
-   "value": 0.358,
+   "value": 0.346,
    "data_fraction": 0.95,
    "amount": "some",
    "level": "usual",
@@ -3308,10 +3308,10 @@
    "name": "Port-au-Prince",
    "lon": -72.34,
    "lat": 18.54,
-   "value": 0.124,
+   "value": 0.0,
    "data_fraction": 1.0,
-   "amount": "some",
-   "level": "well_above",
+   "amount": "quiet",
+   "level": "usual",
    "trend": null,
    "usually_quiet": true
   },
@@ -3330,9 +3330,9 @@
    "name": "Charlotte Amalie",
    "lon": -64.93,
    "lat": 18.34,
-   "value": 0.034,
+   "value": 0.062,
    "data_fraction": 0.9872,
-   "amount": "quiet",
+   "amount": "some",
    "level": "usual",
    "trend": null,
    "usually_quiet": false

@@ -1,6 +1,6 @@
 {
-  "start": "2026-12-01",
-  "end": "2026-12-07",
+  "start": "2026-12-02",
+  "end": "2026-12-08",
   "same_dates": true,
   "source": "USF Optical Oceanography Lab, Sargassum Watch System: 7-day FAD (floating algae density)",
   "source_url": "https://optics.marine.usf.edu/projects/saws.html",
@@ -30,8 +30,8 @@
         -79.0,
         31.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     },
     "SECOORA": {
       "bounds": [
@@ -40,8 +40,8 @@
         -75.0,
         38.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     },
     "YUCATAN": {
       "bounds": [
@@ -50,8 +50,8 @@
         -82.0,
         22.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     },
     "JAMAICA": {
       "bounds": [
@@ -60,8 +60,8 @@
         -75.0,
         22.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     },
     "PANAMA": {
       "bounds": [
@@ -70,8 +70,8 @@
         -75.0,
         15.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     },
     "ECARIB": {
       "bounds": [
@@ -80,8 +80,8 @@
         -60.0,
         23.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     },
     "C_ATLANTIC": {
       "bounds": [
@@ -90,12 +90,12 @@
         -38.0,
         22.0
       ],
-      "start": "2026-12-01",
-      "end": "2026-12-07"
+      "start": "2026-12-02",
+      "end": "2026-12-08"
     }
   },
   "fine": {
-    "dir": "density-1km/2026-12-07",
+    "dir": "density-1km/2026-12-08",
     "tile_deg": 2,
     "pixels_per_degree": 110,
     "rows": "plain latitude/longitude, north at the top; tile name = its south-west corner",
@@ -107,7 +107,6 @@
       "cover_max": 0.4
     },
     "tiles": [
-      "0N52W",
       "0N50W",
       "0N48W",
       "0N46W",

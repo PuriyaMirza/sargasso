@@ -1,15 +1,15 @@
 {
-  "data_date": "2026-12-07",
-  "time": "2026-12-07T12:00:00Z",
+  "data_date": "2026-12-08",
+  "time": "2026-12-08T12:00:00Z",
   "composite": "7-day composite; ERDDAP's timestamp date (which days it covers is unverified)",
   "dataset_id": "noaa_aoml_atlantic_oceanwatch_AFAI_7D",
   "server": "https://cwcgom.aoml.noaa.gov/erddap",
   "variable": "AFAI",
   "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
-  "image": "daily/2026-12-07.png",
+  "image": "daily/2026-12-08.png",
   "width": 1334,
   "height": 915,
-  "data_fraction": 0.3664,
+  "data_fraction": 0.3658,
   "bounds": {
     "west": -98.0225,
     "south": -0.022503,
@@ -36,7 +36,6 @@
     "status": "pending: no published method confirmed yet (see docs/DECISIONS.md)"
   },
   "daily_frames": [
-    "2026-11-08",
     "2026-11-09",
     "2026-11-10",
     "2026-11-11",
@@ -65,6 +64,7 @@
     "2026-12-04",
     "2026-12-05",
     "2026-12-06",
-    "2026-12-07"
+    "2026-12-07",
+    "2026-12-08"
   ]
 }
