@@ -303,6 +303,7 @@ a { color: inherit; }
     text-shadow: 0 0 2px #0b0d2e, 0 0 6px #0b0d2e, 0 1px 3px #0b0d2e;
   }
   .showing-date { font-size: 24px; }
+  .showing .sub { color: var(--paper); } /* paper, not stone, so it stays readable over bright data */
 
   .date-block { margin-top: 28px; padding: 20px; border: 1px solid var(--frame-line); display: inline-block; min-width: 236px; }
   .date-block .date { font-size: 24px; line-height: 1.3; }

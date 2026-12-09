@@ -73,42 +73,42 @@ export default function Home() {
       {/* Everything above Learn. On desktop it's the two-column part, and the map
           stays in view only while this block scrolls past (globals.css). */}
       <div className="top">
-      <header className="now-head">
-        <p className="wip cap">Work in progress · may change</p>
-        <h1>Sargassum Map</h1>
-        <p className="lede">
-          A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and
-          western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a
-          measured amount.
-        </p>
-        <div className="date-block">
-          <p className="cap label">Latest data</p>
-          <p className="date">
-            <time dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
+        <header className="now-head">
+          <p className="wip cap">Work in progress · may change</p>
+          <h1>Sargassum Map</h1>
+          <p className="lede">
+            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and
+            western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a
+            measured amount.
           </p>
-          <p className="sub">7-day composite</p>
-          <p className="data-credit">
-            Data: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
-            <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>{" "}
-            · <CreditsLink />
-          </p>
-        </div>
-      </header>
-      {summary && (
-        <section className="summary" aria-labelledby="summary-title">
-          <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
-          <p className="summary-line">{headline(summary)}</p>
-          {/* The region list shows in full on wider screens; on a phone it folds away so the map stays near the top. */}
-          <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
-          <p className="summary-note summary-wide">{SUMMARY_NOTE}</p>
-          <details className="summary-more">
-            <summary>By region</summary>
-            <ul className="summary-regions">{regionRows(summary)}</ul>
-            <p className="summary-note">{SUMMARY_NOTE}</p>
-          </details>
-        </section>
-      )}
-      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
+          <div className="date-block">
+            <p className="cap label">Latest data</p>
+            <p className="date">
+              <time dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
+            </p>
+            <p className="sub">7-day composite</p>
+            <p className="data-credit">
+              Data: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
+              <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>{" "}
+              · <CreditsLink />
+            </p>
+          </div>
+        </header>
+        {summary && (
+          <section className="summary" aria-labelledby="summary-title">
+            <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
+            <p className="summary-line">{headline(summary)}</p>
+            {/* The region list shows in full on wider screens; on a phone it folds away so the map stays near the top. */}
+            <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
+            <p className="summary-note summary-wide">{SUMMARY_NOTE}</p>
+            <details className="summary-more">
+              <summary>By region</summary>
+              <ul className="summary-regions">{regionRows(summary)}</ul>
+              <p className="summary-note">{SUMMARY_NOTE}</p>
+            </details>
+          </section>
+        )}
+        <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
       </div>
       <Learn />
     </main>

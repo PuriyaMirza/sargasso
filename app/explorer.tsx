@@ -222,61 +222,62 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
       {/* The map with its controls. On desktop (globals.css, 1024 px and up) this is
           the right-hand column and stays in view while the left column scrolls. */}
       <div className="stage">
-      <nav className="tabs" aria-label="Views">
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            className="tab cap"
-            aria-pressed={view === v.id}
-            disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-            onClick={() => setView(v.id)}
-          >
-            {v.label}
-          </button>
-        ))}
-      </nav>
+        <nav className="tabs" aria-label="Views">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              className="tab cap"
+              aria-pressed={view === v.id}
+              disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
+              onClick={() => setView(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </nav>
 
-      {places.length > 0 && (
-        <div className="place-picker">
-          <label className="cap label" htmlFor="place-pick">Near a place</label>
-          <select id="place-pick" className="place-pick" value={placeName ?? ""} onChange={(e) => pickPlace(e.target.value || null)}>
-            <option value="">Whole map</option>
-            {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-          </select>
+        {places.length > 0 && (
+          <div className="place-picker">
+            <label className="cap label" htmlFor="place-pick">Near a place</label>
+            <select id="place-pick" className="place-pick" value={placeName ?? ""} onChange={(e) => pickPlace(e.target.value || null)}>
+              <option value="">Whole map</option>
+              {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+            </select>
+          </div>
+        )}
+
+        <div className="map-wrap" role="region" aria-label="Quicklook map of the sargassum signal">
+          <SargassumMap
+            frame={stableFrame}
+            detail={detail}
+            coastalUrl={coastal ? `/data/${coastal.image}` : null}
+            showCoastal={view === "now" && coastalOn && coastal !== null}
+            onReading={setReading}
+            onStatus={setStatus}
+            onView={setMapView}
+            focus={mapFocus}
+          />
+          {status === "ready" && detailLoading && (
+            <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
+          )}
+          {status !== "ready" && (
+            <p className="map-status" role="status">
+              {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
+            </p>
+          )}
         </div>
-      )}
 
-      <div className="map-wrap" role="region" aria-label="Quicklook map of the sargassum signal">
-        <SargassumMap
-          frame={stableFrame}
-          detail={detail}
-          coastalUrl={coastal ? `/data/${coastal.image}` : null}
-          showCoastal={view === "now" && coastalOn && coastal !== null}
-          onReading={setReading}
-          onStatus={setStatus}
-          onView={setMapView}
-          focus={mapFocus}
-        />
-        {status === "ready" && detailLoading && (
-          <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
-        )}
-        {status !== "ready" && (
-          <p className="map-status" role="status">
-            {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
-          </p>
-        )}
-      </div>
-
-      <div className="showing" aria-live="polite">
-        <p className="cap label">Showing</p>
-        <p className="showing-date">{shownDate}</p>
-        <p className="sub">{shownKind}</p>
-      </div>
+        <div className="showing" aria-live="polite">
+          <p className="cap label">Showing</p>
+          <p className="showing-date">{shownDate}</p>
+          <p className="sub">{shownKind}</p>
+        </div>
       </div>
 
       <section className="panel" aria-label="Controls, legend and reading">
-        {/* Three columns on desktop (globals.css); on a phone they stack in this order. */}
+        {/* The columns are display: contents, so their blocks stack in one list. On desktop
+            (globals.css) the panel is part of the left column, with the legend moved first. */}
         <div className="panel-col">
           {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
