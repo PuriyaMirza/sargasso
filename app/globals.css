@@ -299,8 +299,9 @@ a { color: inherit; }
   /* "Showing" sits on the map's lower left. It ignores taps so the map still reads there. */
   .showing {
     grid-area: map; align-self: end; justify-self: start; z-index: 2;
-    margin: 0 0 20px 24px; pointer-events: none;
-    text-shadow: 0 0 2px #0b0d2e, 0 0 6px #0b0d2e, 0 1px 3px #0b0d2e;
+    margin: 0 0 60px 16px; padding: 10px 14px; pointer-events: none; /* sits above the map credits bar */
+    max-width: calc(100% - 80px);
+    background: rgba(25, 26, 24, 0.82); /* readable over bright data, like the map's other labels */
   }
   .showing-date { font-size: 24px; }
   .showing .sub { color: var(--paper); } /* paper, not stone, so it stays readable over bright data */
@@ -317,7 +318,7 @@ a { color: inherit; }
   .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "tabs" "picker"; row-gap: 12px; }
   .map-wrap { height: clamp(380px, calc(100svh - 170px), 720px); }
   .tabs { width: 100%; }
-  .showing { align-self: start; margin: 16px 0 0 20px; }
+  .showing { align-self: start; margin: 12px 0 0 12px; max-width: calc(100% - 80px); } /* clear of the zoom buttons */
 }
 /* With a mouse, the tabs and picker can be a little smaller (touch screens keep 44 px). */
 @media (min-width: 1024px) and (pointer: fine) {
