@@ -219,6 +219,9 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
   return (
     <>
+      {/* The map with its controls. On desktop (globals.css, 1024 px and up) this is
+          the right-hand column and stays in view while the left column scrolls. */}
+      <div className="stage">
       <nav className="tabs" aria-label="Views">
         {VIEWS.map((v) => (
           <button
@@ -269,6 +272,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
         <p className="cap label">Showing</p>
         <p className="showing-date">{shownDate}</p>
         <p className="sub">{shownKind}</p>
+      </div>
       </div>
 
       <section className="panel" aria-label="Controls, legend and reading">

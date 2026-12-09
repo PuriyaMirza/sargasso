@@ -70,6 +70,9 @@ export default function Home() {
   const summary = readSummary();
   return (
     <main className="now">
+      {/* Everything above Learn. On desktop it's the two-column part, and the map
+          stays in view only while this block scrolls past (globals.css). */}
+      <div className="top">
       <header className="now-head">
         <p className="wip cap">Work in progress · may change</p>
         <h1>Sargassum Map</h1>
@@ -106,6 +109,7 @@ export default function Home() {
         </section>
       )}
       <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
+      </div>
       <Learn />
     </main>
   );

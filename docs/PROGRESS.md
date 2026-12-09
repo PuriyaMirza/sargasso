@@ -65,4 +65,4 @@ Done-when checklist:
 - [ ] Owner checks the preview on a phone
 
 ## Phase 5: polish and case study (after the trip)
-Status: not started
+Status: not started. Groundwork (2026-12-09, owner asked): desktop layout with a sticky map, from the owner's Figma mockup (DECISIONS.md)
