@@ -51,7 +51,7 @@ const FRAME_LINE = "#5b5d58";
 // than land. Solid outside the product's coverage; with paper stripes at 30%
 // inside it (for example cloud).
 const GAP_BASE = [0x17, 0x18, 0x1b] as const;
-const FADE_MS = 450; // crossfade between frames (instant with reduced motion)
+const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
 const OUTSIDE = "#17181b"; // GAP_BASE
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
 
@@ -393,8 +393,15 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       const loaded = await load(f);
       if (stopped || !map || wanted !== f) return;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce || performance.now() < fadeUntil) {
-        // Cut: reduced motion, or a new frame mid-fade (dragging the slider).
+      if (!reduce && performance.now() < fadeUntil) {
+        // A fade is still running: let it finish, then fade to the newest
+        // frame asked for (frames skipped meanwhile, as when dragging the
+        // slider, are dropped), so fades never stack or cut.
+        await new Promise((r) => setTimeout(r, fadeUntil - performance.now()));
+        if (stopped || !map || wanted !== f) return;
+      }
+      if (reduce) {
+        // Cut: reduced motion.
         const back = front === "frame" ? "frame-b" : "frame";
         setOpacity(front, 1, 0);
         setOpacity(back, 0, 0);
@@ -411,8 +418,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         }
         map.moveLayer(front, back); // old frame just under the new one
         setOpacity(back, 1, FADE_MS);
-        // The old frame holds for the first half, so the blend never shows the
-        // background through, then fades where the new frame has no data.
+        // MapLibre eases both (cubic in-out). The old frame holds for the first
+        // half, so the blend never shows the background through, then fades
+        // where the new frame has no data.
         setOpacity(front, 0, FADE_MS / 2, FADE_MS / 2);
         front = back;
         fadeUntil = performance.now() + FADE_MS;
