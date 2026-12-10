@@ -362,18 +362,26 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       map?.setPaintProperty(id, "raster-opacity-transition", { duration, delay });
       map?.setPaintProperty(id, "raster-opacity", opacity);
     }
-    // Swap a layer's image and wait until MapLibre has it (or give up after 3 s).
-    function updateAndWait(id: string, url: string, coordinates: ReturnType<typeof corners>): Promise<void> {
+    // Swap a layer's image and wait until MapLibre has it. False if it failed
+    // to load (an error event for this source, or nothing within 3 s).
+    function updateAndWait(id: string, url: string, coordinates: ReturnType<typeof corners>): Promise<boolean> {
       return new Promise((resolve) => {
-        if (!map) return resolve();
+        if (!map) return resolve(false);
         const m = map;
-        const done = () => { clearTimeout(timer); m.off("sourcedata", onData); resolve(); };
+        const done = (ok: boolean) => { clearTimeout(timer); m.off("sourcedata", onData); m.off("error", onError); resolve(ok); };
         const onData = (e: import("maplibre-gl").MapSourceDataEvent) => {
-          if (e.sourceId === id && e.sourceDataType === "metadata") done();
+          if (e.sourceId === id && e.sourceDataType === "metadata") done(true);
         };
-        const timer = setTimeout(done, 3000);
+        const onError = (e: import("maplibre-gl").ErrorEvent & { sourceId?: string }) => { if (e.sourceId === id) done(false); };
+        const timer = setTimeout(() => done(false), 3000);
         m.on("sourcedata", onData);
-        (m.getSource(id) as import("maplibre-gl").ImageSource).updateImage({ url, coordinates });
+        m.on("error", onError);
+        try {
+          (m.getSource(id) as import("maplibre-gl").ImageSource).updateImage({ url, coordinates });
+        } catch (err) {
+          console.error("Couldn't update the frame:", err);
+          done(false);
+        }
       });
     }
 
@@ -394,8 +402,13 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         (map.getSource(front) as import("maplibre-gl").ImageSource).updateImage({ url: loaded.url, coordinates: corners(f) });
       } else {
         const back = front === "frame" ? "frame-b" : "frame";
-        await updateAndWait(back, loaded.url, corners(f));
+        const ok = await updateAndWait(back, loaded.url, corners(f));
         if (stopped || !map || wanted !== f) return;
+        if (!ok) {
+          // Keep the last good frame and its readings; say so in the console.
+          console.error("Couldn't draw the frame:", f.url);
+          return;
+        }
         map.moveLayer(front, back); // old frame just under the new one
         setOpacity(back, 1, FADE_MS);
         // The old frame holds for the first half, so the blend never shows the
