@@ -1,6 +1,6 @@
 "use client";
 
-// "all credits": scrolls to the footer without touching the address. A plain
+// "All credits": scrolls to the footer without touching the address. A plain
 // #credits-title link would replace the map's shareable #map=… view in the URL.
 export default function CreditsLink() {
   return (
@@ -9,7 +9,7 @@ export default function CreditsLink() {
       className="link-button"
       onClick={() => document.getElementById("credits-title")?.scrollIntoView({ behavior: "smooth", block: "start" })}
     >
-      all credits
+      All credits
     </button>
   );
 }
