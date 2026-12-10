@@ -6,7 +6,7 @@
 // MapLibre is large, so the map code loads after the page has appeared.
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   anomalyPosition,
@@ -96,14 +96,19 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
   const [placeName, setPlaceName] = useState<string | null>(null);
   const place = places.find((p) => p.name === placeName) ?? null;
   const [mapFocus, setMapFocus] = useState<MapFocus | null>(null);
+  // Phone only: the map fills the screen, with the key and controls laid over it.
+  const [full, setFull] = useState(false);
   const pickPlace = (name: string | null) => {
     setPlaceName(name);
-    // On a phone the map starts low on the screen: bring the picker to the
-    // top so the map below it is in view while it zooms.
+    // On a phone the picker sits under the map: if the map is partly off
+    // screen, bring it into view so the zoom can be seen.
     const map = document.querySelector(".map-wrap");
-    if (map && map.getBoundingClientRect().bottom > window.innerHeight) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document.querySelector(".place-picker")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (!full && map) {
+      const r = map.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        map.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      }
     }
     const p = places.find((x) => x.name === name);
     setMapFocus(p && summary
@@ -217,34 +222,65 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
   const reading = tapped && tapped.url === readingKey ? tapped.reading : null;
   const setReading = (r: Reading) => setTapped({ url: readingKey, reading: r });
 
+  // Full screen (phone): Escape leaves; focus moves to Exit and back to the
+  // button; the rest of the page is inert and doesn't scroll underneath.
+  const fullButton = useRef<HTMLButtonElement>(null);
+  const exitButton = useRef<HTMLButtonElement>(null);
+  const fsTop = useRef<HTMLDivElement>(null);
+  const fsBottom = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!full) return;
+    const wrap = wrapRef.current;
+    const back = fullButton.current;
+    const others = Array.from(document.querySelectorAll<HTMLElement>(".now > *, .foot")).filter((el) => el !== wrap);
+    others.forEach((el) => { el.inert = true; });
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    exitButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    window.addEventListener("keydown", onKey);
+    // The map's own buttons move clear of the top and bottom bars.
+    const fit = () => {
+      wrap?.style.setProperty("--fs-top", `${fsTop.current?.offsetHeight ?? 0}px`);
+      wrap?.style.setProperty("--fs-bottom", `${fsBottom.current?.offsetHeight ?? 0}px`);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    if (fsTop.current) observer.observe(fsTop.current);
+    if (fsBottom.current) observer.observe(fsBottom.current);
+    return () => {
+      others.forEach((el) => { el.inert = false; });
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      observer.disconnect();
+      back?.focus();
+    };
+  }, [full]);
+
+  const monthlyView = (view === "history" || view === "regions") && months.length > 0;
+  // In full screen the Now view plays the last 30 days, so stepping or
+  // playing there switches to the 30-day view.
+  const pickDay = (i: number) => { if (view !== "days") setView("days"); setDayIndex(i); };
+
+  const legend = <LegendBar frame={frame} />;
+
   return (
     <>
-      <nav className="tabs" aria-label="Views">
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            className="tab cap"
-            aria-pressed={view === v.id}
-            disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-            onClick={() => setView(v.id)}
-          >
-            {v.label}
-          </button>
-        ))}
-      </nav>
+      {/* On a phone these blocks show in this order; desktop places each one in its own grid cell (globals.css). */}
+      <div className="showing" aria-live="polite">
+        <p className="cap label">Showing</p>
+        <p className="showing-date">{shownDate}</p>
+        <p className="sub">{shownKind}</p>
+      </div>
 
-      {places.length > 0 && (
-        <div className="place-picker">
-          <label className="cap label" htmlFor="place-pick">Near a place</label>
-          <select id="place-pick" className="place-pick" value={placeName ?? ""} onChange={(e) => pickPlace(e.target.value || null)}>
-            <option value="">Whole map</option>
-            {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-          </select>
-        </div>
-      )}
-
-      <div className="map-wrap" role="region" aria-label="Quicklook map of the sargassum signal">
+      <div
+        ref={wrapRef}
+        className={full ? "map-wrap is-full" : "map-wrap"}
+        role={full ? "dialog" : "region"}
+        aria-modal={full || undefined}
+        aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
+      >
         <SargassumMap
           frame={stableFrame}
           detail={detail}
@@ -263,16 +299,65 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
           </p>
         )}
+        <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
+        </button>
+        {full && (
+          <>
+            <div ref={fsTop} className="fs-top">
+              <div className="fs-head">
+                <button ref={exitButton} type="button" className="full-btn fs-exit" aria-label="Exit full screen" onClick={() => setFull(false)}>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7 1v6H1M11 1v6h6M7 17v-6H1M11 17v-6h6" /></svg>
+                </button>
+                <div className="fs-showing" aria-live="polite">
+                  <p className="cap label">Showing</p>
+                  <p className="showing-date">{shownDate}</p>
+                  <p className="sub">{shownKind}</p>
+                </div>
+              </div>
+              {legend}
+            </div>
+            <div ref={fsBottom} className="fs-bottom">
+              {places.length > 0 && (
+                <div className="place-picker">
+                  <label className="cap label" htmlFor="fs-place-pick">Near a place</label>
+                  <PlaceSelect id="fs-place-pick" places={places} value={placeName} onPick={pickPlace} />
+                </div>
+              )}
+              {monthlyView ? (
+                <Stepper label="Month" count={months.length} index={monthIndex} onChange={setMonthIndex} format={(i) => formatMonth(months[i])} />
+              ) : days.length > 0 && (
+                <Stepper label="Day" count={days.length} index={view === "days" ? dayIndex : days.length - 1} onChange={pickDay} onPlayingChange={setPlaying} format={(i) => formatDataDate(days[i])} />
+              )}
+            </div>
+          </>
+        )}
       </div>
 
-      <div className="showing" aria-live="polite">
-        <p className="cap label">Showing</p>
-        <p className="showing-date">{shownDate}</p>
-        <p className="sub">{shownKind}</p>
-      </div>
+      <nav className="tabs" aria-label="Views">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className="tab cap"
+            aria-pressed={view === v.id}
+            disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
+            onClick={() => setView(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </nav>
+
+      {places.length > 0 && (
+        <div className="place-picker">
+          <label className="cap label" htmlFor="place-pick">Near a place</label>
+          <PlaceSelect id="place-pick" places={places} value={placeName} onPick={pickPlace} />
+        </div>
+      )}
 
       <section className="panel" aria-label="Controls, legend and reading">
-        {/* Three columns on desktop (globals.css); on a phone they stack in this order. */}
+        {/* Three columns on desktop; on a phone the blocks join the page's own order (globals.css). */}
         <div className="panel-col">
           {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
@@ -284,7 +369,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
           )}
 
-          {view === "days" && (
+          {view === "days" && !full && (
             <Stepper
               label="Day"
               count={days.length}
@@ -298,13 +383,15 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
           {view === "history" && monthly && (
             <>
-              <Stepper
-                label="Month"
-                count={months.length}
-                index={monthIndex}
-                onChange={setMonthIndex}
-                format={(i) => formatMonth(months[i])}
-              />
+              {!full && (
+                <Stepper
+                  label="Month"
+                  count={months.length}
+                  index={monthIndex}
+                  onChange={setMonthIndex}
+                  format={(i) => formatMonth(months[i])}
+                />
+              )}
               {monthly.baseline && (
                 <p className="stepper-note">
                   Each spot is compared with its own usual level (its median over every month since
@@ -324,8 +411,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
         </div>
         <div className="panel-col">
           {detailSource && (
-            <div className="detail-box" aria-label="Full detail">
-              <p className="cap label">Full detail</p>
+            <Fold title="Full detail" className="fold-detail" forceOpen={detailError !== null}>
               <p className="stepper-note" role="status">
                 {playing
                   ? "Sharpening pauses while the timelapse plays."
@@ -353,28 +439,12 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
                   </button>
                 </>
               )}
-            </div>
+            </Fold>
           )}
 
-          <div className="legend">
-            <p className="cap label">
-              {frame.density
-                ? "Sargassum cover (USF estimate)"
-                : frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
-            </p>
-            <div className="legend-bar" style={{ background: legendGradient() }} />
-            {frame.density ? (
-              <div className="legend-ticks">
-                {DENSITY_TICKS.map(([value, label]) => (
-                  <span key={label} style={{ left: `${densityTick(value, frame.encoding) * 100}%` }}>{label}</span>
-                ))}
-              </div>
-            ) : (
-              <div className="legend-ends">
-                <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
-                <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
-              </div>
-            )}
+          {legend}
+
+          <div className="legend-key">
             <p className="legend-nodata">
               <span className="swatch-hatch" aria-hidden="true" />
               No data this time (for example cloud)
@@ -396,7 +466,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             <ReadingText reading={reading} frame={frame} />
           </div>
 
-          <div className="notes">
+          <Fold title="How to read this map" className="fold-notes notes" showTitleOnDesktop={false}>
             {showDensity ? (
               <p>
                 USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
@@ -425,23 +495,91 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
                 rest is cloud, land or outside coverage.
               </p>
             )}
-          </div>
+          </Fold>
         </div>
       </section>
     </>
   );
 }
 
+/** The color bar with its end labels (or USF's ticks), above the map on a phone. */
+function LegendBar({ frame }: { frame: FrameRef }) {
+  return (
+    <div className="legend">
+      <p className="cap label">
+        {frame.density
+          ? "Sargassum cover (USF estimate)"
+          : frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
+      </p>
+      <div className="legend-bar" style={{ background: legendGradient() }} />
+      {frame.density ? (
+        <div className="legend-ticks">
+          {DENSITY_TICKS.map(([value, label]) => (
+            <span key={label} style={{ left: `${densityTick(value, frame.encoding) * 100}%` }}>{label}</span>
+          ))}
+        </div>
+      ) : (
+        <div className="legend-ends">
+          <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
+          <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "Near a place" dropdown (used under the map and in full screen). */
+function PlaceSelect({ id, places, value, onPick }: { id: string; places: PlaceSummary[]; value: string | null; onPick: (name: string | null) => void }) {
+  return (
+    <select id={id} className="place-pick" value={value ?? ""} onChange={(e) => onPick(e.target.value || null)}>
+      <option value="">Whole map</option>
+      {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+    </select>
+  );
+}
+
+/** A panel block. On a phone its title is a button that folds the body away;
+ *  on desktop the body always shows and the title is a plain label. */
+function Fold({ title, className, action, defaultOpen = false, forceOpen = false, showTitleOnDesktop = true, children }: {
+  title: string;
+  className: string;
+  action?: ReactNode;
+  defaultOpen?: boolean;
+  forceOpen?: boolean;
+  showTitleOnDesktop?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  const shown = open || forceOpen;
+  return (
+    <div className={`fold ${className}${shown ? " open" : ""}`}>
+      <div className={showTitleOnDesktop || action ? "fold-head" : "fold-head phone-only"}>
+        <button type="button" className="fold-toggle cap" aria-expanded={shown} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+          <span>{title}</span>
+          <span className="fold-mark" aria-hidden="true">{shown ? "−" : "+"}</span>
+        </button>
+        {showTitleOnDesktop && <p className="fold-title cap label">{title}</p>}
+        {action}
+      </div>
+      <div id={bodyId} className="fold-body">{children}</div>
+    </div>
+  );
+}
+
 /** Switch the Now map between our AFAI signal and USF's weekly density. */
 function DensityToggle({ density, on, onToggle }: { density: Density; on: boolean; onToggle: () => void }) {
   return (
-    <div className="coastal">
-      <div className="coastal-head">
-        <p className="cap label">USF weekly density</p>
+    <Fold
+      title="USF weekly density"
+      className="fold-density coastal"
+      defaultOpen
+      action={
         <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label="Show on map: USF weekly density" onClick={onToggle}>
           Show on map
         </button>
-      </div>
+      }
+    >
       <p className="stepper-note">
         {on
           ? "The map shows USF’s estimate of sargassum cover for "
@@ -454,7 +592,7 @@ function DensityToggle({ density, on, onToggle }: { density: Density; on: boolea
         from USF’s images; not an official USF product. No USF region covers the open Atlantic north of
         about 23° N and east of 75° W, so it shows as outside coverage.
       </p>
-    </div>
+    </Fold>
   );
 }
 

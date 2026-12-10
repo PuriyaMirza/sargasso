@@ -91,11 +91,13 @@ export default function Home() {
           </p>
         </div>
       </header>
+      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
+      {/* After the map in the page; desktop still shows it under the header (globals.css). */}
       {summary && (
         <section className="summary" aria-labelledby="summary-title">
           <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
           <p className="summary-line">{headline(summary)}</p>
-          {/* The region list shows in full on wider screens; on a phone it folds away so the map stays near the top. */}
+          {/* The region list shows in full on wider screens; on a phone it folds away to keep the page short. */}
           <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
           <p className="summary-note summary-wide">{SUMMARY_NOTE}</p>
           <details className="summary-more">
@@ -105,7 +107,6 @@ export default function Home() {
           </details>
         </section>
       )}
-      <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
       <Learn />
     </main>
   );
