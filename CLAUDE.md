@@ -47,6 +47,7 @@ Web app (repo root; Node 22, npm):
 - `npm test`: tests for the browser-side map logic (lib/*.test.ts, Node's built-in runner)
 - `npm run land`: regenerate public/data/land.geojson from Natural Earth (one-off)
 - `npm run land-detail`: regenerate public/data/land-detail/ (zoomed-in coastline tiles) from GSHHG high (one-off; downloads about 150 MB once into .cache/)
+- Next.js 16 differs from older versions: check the docs bundled at node_modules/next/dist/docs/ before writing Next.js code. (Next's own AGENTS.md is turned off with `agentRules: false`; DECISIONS.md, 2026-12-10.)
 
 Pipeline (`cd pipeline`; Python 3.13, uv):
 - `uv sync`: create .venv and install dependencies
