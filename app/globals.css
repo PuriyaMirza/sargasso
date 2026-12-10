@@ -447,7 +447,7 @@ a { color: inherit; }
   .panel-col > .legend { margin-top: -14px; }
   .panel-col > .legend .legend-bar { margin-top: 6px; }
 
-  .map-wrap { height: min(78svh, 700px); min-height: 380px; }
+  .map-wrap { height: min(70svh, 620px); min-height: 380px; }
   .full-btn {
     display: flex; align-items: center; justify-content: center;
     position: absolute; right: 10px; top: 110px; z-index: 2; /* under MapLibre's zoom buttons */
