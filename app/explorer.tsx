@@ -238,8 +238,25 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     exitButton.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setFull(false); return; }
+      // Keep Tab inside full screen: past the last control, back to the first.
+      if (e.key !== "Tab" || !wrap) return;
+      const items = Array.from(wrap.querySelectorAll<HTMLElement>("button, select, input, a[href], [tabindex]:not([tabindex='-1'])"))
+        .filter((el) => !el.hasAttribute("disabled") && !el.hidden && el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || !wrap.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !wrap.contains(at))) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKey);
+    // Full screen is phone-only: if the window widens to the desktop layout
+    // (a tablet turned, a window resized), leave it, since Exit is hidden there.
+    const wide = window.matchMedia("(min-width: 1000px)");
+    const onWide = () => { if (wide.matches) setFull(false); };
+    onWide();
+    wide.addEventListener("change", onWide);
     // The map's own buttons move clear of the top and bottom bars.
     const fit = () => {
       wrap?.style.setProperty("--fs-top", `${fsTop.current?.offsetHeight ?? 0}px`);
@@ -253,6 +270,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
       others.forEach((el) => { el.inert = false; });
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
       observer.disconnect();
       back?.focus();
     };
@@ -260,7 +278,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
   const monthlyView = (view === "history" || view === "regions") && months.length > 0;
   // In full screen the Now view plays the last 30 days, so stepping or
-  // playing there switches to the 30-day view.
+  // playing there switches to the 30-day view. Full screen has its own
+  // Stepper, so a timelapse that is playing stops when you enter or leave it.
   const pickDay = (i: number) => { if (view !== "days") setView("days"); setDayIndex(i); };
 
   const legend = <LegendBar frame={frame} />;

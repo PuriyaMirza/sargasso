@@ -403,7 +403,7 @@ a { color: inherit; }
 .fs-top .legend-ends, .fs-top .legend-ticks { font-size: 12px; margin-top: 2px; }
 .fs-bottom .place-picker { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .fs-bottom .stepper { gap: 4px; }
-.fs-bottom .slider input { height: 36px; }
+.fs-bottom .slider input { height: 44px; }
 /* MapLibre's buttons and the badge move clear of the two bars. */
 .map-wrap.is-full .maplibregl-ctrl-top-right { top: var(--fs-top, 0px); }
 .map-wrap.is-full .maplibregl-ctrl-bottom-right, .map-wrap.is-full .maplibregl-ctrl-bottom-left { bottom: var(--fs-bottom, 0px); }
