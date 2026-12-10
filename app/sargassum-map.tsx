@@ -51,6 +51,7 @@ const FRAME_LINE = "#5b5d58";
 // than land. Solid outside the product's coverage; with paper stripes at 30%
 // inside it (for example cloud).
 const GAP_BASE = [0x17, 0x18, 0x1b] as const;
+const FADE_MS = 450; // crossfade between frames (instant with reduced motion)
 const OUTSIDE = "#17181b"; // GAP_BASE
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
 
@@ -309,6 +310,13 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           },
           "land",
         );
+        // A second frame layer, hidden, so a new day can fade in over the old
+        // one (crossfade) instead of cutting.
+        map.addSource("frame-b", { type: "image", url: loaded.url, coordinates: corners(first) });
+        map.addLayer(
+          { id: "frame-b", type: "raster", source: "frame-b", paint: { "raster-resampling": "linear", "raster-fade-duration": 0, "raster-opacity": 0 } },
+          "frame",
+        );
         frameReady = true;
         callbacks.current.onStatus("ready");
         showRef.current = show;
@@ -345,6 +353,30 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       });
     }
 
+    // Two frame layers take turns: the new frame loads into the hidden one,
+    // which fades in on top while the old one fades out. Each date still
+    // comes to rest on its own real frame; the blend lasts only FADE_MS.
+    let front = "frame"; // the visible layer (and source of the same name)
+    let fadeUntil = 0; // when the current crossfade ends (performance.now())
+    function setOpacity(id: string, opacity: number, duration: number, delay = 0) {
+      map?.setPaintProperty(id, "raster-opacity-transition", { duration, delay });
+      map?.setPaintProperty(id, "raster-opacity", opacity);
+    }
+    // Swap a layer's image and wait until MapLibre has it (or give up after 3 s).
+    function updateAndWait(id: string, url: string, coordinates: ReturnType<typeof corners>): Promise<void> {
+      return new Promise((resolve) => {
+        if (!map) return resolve();
+        const m = map;
+        const done = () => { clearTimeout(timer); m.off("sourcedata", onData); resolve(); };
+        const onData = (e: import("maplibre-gl").MapSourceDataEvent) => {
+          if (e.sourceId === id && e.sourceDataType === "metadata") done();
+        };
+        const timer = setTimeout(done, 3000);
+        m.on("sourcedata", onData);
+        (m.getSource(id) as import("maplibre-gl").ImageSource).updateImage({ url, coordinates });
+      });
+    }
+
     // Show another frame. If several are asked for quickly (play), only the
     // newest one is drawn once it has loaded.
     async function show(f: FrameRef) {
@@ -352,8 +384,26 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!frameReady) return; // the load handler will show it
       const loaded = await load(f);
       if (stopped || !map || wanted !== f) return;
-      const source = map.getSource("frame") as import("maplibre-gl").ImageSource | undefined;
-      source?.updateImage({ url: loaded.url, coordinates: corners(f) });
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce || performance.now() < fadeUntil) {
+        // Cut: reduced motion, or a new frame mid-fade (dragging the slider).
+        const back = front === "frame" ? "frame-b" : "frame";
+        setOpacity(front, 1, 0);
+        setOpacity(back, 0, 0);
+        fadeUntil = 0;
+        (map.getSource(front) as import("maplibre-gl").ImageSource).updateImage({ url: loaded.url, coordinates: corners(f) });
+      } else {
+        const back = front === "frame" ? "frame-b" : "frame";
+        await updateAndWait(back, loaded.url, corners(f));
+        if (stopped || !map || wanted !== f) return;
+        map.moveLayer(front, back); // old frame just under the new one
+        setOpacity(back, 1, FADE_MS);
+        // The old frame holds for the first half, so the blend never shows the
+        // background through, then fades where the new frame has no data.
+        setOpacity(front, 0, FADE_MS / 2, FADE_MS / 2);
+        front = back;
+        fadeUntil = performance.now() + FADE_MS;
+      }
       setCoverage(loaded.rects);
       shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask, rects: loaded.rects };
       callbacks.current.onStatus("ready");
