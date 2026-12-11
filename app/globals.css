@@ -75,7 +75,7 @@ a { color: inherit; }
 
 /* "Now" view. Phone first: header, map, then legend and reading below. */
 .now { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; padding-block: 32px 56px; margin-inline: 40px; }
-.now > *, .panel > * { min-width: 0; } /* no block may force its column wider (e.g. the History grid) */
+.now > *, .top > *, .stage > *, .panel > * { min-width: 0; } /* no block may force its column wider (e.g. the History grid) */
 .label { margin: 0; color: var(--stone); }
 
 .now-head h1 {
@@ -270,37 +270,74 @@ a { color: inherit; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
 
-/* Desktop (owner's layout, 2026-12-01): a header row (title and lede, the
-   data date, then "Showing" above the tabs), the map at full width, and the
-   panel below in three columns that each stack on their own. */
+/* Desktop (owner's Figma mockup, 2026-12-09; rebuilt on the mobile layout,
+   2026-12-11): two columns. The left column scrolls: header and data date,
+   the legend, the view's controls, reading, notes and the "Lately" summary.
+   The right column (.stage) holds the map with the tabs and place picker under
+   it, and stays in view (sticky) until the end of .top (app/page.tsx); from
+   the Learn section on, it scrolls away with the page. Under 1000 px .top and
+   .stage dissolve (display: contents) and the phone order below applies. */
+.top, .stage { display: contents; }
 @media (min-width: 1000px) {
-  .now {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 1fr); /* the tabs' column never squeezes below 320 px */
-    column-gap: 48px;
-    row-gap: 32px;
+  .now { row-gap: 56px; }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    column-gap: clamp(40px, 5vw, 72px);
+    row-gap: 40px;
     align-items: start;
   }
-  .now-head {
-    grid-column: 1 / 3; grid-row: 1 / 3; align-self: end;
-    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 40px; align-items: end;
-  }
-  .now-head h1, .now-head .lede, .now-head .wip { grid-column: 1; }
-  .summary { grid-column: 1 / -1; grid-row: 3; }
-  .now-head .wip { justify-self: start; }
-  .date-block { grid-column: 2; grid-row: 1 / 4; margin-top: 0; }
-  .showing { grid-column: 3; grid-row: 1; align-self: end; min-height: 104px; } /* room for a two-line subtitle, so the map doesn't jump between tabs */
-  .panel { grid-column: 1 / -1; grid-row: 6; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; }
-  .panel-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
-  .panel-col:empty { display: none; } /* e.g. column 1 on Now while the coastal panel is hidden */
-  .panel:has(> .panel-col:empty) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tabs { grid-column: 3; grid-row: 2; align-self: end; }
-  .now > .place-picker { grid-column: 3; grid-row: 4; } /* under the tabs, just above the map */
+  .now-head { grid-column: 1; grid-row: 1; }
+  .panel { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 32px; }
+  .panel-col { display: contents; }
+  .panel .legend, .panel .legend-key { order: -1; } /* the legend sits right under the data date, as in the mockup */
   .legend-key { margin-top: -16px; } /* tucked under the color bar, as one legend */
-  .map-wrap { grid-column: 1 / -1; grid-row: 5; height: min(64vh, 640px); }
+  .summary { grid-column: 1; grid-row: 3; }
+
+  .stage {
+    grid-column: 2; grid-row: 1 / 4;
+    position: sticky; top: 32px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    grid-template-areas: "map map" "tabs picker";
+    column-gap: 24px; row-gap: 16px;
+  }
+  .map-wrap { grid-area: map; height: clamp(420px, calc(100svh - 120px), 720px); }
+  .tabs { grid-area: tabs; justify-self: start; width: min(100%, 400px); }
+  .stage > .place-picker { grid-area: picker; }
+  .stage > .place-picker .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still read by screen readers */
+  .stage > .place-picker .place-pick { min-height: 34px; font-size: 14px; }
+  /* "Showing" sits on the map's lower left, above the map credits. It ignores
+     taps so the map still reads there. */
+  .stage > .showing {
+    grid-area: map; align-self: end; justify-self: start; z-index: 2;
+    margin: 0 0 72px 16px; padding: 10px 14px; pointer-events: none;
+    max-width: calc(100% - 80px);
+    background: rgba(25, 26, 24, 0.82); /* readable over bright data, like the map's other labels */
+  }
+  .stage > .showing p { margin: 0; }
+  .showing-date { font-size: 24px; }
+  .stage > .showing .sub { color: var(--paper); } /* paper, not stone, so it stays readable over bright data */
+
+  .date-block { margin-top: 28px; padding: 20px; border: 1px solid var(--frame-line); display: inline-block; min-width: 236px; }
+  .date-block .date { font-size: 24px; line-height: 1.3; }
+  .readout { padding-top: 32px; border-top: 1px solid var(--frame-line); min-height: 0; }
+  .summary-regions { grid-template-columns: minmax(0, 1fr); }
+  .summary-line { font-size: 21px; }
 }
-/* With a mouse, the tabs can be a little smaller (touch screens keep 44 px). */
+/* Narrower desktops: the tabs take the full width with the picker under them,
+   and "Showing" moves to the map's upper left, clear of the map credits. */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "tabs" "picker"; row-gap: 12px; }
+  .map-wrap { height: clamp(380px, calc(100svh - 170px), 720px); }
+  .tabs { width: 100%; }
+  .stage > .showing { align-self: start; margin: 12px 0 0 12px; } /* clear of the zoom buttons */
+}
+/* With a mouse, the tabs and picker can be a little smaller (touch screens keep 44 px). */
 @media (min-width: 1000px) and (pointer: fine) {
   .tab { min-height: 34px; font-size: 11px; letter-spacing: 0.12em; }
+}
+@media (min-width: 1000px) and (pointer: coarse) {
+  .stage > .place-picker .place-pick { min-height: 44px; }
 }
 
 /* Footer credit, on every page */
@@ -366,10 +403,8 @@ a { color: inherit; }
 .learn-sources ol { margin: 8px 0 0; padding-left: 20px; color: var(--stone); font-size: 13px; line-height: 1.6; }
 .learn-sources a { color: var(--paper); word-break: break-word; }
 @media (min-width: 1000px) {
-  .learn { grid-column: 1 / -1; }
   .learn-part:has(.learn-figures) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
-  .learn-part:has(.learn-cards) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 48px; align-items: start; }
-  .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 840px; } /* under the text, as in the mockup */
 }
 .learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
 .learn-ref a { color: var(--paper); text-decoration: none; padding: 0 1px; }
@@ -418,15 +453,15 @@ a { color: inherit; }
   .now { row-gap: 24px; }
   .panel, .panel-col { display: contents; }
   .panel-col > * { order: 7; }
-  .now > .now-head { order: 1; }
-  .now > .showing { order: 2; }
+  .top > .now-head { order: 1; }
+  .stage > .showing { order: 2; }
   .panel-col > .legend { order: 3; }
-  .now > .map-wrap { order: 4; }
-  .now > .tabs { order: 5; }
-  .now > .place-picker { order: 6; }
+  .stage > .map-wrap { order: 4; }
+  .stage > .tabs { order: 5; }
+  .stage > .place-picker { order: 6; }
   .panel-col > .readout { order: 8; }
   .panel-col > .legend-key { order: 9; }
-  .now > .summary { order: 10; }
+  .top > .summary { order: 10; }
   .panel-col > .fold { order: 11; }
   .panel-col > .fold-detail { order: 12; }
   .panel-col > .fold-notes { order: 13; }
@@ -441,9 +476,9 @@ a { color: inherit; }
   .date-block .data-credit { grid-column: 1 / -1; margin-top: 8px; }
 
   /* Showing and the color bar: one band above the map. */
-  .now > .showing { padding-top: 28px; border-top: 1px solid var(--frame-line); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; }
-  .now > .showing .showing-date { margin: 0; text-align: right; font-size: 22px; }
-  .now > .showing .sub { grid-column: 1 / -1; margin: 2px 0 0; text-align: right; font-size: 13px; }
+  .stage > .showing { padding-top: 28px; border-top: 1px solid var(--frame-line); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; }
+  .stage > .showing .showing-date { margin: 0; text-align: right; font-size: 22px; }
+  .stage > .showing .sub { grid-column: 1 / -1; margin: 2px 0 0; text-align: right; font-size: 13px; }
   .panel-col > .legend { margin-top: -14px; }
   .panel-col > .legend .legend-bar { margin-top: 6px; }
 
@@ -458,7 +493,7 @@ a { color: inherit; }
   .full-btn[hidden] { display: none; }
 
   /* Place picker: label and box on one row, with an arrow in the text color. */
-  .now > .place-picker { margin-top: -6px; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .stage > .place-picker { margin-top: -6px; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
   .place-pick {
     appearance: none; -webkit-appearance: none; border-radius: 0;
     min-height: 48px; padding: 0 36px 0 12px; background-color: var(--ink);
@@ -469,7 +504,7 @@ a { color: inherit; }
   .panel-col > .readout { min-height: 0; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--frame-line); }
   .readout > .label { margin-top: 0; }
 
-  .now > .summary { margin-top: 24px; padding-top: 28px; padding-bottom: 40px; }
+  .top > .summary { margin-top: 24px; padding-top: 28px; padding-bottom: 40px; }
 
   /* Fold-out rows: they touch, with a hairline between them. */
   .panel-col > .fold { margin-top: -24px; gap: 0; border-top: 1px solid var(--frame-line); }

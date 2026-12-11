@@ -233,7 +233,14 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
     if (!full) return;
     const wrap = wrapRef.current;
     const back = fullButton.current;
-    const others = Array.from(document.querySelectorAll<HTMLElement>(".now > *, .foot")).filter((el) => el !== wrap);
+    // Everything but the map goes inert: the siblings of the map and of each
+    // of its ancestors up to <body>, so no nesting of the page can catch it.
+    const others: HTMLElement[] = [];
+    for (let el: HTMLElement | null = wrap; el && el !== document.body; el = el.parentElement) {
+      for (const sib of Array.from(el.parentElement?.children ?? [])) {
+        if (sib !== el && sib instanceof HTMLElement && !sib.inert) others.push(sib);
+      }
+    }
     others.forEach((el) => { el.inert = true; });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -286,97 +293,102 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
   return (
     <>
-      {/* On a phone these blocks show in this order; desktop places each one in its own grid cell (globals.css). */}
-      <div className="showing" aria-live="polite">
-        <p className="cap label">Showing</p>
-        <p className="showing-date">{shownDate}</p>
-        <p className="sub">{shownKind}</p>
-      </div>
-
-      <div
-        ref={wrapRef}
-        className={full ? "map-wrap is-full" : "map-wrap"}
-        role={full ? "dialog" : "region"}
-        aria-modal={full || undefined}
-        aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
-      >
-        <SargassumMap
-          frame={stableFrame}
-          detail={detail}
-          coastalUrl={coastal ? `/data/${coastal.image}` : null}
-          showCoastal={view === "now" && coastalOn && coastal !== null}
-          onReading={setReading}
-          onStatus={setStatus}
-          onView={setMapView}
-          focus={mapFocus}
-        />
-        {status === "ready" && detailLoading && (
-          <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
-        )}
-        {status !== "ready" && (
-          <p className="map-status" role="status">
-            {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
-          </p>
-        )}
-        <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
-        </button>
-        {full && (
-          <>
-            <div ref={fsTop} className="fs-top">
-              <div className="fs-head">
-                <button ref={exitButton} type="button" className="full-btn fs-exit" aria-label="Exit full screen" onClick={() => setFull(false)}>
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7 1v6H1M11 1v6h6M7 17v-6H1M11 17v-6h6" /></svg>
-                </button>
-                <div className="fs-showing" aria-live="polite">
-                  <p className="cap label">Showing</p>
-                  <p className="showing-date">{shownDate}</p>
-                  <p className="sub">{shownKind}</p>
-                </div>
-              </div>
-              {legend}
-            </div>
-            <div ref={fsBottom} className="fs-bottom">
-              {places.length > 0 && (
-                <div className="place-picker">
-                  <label className="cap label" htmlFor="fs-place-pick">Near a place</label>
-                  <PlaceSelect id="fs-place-pick" places={places} value={placeName} onPick={pickPlace} />
-                </div>
-              )}
-              {monthlyView ? (
-                <Stepper label="Month" count={months.length} index={monthIndex} onChange={setMonthIndex} format={(i) => formatMonth(months[i])} />
-              ) : days.length > 0 && (
-                <Stepper label="Day" count={days.length} index={view === "days" ? dayIndex : days.length - 1} onChange={pickDay} onPlayingChange={setPlaying} format={(i) => formatDataDate(days[i])} />
-              )}
-            </div>
-          </>
-        )}
-      </div>
-
-      <nav className="tabs" aria-label="Views">
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            className="tab cap"
-            aria-pressed={view === v.id}
-            disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-            onClick={() => setView(v.id)}
-          >
-            {v.label}
-          </button>
-        ))}
-      </nav>
-
-      {places.length > 0 && (
-        <div className="place-picker">
-          <label className="cap label" htmlFor="place-pick">Near a place</label>
-          <PlaceSelect id="place-pick" places={places} value={placeName} onPick={pickPlace} />
+      {/* The map with its controls. On desktop (globals.css) this is the right-hand
+          column and stays in view while the left column scrolls; on a phone it
+          dissolves and these blocks show in this order. */}
+      <div className="stage">
+        <div className="showing" aria-live="polite">
+          <p className="cap label">Showing</p>
+          <p className="showing-date">{shownDate}</p>
+          <p className="sub">{shownKind}</p>
         </div>
-      )}
+
+        <div
+          ref={wrapRef}
+          className={full ? "map-wrap is-full" : "map-wrap"}
+          role={full ? "dialog" : "region"}
+          aria-modal={full || undefined}
+          aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
+        >
+          <SargassumMap
+            frame={stableFrame}
+            detail={detail}
+            coastalUrl={coastal ? `/data/${coastal.image}` : null}
+            showCoastal={view === "now" && coastalOn && coastal !== null}
+            onReading={setReading}
+            onStatus={setStatus}
+            onView={setMapView}
+            focus={mapFocus}
+          />
+          {status === "ready" && detailLoading && (
+            <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
+          )}
+          {status !== "ready" && (
+            <p className="map-status" role="status">
+              {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
+            </p>
+          )}
+          <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
+          </button>
+          {full && (
+            <>
+              <div ref={fsTop} className="fs-top">
+                <div className="fs-head">
+                  <button ref={exitButton} type="button" className="full-btn fs-exit" aria-label="Exit full screen" onClick={() => setFull(false)}>
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7 1v6H1M11 1v6h6M7 17v-6H1M11 17v-6h6" /></svg>
+                  </button>
+                  <div className="fs-showing" aria-live="polite">
+                    <p className="cap label">Showing</p>
+                    <p className="showing-date">{shownDate}</p>
+                    <p className="sub">{shownKind}</p>
+                  </div>
+                </div>
+                {legend}
+              </div>
+              <div ref={fsBottom} className="fs-bottom">
+                {places.length > 0 && (
+                  <div className="place-picker">
+                    <label className="cap label" htmlFor="fs-place-pick">Near a place</label>
+                    <PlaceSelect id="fs-place-pick" places={places} value={placeName} onPick={pickPlace} />
+                  </div>
+                )}
+                {monthlyView ? (
+                  <Stepper label="Month" count={months.length} index={monthIndex} onChange={setMonthIndex} format={(i) => formatMonth(months[i])} />
+                ) : days.length > 0 && (
+                  <Stepper label="Day" count={days.length} index={view === "days" ? dayIndex : days.length - 1} onChange={pickDay} onPlayingChange={setPlaying} format={(i) => formatDataDate(days[i])} />
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        <nav className="tabs" aria-label="Views">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              className="tab cap"
+              aria-pressed={view === v.id}
+              disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
+              onClick={() => setView(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </nav>
+
+        {places.length > 0 && (
+          <div className="place-picker">
+            <label className="cap label" htmlFor="place-pick">Near a place</label>
+            <PlaceSelect id="place-pick" places={places} value={placeName} onPick={pickPlace} />
+          </div>
+        )}
+      </div>
 
       <section className="panel" aria-label="Controls, legend and reading">
-        {/* Three columns on desktop; on a phone the blocks join the page's own order (globals.css). */}
+        {/* On desktop the panel is one column under the header, legend first; on a
+            phone the blocks join the page's own order (globals.css). */}
         <div className="panel-col">
           {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
