@@ -65,4 +65,4 @@ Done-when checklist:
 - [ ] Owner checks the preview on a phone
 
 ## Phase 5: polish and case study (after the trip)
-Status: not started. Early piece on the owner's request (2026-12-10): mobile layout aligned with the desktop, with a full-screen map (merged, PR #42; DECISIONS.md). Crossfade between frames (in review; DECISIONS.md)
+Status: not started. Early piece on the owner's request (2026-12-10): mobile layout aligned with the desktop, with a full-screen map (merged, PR #42; DECISIONS.md). Crossfade between frames, and Next.js AGENTS.md turned off (merged, PR #43; DECISIONS.md)
