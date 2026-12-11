@@ -233,7 +233,14 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
     if (!full) return;
     const wrap = wrapRef.current;
     const back = fullButton.current;
-    const others = Array.from(document.querySelectorAll<HTMLElement>(".now > *, .foot")).filter((el) => el !== wrap);
+    // Everything but the map goes inert: the siblings of the map and of each
+    // of its ancestors up to <body>, so no nesting of the page can catch it.
+    const others: HTMLElement[] = [];
+    for (let el: HTMLElement | null = wrap; el && el !== document.body; el = el.parentElement) {
+      for (const sib of Array.from(el.parentElement?.children ?? [])) {
+        if (sib !== el && sib instanceof HTMLElement && !sib.inert) others.push(sib);
+      }
+    }
     others.forEach((el) => { el.inert = true; });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";

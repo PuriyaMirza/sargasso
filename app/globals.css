@@ -310,7 +310,7 @@ a { color: inherit; }
      taps so the map still reads there. */
   .stage > .showing {
     grid-area: map; align-self: end; justify-self: start; z-index: 2;
-    margin: 0 0 60px 16px; padding: 10px 14px; pointer-events: none;
+    margin: 0 0 72px 16px; padding: 10px 14px; pointer-events: none;
     max-width: calc(100% - 80px);
     background: rgba(25, 26, 24, 0.82); /* readable over bright data, like the map's other labels */
   }
