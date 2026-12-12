@@ -526,6 +526,7 @@ a { color: inherit; }
   /* Right-hand column: zoom at 10 px (2 x 44 px plus borders), full screen at 110 px, info at 164 px. */
   .map-info { position: absolute; right: 10px; top: 164px; z-index: 2; pointer-events: auto; } /* under the full-screen button */
   .map-info-pop { left: auto; right: 0; width: min(300px, calc(100vw - 52px)); }
+  .stage:has(.map-wrap.is-full) .map-info { display: none; } /* full screen has its own credits button */
   .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the info button holds the credits */
   .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
   .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 122px; left: 50%; transform: translateX(-50%); } /* above the picker */
