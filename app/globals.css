@@ -280,7 +280,6 @@ a { color: inherit; }
    the Learn section on, it scrolls away with the page. Under 1000 px .top
    dissolves (display: contents) and the phone order below applies. */
 .top, .stage, .showing-row { display: contents; }
-.showing-legend { display: none; } /* phone only: desktop keeps the legend in the left column */
 /* The info button and its credits pop-over (placed per width below). */
 .map-info-btn {
   display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
@@ -478,7 +477,7 @@ a { color: inherit; }
 
 /* Phone and tablet (owner's mobile design, 2026-12-10; controls moved inside
    the map, 2026-12-12): the header, then the map at almost the window's
-   height with Showing and the color bar upper left, zoom, full screen and
+   height (the color bar just above it) with Showing upper left, zoom, full screen and
    info upper right, and the place picker over the view tabs at the bottom;
    then the timeline, the reading, the swatches,
    Lately, and the panel blocks as fold-out rows. The panel's columns dissolve
@@ -489,7 +488,8 @@ a { color: inherit; }
   .panel-col > * { order: 7; }
   .top > .now-head { order: 1; }
   .stage { order: 4; }
-  .panel-col > .legend { display: none; } /* it's in the Showing box on the map */
+  .panel-col > .legend { order: 3; padding-top: 20px; border-top: 1px solid var(--frame-line); } /* the color bar, right above the map */
+  .panel-col > .legend .legend-bar { margin-top: 6px; }
   .panel-col > .readout { order: 8; }
   .panel-col > .legend-key { order: 9; }
   .top > .summary { order: 10; }
@@ -519,10 +519,6 @@ a { color: inherit; }
   .showing-row .showing .label { color: var(--paper); font-size: 11px; } /* paper, not stone, over bright data */
   .showing-row .showing-date { margin-top: 2px; font-size: 18px; line-height: 1.2; }
   .showing-row .showing .sub { margin-top: 2px; color: var(--paper); font-size: 13px; line-height: 1.35; }
-  .showing-legend { display: block; margin-top: 8px; }
-  .showing-legend .label { font-size: 10px; letter-spacing: 0.1em; }
-  .showing-legend .legend-bar { height: 8px; margin-top: 4px; }
-  .showing-legend .legend-ends, .showing-legend .legend-ticks { margin-top: 2px; color: var(--paper); font-size: 12px; }
   /* Right-hand column: zoom at 10 px (2 x 44 px plus borders), full screen at 110 px, info at 164 px. */
   .map-info { position: absolute; right: 10px; top: 164px; z-index: 2; pointer-events: auto; } /* under the full-screen button */
   .map-info-pop { left: auto; right: 0; width: min(300px, calc(100vw - 52px)); }

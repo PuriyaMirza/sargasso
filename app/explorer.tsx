@@ -305,8 +305,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             <p className="cap label">Showing</p>
             <p className="showing-date">{shownDate}</p>
             <p className="sub">{shownKind}</p>
-            {/* Phone only: the color bar rides in the Showing box on the map. */}
-            <div className="showing-legend">{legend}</div>
           </div>
           <MapInfo />
         </div>
