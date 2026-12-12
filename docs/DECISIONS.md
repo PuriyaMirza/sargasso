@@ -453,3 +453,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Deviation from #41: the desktop layout starts at 1000 px, not 1024, to match the mobile layout's breakpoint and the full-screen button's (`min-width: 1000px` in explorer.tsx), so there is no 1000–1023 px gap between the two.
 - Kept, though not in the mockup (owner's answers, 2026-12-09): the Regions tab, the "Work in progress" badge, and the density toggle, place details and full-detail note (left column). The picker's "Near a place" label is visually hidden on desktop but still read by screen readers. Keyboard order stays phone-first: the map, tabs and picker come before the left column's controls.
 - Source: Owner's messages in chat, 2026-12-09 (Figma mockup "Edited Layout", via PR #41) and 2026-12-11 ("yes, rebuild it on main and close #41"). Injection check: none found.
+
+## 2026-12-12: Desktop map controls inside the map frame
+- Owner asked in chat (with a wireframe) to move the desktop controls inside the map frame, and approved a Claude Design mockup after three comments (Showing date smaller; tabs, picker and zoom on 80% opaque backgrounds, text kept solid).
+- Decision: from 1000 px, "Showing" sits on the map's upper left with a new info button beside it; zoom stays upper right; the view tabs sit lower left and the place picker lower right. Nothing sits under the map any more, so the map is taller (up to 860 px, the window height minus 64 px).
+- Info button: MapLibre's own credits button (lower right) would collide with the place picker, so on desktop it's hidden and our info button opens the same credits (lib/credits.ts, shared by both). The footer credits are unchanged. Phones keep MapLibre's button.
+- 1000–1279 px: the map is about 560 px wide, too narrow for the tabs and picker side by side, so the picker sits above the tabs on the lower left (proposed with the mockup; the owner asked to build it without objecting).
+- "Sharpening…" moved to the top centre on desktop so it doesn't cover "Showing".
+- Phone and tablet layouts are unchanged.
+- Source: Owner's messages in chat and mockup comments, 2026-12-12 ("update the live site to look like this and merge it"). Injection check: none found.
