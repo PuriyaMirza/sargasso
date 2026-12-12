@@ -65,4 +65,4 @@ Done-when checklist:
 - [ ] Owner checks the preview on a phone
 
 ## Phase 5: polish and case study (after the trip)
-Status: not started. Early piece on the owner's request (2026-12-10): mobile layout aligned with the desktop, with a full-screen map (merged, PR #42; DECISIONS.md). Crossfade between frames, and Next.js AGENTS.md turned off (merged, PR #43; DECISIONS.md). Desktop layout from the Figma mockup (sticky map), rebuilt on the mobile layout (merged, PR #44; DECISIONS.md). Desktop map controls inside the map frame (merged, PR #45; DECISIONS.md, 2026-12-12)
+Status: not started. Early piece on the owner's request (2026-12-10): mobile layout aligned with the desktop, with a full-screen map (merged, PR #42; DECISIONS.md). Crossfade between frames, and Next.js AGENTS.md turned off (merged, PR #43; DECISIONS.md). Desktop layout from the Figma mockup (sticky map), rebuilt on the mobile layout (merged, PR #44; DECISIONS.md). Desktop map controls inside the map frame (merged, PR #45; DECISIONS.md, 2026-12-12). Phone map controls inside the map frame (merged, PR #46; DECISIONS.md, 2026-12-12)

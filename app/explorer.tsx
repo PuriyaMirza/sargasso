@@ -298,9 +298,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           column and stays in view while the left column scrolls; on a phone it
           dissolves and these blocks show in this order. */}
       <div className="stage">
-        {/* Desktop: "Showing" and the info button sit on the map's upper left.
-            On a phone the row dissolves and the info button is hidden (the
-            map's own credits button covers it there). */}
+        {/* "Showing" and the info button sit on the map's upper left (on a
+            phone the info button goes under the full-screen button). */}
         <div className="showing-row">
           <div className="showing" aria-live="polite">
             <p className="cap label">Showing</p>
