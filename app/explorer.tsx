@@ -34,6 +34,7 @@ import { COAST_KM } from "@/lib/coast";
 import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceSummary, type Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
+import { MAP_CREDITS } from "@/lib/credits";
 import { loadCodes } from "./load-codes";
 import type { MapFocus, MapStatus, Reading } from "./sargassum-map";
 
@@ -297,10 +298,16 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           column and stays in view while the left column scrolls; on a phone it
           dissolves and these blocks show in this order. */}
       <div className="stage">
-        <div className="showing" aria-live="polite">
-          <p className="cap label">Showing</p>
-          <p className="showing-date">{shownDate}</p>
-          <p className="sub">{shownKind}</p>
+        {/* Desktop: "Showing" and the info button sit on the map's upper left.
+            On a phone the row dissolves and the info button is hidden (the
+            map's own credits button covers it there). */}
+        <div className="showing-row">
+          <div className="showing" aria-live="polite">
+            <p className="cap label">Showing</p>
+            <p className="showing-date">{shownDate}</p>
+            <p className="sub">{shownKind}</p>
+          </div>
+          <MapInfo />
         </div>
 
         <div
@@ -1044,4 +1051,35 @@ function formatLatLng(lat: number, lng: number): string {
   const ns = lat >= 0 ? "N" : "S";
   const ew = lng >= 0 ? "E" : "W";
   return `${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lng).toFixed(2)}° ${ew}`;
+}
+
+/** Desktop: the map's credits behind an info button beside "Showing". Escape
+ *  or a click elsewhere closes it. */
+function MapInfo() {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onDown = (e: PointerEvent) => { if (!boxRef.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
+  }, [open]);
+  return (
+    <div ref={boxRef} className="map-info">
+      <button type="button" className="map-info-btn" aria-label="Map credits" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7.5" /><path d="M9 8v5" /><circle cx="9" cy="5.3" r="0.6" fill="currentColor" /></svg>
+      </button>
+      <div id={id} className="map-info-pop" hidden={!open}>
+        <p className="cap label">Map credits</p>
+        <p>
+          {MAP_CREDITS.map((c, i) => (
+            <span key={c.name}>{i > 0 && " · "}<a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></span>
+          ))}
+        </p>
+      </div>
+    </div>
+  );
 }

@@ -17,6 +17,7 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
+import { MAP_CREDITS } from "@/lib/credits";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
 import { loadCodes } from "./load-codes";
 import { clipToRects, coveredRects, inRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
@@ -218,11 +219,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         hash: "map", // keeps the view in the address, e.g. #map=6/18.2/-66.4, so links can be shared
         attributionControl: {
           compact: true,
-          customAttribution:
-            '<a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF Optical Oceanography Lab</a> · ' +
-            '<a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a> · ' +
-            '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> · ' +
-            '<a href="https://www.soest.hawaii.edu/pwessel/gshhg/" target="_blank" rel="noopener noreferrer">GSHHG</a>',
+          customAttribution: MAP_CREDITS
+            .map((c) => `<a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.name}</a>`)
+            .join(" · "),
         },
       });
       map.touchZoomRotate.disableRotation();
