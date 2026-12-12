@@ -69,6 +69,9 @@ type Props = {
 
 type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[]; url: string };
 
+/** Where a phone starts: Tampa to Panama, the Yucatán to Hispaniola. */
+const PHONE_START: [[number, number], [number, number]] = [[-88.5, 7.5], [-66.5, 29]];
+
 export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
@@ -207,7 +210,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           sources: {},
           layers: [{ id: "outside", type: "background", paint: { "background-color": OUTSIDE } }],
         },
-        bounds: [[west, south], [east, north]],
+        // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12);
+        // "Whole map" in the place picker still zooms out to the whole frame.
+        bounds: window.matchMedia("(max-width: 999px)").matches ? PHONE_START : [[west, south], [east, north]],
         fitBoundsOptions: { padding: 8 },
         maxBounds: [[-115, -12], [-21, 50]],
         minZoom: 1,

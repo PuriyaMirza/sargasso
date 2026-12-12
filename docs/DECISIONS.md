@@ -467,6 +467,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Owner asked in chat (with a phone screenshot) to do the same on phones: the map almost the window's height, with every element inside its frame on 80% backgrounds.
 - Owner's answers: the full-screen button stays. The color bar first moved into the Showing box; after seeing it, the owner asked for it back above the map (same day).
 - Decision (under 1000 px): the map is the window's height minus 48 px (at least 480 px). Just above the map: the color bar. Upper left: Showing. Upper right: full screen, then the info button (map credits). No zoom buttons on phones: pinch and double-tap zoom (owner asked, same day); full screen has none either. There isn't room for the info button beside Showing on a 390 px screen. Bottom: the place picker (its "Near a place" label kept for screen readers only), above the four view tabs at full width. "Sharpening…" sits just above the picker.
+- Phones open closer in: Tampa to Panama, the Yucatán to Hispaniola (lon -88.5 to -66.5, lat 7.5 to 29; owner's screenshot, same day). "Whole map" in the picker still zooms out to the whole frame, and a shared #map= link still wins.
 - Full screen is unchanged. It keeps its own top and bottom bars and MapLibre's credits button.
 - Text in the Showing box is paper, not stone, so it stays readable on 80% ink over bright data.
 - Open: a map this tall leaves little page beside it to scroll with a finger. The page still scrolls from the strip above and below the map.
