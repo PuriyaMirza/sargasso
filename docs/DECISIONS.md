@@ -462,3 +462,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - "Sharpening…" moved to the top centre on desktop so it doesn't cover "Showing".
 - Phone and tablet layouts are unchanged.
 - Source: Owner's messages in chat and mockup comments, 2026-12-12 ("update the live site to look like this and merge it"). Injection check: none found.
+
+## 2026-12-12: Phone map controls inside the map frame
+- Owner asked in chat (with a phone screenshot) to do the same on phones: the map almost the window's height, with every element inside its frame on 80% backgrounds.
+- Owner's answers: the color bar moves inside too, in the Showing box; the full-screen button stays.
+- Decision (under 1000 px): the map is the window's height minus 48 px (at least 480 px). Upper left: Showing with the color bar under it. Upper right: zoom, then full screen, then the info button (map credits). There isn't room for the info button beside Showing on a 390 px screen. Bottom: the place picker (its "Near a place" label kept for screen readers only), above the four view tabs at full width. "Sharpening…" sits just above the picker.
+- Full screen is unchanged. It keeps its own top and bottom bars and MapLibre's credits button.
+- Text in the Showing box is paper, not stone, so it stays readable on 80% ink over bright data.
+- Open: a map this tall leaves little page beside it to scroll with a finger. The page still scrolls from the strip above and below the map.
+- Source: Owner's messages in chat, 2026-12-12. Injection check: none found.
