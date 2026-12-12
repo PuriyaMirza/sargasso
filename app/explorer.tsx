@@ -1058,18 +1058,24 @@ function formatLatLng(lat: number, lng: number): string {
 function MapInfo() {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const id = useId();
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    // Escape closes and puts focus back on the button, so it isn't lost.
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
     const onDown = (e: PointerEvent) => { if (!boxRef.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onDown);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
   }, [open]);
   return (
-    <div ref={boxRef} className="map-info">
-      <button type="button" className="map-info-btn" aria-label="Map credits" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+    <div
+      ref={boxRef}
+      className="map-info"
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
+    >
+      <button ref={btnRef} type="button" className="map-info-btn" aria-label="Map credits" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7.5" /><path d="M9 8v5" /><circle cx="9" cy="5.3" r="0.6" fill="currentColor" /></svg>
       </button>
       <div id={id} className="map-info-pop" hidden={!open}>

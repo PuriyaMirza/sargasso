@@ -301,6 +301,7 @@ a { color: inherit; }
     grid-column: 2; grid-row: 1 / 4;
     position: sticky; top: 32px;
     display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map";
+    container: stage / inline-size; /* the picker's place depends on the map's width */
   }
   .map-wrap { grid-area: map; height: clamp(420px, calc(100svh - 64px), 860px); }
   /* The controls lie over the map, on 80% ink so the map shows through. */
@@ -310,7 +311,7 @@ a { color: inherit; }
     max-width: calc(100% - 96px); /* clear of the zoom buttons */
     pointer-events: none; /* "Showing" ignores taps so the map still reads there */
   }
-  .showing-row .showing { min-width: 0; padding: 10px 14px; background: rgba(25, 26, 24, 0.88); }
+  .showing-row .showing { min-width: 0; padding: 10px 14px; background: rgba(25, 26, 24, 0.92); } /* 0.92 keeps the stone label at 4.5:1 over the brightest data */
   .showing-row .showing p { margin: 0; }
   .showing-row .showing-date { margin-top: 2px; font-size: 18px; line-height: 1.2; }
   .showing-row .showing .sub { margin-top: 2px; color: var(--paper); } /* paper, not stone, so it stays readable over bright data */
@@ -350,13 +351,17 @@ a { color: inherit; }
   .summary-regions { grid-template-columns: minmax(0, 1fr); }
   .summary-line { font-size: 21px; }
 }
-/* Narrower desktops: the tabs and the picker don't fit side by side, so the
-   picker sits above the tabs on the lower left. */
-@media (min-width: 1000px) and (max-width: 1279px) {
-  .stage > .place-picker { justify-self: start; margin: 0 0 68px 16px; }
+/* A narrower map (under 400 + 300 px of controls plus margins): the tabs and
+   the picker don't fit side by side, so the picker sits above the tabs. */
+@media (min-width: 1000px) {
+  @container stage (max-width: 779px) {
+    .stage > .place-picker { justify-self: start; margin: 0 0 68px 16px; }
+  }
 }
-@media (min-width: 1000px) and (max-width: 1279px) and (pointer: coarse) {
-  .stage > .place-picker { margin-bottom: 76px; } /* clear of the 44 px tabs */
+@media (min-width: 1000px) and (pointer: coarse) {
+  @container stage (max-width: 779px) {
+    .stage > .place-picker { margin-bottom: 76px; } /* clear of the 44 px tabs */
+  }
 }
 /* With a mouse, the tabs and picker can be a little smaller (touch screens keep 44 px). */
 @media (min-width: 1000px) and (pointer: fine) {
