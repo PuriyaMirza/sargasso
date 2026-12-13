@@ -1,12 +1,12 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-11-20",
-  "2026-11-27",
-  "2026-12-04",
-  "2026-12-11"
+  "2026-11-21",
+  "2026-11-28",
+  "2026-12-05",
+  "2026-12-12"
  ],
- "compare_month": 11,
+ "compare_month": 12,
  "history_from": "2016-07",
  "ring_km": [
   10.0,
@@ -16,8 +16,8 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.075,
-   "data_fraction": 0.4406,
+   "value": 0.074,
+   "data_fraction": 0.4405,
    "amount": "cloudy",
    "level": null,
    "trend": null,
@@ -26,8 +26,8 @@
   {
    "id": "caribbean",
    "name": "Caribbean Sea",
-   "value": 0.018,
-   "data_fraction": 0.6626,
+   "value": 0.017,
+   "data_fraction": 0.6625,
    "amount": "quiet",
    "level": "usual",
    "trend": "steady",
@@ -39,15 +39,15 @@
    "value": 0.01,
    "data_fraction": 0.8764,
    "amount": "quiet",
-   "level": "usual",
+   "level": "below",
    "trend": "steady",
    "usually_quiet": true
   },
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.289,
-   "data_fraction": 0.2597,
+   "value": 0.283,
+   "data_fraction": 0.2602,
    "amount": "cloudy",
    "level": null,
    "trend": null,
@@ -81,19 +81,15 @@
    "name": "Cancún",
    "lon": -86.85,
    "lat": 21.16,
-   "value": 0.0,
+   "value": 0.05,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "usual",
+   "level": "above",
    "trend": null,
    "usually_quiet": true,
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-12",
-      1.423
-     ],
      [
       "2026-11-13",
       1.372
@@ -209,9 +205,13 @@
      [
       "2026-12-11",
       0.743
+     ],
+     [
+      "2026-12-12",
+      0.743
      ]
     ],
-    "recent_trend": null,
+    "recent_trend": "falling",
     "months": [
      [
       "2016-07",
@@ -711,19 +711,15 @@
    "name": "San Juan",
    "lon": -66.11,
    "lat": 18.47,
-   "value": 0.053,
+   "value": 0.0,
    "data_fraction": 1.0,
-   "amount": "some",
-   "level": "well_above",
+   "amount": "quiet",
+   "level": "usual",
    "trend": null,
    "usually_quiet": true,
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-12",
-      0.457
-     ],
      [
       "2026-11-13",
       0.457
@@ -838,6 +834,10 @@
      ],
      [
       "2026-12-11",
+      0.016
+     ],
+     [
+      "2026-12-12",
       0.016
      ]
     ],
@@ -1340,10 +1340,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-12",
-      0.033
-     ],
-     [
       "2026-11-13",
       0.033
      ],
@@ -1457,6 +1453,10 @@
      ],
      [
       "2026-12-11",
+      0.0
+     ],
+     [
+      "2026-12-12",
       0.0
      ]
     ],
@@ -1971,7 +1971,7 @@
    "name": "Nassau",
    "lon": -77.34,
    "lat": 25.05,
-   "value": 0.142,
+   "value": 0.134,
    "data_fraction": 1.0,
    "amount": "busy",
    "level": "usual",
@@ -1993,7 +1993,7 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 1.202,
+   "value": 1.106,
    "data_fraction": 0.939,
    "amount": "unreliable",
    "level": null,
@@ -2026,19 +2026,15 @@
    "name": "Playa del Carmen",
    "lon": -87.08,
    "lat": 20.63,
-   "value": 0.0,
+   "value": 0.028,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "usual",
+   "level": "above",
    "trend": null,
    "usually_quiet": true,
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-12",
-      0.717
-     ],
      [
       "2026-11-13",
       0.649
@@ -2153,6 +2149,10 @@
      ],
      [
       "2026-12-11",
+      0.172
+     ],
+     [
+      "2026-12-12",
       0.172
      ]
     ],
@@ -2645,10 +2645,10 @@
    "name": "Cozumel",
    "lon": -86.95,
    "lat": 20.51,
-   "value": 0.0,
+   "value": 0.013,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "usual",
+   "level": "above",
    "trend": null,
    "usually_quiet": true
   },
@@ -2665,10 +2665,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-12",
-      0.082
-     ],
      [
       "2026-11-13",
       0.09
@@ -2783,6 +2779,10 @@
      ],
      [
       "2026-12-11",
+      0.0
+     ],
+     [
+      "2026-12-12",
       0.0
      ]
     ],
@@ -3275,7 +3275,7 @@
    "name": "Belize City",
    "lon": -88.2,
    "lat": 17.5,
-   "value": 0.23,
+   "value": 0.264,
    "data_fraction": 0.95,
    "amount": "some",
    "level": "usual",
@@ -3297,9 +3297,9 @@
    "name": "Montego Bay",
    "lon": -77.92,
    "lat": 18.47,
-   "value": 0.243,
+   "value": 0.093,
    "data_fraction": 1.0,
-   "amount": "busy",
+   "amount": "some",
    "level": "well_above",
    "trend": null,
    "usually_quiet": true
@@ -3355,7 +3355,7 @@
    "value": 0.0,
    "data_fraction": 0.9894,
    "amount": "quiet",
-   "level": "below",
+   "level": "usual",
    "trend": null,
    "usually_quiet": true
   },
@@ -3366,7 +3366,7 @@
    "value": 0.0,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "usual",
+   "level": "below",
    "trend": null,
    "usually_quiet": true
   },
@@ -3388,9 +3388,9 @@
    "value": 0.0,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "usual",
+   "level": "below",
    "trend": null,
-   "usually_quiet": true
+   "usually_quiet": false
   }
  ]
 }
