@@ -485,7 +485,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             {frame.fill && (
               <p className="legend-nodata">
                 <span className="swatch-filled" aria-hidden="true" style={{ "--fill-grad": legendGradient() } as React.CSSProperties} />
-                Faded: cloud this time, filled from the 7-day composite of {formatShortDate(frame.fill.date)}
+                Faded: no data this time, filled from the 7-day composite of {formatShortDate(frame.fill.date)}
               </p>
             )}
             <p className="legend-nodata">
