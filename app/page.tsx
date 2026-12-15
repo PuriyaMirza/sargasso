@@ -83,9 +83,8 @@ export default function Home() {
             measured amount.
           </p>
           <div className="date-block">
-            <p className="cap label">Latest data</p>
-            <p className="date">
-              <time dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
+            <p className="cap label">
+              Latest data <time className="date" dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
             </p>
             <p className="sub">7-day composite</p>
             <p className="data-credit">

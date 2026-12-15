@@ -472,3 +472,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Text in the Showing box is paper, not stone, so it stays readable on 80% ink over bright data.
 - Open: a map this tall leaves little page beside it to scroll with a finger. The page still scrolls from the strip above and below the map.
 - Source: Owner's messages in chat, 2026-12-12. Injection check: none found.
+
+## 2026-12-15: No tap readout; date on the "Latest data" row; map 5% shorter
+- Owner asked in chat (with phone screenshots) to remove the Reading section below the map, to put the header date on the same row as "Latest data" in the same type (regular case, paper), and to make the map frame shorter (phones only; 5% after trying 10%).
+- Asked what a tap should do without the readout; owner chose "Remove tapping". The map no longer reads a spot on tap, click or Enter/Space, and draws no tap ring. This drops the "tap readout" from the Now view in PLAN.md. The legend, the "How to read this map" notes and the data date still explain the colors.
+- The date change applies at every width: label type (12 px, letter-spaced) in regular case and paper, with "7-day composite" on the same row on phones.
+- Map height: phone 95% of (window − 48 px), at least 456 px; 10% was too much (owner, same day). Desktop keeps its height.
+- Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
