@@ -43,7 +43,7 @@ const FRAME_LINE = "#5b5d58";
 // No data: neutral charcoal (no blue, so it can't read as calm water), darker
 // than land. One color for cloud, glint and outside coverage (DECISIONS.md, 2026-12-15).
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
-const OUTSIDE = "#17181b";
+const NO_DATA = "#17181b";
 
 type Props = {
   frame: FrameRef;
@@ -195,7 +195,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         style: {
           version: 8,
           sources: {},
-          layers: [{ id: "outside", type: "background", paint: { "background-color": OUTSIDE } }],
+          layers: [{ id: "nodata", type: "background", paint: { "background-color": NO_DATA } }],
         },
         // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12);
         // "Whole map" in the place picker still zooms out to the whole frame.
