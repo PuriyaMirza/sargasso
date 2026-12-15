@@ -480,9 +480,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Map height: phone 95% of (window − 48 px), at least 456 px; 10% was too much (owner, same day). Desktop keeps its height.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
 
-## 2026-12-15: Experiment: fill cloud gaps from the week before
-- Owner asked whether cloud gaps could be the lowest blue instead of stripes. Not done: that would make "no data" look like "no seaweed". Owner chose to try filling the gaps from the previous week's composite, with plain charcoal (no stripes) as the fallback if this doesn't work.
-- Decision (Now view, AFAI only): where the latest 7-day composite has no data inside the product's coverage, show the 7-day composite from 7 days earlier (no overlapping days), if it was saved. Filled pixels are drawn at 40% opacity over the no-data stripes, so they read as older data. Each week is smoothed on its own, so they don't blend. Pixels with no data in either week stay striped; outside coverage and the coastal strip are unchanged.
-- The Showing box names the fill date ("faded: 7 Dec"), and the legend adds "Faded: no data this time, filled from the 7-day composite of …" (gaps can be glint as well as cloud). Zoomed in, the sharp detail image is not filled: its gaps show the coarser faded fill beneath. 30 Days, History, Regions and USF density are not filled.
-- If the earlier frame isn't saved or fails to load, the gaps stay striped as before.
+## 2026-12-15: No-data stripes removed; one charcoal for all no data
+- Owner asked whether cloud gaps could be the lowest blue instead of stripes. Not done: that would make "no data" look like "no seaweed". Owner chose to try filling gaps from the previous week's composite, with plain charcoal (no stripes) as the fallback.
+- The fill was built and dropped. In the Caribbean (lon -85 to -69, lat 9 to 20), 32.8% of the 14 Dec composite had no data; the 7 Dec composite filled only 6.0 points of it, and four weeks back still left 20.1% empty. The gaps recur in the same diagonal bands, so they are mostly the product's own swath and glint pattern, not passing cloud. A faded fill was also hard to tell from fresh data (ui-reviewer).
+- Decision: no stripes. All no data (cloud, sun glint or outside the product's coverage) is the same neutral charcoal, with no blue, so it still can't read as calm water. The legend merges the two rows into "No data this time (cloud, sun glint or outside the satellite product's coverage)". Coverage boxes are still worked out (lib/coverage.ts), because the coastal strip is only painted inside them.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.

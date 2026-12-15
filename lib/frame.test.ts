@@ -10,10 +10,6 @@ import {
   colorAt,
   colorize,
   colorizeAnomaly,
-  fadeFilled,
-  fillGaps,
-  frameKey,
-  weekBefore,
   decode,
   densityFrame,
   densityPosition,
@@ -157,31 +153,4 @@ test("date ranges read naturally", () => {
   assert.equal(formatDateRange("2026-11-26", "2026-12-02"), "26 November – 2 December 2026");
   assert.equal(formatDateRange("2026-12-03", "2026-12-09"), "3–9 December 2026");
   assert.equal(formatDateRange("2026-12-27", "2027-01-02"), "27 December 2026 – 2 January 2027");
-});
-
-test("fillGaps fills only no-data pixels inside coverage, from older data", () => {
-  const codes = new Uint8Array([5, 0, 0, 0]);
-  const older = new Uint8Array([9, 7, 0, 8]);
-  const inside = new Uint8Array([1, 1, 1, 0]);
-  const { codes: out, filled } = fillGaps(codes, older, inside);
-  assert.deepEqual([...out], [5, 7, 0, 0]); // this week wins; no older data or outside coverage stays a gap
-  assert.deepEqual([...filled], [0, 1, 0, 0]);
-  assert.deepEqual([...codes], [5, 0, 0, 0]); // input untouched
-});
-
-test("fadeFilled scales the alpha of filled pixels only", () => {
-  const rgba = new Uint8ClampedArray([1, 2, 3, 255, 4, 5, 6, 255]);
-  fadeFilled(rgba, new Uint8Array([0, 1]), 0.5);
-  assert.deepEqual([...rgba], [1, 2, 3, 255, 4, 5, 6, 128]);
-});
-
-test("weekBefore finds the frame 7 days earlier, across a month end", () => {
-  const latest = { daily_frames: ["2026-11-28", "2026-12-04", "2026-12-05"] } as unknown as Parameters<typeof weekBefore>[0];
-  assert.deepEqual(weekBefore(latest, "2026-12-05"), { url: "/data/daily/2026-11-28.png", date: "2026-11-28" });
-  assert.equal(weekBefore(latest, "2026-12-04"), null); // 27 Nov wasn't saved
-});
-
-test("frameKey tells a filled frame from the same frame unfilled", () => {
-  const f = { url: "/data/daily/2026-12-14.png", width: 1, height: 1, bounds: { west: 0, south: 0, east: 1, north: 1 }, encoding: { nodata: 0, first_code: 1, last_code: 255, afai_min: 0, afai_max: 1 } };
-  assert.notEqual(frameKey(f), frameKey({ ...f, fill: { url: "/data/daily/2026-12-07.png", date: "2026-12-07" } }));
 });

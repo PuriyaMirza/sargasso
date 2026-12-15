@@ -40,9 +40,6 @@ export type FrameRef = {
   // USF's weekly density: codes are percent cover (encoding.afai_min/max hold
   // 0 and the top of the range), colored on a square-root scale.
   density?: true;
-  // Where this frame has no data (for example cloud), show this earlier frame
-  // instead, faded so it reads as older data. Same size and encoding.
-  fill?: { url: string; date: string };
 };
 
 /** The shape of public/data/density.json (written by pipeline/density.py). */
@@ -151,42 +148,6 @@ export type MonthRecord =
 /** The frame shown by the "Now" view. */
 export function latestFrame(latest: Latest): FrameRef {
   return { url: `/data/${latest.image}`, width: latest.width, height: latest.height, bounds: latest.bounds, encoding: latest.encoding };
-}
-
-/** The cache key for a frame: its image, plus the image filling its gaps. */
-export function frameKey(f: FrameRef): string {
-  return f.fill ? `${f.url}#fill=${f.fill.url}` : f.url;
-}
-
-/** The daily frame a week before `date`, if it was saved. */
-export function weekBefore(latest: Latest, date: string): { url: string; date: string } | null {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 7);
-  const prior = d.toISOString().slice(0, 10);
-  return latest.daily_frames.includes(prior) ? { url: `/data/daily/${prior}.png`, date: prior } : null;
-}
-
-/**
- * Fill no-data pixels of `codes` from `older`, only where `inside` is set
- * (the product's coverage this time). Returns the merged codes and a mask of
- * the pixels that came from `older`.
- */
-export function fillGaps(codes: Uint8Array, older: Uint8Array, inside: Uint8Array, nodata = 0): { codes: Uint8Array; filled: Uint8Array } {
-  const out = new Uint8Array(codes);
-  const filled = new Uint8Array(codes.length);
-  for (let i = 0; i < codes.length; i++) {
-    if (codes[i] === nodata && inside[i] && older[i] !== nodata) {
-      out[i] = older[i];
-      filled[i] = 1;
-    }
-  }
-  return { codes: out, filled };
-}
-
-/** Scale the alpha of the filled pixels, so older data shows faded over the no-data stripes. */
-export function fadeFilled(rgba: Uint8ClampedArray, filled: Uint8Array, alpha: number): Uint8ClampedArray {
-  for (let i = 0; i < filled.length; i++) if (filled[i]) rgba[i * 4 + 3] = Math.round(rgba[i * 4 + 3] * alpha);
-  return rgba;
 }
 
 /** One of the rolling daily frames. All share the latest frame's size and bounds. */
