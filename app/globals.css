@@ -500,7 +500,7 @@ a { color: inherit; }
   .map-info { display: none; } /* the credits sit under the legend instead */
   .map-credits { display: block; }
   .panel-col > .map-credits { order: 9; }
-  .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the info button holds the credits */
+  .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the credits sit under the legend */
   .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
   .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 122px; left: 50%; transform: translateX(-50%); } /* above the picker */
   .stage > .tabs { grid-area: map; align-self: end; z-index: 2; margin: 10px; background: rgba(25, 26, 24, 0.8); }
