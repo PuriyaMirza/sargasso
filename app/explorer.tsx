@@ -1,7 +1,7 @@
 "use client";
 
 // Everything below the header: view tabs, the map, the controls for the
-// chosen view, the legend and the tap readout. One map is shared by all
+// chosen view and the legend. One map is shared by all
 // views; switching views or moving a slider only swaps its image.
 // MapLibre is large, so the map code loads after the page has appeared.
 
@@ -9,10 +9,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
-  anomalyPosition,
   colorAt,
   dailyFrame,
-  decode,
   densityFrame,
   densityPosition,
   formatDataDate,
@@ -23,7 +21,6 @@ import {
   monthScore,
   monthlyFrame,
   RISK_COLORS,
-  scalePosition,
   type Coastal,
   type Density,
   type FrameRef,
@@ -36,7 +33,7 @@ import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFram
 import { assembleFine, tilesFor } from "@/lib/density";
 import { MAP_CREDITS } from "@/lib/credits";
 import { loadCodes } from "./load-codes";
-import type { MapFocus, MapStatus, Reading } from "./sargassum-map";
+import type { MapFocus, MapStatus } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
@@ -86,8 +83,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
   // Now view only: show USF's weekly density instead of our AFAI signal.
   const [densityOn, setDensityOn] = useState(false);
   const showDensity = view === "now" && densityOn && density !== null;
-  // A reading belongs to one frame, so it's stored with that frame's URL.
-  const [tapped, setTapped] = useState<{ url: string; reading: Reading } | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
   // NOAA's coastal risk ratings, shown on the Now view (its own report date).
   const [coastalOn, setCoastalOn] = useState(true);
@@ -218,10 +213,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
     setFailed((old) => { const next = new Map(old); next.delete(key); return next; });
   };
 
-  // A reading belongs to one image: the frame, or the detail drawn over it.
-  const readingKey = detail ? `${frameKey}#${detail.bounds.west},${detail.bounds.south}` : frameKey;
-  const reading = tapped && tapped.url === readingKey ? tapped.reading : null;
-  const setReading = (r: Reading) => setTapped({ url: readingKey, reading: r });
 
   // Full screen (phone): Escape leaves; focus moves to Exit and back to the
   // button; the rest of the page is inert and doesn't scroll underneath.
@@ -321,7 +312,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             detail={detail}
             coastalUrl={coastal ? `/data/${coastal.image}` : null}
             showCoastal={view === "now" && coastalOn && coastal !== null}
-            onReading={setReading}
             onStatus={setStatus}
             onView={setMapView}
             focus={mapFocus}
@@ -392,7 +382,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
         )}
       </div>
 
-      <section className="panel" aria-label="Controls, legend and reading">
+      <section className="panel" aria-label="Controls and legend">
         {/* On desktop the panel is one column under the header, legend first; on a
             phone the blocks join the page's own order (globals.css). */}
         <div className="panel-col">
@@ -498,11 +488,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
         </div>
         <div className="panel-col">
-          <div className="readout" aria-live="polite" aria-atomic="true">
-            <p className="cap label">Reading</p>
-            <ReadingText reading={reading} frame={frame} />
-          </div>
-
           <Fold title="How to read this map" className="fold-notes notes" showTitleOnDesktop={false}>
             {showDensity ? (
               <p>
@@ -933,123 +918,12 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
   );
 }
 
-function ReadingText({ reading, frame }: { reading: Reading | null; frame: FrameRef }) {
-  const enc = frame.encoding;
-  if (!reading) {
-    return (
-      <p className="readout-hint">
-        Tap the map for a reading. With a keyboard, focus the map and press Enter or Space to read
-        its centre.
-      </p>
-    );
-  }
-
-  const place = <p className="coords">{formatLatLng(reading.lat, reading.lng)}</p>;
-  if (reading.kind === "land") {
-    return <>{place}<p>Land: no reading.</p></>;
-  }
-  if (reading.kind === "coast") {
-    return (
-      <>
-        {place}
-        <p>Within {COAST_KM} km of land: too close to shore to read.</p>
-        <p className="afai">Near coasts, shallow water and sediment can look like seaweed to the satellite, so the map leaves this strip out.</p>
-      </>
-    );
-  }
-  if (reading.kind === "outside") {
-    return <>{place}<p>Outside the satellite product’s coverage for this date, so there is no data here.</p></>;
-  }
-  if (reading.kind === "nodata") {
-    return <>{place}<p>No valid reading here in this composite (for example cloud).</p></>;
-  }
-
-  if (frame.baseline && reading.baseCode !== undefined) {
-    const t = anomalyPosition(reading.code, reading.baseCode, enc, frame.baseline.anomalyMax) ?? 0;
-    const above = (decode(reading.code, enc) ?? 0) - (decode(reading.baseCode, enc) ?? 0);
-    let level = "above its usual level, marked on the scale above";
-    if (t === 0) level = "at or below its usual level";
-    if (t === 1) level = "far above its usual level (top of the scale)";
-    return (
-      <>
-        {place}
-        <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
-          <span style={{ left: `${t * 100}%` }} />
-        </div>
-        <p>This spot this month: {level}</p>
-        <p className="afai">
-          AFAI {above >= 0 ? "+" : "−"}{Math.abs(above).toFixed(4)} compared with this spot’s median
-          over every month since 2016. A quicklook signal: not tons, percent cover or a forecast.
-        </p>
-      </>
-    );
-  }
-
-  if (frame.density) {
-    const e = reading.fine?.enc ?? enc; // a 1 km pixel has its own encoding
-    const position = densityPosition(reading.code, e) ?? 0;
-    const cover = decode(reading.code, e) ?? 0;
-    return (
-      <>
-        {place}
-        <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
-          <span style={{ left: `${position * 100}%` }} />
-        </div>
-        <p>
-          {cover <= 0
-            ? `USF detected no sargassum in this ${reading.fine ? "pixel" : "square"} this week.`
-            : `About ${formatCover(cover)}% cover${reading.code === e.last_code ? " or more" : ""}.`}
-        </p>
-        <p className="afai">
-          USF’s estimate for this {reading.fine ? "1 km pixel" : "5 km square"}, over 7 days. Not a forecast.
-        </p>
-      </>
-    );
-  }
-
-  // No number on a 0–100 scale: it would read like percent cover, and the
-  // bottom of the scale isn't "no sargassum". The marker shows where the
-  // reading sits on the legend, and the AFAI value is given as is.
-  const position = scalePosition(reading.code, enc) ?? 0;
-  const afai = decode(reading.code, enc) ?? 0;
-  let where = "marked on the scale above";
-  if (reading.code === enc.last_code) where = "at the top of the scale";
-  if (reading.code === enc.first_code) where = "at the bottom of the scale";
-
-  return (
-    <>
-      {place}
-      <div className="meter" style={{ background: legendGradient() }} aria-hidden="true">
-        <span style={{ left: `${position * 100}%` }} />
-      </div>
-      <p>Relative signal: {where}</p>
-      <p className="afai">
-        AFAI index {afai.toFixed(4)}
-        {reading.code === enc.last_code ? " or more" : ""}
-        {reading.code === enc.first_code ? " or less" : ""}. A quicklook signal: not tons,
-        percent cover or a forecast.
-      </p>
-    </>
-  );
-}
-
 // Legend ticks for USF density (percent cover), placed on its square-root scale.
 const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.01, "0.01%"], [0.04, "0.04%"], [Infinity, "0.1%+"]];
 function densityTick(value: number, enc: FrameRef["encoding"]): number {
   const top = enc.afai_max;
   const code = enc.first_code + Math.round((Math.min(value, top) / top) * (enc.last_code - enc.first_code));
   return densityPosition(code, enc) ?? 0;
-}
-
-/** Percent cover with two significant digits: 0.0083 → "0.0083", 0.057 → "0.057". */
-function formatCover(cover: number): string {
-  return cover >= 0.1 ? cover.toFixed(2) : cover.toPrecision(2);
-}
-
-function formatLatLng(lat: number, lng: number): string {
-  const ns = lat >= 0 ? "N" : "S";
-  const ew = lng >= 0 ? "E" : "W";
-  return `${Math.abs(lat).toFixed(2)}° ${ns} · ${Math.abs(lng).toFixed(2)}° ${ew}`;
 }
 
 /** Desktop: the map's credits behind an info button beside "Showing". Escape

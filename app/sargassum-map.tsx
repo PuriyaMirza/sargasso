@@ -13,27 +13,20 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { MAP_CREDITS } from "@/lib/credits";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
 import { loadCodes } from "./load-codes";
-import { clipToRects, coveredRects, inRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
+import { clipToRects, coveredRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildDensityLut, buildLut, colorize, colorizeAnomaly, pixelAt, smoothCodes, type Encoding, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, smoothCodes, type FrameRef,
 } from "@/lib/frame";
-
-export type Reading =
-  | { kind: "land"; lng: number; lat: number }
-  | { kind: "nodata"; lng: number; lat: number } // inside coverage: for example cloud
-  | { kind: "outside"; lng: number; lat: number } // outside the product's coverage in this frame
-  | { kind: "coast"; lng: number; lat: number } // within 10 km of land (lib/coast.ts)
-  | { kind: "value"; lng: number; lat: number; code: number; baseCode?: number; fine?: { enc: Encoding } }; // fine: a USF 1 km pixel
 
 export type MapStatus = "loading" | "ready" | "error";
 
@@ -62,7 +55,6 @@ type Props = {
   coastalUrl?: string | null; // NOAA coastal risk lines (GeoJSON); drawn when showCoastal
   showCoastal?: boolean;
   onView?: (view: Box) => void; // the visible area, after each move
-  onReading: (reading: Reading) => void;
   onStatus: (status: MapStatus) => void;
   focus?: MapFocus | null;
 };
@@ -73,13 +65,13 @@ type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rec
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
 const PHONE_START: [[number, number], [number, number]] = [[-85, 12], [-69, 27]];
 
-export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onReading, onStatus, onView, focus = null }: Props) {
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
   const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
-  const callbacks = useRef({ onReading, onStatus, onView });
+  const callbacks = useRef({ onStatus, onView });
   const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
   const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
   const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
@@ -87,7 +79,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   const focusShowRef = useRef<((f: MapFocus | null) => void) | null>(null);
   const focusRef = useRef(focus);
   useEffect(() => {
-    callbacks.current = { onReading, onStatus, onView };
+    callbacks.current = { onStatus, onView };
     detailRef.current = detail;
     coastalRef.current = { url: coastalUrl, on: showCoastal };
     frameRef.current = frame;
@@ -116,7 +108,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 
   useEffect(() => {
     let map: MapLibreMap | undefined;
-    let marker: Marker | undefined;
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
     let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[] } | undefined; // what's on screen
@@ -155,7 +146,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       let entry = cache.get(f.url);
       if (!entry) {
         entry = (async () => {
-          // `codes` stay raw for tap readings; only the colored picture is
+          // `codes` stay raw; only the colored picture is
           // smoothed. The coastal strip is cleared first, so its false glow
           // can't bleed outward, then painted slate.
           const [codes, landMask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
@@ -233,12 +224,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       map.touchZoomRotate.disableRotation();
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
 
-      const ring = document.createElement("div");
-      ring.className = "tap-marker";
-      marker = new maplibre.Marker({ element: ring });
-
       // City labels: plain HTML markers, so they use the page's font and need
-      // no glyph server. They ignore taps, so a tap still reads the map.
+      // no glyph server. They ignore pointer events, so drags still pan the map.
       const cityMarkers = CITIES.map((city) => {
         const el = document.createElement("div");
         const left = city.side === "left";
@@ -344,18 +331,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 
       map.on("moveend", reportView);
 
-      // A tap (or click) gives a reading for that spot.
-      map.on("click", (event) => {
-        read(event.lngLat.lng, event.lngLat.lat, event.point);
-      });
-
-      // Keyboard: Enter or Space reads the centre of the map.
-      map.getCanvas().addEventListener("keydown", (event) => {
-        if (!map || (event.key !== "Enter" && event.key !== " ")) return;
-        event.preventDefault();
-        const centre = map.getCenter();
-        read(centre.lng, centre.lat, map.project(centre));
-      });
     }
 
     // Two frame layers take turns: the new frame loads into the hidden one,
@@ -417,7 +392,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         const ok = await updateAndWait(back, loaded.url, corners(f));
         if (stopped || !map || wanted !== f) return;
         if (!ok) {
-          // Keep the last good frame and its readings; say so in the console.
+          // Keep the last good frame; say so in the console.
           console.error("Couldn't draw the frame:", f.url);
           return;
         }
@@ -448,7 +423,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // The full-detail image: colored with the same scale, drawn above the
     // frame and below the land.
     let detailShown: DetailFrame | null = null;
-    let detailMask: Uint8Array | null = null; // detailShown's coastal mask, once drawn
     let detailUrl: string | undefined;
     function showDetail(d: DetailFrame | null) {
       if (!map) return;
@@ -457,7 +431,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (detailUrl) URL.revokeObjectURL(detailUrl);
       detailUrl = undefined;
       detailShown = d;
-      detailMask = null;
       if (!d) return;
       maskFor(d).then(async (landMask) => {
         // The coastal strip only inside the coverage, as on the frame.
@@ -465,7 +438,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         const lut = d.density ? buildDensityLut(d.encoding!) : buildLut(d.encoding ?? ENCODING);
         const url = await coloredImageUrl(paintMask(colorize(d.codes, lut), mask), d);
         if (stopped || !map || detailShown !== d) { URL.revokeObjectURL(url); return; }
-        detailMask = mask;
         detailUrl = url;
         const b = d.bounds;
         map.addSource("detail", {
@@ -616,45 +588,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       }
     }
 
-    function read(lng: number, lat: number, point: { x: number; y: number }) {
-      // Ignore taps until the frame has loaded, so we never say "no data" by mistake.
-      if (!map || !marker || !shown || !frameReady) return;
-      const { frame: f, codes, baseCodes, rects } = shown;
-      marker.setLngLat([lng, lat]).addTo(map);
-      const landLayers = ["land", "land-detail"].filter((id) => map!.getLayer(id));
-      const onLand = landLayers.length > 0 && map.queryRenderedFeatures([point.x, point.y], { layers: landLayers }).length > 0;
-      // Inside the full-detail area, read the detailed value instead. A detail
-      // pixel can be "no data" (e.g. a small cloud) even where the coarser frame
-      // shows a value: the frame samples one cell in four, so the detail wins.
-      const dpix = detailShown && detailMask ? pixelAt(detailShown, lng, lat) : null;
-      // Outside the coverage boxes, unless the full-detail image has data there.
-      const detailHasData = detailShown && dpix ? detailShown.codes[dpix.y * detailShown.width + dpix.x] !== 0 : false;
-      if (!onLand && !detailHasData && !inRects(rects, lng, lat)) {
-        callbacks.current.onReading({ kind: "outside", lng, lat });
-        return;
-      }
-      if (!onLand && detailShown && detailMask && dpix) {
-        const i = dpix.y * detailShown.width + dpix.x;
-        const code = detailShown.codes[i];
-        const fine = detailShown.density ? { enc: detailShown.encoding! } : undefined;
-        callbacks.current.onReading(detailMask[i] ? { kind: "coast", lng, lat } : code === 0 ? { kind: "nodata", lng, lat } : { kind: "value", lng, lat, code, fine });
-        return;
-      }
-      const pixel = pixelAt(f, lng, lat);
-      let reading: Reading;
-      if (onLand) reading = { kind: "land", lng, lat };
-      else if (pixel && shown.mask[pixel.y * f.width + pixel.x]) reading = { kind: "coast", lng, lat };
-      else if (!pixel || codes[pixel.y * f.width + pixel.x] === 0) reading = { kind: "nodata", lng, lat };
-      else {
-        const i = pixel.y * f.width + pixel.x;
-        const baseCode = baseCodes?.[i];
-        // In History, a pixel with no usual level (no baseline) has nothing to compare with.
-        if (baseCodes && !baseCode) reading = { kind: "nodata", lng, lat };
-        else reading = { kind: "value", lng, lat, code: codes[i], baseCode };
-      }
-      callbacks.current.onReading(reading);
-    }
-
     start().catch((err) => {
       console.error("The map couldn't start:", err); // e.g. no WebGL
       if (!stopped) callbacks.current.onStatus("error");
@@ -663,7 +596,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     return () => {
       stopped = true;
       showRef.current = null;
-      marker?.remove();
       map?.remove();
       detailShowRef.current = null;
       if (detailUrl) URL.revokeObjectURL(detailUrl);

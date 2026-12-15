@@ -113,13 +113,8 @@ a { color: inherit; }
 .place-answer strong { font-weight: 400; }
 .place-detail { display: grid; gap: 14px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(91, 93, 88, 0.5); }
 .spark-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--stone); font-size: 13px; }
-.date-block .date {
-  margin: 4px 0 0;
-  font-family: var(--display);
-  font-weight: 300;
-  font-size: clamp(34px, 4vw, 44px);
-  line-height: 1.05;
-}
+/* The date on the "Latest data" row, in the label's type but regular case and paper. */
+.date-block .date { margin-left: 0.6em; color: var(--paper); text-transform: none; }
 .date-block .sub { margin: 4px 0 0; color: var(--stone); font-size: 14px; }
 
 /* The map sits on its own opaque ground, so the column lines never cross it. */
@@ -143,7 +138,7 @@ a { color: inherit; }
 
 .panel { display: grid; gap: 28px; align-content: start; }
 .panel-col { display: contents; } /* phone: the columns' blocks stack in one list */
-.legend-bar, .meter { height: 12px; margin-top: 10px; border: 1px solid var(--frame-line); }
+.legend-bar { height: 12px; margin-top: 10px; border: 1px solid var(--frame-line); }
 .legend-ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--stone); font-size: 14px; }
 .legend-nodata { margin: 12px 0 0; color: var(--stone); font-size: 14px; }
 .swatch-hatch {
@@ -156,13 +151,6 @@ a { color: inherit; }
 
 .swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--frame-line); background: #3a3d5c; } /* lib/coast.ts COAST_RGB */
 
-.readout { min-height: 148px; }
-.readout p { margin: 8px 0 0; }
-.readout .readout-hint { color: var(--stone); }
-.readout .coords { font-family: var(--display); font-size: 24px; line-height: 1.2; }
-.readout .afai { color: var(--stone); font-size: 14px; }
-.meter { position: relative; }
-.meter span { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--paper); }
 
 .notes p { margin: 0 0 10px; max-width: 52ch; color: var(--stone); font-size: 14px; }
 .notes a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
@@ -234,12 +222,6 @@ a { color: inherit; }
 .spark-tick { stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .spark-axis { position: relative; height: 18px; color: var(--stone); font-size: 12px; font-variant-numeric: tabular-nums; }
 .spark-axis span { position: absolute; top: 0; transform: translateX(-50%); }
-
-/* Where you tapped: a paper ring (brass is kept for the data). */
-.tap-marker {
-  width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink);
-}
 
 /* MapLibre's controls in the Almanac palette, with 44 px touch targets.
    Prefixed with .map-wrap so these win over MapLibre's own stylesheet,
@@ -316,7 +298,7 @@ a { color: inherit; }
     display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map";
     container: stage / inline-size; /* the picker's place depends on the map's width */
   }
-  .map-wrap { grid-area: map; height: clamp(420px, calc(100svh - 64px), 860px); }
+  .map-wrap { grid-area: map; height: clamp(378px, calc(0.9 * (100svh - 64px)), 774px); } /* 90% of the earlier frame */
   /* The controls lie over the map, on 80% ink so the map shows through. */
   .showing-row {
     grid-area: map; align-self: start; justify-self: start; z-index: 2;
@@ -346,8 +328,6 @@ a { color: inherit; }
   .stage > .place-picker .place-pick { width: 100%; min-height: 36px; font-size: 14px; background-color: rgba(25, 26, 24, 0.8); }
 
   .date-block { margin-top: 28px; padding: 20px; border: 1px solid var(--frame-line); display: inline-block; min-width: 236px; }
-  .date-block .date { font-size: 24px; line-height: 1.3; }
-  .readout { padding-top: 32px; border-top: 1px solid var(--frame-line); min-height: 0; }
   .summary-regions { grid-template-columns: minmax(0, 1fr); }
   .summary-line { font-size: 21px; }
 }
@@ -490,7 +470,6 @@ a { color: inherit; }
   .stage { order: 4; }
   .panel-col > .legend { order: 3; padding-top: 20px; border-top: 1px solid var(--frame-line); } /* the color bar, right above the map */
   .panel-col > .legend .legend-bar { margin-top: 6px; }
-  .panel-col > .readout { order: 8; }
   .panel-col > .legend-key { order: 9; }
   .top > .summary { order: 10; }
   .panel-col > .fold { order: 11; }
@@ -501,14 +480,13 @@ a { color: inherit; }
   /* Header: the data date on one row with its kind. */
   .now-head .lede { font-size: 15px; line-height: 1.5; }
   .date-block { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--frame-line); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
-  .date-block .label, .date-block .date { grid-column: 1; }
-  .date-block .date { font-size: 28px; }
-  .date-block .sub { grid-column: 2; grid-row: 1 / 3; align-self: end; margin: 0; text-align: right; font-size: 13px; }
+  .date-block .label { grid-column: 1; align-self: center; }
+  .date-block .sub { grid-column: 2; grid-row: 1; align-self: center; margin: 0; text-align: right; font-size: 13px; }
   .date-block .data-credit { grid-column: 1 / -1; margin-top: 8px; }
 
   /* The map and every control over it, on 80% ink so the map shows through. */
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map"; position: relative; }
-  .map-wrap { grid-area: map; height: calc(100svh - 48px); min-height: min(480px, calc(100svh - 48px)); } /* a landscape phone keeps the whole map on screen */
+  .map-wrap { grid-area: map; height: calc(0.9 * (100svh - 48px)); min-height: min(432px, calc(100svh - 48px)); } /* a landscape phone keeps the whole map on screen */
   .showing-row {
     display: block; grid-area: map; align-self: start; justify-self: start; z-index: 2;
     margin: 10px; max-width: calc(100% - 84px); /* clear of the buttons on the right */
@@ -549,8 +527,6 @@ a { color: inherit; }
     background-repeat: no-repeat; background-position: right 12px center;
   }
 
-  .panel-col > .readout { min-height: 0; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--frame-line); }
-  .readout > .label { margin-top: 0; }
 
   .top > .summary { margin-top: 24px; padding-top: 28px; padding-bottom: 40px; }
 
