@@ -59,7 +59,7 @@ type Props = {
   focus?: MapFocus | null;
 };
 
-type Loaded = { codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[]; url: string };
+type Loaded = { rects: Rect[]; url: string };
 
 /** Where a phone starts: the Yucatán to Hispaniola, centred on Cuba and Jamaica.
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
@@ -110,7 +110,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     let map: MapLibreMap | undefined;
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
-    let shown: { frame: FrameRef; codes: Uint8Array; baseCodes?: Uint8Array; mask: Uint8Array; rects: Rect[] } | undefined; // what's on screen
+    let shown: { frame: FrameRef; rects: Rect[] } | undefined; // what's on screen
     const baselines = new Map<string, Promise<{ raw: Uint8Array; smooth: Uint8Array }>>(); // baseline codes by URL, raw and smoothed
     let frameReady = false;
     let stopped = false; // set when the component unmounts
@@ -146,8 +146,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       let entry = cache.get(f.url);
       if (!entry) {
         entry = (async () => {
-          // `codes` stay raw; only the colored picture is
-          // smoothed. The coastal strip is cleared first, so its false glow
+          // The coastal strip is cleared first, so its false glow
           // can't bleed outward, then painted slate.
           const [codes, landMask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
           const rects = coveredRects(f, codes, f.encoding.nodata);
@@ -156,11 +155,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           if (f.density) {
             // USF density is already a 5 km average, so it isn't smoothed.
             const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
-            return { codes, mask, rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+            return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
           }
           if (!f.baseline) {
             const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
-            return { codes, mask, rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
+            return { rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
@@ -174,7 +173,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const baseCodes = await base;
           const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
-          return { codes, baseCodes: baseCodes.raw, mask, rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+          return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
@@ -291,7 +290,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         if (stopped || !map) return;
         map.addSource("frame", { type: "image", url: loaded.url, coordinates: corners(first) });
         setCoverage(loaded.rects);
-        shown = { frame: first, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask, rects: loaded.rects };
+        shown = { frame: first, rects: loaded.rects };
         // Insert the frame under the land, so land always covers it.
         map.addLayer(
           {
@@ -406,7 +405,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         fadeUntil = performance.now() + FADE_MS;
       }
       setCoverage(loaded.rects);
-      shown = { frame: f, codes: loaded.codes, baseCodes: loaded.baseCodes, mask: loaded.mask, rects: loaded.rects };
+      shown = { frame: f, rects: loaded.rects };
       callbacks.current.onStatus("ready");
     }
 
