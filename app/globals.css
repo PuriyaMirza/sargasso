@@ -486,7 +486,7 @@ a { color: inherit; }
 
   /* The map and every control over it, on 80% ink so the map shows through. */
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map"; position: relative; }
-  .map-wrap { grid-area: map; height: calc(0.9 * (100svh - 48px)); min-height: min(432px, calc(100svh - 48px)); } /* a landscape phone keeps the whole map on screen */
+  .map-wrap { grid-area: map; height: calc(0.95 * (100svh - 48px)); min-height: min(456px, calc(100svh - 48px)); } /* a landscape phone keeps the whole map on screen */
   .showing-row {
     display: block; grid-area: map; align-self: start; justify-self: start; z-index: 2;
     margin: 10px; max-width: calc(100% - 84px); /* clear of the buttons on the right */
