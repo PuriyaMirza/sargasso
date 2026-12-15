@@ -257,8 +257,8 @@ a { color: inherit; }
    the Learn section on, it scrolls away with the page. Under 1000 px .top
    dissolves (display: contents) and the phone order below applies. */
 .top, .stage, .showing-row { display: contents; }
-.map-credits { display: none; margin: 0; color: var(--stone); font-size: 14px; }
-.map-credits a { color: var(--paper); }
+.map-credits { display: none; margin: 0; color: var(--stone); font-size: 14px; line-height: 2.2; }
+.map-credits a { display: inline-block; padding: 12px 2px; margin: -12px -2px; color: var(--paper); line-height: 1.45; } /* 44 px tall to tap, without changing the layout */
 /* The info button and its credits pop-over (placed per width below). */
 .map-info-btn {
   display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
