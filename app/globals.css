@@ -257,6 +257,8 @@ a { color: inherit; }
    the Learn section on, it scrolls away with the page. Under 1000 px .top
    dissolves (display: contents) and the phone order below applies. */
 .top, .stage, .showing-row { display: contents; }
+.map-credits { display: none; margin: 0; color: var(--stone); font-size: 14px; }
+.map-credits a { color: var(--paper); }
 /* The info button and its credits pop-over (placed per width below). */
 .map-info-btn {
   display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
@@ -489,15 +491,15 @@ a { color: inherit; }
   }
   .showing-row > .showing { padding: 8px 12px 10px; background: rgba(25, 26, 24, 0.8); }
   .showing-row .showing p { margin: 0; }
-  .showing-row .showing .label { color: var(--paper); font-size: 11px; } /* paper, not stone, over bright data */
-  .showing-row .showing-date { margin-top: 2px; font-size: 18px; line-height: 1.2; }
-  .showing-row .showing .sub { margin-top: 2px; color: var(--paper); font-size: 13px; line-height: 1.35; }
+  /* Only the date shows; "Showing" and the kind stay for screen readers. */
+  .showing-row .showing .label, .showing-row .showing .sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .showing-row .showing-date { font-size: 18px; line-height: 1.2; }
   /* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12).
      Right-hand column: full screen at 10 px, info at 64 px. */
   .map-wrap .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; }
-  .map-info { position: absolute; right: 10px; top: 64px; z-index: 2; pointer-events: auto; } /* under the full-screen button */
-  .map-info-pop { left: auto; right: 0; width: min(300px, calc(100vw - 52px)); }
-  .stage:has(.map-wrap.is-full) .map-info { display: none; } /* full screen has its own credits button */
+  .map-info { display: none; } /* the credits sit under the legend instead */
+  .map-credits { display: block; }
+  .panel-col > .map-credits { order: 9; }
   .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the info button holds the credits */
   .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
   .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 122px; left: 50%; transform: translateX(-50%); } /* above the picker */

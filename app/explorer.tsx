@@ -289,8 +289,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           column and stays in view while the left column scrolls; on a phone it
           dissolves and these blocks show in this order. */}
       <div className="stage">
-        {/* "Showing" and the info button sit on the map's upper left (on a
-            phone the info button goes under the full-screen button). */}
+        {/* "Showing" and the info button sit on the map's upper left. On a
+            phone only the date shows, and the credits sit under the legend. */}
         <div className="showing-row">
           <div className="showing" aria-live="polite">
             <p className="cap label">Showing</p>
@@ -481,6 +481,14 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
               Within {COAST_KM} km of land: too close to shore to read
             </p>
           </div>
+
+          {/* Phone only: the map's credits (desktop has them behind the info button). */}
+          <p className="map-credits">
+            Map credits:{" "}
+            {MAP_CREDITS.map((c, i) => (
+              <span key={c.name}>{i > 0 && " · "}<a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></span>
+            ))}
+          </p>
 
         </div>
         <div className="panel-col">

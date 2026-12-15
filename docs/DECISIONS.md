@@ -485,3 +485,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The fill was built and dropped. In the Caribbean (lon -85 to -69, lat 9 to 20), 32.8% of the 14 Dec composite had no data; the 7 Dec composite filled only 6.0 points of it, and four weeks back still left 20.1% empty. The gaps recur in the same diagonal bands, so they are mostly the product's own swath and glint pattern, not passing cloud. A faded fill was also hard to tell from fresh data (ui-reviewer).
 - Decision: no stripes. All no data (cloud, sun glint or outside the product's coverage) is the same neutral charcoal, with no blue, so it still can't read as calm water. The legend merges the two rows into "No data this time (cloud, sun glint or outside the satellite product's coverage)". Coverage boxes are still worked out (lib/coverage.ts), because the coastal strip is only painted inside them.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
+
+## 2026-12-15: Phone: date only on the map; credits under the legend
+- Owner asked (with a phone screenshot) to drop "Showing" and the kind line from the box on the map so only the date shows, to remove the info button, and to put the map credits under the no-data and coastal-strip legend rows.
+- Owner's answers: phones only (desktop keeps "Showing", the kind line and the info button); the kind line goes in every view, not only Now. The legend title above the map still says what the colors mean (signal, above usual, or USF density). "Showing" and the kind stay for screen readers.
+- Map credits on phones: "Map credits: USF Optical Oceanography Lab · NOAA ERDDAP · Natural Earth · GSHHG" (lib/credits.ts), under the legend rows. Full screen keeps MapLibre's own credits button.
+- Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
