@@ -479,3 +479,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The date change applies at every width: label type (12 px, letter-spaced) in regular case and paper, with "7-day composite" on the same row on phones.
 - Map height: phone 95% of (window − 48 px), at least 456 px; 10% was too much (owner, same day). Desktop keeps its height.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
+
+## 2026-12-15: No-data stripes removed; one charcoal for all no data
+- Owner asked whether cloud gaps could be the lowest blue instead of stripes. Not done: that would make "no data" look like "no seaweed". Owner chose to try filling gaps from the previous week's composite, with plain charcoal (no stripes) as the fallback.
+- The fill was built and dropped. In the Caribbean (lon -85 to -69, lat 9 to 20), 32.8% of the 14 Dec composite had no data; the 7 Dec composite filled only 6.0 points of it, and four weeks back still left 20.1% empty. The gaps recur in the same diagonal bands, so they are mostly the product's own swath and glint pattern, not passing cloud. A faded fill was also hard to tell from fresh data (ui-reviewer).
+- Decision: no stripes. All no data (cloud, sun glint or outside the product's coverage) is the same neutral charcoal, with no blue, so it still can't read as calm water. The legend merges the two rows into "No data this time (cloud, sun glint or outside the satellite product's coverage)". Coverage boxes are still worked out (lib/coverage.ts), because the coastal strip is only painted inside them.
+- Source: Owner's messages in chat, 2026-12-15. Injection check: none found.

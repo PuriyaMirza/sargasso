@@ -1,9 +1,8 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   outside coverage (solid charcoal) → striped charcoal inside the product's
-//   coverage boxes (lib/coverage.ts), so no data there means cloud → the shown
-//   frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
+//   no data (solid charcoal, whether cloud, glint or outside coverage) →
+//   the shown frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
 //   zoom 7, lib/land-detail.ts),
 //   with city labels (HTML markers, lib/cities.ts) on top.
 // The `frame` prop can change (slider, play); the map stays and only the
@@ -20,7 +19,7 @@ import { CITIES, cityVisible } from "@/lib/cities";
 import { MAP_CREDITS } from "@/lib/credits";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
 import { loadCodes } from "./load-codes";
-import { clipToRects, coveredRects, rectsGeoJSON, type Rect } from "@/lib/coverage";
+import { clipToRects, coveredRects, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
@@ -42,12 +41,9 @@ const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
 // No data: neutral charcoal (no blue, so it can't read as calm water), darker
-// than land. Solid outside the product's coverage; with paper stripes at 30%
-// inside it (for example cloud).
-const GAP_BASE = [0x17, 0x18, 0x1b] as const;
+// than land. One color for cloud, glint and outside coverage (DECISIONS.md, 2026-12-15).
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
-const OUTSIDE = "#17181b"; // GAP_BASE
-const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
+const NO_DATA = "#17181b";
 
 type Props = {
   frame: FrameRef;
@@ -199,7 +195,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         style: {
           version: 8,
           sources: {},
-          layers: [{ id: "outside", type: "background", paint: { "background-color": OUTSIDE } }],
+          layers: [{ id: "nodata", type: "background", paint: { "background-color": NO_DATA } }],
         },
         // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12);
         // "Whole map" in the place picker still zooms out to the whole frame.
@@ -259,10 +255,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         for (const { m } of cityMarkers) m.addTo(map);
         showCities();
         map.on("moveend", showCities);
-        map.addImage("hatch", hatchPattern(), { pixelRatio: 2 });
-        // Stripes inside the coverage boxes; filled in once the frame loads.
-        map.addSource("coverage", { type: "geojson", data: rectsGeoJSON([]) });
-        map.addLayer({ id: "coverage-hatch", type: "fill", source: "coverage", paint: { "fill-pattern": "hatch", "fill-antialias": false } });
         map.addSource("land", { type: "geojson", data: "/data/land.geojson" });
         map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": LAND } });
         map.addLayer({
@@ -289,7 +281,6 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         }
         if (stopped || !map) return;
         map.addSource("frame", { type: "image", url: loaded.url, coordinates: corners(first) });
-        setCoverage(loaded.rects);
         shown = { frame: first, rects: loaded.rects };
         // Insert the frame under the land, so land always covers it.
         map.addLayer(
@@ -404,19 +395,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         front = back;
         fadeUntil = performance.now() + FADE_MS;
       }
-      setCoverage(loaded.rects);
       shown = { frame: f, rects: loaded.rects };
       callbacks.current.onStatus("ready");
-    }
-
-    // Stripe the coverage boxes for this frame (skipped when they are the same).
-    let coverageKey = "";
-    function setCoverage(rects: Rect[]) {
-      const key = JSON.stringify(rects);
-      const source = map?.getSource("coverage") as import("maplibre-gl").GeoJSONSource | undefined;
-      if (!source || key === coverageKey) return;
-      coverageKey = key;
-      source.setData(rectsGeoJSON(rects));
     }
 
     // The full-detail image: colored with the same scale, drawn above the
@@ -638,21 +618,4 @@ async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Couldn't make the colored image");
   return URL.createObjectURL(blob);
-}
-
-/** A 16 x 16 tile (8 x 8 on screen): neutral charcoal with one diagonal paper
- * line, so no-data sea is clearly told apart from calm (navy) water. */
-function hatchPattern(): ImageData {
-  const size = 16;
-  const data = new Uint8ClampedArray(size * size * 4);
-  const base = [...GAP_BASE];
-  const [pr, pg, pb, alpha] = HATCH_LINE;
-  const line = [pr, pg, pb].map((c, k) => Math.round(base[k] + (c - base[k]) * alpha));
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const onLine = (x + y) % size < 2; // a 2-pixel (1 on screen) diagonal
-      data.set([...(onLine ? line : base), 255], (y * size + x) * 4);
-    }
-  }
-  return new ImageData(data, size, size);
 }

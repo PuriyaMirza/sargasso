@@ -473,12 +473,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
 
           <div className="legend-key">
             <p className="legend-nodata">
-              <span className="swatch-hatch" aria-hidden="true" />
-              No data this time (for example cloud)
-            </p>
-            <p className="legend-nodata">
-              <span className="swatch-outside" aria-hidden="true" />
-              Outside the satellite product’s coverage
+              <span className="swatch-nodata" aria-hidden="true" />
+              No data this time (cloud, sun glint or outside the satellite product’s coverage)
             </p>
             <p className="legend-nodata">
               <span className="swatch-coast" aria-hidden="true" />

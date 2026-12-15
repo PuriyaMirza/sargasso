@@ -141,7 +141,7 @@ export function applyMask(codes: Uint8Array, mask: Uint8Array): Uint8Array {
 }
 
 // Masked pixels are painted this slate blue-gray: distinct from calm navy
-// water, from the no-data stripes and from land.
+// water, from no-data charcoal and from land.
 export const COAST_RGB: [number, number, number] = [0x3a, 0x3d, 0x5c];
 
 /** Paint masked pixels slate, opaque, in an RGBA image. */

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { COVERAGE_GROUPS, clipToRects, coveredRects, inRects, rectsGeoJSON, type CoverageGroup } from "./coverage.ts";
+import { COVERAGE_GROUPS, clipToRects, coveredRects, inRects, type CoverageGroup } from "./coverage.ts";
 import { pixelAt } from "./frame.ts";
 
 // A 1 x 1 degree grid over the site's area.
@@ -47,13 +47,6 @@ test("inRects includes the west and south edges, not the east and north", () => 
   assert.equal(inRects(r, -80, 15), false);
   assert.equal(inRects(r, -85, 20), false);
   assert.equal(inRects(r, -95, 15), false);
-});
-
-test("the GeoJSON has one closed ring per rectangle", () => {
-  const fc = rectsGeoJSON(groups.flatMap((g) => g.rects));
-  assert.equal(fc.features.length, 2);
-  const ring = fc.features[0].geometry.coordinates[0];
-  assert.deepEqual(ring[0], ring[ring.length - 1]);
 });
 
 test("the real boxes sit inside the site's area, with west < east and south < north", () => {

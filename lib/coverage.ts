@@ -93,18 +93,3 @@ export function clipToRects(grid: Grid, mask: Uint8Array, rects: Rect[]): Uint8A
 export function inRects(rects: Rect[], lng: number, lat: number): boolean {
   return rects.some((r) => lng >= r.west && lng < r.east && lat >= r.south && lat < r.north);
 }
-
-/** The rectangles as GeoJSON polygons, for a MapLibre fill layer. */
-export function rectsGeoJSON(rects: Rect[]): GeoJSON.FeatureCollection<GeoJSON.Polygon> {
-  return {
-    type: "FeatureCollection",
-    features: rects.map((r) => ({
-      type: "Feature",
-      properties: {},
-      geometry: {
-        type: "Polygon",
-        coordinates: [[[r.west, r.south], [r.east, r.south], [r.east, r.north], [r.west, r.north], [r.west, r.south]]],
-      },
-    })),
-  };
-}
