@@ -16,11 +16,13 @@ import {
   formatDataDate,
   formatDateRange,
   formatMonth,
+  frameKey as keyOf,
   latestFrame,
   legendGradient,
   monthScore,
   monthlyFrame,
   RISK_COLORS,
+  weekBefore,
   type Coastal,
   type Density,
   type FrameRef,
@@ -140,12 +142,16 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
       : "USF weekly density (7-day estimate of percent cover; weeks differ by region)";
   } else {
     frame = latestFrame(latest);
+    const fill = weekBefore(latest, latest.data_date);
+    if (fill) frame.fill = fill;
     frameDate = latest.data_date;
     shownDate = formatDataDate(latest.data_date);
-    shownKind = "7-day composite (latest)";
+    shownKind = fill
+      ? `7-day composite (latest) · faded: ${formatShortDate(fill.date)}`
+      : "7-day composite (latest)";
   }
   // Keep the same object while nothing changed, so the map doesn't reload.
-  const frameKey = frame.url;
+  const frameKey = keyOf(frame);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableFrame = useMemo(() => frame, [frameKey]);
 
@@ -476,6 +482,12 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
               <span className="swatch-hatch" aria-hidden="true" />
               No data this time (for example cloud)
             </p>
+            {frame.fill && (
+              <p className="legend-nodata">
+                <span className="swatch-filled" aria-hidden="true" style={{ "--fill-grad": legendGradient() } as React.CSSProperties} />
+                Faded: cloud this time, filled from the 7-day composite of {formatShortDate(frame.fill.date)}
+              </p>
+            )}
             <p className="legend-nodata">
               <span className="swatch-outside" aria-hidden="true" />
               Outside the satellite product’s coverage
@@ -961,4 +973,9 @@ function MapInfo() {
       </div>
     </div>
   );
+}
+
+/** "2026-12-07" → "7 Dec". */
+function formatShortDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }

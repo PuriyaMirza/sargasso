@@ -479,3 +479,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The date change applies at every width: label type (12 px, letter-spaced) in regular case and paper, with "7-day composite" on the same row on phones.
 - Map height: phone 95% of (window − 48 px), at least 456 px; 10% was too much (owner, same day). Desktop keeps its height.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
+
+## 2026-12-15: Experiment: fill cloud gaps from the week before
+- Owner asked whether cloud gaps could be the lowest blue instead of stripes. Not done: that would make "no data" look like "no seaweed". Owner chose to try filling the gaps from the previous week's composite, with plain charcoal (no stripes) as the fallback if this doesn't work.
+- Decision (Now view, AFAI only): where the latest 7-day composite has no data inside the product's coverage, show the 7-day composite from 7 days earlier (no overlapping days), if it was saved. Filled pixels are drawn at 40% opacity over the no-data stripes, so they read as older data. Each week is smoothed on its own, so they don't blend. Pixels with no data in either week stay striped; outside coverage and the coastal strip are unchanged.
+- The Showing box names the fill date ("faded: 7 Dec"), and the legend adds "Faded: cloud this time, filled from the 7-day composite of …". 30 Days, History, Regions and USF density are not filled.
+- If the earlier frame isn't saved or fails to load, the gaps stay striped as before.
+- Source: Owner's messages in chat, 2026-12-15. Injection check: none found.

@@ -25,7 +25,7 @@ import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildDensityLut, buildLut, colorize, colorizeAnomaly, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, fadeFilled, fillGaps, frameKey, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 
 export type MapStatus = "loading" | "ready" | "error";
@@ -48,6 +48,9 @@ const GAP_BASE = [0x17, 0x18, 0x1b] as const;
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
 const OUTSIDE = "#17181b"; // GAP_BASE
 const HATCH_LINE = [0xf6, 0xf3, 0xee, 0.3] as const; // paper at 30%
+// Gaps filled from an older frame: its colors at this opacity, so the
+// no-data stripes still show through and the two weeks look different.
+const FILL_ALPHA = 0.4;
 
 type Props = {
   frame: FrameRef;
@@ -142,8 +145,25 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       return entry;
     }
 
+    // Fill this frame's gaps (inside its coverage) from an older frame,
+    // smoothed on its own so the two weeks don't blend. If the older frame
+    // can't load, the gaps stay striped.
+    async function withFill(f: FrameRef, smooth: Uint8Array, mask: Uint8Array, rects: Rect[]): Promise<{ codes: Uint8Array; filled: Uint8Array | null }> {
+      if (!f.fill) return { codes: smooth, filled: null };
+      try {
+        const older = await loadCodes(f.fill.url, f.width, f.height);
+        const olderSmooth = smoothCodes(applyMask(older, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
+        const inside = clipToRects(f, new Uint8Array(smooth.length).fill(1), rects);
+        return fillGaps(smooth, olderSmooth, inside, f.encoding.nodata);
+      } catch (err) {
+        console.error("Couldn't load the frame to fill gaps from; leaving them striped:", err);
+        return { codes: smooth, filled: null };
+      }
+    }
+
     function load(f: FrameRef): Promise<Loaded> {
-      let entry = cache.get(f.url);
+      const key = frameKey(f);
+      let entry = cache.get(key);
       if (!entry) {
         entry = (async () => {
           // The coastal strip is cleared first, so its false glow
@@ -159,7 +179,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           }
           if (!f.baseline) {
             const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
-            return { rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
+            const { codes: shownCodes, filled } = await withFill(f, smooth, mask, rects);
+            const pixels = colorize(shownCodes, buildLut(f.encoding));
+            if (filled) fadeFilled(pixels, filled, FILL_ALPHA);
+            return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
@@ -175,8 +198,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
           return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
         })();
-        entry.catch(() => cache.delete(f.url)); // let a later try fetch again
-        cache.set(f.url, entry);
+        entry.catch(() => cache.delete(key)); // let a later try fetch again
+        cache.set(key, entry);
       }
       return entry;
     }
