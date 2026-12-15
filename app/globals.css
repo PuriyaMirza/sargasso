@@ -298,7 +298,7 @@ a { color: inherit; }
     display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map";
     container: stage / inline-size; /* the picker's place depends on the map's width */
   }
-  .map-wrap { grid-area: map; height: clamp(378px, calc(0.9 * (100svh - 64px)), 774px); } /* 90% of the earlier frame */
+  .map-wrap { grid-area: map; height: clamp(420px, calc(100svh - 64px), 860px); }
   /* The controls lie over the map, on 80% ink so the map shows through. */
   .showing-row {
     grid-area: map; align-self: start; justify-self: start; z-index: 2;
