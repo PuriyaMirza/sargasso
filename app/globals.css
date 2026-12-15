@@ -465,7 +465,7 @@ a { color: inherit; }
   .stage { order: 4; }
   .panel-col > .legend { order: 3; padding-top: 20px; border-top: 1px solid var(--frame-line); } /* the color bar, right above the map */
   .panel-col > .legend .legend-bar { margin-top: 6px; }
-  .panel-col > .legend-key { order: 9; }
+  .panel-col > .legend-key { order: 5; } /* right under the map, in every view */
   .top > .summary { order: 10; }
   .panel-col > .fold { order: 11; }
   .panel-col > .fold-detail { order: 12; }

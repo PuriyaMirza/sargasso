@@ -485,3 +485,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The fill was built and dropped. In the Caribbean (lon -85 to -69, lat 9 to 20), 32.8% of the 14 Dec composite had no data; the 7 Dec composite filled only 6.0 points of it, and four weeks back still left 20.1% empty. The gaps recur in the same diagonal bands, so they are mostly the product's own swath and glint pattern, not passing cloud. A faded fill was also hard to tell from fresh data (ui-reviewer).
 - Decision: no stripes. All no data (cloud, sun glint or outside the product's coverage) is the same neutral charcoal, with no blue, so it still can't read as calm water. The legend merges the two rows into "No data this time (cloud, sun glint or outside the satellite product's coverage)". Coverage boxes are still worked out (lib/coverage.ts), because the coastal strip is only painted inside them.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
+
+## 2026-12-15: Phone: no-data and coastal-strip legend rows right under the map
+- Owner asked for the no-data row in the History legend. It was already there in every view, but on phones it sat below each view's controls (about 750 px below the map in History). Owner chose to move both rows (no data, coastal strip) to just under the map on phones, in every view. Desktop is unchanged.
+- Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
