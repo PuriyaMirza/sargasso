@@ -1,7 +1,7 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   no data (solid charcoal, whether cloud, glint or outside coverage) →
+//   no data (solid dusty blue, whether cloud, glint or outside coverage) →
 //   the shown frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
 //   zoom 7, lib/land-detail.ts),
 //   with city labels (HTML markers, lib/cities.ts) on top.
@@ -40,10 +40,11 @@ export type MapFocus =
 const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
-// No data: neutral charcoal (no blue, so it can't read as calm water), darker
-// than land. One color for cloud, glint and outside coverage (DECISIONS.md, 2026-12-15).
+// No data: dusty blue, far lighter than the navy bottom of the scale and not on
+// it, so it can't read as a level. One color for cloud, glint and outside
+// coverage (DECISIONS.md, 2026-12-15 and 2026-12-16).
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
-const NO_DATA = "#17181b";
+const NO_DATA = "#5f7f96";
 
 type Props = {
   frame: FrameRef;

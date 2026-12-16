@@ -491,3 +491,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Owner's answers: phones only (desktop keeps "Showing", the kind line and the info button); the kind line goes in every view, not only Now. The legend title above the map still says what the colors mean (signal, above usual, or USF density). "Showing" and the kind stay for screen readers.
 - Map credits on phones: "Map credits: USF Optical Oceanography Lab · NOAA ERDDAP · Natural Earth · GSHHG" (lib/credits.ts), under the legend rows. Full screen keeps MapLibre's own credits button.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
+
+## 2026-12-16: No data drawn in dusty blue
+- Owner didn't like the speckled charcoal no-data areas and asked to try a light blue. Mockups of #5f7f96, #8fb0c4 and #b9d3e0, with and without closing small gaps; owner chose dusty blue #5f7f96 with the gaps drawn as they are (no gap closing).
+- Why it's still honest: dusty blue is far lighter than the navy bottom of the scale (#0b0d2e) and isn't on the scale, so it can't read as a level; it's also distinct from the slate coastal strip (#3a3d5c). The legend row is unchanged. Trade-offs, told to the owner: no data now stands out, so scattered single missing pixels show more, and light blue could be read as clear water; the legend explains it.
+- Supersedes the color in "No-data stripes removed" (2026-12-15).
+- Source: Owner's messages in chat, 2026-12-16. Injection check: none found.
