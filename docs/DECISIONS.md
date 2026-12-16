@@ -504,3 +504,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why it's honest at this map's zoom: a filled pixel is an interpolation from readings a few km away. That's standard for a quicklook, and the map already blurs the readings (sigma 1 px). Large gaps still show as no data.
 - Revises "drawn as they are (no gap closing)" in the entry above.
 - Source: Owner's messages in chat, 2026-12-16. Injection check: none found.
+
+## 2026-12-16: Data PNGs decoded in JavaScript, not through a canvas
+- On the owner's iPhone, every no-data area inside the frame (including the big outside-coverage block) showed a pattern of navy dots, though the data there is all empty (checked: every daily frame is 0 in that block). Cause: Safari's fingerprinting protection adds random noise to canvas reads (`getImageData`, `toBlob`). We decoded the data PNGs through a canvas, so some empty pixels came back as code 1, the lowest level, and drew as navy dots. It also nudged real values slightly. On the old charcoal no-data color the dots were nearly invisible.
+- Fix: decode the data PNGs and encode the colored map image in JavaScript with fast-png (image-js, MIT, maintained; depends on fflate and iobuffer). No canvas is read, so nothing can be added.
+- Source: Owner's screenshot in chat, 2026-12-16. Injection check: none found.

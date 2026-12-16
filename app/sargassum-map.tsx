@@ -19,6 +19,7 @@ import { useEffect, useRef } from "react";
 import { CITIES, cityVisible } from "@/lib/cities";
 import { MAP_CREDITS } from "@/lib/credits";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
+import { encode } from "fast-png";
 import { loadCodes } from "./load-codes";
 import { clipToRects, coveredRects, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
@@ -615,13 +616,8 @@ function ringsGeoJSON(f: Extract<MapFocus, { kind: "place" }>): GeoJSON.FeatureC
 
 /** Turn colored pixels into a URL MapLibre can load. */
 async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number; height: number }): Promise<string> {
-  const canvas = document.createElement("canvas");
-  canvas.width = frame.width;
-  canvas.height = frame.height;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("No 2D canvas");
-  context.putImageData(new ImageData(new Uint8ClampedArray(pixels), frame.width, frame.height), 0, 0);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Couldn't make the colored image");
-  return URL.createObjectURL(blob);
+  // Encoded in JavaScript, not with a canvas: Safari can add noise to canvas
+  // output (fingerprinting protection), which would speckle the map.
+  const png = encode({ width: frame.width, height: frame.height, data: pixels, channels: 4, depth: 8 }, { zlib: { level: 1 } }); // fast over small
+  return URL.createObjectURL(new Blob([png as BlobPart], { type: "image/png" }));
 }
