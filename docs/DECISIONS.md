@@ -491,3 +491,21 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Owner's answers: phones only (desktop keeps "Showing", the kind line and the info button); the kind line goes in every view, not only Now. The legend title above the map still says what the colors mean (signal, above usual, or USF density). "Showing" and the kind stay for screen readers.
 - Map credits on phones: "Map credits: USF Optical Oceanography Lab · NOAA ERDDAP · Natural Earth · GSHHG" (lib/credits.ts), under the legend rows. Full screen keeps MapLibre's own credits button.
 - Source: Owner's messages in chat, 2026-12-15. Injection check: none found.
+
+## 2026-12-16: No data drawn in dusty blue
+- Owner didn't like the speckled charcoal no-data areas and asked to try a light blue. Mockups of #5f7f96, #8fb0c4 and #b9d3e0, with and without closing small gaps; owner chose dusty blue #5f7f96 with the gaps drawn as they are (no gap closing).
+- Why it's still honest: dusty blue is far lighter than the navy bottom of the scale (#0b0d2e) and isn't on the scale, so it can't read as a level; it's also distinct from the slate coastal strip (#3a3d5c). The legend row is unchanged. Trade-offs, told to the owner: no data now stands out, so scattered single missing pixels show more, and light blue could be read as clear water; the legend explains it.
+- Supersedes the color in "No-data stripes removed" (2026-12-15).
+- Source: Owner's messages in chat, 2026-12-16. Injection check: none found.
+
+## 2026-12-16: Small no-data holes filled from their neighbours
+- On a phone, the owner asked why so many small dots remained in the dusty blue. They are single pixels and small clusters with no reading, mostly from broken cloud, and daily frames have more of them than the 7-day composite. The owner chose option C from the earlier mockups: close small gaps.
+- How: before smoothing, a no-data pixel takes a Gaussian-weighted average (sigma 2 px) of the readings around it, but only when at least 35% of that weight has data (`fillSmallGaps`, lib/frame.ts). That closes holes up to about 4 px across; larger cloud areas and outside-coverage areas stay no data, their edges pulled in by about 1 px. The coastal strip is cleared before and after filling, so it can't feed the smoothing. Applied to the daily frames and History's monthly frames and baselines; USF density frames are left alone.
+- Why it's honest at this map's zoom: a filled pixel is an interpolation from readings a few km away. That's standard for a quicklook, and the map already blurs the readings (sigma 1 px). Large gaps still show as no data.
+- Revises "drawn as they are (no gap closing)" in the entry above.
+- Source: Owner's messages in chat, 2026-12-16. Injection check: none found.
+
+## 2026-12-16: Data PNGs decoded in JavaScript, not through a canvas
+- On the owner's iPhone, every no-data area inside the frame (including the big outside-coverage block) showed a pattern of navy dots, though the data there is all empty (checked: every daily frame is 0 in that block). Cause: Safari's fingerprinting protection adds random noise to canvas reads (`getImageData`, `toBlob`). We decoded the data PNGs through a canvas, so some empty pixels came back as code 1, the lowest level, and drew as navy dots. It also nudged real values slightly. On the old charcoal no-data color the dots were nearly invisible.
+- Fix: decode the data PNGs and encode the colored map image in JavaScript with fast-png (image-js, MIT, maintained; depends on fflate and iobuffer). No canvas is read, so nothing can be added.
+- Source: Owner's screenshot in chat, 2026-12-16. Injection check: none found.

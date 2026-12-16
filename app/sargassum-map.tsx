@@ -1,7 +1,8 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   no data (solid charcoal, whether cloud, glint or outside coverage) →
+//   no data (solid dusty blue, whether cloud, glint or outside coverage; small
+//   holes are filled first, lib/frame.ts fillSmallGaps) →
 //   the shown frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
 //   zoom 7, lib/land-detail.ts),
 //   with city labels (HTML markers, lib/cities.ts) on top.
@@ -18,13 +19,14 @@ import { useEffect, useRef } from "react";
 import { CITIES, cityVisible } from "@/lib/cities";
 import { MAP_CREDITS } from "@/lib/credits";
 import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
+import { encode } from "fast-png";
 import { loadCodes } from "./load-codes";
 import { clipToRects, coveredRects, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildDensityLut, buildLut, colorize, colorizeAnomaly, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 
 export type MapStatus = "loading" | "ready" | "error";
@@ -40,10 +42,11 @@ export type MapFocus =
 const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
 const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
 const FRAME_LINE = "#5b5d58";
-// No data: neutral charcoal (no blue, so it can't read as calm water), darker
-// than land. One color for cloud, glint and outside coverage (DECISIONS.md, 2026-12-15).
+// No data: dusty blue, far lighter than the navy bottom of the scale and not on
+// it, so it can't read as a level. One color for cloud, glint and outside
+// coverage (DECISIONS.md, 2026-12-15 and 2026-12-16).
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
-const NO_DATA = "#17181b";
+const NO_DATA = "#5f7f96";
 
 type Props = {
   frame: FrameRef;
@@ -148,26 +151,30 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const rects = coveredRects(f, codes, f.encoding.nodata);
           // The slate coastal strip only where the product has coverage.
           const mask = clipToRects(f, landMask, rects);
+          // Clear the strip, close small no-data holes, then clear the strip
+          // again so filled strip pixels can't feed the smoothing.
+          const prep = (c: Uint8Array) =>
+            applyMask(fillSmallGaps(applyMask(c, mask), f.width, f.height, f.encoding.nodata), mask);
           if (f.density) {
             // USF density is already a 5 km average, so it isn't smoothed.
             const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
             return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
           }
           if (!f.baseline) {
-            const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
+            const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
             return { rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
             base = loadCodes(f.baseline.url, f.width, f.height).then((raw) => ({
               raw,
-              smooth: smoothCodes(applyMask(raw, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
+              smooth: smoothCodes(prep(raw), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
             }));
             base.catch(() => baselines.delete(f.baseline!.url));
             baselines.set(f.baseline.url, base);
           }
           const baseCodes = await base;
-          const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
+          const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
           return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
         })();
@@ -609,13 +616,8 @@ function ringsGeoJSON(f: Extract<MapFocus, { kind: "place" }>): GeoJSON.FeatureC
 
 /** Turn colored pixels into a URL MapLibre can load. */
 async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number; height: number }): Promise<string> {
-  const canvas = document.createElement("canvas");
-  canvas.width = frame.width;
-  canvas.height = frame.height;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("No 2D canvas");
-  context.putImageData(new ImageData(new Uint8ClampedArray(pixels), frame.width, frame.height), 0, 0);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Couldn't make the colored image");
-  return URL.createObjectURL(blob);
+  // Encoded in JavaScript, not with a canvas: Safari can add noise to canvas
+  // output (fingerprinting protection), which would speckle the map.
+  const png = encode({ width: frame.width, height: frame.height, data: pixels, channels: 4, depth: 8 }, { zlib: { level: 1 } }); // fast over small
+  return URL.createObjectURL(new Blob([png as BlobPart], { type: "image/png" }));
 }
