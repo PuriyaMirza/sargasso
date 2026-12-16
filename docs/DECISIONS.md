@@ -497,3 +497,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why it's still honest: dusty blue is far lighter than the navy bottom of the scale (#0b0d2e) and isn't on the scale, so it can't read as a level; it's also distinct from the slate coastal strip (#3a3d5c). The legend row is unchanged. Trade-offs, told to the owner: no data now stands out, so scattered single missing pixels show more, and light blue could be read as clear water; the legend explains it.
 - Supersedes the color in "No-data stripes removed" (2026-12-15).
 - Source: Owner's messages in chat, 2026-12-16. Injection check: none found.
+
+## 2026-12-16: Small no-data holes filled from their neighbours
+- On a phone, the owner asked why so many small dots remained in the dusty blue. They are single pixels and small clusters with no reading, mostly from broken cloud, and daily frames have more of them than the 7-day composite. The owner chose option C from the earlier mockups: close small gaps.
+- How: before smoothing, a no-data pixel takes a Gaussian-weighted average (sigma 2 px) of the readings around it, but only when at least 35% of that weight has data (`fillSmallGaps`, lib/frame.ts). That closes holes up to about 4 px across; larger cloud areas and outside-coverage areas stay no data, their edges pulled in by about 1 px. The coastal strip is cleared before and after filling, so it can't feed the smoothing. Applied to the daily frames and History's monthly frames and baselines; USF density frames are left alone.
+- Why it's honest at this map's zoom: a filled pixel is an interpolation from readings a few km away. That's standard for a quicklook, and the map already blurs the readings (sigma 1 px). Large gaps still show as no data.
+- Revises "drawn as they are (no gap closing)" in the entry above.
+- Source: Owner's messages in chat, 2026-12-16. Injection check: none found.

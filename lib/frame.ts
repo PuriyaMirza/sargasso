@@ -262,8 +262,8 @@ export const SCALE_STOPS: [number, RGB][] = [
 ];
 
 // Smoothing before coloring (owner's choice "C"): a gentle Gaussian blur, in
-// pixels, so the map reads as a field instead of blocks. Tap readings still
-// use the raw pixel; the full-detail view isn't smoothed.
+// pixels, so the map reads as a field instead of blocks. The full-detail view
+// isn't smoothed.
 export const SMOOTH_SIGMA_DAILY = 1.0;
 export const SMOOTH_SIGMA_MONTHLY = 1.2;
 // The top of History's scale with smoothing: the 99.5th percentile of the
@@ -277,6 +277,14 @@ export const SMOOTH_ANOMALY_GAIN = 1.1;
  * pixels and keeping them no data, so cloud edges don't darken the sea.
  */
 export function smoothCodes(codes: Uint8Array, width: number, height: number, sigma: number, nodata = 0): Uint8Array {
+  const { v, w } = gaussianSums(codes, width, height, sigma, nodata);
+  const out = new Uint8Array(codes.length);
+  for (let i = 0; i < out.length; i++) out[i] = codes[i] === nodata ? nodata : Math.max(1, Math.min(255, Math.round(v[i] / w[i])));
+  return out;
+}
+
+/** Gaussian-blurred sums of the data values (v) and of the data mask (w). */
+function gaussianSums(codes: Uint8Array, width: number, height: number, sigma: number, nodata: number) {
   const r = Math.ceil(2.5 * sigma);
   const kernel: number[] = [];
   let sum = 0;
@@ -301,9 +309,25 @@ export function smoothCodes(codes: Uint8Array, width: number, height: number, si
     }
     return out;
   };
-  const v = pass(pass(val, true), false), w = pass(pass(wgt, true), false);
-  const out = new Uint8Array(n);
-  for (let i = 0; i < n; i++) out[i] = codes[i] === nodata ? nodata : Math.max(1, Math.min(255, Math.round(v[i] / w[i])));
+  return { v: pass(pass(val, true), false), w: pass(pass(wgt, true), false) };
+}
+
+// Small-gap filling (owner's pick from the no-data mockups, 2026-12-16): a no-data pixel takes a
+// weighted average of the readings around it when at least GAP_FILL_MIN_WEIGHT
+// of a Gaussian (GAP_FILL_SIGMA px) around it has data. That closes holes up to
+// about 4 px across (single cloud pixels, broken cumulus) and leaves larger
+// cloud areas as no data; their edges shrink by about 1 px.
+export const GAP_FILL_SIGMA = 2.0;
+export const GAP_FILL_MIN_WEIGHT = 0.35;
+
+/** Fill small no-data holes from their neighbours; larger gaps stay no data. */
+export function fillSmallGaps(codes: Uint8Array, width: number, height: number, nodata = 0,
+  sigma = GAP_FILL_SIGMA, minWeight = GAP_FILL_MIN_WEIGHT): Uint8Array {
+  const { v, w } = gaussianSums(codes, width, height, sigma, nodata);
+  const out = new Uint8Array(codes);
+  for (let i = 0; i < out.length; i++) {
+    if (codes[i] === nodata && w[i] >= minWeight) out[i] = Math.max(1, Math.min(255, Math.round(v[i] / w[i])));
+  }
   return out;
 }
 

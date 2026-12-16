@@ -1,7 +1,8 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   no data (solid dusty blue, whether cloud, glint or outside coverage) →
+//   no data (solid dusty blue, whether cloud, glint or outside coverage; small
+//   holes are filled first, lib/frame.ts fillSmallGaps) →
 //   the shown frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
 //   zoom 7, lib/land-detail.ts),
 //   with city labels (HTML markers, lib/cities.ts) on top.
@@ -24,7 +25,7 @@ import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildDensityLut, buildLut, colorize, colorizeAnomaly, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 
 export type MapStatus = "loading" | "ready" | "error";
@@ -149,26 +150,30 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const rects = coveredRects(f, codes, f.encoding.nodata);
           // The slate coastal strip only where the product has coverage.
           const mask = clipToRects(f, landMask, rects);
+          // Clear the strip, close small no-data holes, then clear the strip
+          // again so filled strip pixels can't feed the smoothing.
+          const prep = (c: Uint8Array) =>
+            applyMask(fillSmallGaps(applyMask(c, mask), f.width, f.height, f.encoding.nodata), mask);
           if (f.density) {
             // USF density is already a 5 km average, so it isn't smoothed.
             const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
             return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
           }
           if (!f.baseline) {
-            const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
+            const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
             return { rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
             base = loadCodes(f.baseline.url, f.width, f.height).then((raw) => ({
               raw,
-              smooth: smoothCodes(applyMask(raw, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
+              smooth: smoothCodes(prep(raw), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata),
             }));
             base.catch(() => baselines.delete(f.baseline!.url));
             baselines.set(f.baseline.url, base);
           }
           const baseCodes = await base;
-          const smooth = smoothCodes(applyMask(codes, mask), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
+          const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
           return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
         })();

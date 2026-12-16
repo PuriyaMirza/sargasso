@@ -154,3 +154,18 @@ test("date ranges read naturally", () => {
   assert.equal(formatDateRange("2026-12-03", "2026-12-09"), "3–9 December 2026");
   assert.equal(formatDateRange("2026-12-27", "2027-01-02"), "27 December 2026 – 2 January 2027");
 });
+
+test("gap filling closes a pin-hole but leaves a large gap as no data", async () => {
+  const { fillSmallGaps } = await import("./frame.ts");
+  const w = 21, h = 21;
+  const c = new Uint8Array(w * h).fill(50);
+  c[3 * w + 3] = 0; // a single cloud pixel
+  for (let y = 8; y < 21; y++) for (let x = 8; x < 21; x++) c[y * w + x] = 0; // a 13x13 cloud
+  const out = fillSmallGaps(c, w, h);
+  assert.equal(out[3 * w + 3], 50, "the pin-hole takes its neighbours' value");
+  assert.equal(out[15 * w + 15], 0, "the middle of the large gap stays no data");
+  assert.equal(out[0], 50, "data is unchanged");
+  const hole = new Uint8Array(w * h).fill(50);
+  for (let y = 8; y < 12; y++) for (let x = 8; x < 12; x++) hole[y * w + x] = 0; // a 4x4 hole
+  assert.ok(fillSmallGaps(hole, w, h).every((v) => v === 50), "a 4 px hole is closed");
+});
