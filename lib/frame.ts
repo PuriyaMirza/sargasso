@@ -83,8 +83,8 @@ export function densityFrame(d: Density): FrameRef {
 
 /**
  * Where a density code sits on the scale (0 to 1), or null for no data.
- * Zero cover is the bottom (calm navy). Any cover starts at 0.2, past the
- * navy stops, so a faint streak never looks like empty water; above that the
+ * Zero cover is the bottom (calm sea-blue). Any cover starts at 0.2, past the
+ * blue stops, so a faint streak never looks like empty water; above that the
  * scale follows the square root, because most cells are well under a tenth
  * of the top (median 0.008% of 0.1%, on 2 Dec 2026).
  */
@@ -246,20 +246,36 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (docs/PLAN.md, Design; owner's choice "C", 2026-12-01):
-// deep navy water, then purple, magenta, coral and a pale yellow, lighter at
-// every step so it still reads in grayscale and for color-blind viewers. The
-// lowest fifth stays navy so calm ocean looks like water. It's a continuous
-// display stretch over the data's own range, not level classes.
+// The level scale (owner's v3 look from the Figma mockup, 2026-12-17): a
+// light sea-blue for calm water, then teal, green, gold, amber and a pale
+// cream, lighter at every step so it still reads in grayscale and for
+// color-blind viewers. The stops sit at the Figma band edges. It's a
+// continuous display stretch over the data's own range, not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
-  [0, [0x0b, 0x0d, 0x2e]], // deep navy: calm water
-  [0.2, [0x1b, 0x18, 0x47]], // navy turning purple
-  [0.38, [0x3b, 0x1c, 0x6e]], // purple
-  [0.54, [0x8c, 0x29, 0x81]], // magenta
-  [0.7, [0xde, 0x49, 0x68]], // rose
-  [0.86, [0xfe, 0x9f, 0x6d]], // coral
-  [1, [0xfc, 0xfd, 0xbf]], // pale yellow
+  [0, [0x2e, 0x6f, 0x93]], // sea-blue: calm water
+  [0.08, [0x2f, 0x86, 0xa0]],
+  [0.14, [0x34, 0x9b, 0x9f]], // teal
+  [0.2, [0x4c, 0xaf, 0x93]],
+  [0.3, [0x82, 0xc0, 0x7f]], // green
+  [0.38, [0xbc, 0xcb, 0x6c]],
+  [0.54, [0xe4, 0xd0, 0x64]], // gold
+  [0.7, [0xfd, 0xd4, 0x7c]], // amber (Figma had #e6c45a, #f49c4c; nudged so each step is lighter)
+  [0.86, [0xfd, 0xe7, 0xad]], // pale cream
+  [1, [0xfe, 0xf4, 0xd8]],
 ];
+
+/** Cloud, sun glint and other gaps inside the product's coverage: a charcoal
+ * a step lighter than land and outside-coverage, and below the scale. */
+export const GAP_RGB: RGB = [0x22, 0x24, 0x27];
+
+/** Paint transparent (no data) pixels GAP_RGB where `inside` is set. */
+export function paintGaps(rgba: Uint8ClampedArray, inside: Uint8Array): Uint8ClampedArray {
+  for (let i = 0; i < inside.length; i++) {
+    if (!inside[i] || rgba[i * 4 + 3] !== 0) continue;
+    rgba.set([GAP_RGB[0], GAP_RGB[1], GAP_RGB[2], 255], i * 4);
+  }
+  return rgba;
+}
 
 // Smoothing before coloring (owner's choice "C"): a gentle Gaussian blur, in
 // pixels, so the map reads as a field instead of blocks. The full-detail view

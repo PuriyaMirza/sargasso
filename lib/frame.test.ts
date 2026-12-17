@@ -17,6 +17,8 @@ import {
   formatDataDate,
   formatDateRange,
   luminance,
+  paintGaps,
+  GAP_RGB,
   pixelAt,
   scalePosition,
   type Density,
@@ -168,4 +170,13 @@ test("gap filling closes a pin-hole but leaves a large gap as no data", async ()
   const hole = new Uint8Array(w * h).fill(50);
   for (let y = 8; y < 12; y++) for (let x = 8; x < 12; x++) hole[y * w + x] = 0; // a 4x4 hole
   assert.ok(fillSmallGaps(hole, w, h).every((v) => v === 50), "a 4 px hole is closed");
+});
+
+test("paintGaps paints only transparent pixels inside the coverage", () => {
+  // pixel 0: data; 1: gap inside; 2: gap outside
+  const rgba = new Uint8ClampedArray([9, 9, 9, 255, 0, 0, 0, 0, 0, 0, 0, 0]);
+  paintGaps(rgba, new Uint8Array([1, 1, 0]));
+  assert.deepEqual([...rgba.slice(0, 4)], [9, 9, 9, 255]);
+  assert.deepEqual([...rgba.slice(4, 8)], [...GAP_RGB, 255]);
+  assert.deepEqual([...rgba.slice(8, 12)], [0, 0, 0, 0]);
 });

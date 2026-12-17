@@ -1,8 +1,9 @@
 "use client";
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
-//   no data (solid dusty blue, whether cloud, glint or outside coverage; small
-//   holes are filled first, lib/frame.ts fillSmallGaps) →
+//   outside coverage (near-black, as land) → the shown frame, with cloud and
+//   glint gaps painted charcoal inside the coverage (small holes are filled
+//   first, lib/frame.ts fillSmallGaps) →
 //   the shown frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
 //   zoom 7, lib/land-detail.ts),
 //   with city labels (HTML markers, lib/cities.ts) on top.
@@ -18,35 +19,34 @@ import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { MAP_CREDITS } from "@/lib/credits";
-import { applyMask, coastMaskFor, landPolygons, paintMask } from "@/lib/coast";
+import { applyMask, coastMaskFor, coastlines, landPolygons, paintMask } from "@/lib/coast";
 import { encode } from "fast-png";
 import { loadCodes } from "./load-codes";
-import { clipToRects, coveredRects, type Rect } from "@/lib/coverage";
+import { clipToRects, coveredRects, insideRects, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintGaps, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 
 export type MapStatus = "loading" | "ready" | "error";
 
 // A place picked above the map: the map fits and draws its outer ring. The
 // inner edge isn't a circle: it's the strip within ringKm[0] of any land,
-// which the map already paints slate. "whole" zooms back out to the frame.
+// which the map already paints the land color. "whole" zooms back out to the frame.
 // `at` changes on every pick, so picking the same place again moves back to it.
 export type MapFocus =
   | { kind: "place"; name: string; lon: number; lat: number; ringKm: [number, number]; at: number }
   | { kind: "whole"; at: number };
 
-const WATER = "#0b0d2e"; // calm water, the bottom of the color scale
-const LAND = "#2e2f2b"; // warm gray, a step lighter than the page ink, distinct from navy water
-const FRAME_LINE = "#5b5d58";
-// No data: dusty blue, far lighter than the navy bottom of the scale and not on
-// it, so it can't read as a level. One color for cloud, glint and outside
-// coverage (DECISIONS.md, 2026-12-15 and 2026-12-16).
+// Owner's v3 look (Figma, 2026-12-17): land and outside coverage share one
+// near-black, the coast has a light outline, and cloud gaps inside the
+// coverage are charcoal (lib/frame.ts GAP_RGB).
+const LAND = "#0f1114";
+const OUTSIDE = LAND;
+const COASTLINE = "#8b949c";
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
-const NO_DATA = "#5f7f96";
 
 type Props = {
   frame: FrameRef;
@@ -121,16 +121,16 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // like any other missing file (the page must not show the coastal rim
     // while its legend says it's hidden); a later try fetches it again.
     let polys: Promise<ReturnType<typeof landPolygons>> | undefined;
+    const landPolys = () => (polys ??= fetch("/data/land.geojson").then((r) => {
+      if (!r.ok) throw new Error(`land.geojson: HTTP ${r.status}`);
+      return r.json();
+    }).then(landPolygons));
     const masks = new Map<string, Promise<Uint8Array>>();
     function maskFor(g: { bounds: Box; width: number; height: number }): Promise<Uint8Array> {
       const key = `${g.width}x${g.height}@${g.bounds.west},${g.bounds.south},${g.bounds.east},${g.bounds.north}`;
       let entry = masks.get(key);
       if (!entry) {
-        polys ??= fetch("/data/land.geojson").then((r) => {
-          if (!r.ok) throw new Error(`land.geojson: HTTP ${r.status}`);
-          return r.json();
-        }).then(landPolygons);
-        entry = polys.then((p) => coastMaskFor(p, g));
+        entry = landPolys().then((p) => coastMaskFor(p, g));
         entry.catch((err) => {
           console.error("Couldn't build the coastal mask:", err);
           polys = undefined;
@@ -146,11 +146,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!entry) {
         entry = (async () => {
           // The coastal strip is cleared first, so its false glow
-          // can't bleed outward, then painted slate.
+          // can't bleed outward, then painted the land color.
           const [codes, landMask] = await Promise.all([loadCodes(f.url, f.width, f.height), maskFor(f)]);
           const rects = coveredRects(f, codes, f.encoding.nodata);
-          // The slate coastal strip only where the product has coverage.
+          // The coastal strip only where the product has coverage.
           const mask = clipToRects(f, landMask, rects);
+          const inside = insideRects(f, rects);
           // Clear the strip, close small no-data holes, then clear the strip
           // again so filled strip pixels can't feed the smoothing.
           const prep = (c: Uint8Array) =>
@@ -158,11 +159,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           if (f.density) {
             // USF density is already a 5 km average, so it isn't smoothed.
             const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
-            return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+            return { rects, url: await coloredImageUrl(paintMask(paintGaps(pixels, inside), mask), f) };
           }
           if (!f.baseline) {
             const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
-            return { rects, url: await coloredImageUrl(paintMask(colorize(smooth, buildLut(f.encoding)), mask), f) };
+            return { rects, url: await coloredImageUrl(paintMask(paintGaps(colorize(smooth, buildLut(f.encoding)), inside), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
@@ -176,7 +177,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const baseCodes = await base;
           const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
-          return { rects, url: await coloredImageUrl(paintMask(pixels, mask), f) };
+          return { rects, url: await coloredImageUrl(paintMask(paintGaps(pixels, inside), mask), f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);
@@ -202,7 +203,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         style: {
           version: 8,
           sources: {},
-          layers: [{ id: "nodata", type: "background", paint: { "background-color": NO_DATA } }],
+          layers: [{ id: "nodata", type: "background", paint: { "background-color": OUTSIDE } }],
         },
         // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12);
         // "Whole map" in the place picker still zooms out to the whole frame.
@@ -264,16 +265,22 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         map.on("moveend", showCities);
         map.addSource("land", { type: "geojson", data: "/data/land.geojson" });
         map.addLayer({ id: "land", type: "fill", source: "land", paint: { "fill-color": LAND } });
+        // The outline without the land file's straight clip edges (lib/coast.ts).
+        map.addSource("coastline", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        landPolys().then((p) => {
+          const src = map?.getSource("coastline") as import("maplibre-gl").GeoJSONSource | undefined;
+          src?.setData({ type: "Feature", properties: {}, geometry: coastlines(p) });
+        }).catch((err) => console.error("Couldn't draw the coastline:", err));
         map.addLayer({
           id: "coast",
           type: "line",
-          source: "land",
-          paint: { "line-color": FRAME_LINE, "line-width": 0.75 },
+          source: "coastline",
+          paint: { "line-color": COASTLINE, "line-width": 1 },
         });
         // Detailed land, filled in tile by tile when zoomed in (updateLand).
         map.addSource("land-detail", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         map.addLayer({ id: "land-detail", type: "fill", source: "land-detail", filter: ["==", "$type", "Polygon"], layout: { visibility: "none" }, paint: { "fill-color": LAND } });
-        map.addLayer({ id: "coast-detail", type: "line", source: "land-detail", filter: ["==", "$type", "LineString"], layout: { visibility: "none" }, paint: { "line-color": FRAME_LINE, "line-width": 0.75 } });
+        map.addLayer({ id: "coast-detail", type: "line", source: "land-detail", filter: ["==", "$type", "LineString"], layout: { visibility: "none" }, paint: { "line-color": COASTLINE, "line-width": 1 } });
         map.on("moveend", updateLand);
         updateLand();
 
@@ -462,14 +469,14 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         if (!on) return;
         map.addSource("coastal", { type: "geojson", data: url });
         // A dark casing under each line, 2 px wider, so the lines stay visible
-        // over bright (coral, pale yellow) parts of the map.
+        // over bright (gold, cream) parts of the map.
         map.addLayer({
           id: "coastal-casing",
           type: "line",
           source: "coastal",
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
-            "line-color": WATER,
+            "line-color": LAND,
             "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 3.5, 2, 4.5, 5.5], 8, ["match", ["get", "risk"], 1, 5, 2, 7, 9]],
           },
         });

@@ -474,11 +474,11 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           <div className="legend-key">
             <p className="legend-nodata">
               <span className="swatch-nodata" aria-hidden="true" />
-              No data this time (cloud, sun glint or outside the satellite product’s coverage)
+              No data this time (cloud, sun glint or other gaps)
             </p>
             <p className="legend-nodata">
               <span className="swatch-coast" aria-hidden="true" />
-              Within {COAST_KM} km of land: too close to shore to read
+              Within {COAST_KM} km of land (too close to shore to read), or outside the satellite product’s coverage
             </p>
           </div>
 
@@ -511,7 +511,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             </p>
             )}
             <p>
-              The gray strip within {COAST_KM} km of land is left out. Near shore, shallow water,
+              The strip within {COAST_KM} km of land is shown as land and left out. Near shore, shallow water,
               sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
               also leave out a strip along the coast; its width varies by product.
             </p>
@@ -725,7 +725,7 @@ function PlaceDetail({ place, ringKm }: { place: PlaceSummary; ringKm: [number, 
       )}
       <p className="stepper-note">
         Both charts show the index for the sea inside the dashed {ringKm[1]} km circle on the map,
-        leaving out the strip within {ringKm[0]} km of land (slate): how far the signal rises above
+        leaving out the strip within {ringKm[0]} km of land (shown as land): how far the signal rises above
         each spot’s usual range. Each day is a 7-day composite, so neighbouring days share most of
         their data. Gaps: too cloudy. Each chart has its own vertical scale, so compare days or months
         within one place, not places with each other.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { COAST_KM, applyMask, coastMask, coastMaskFor, landMask, landPolygons } from "./coast.ts";
+import { COAST_KM, applyMask, coastMask, coastlines, coastMaskFor, landMask, landPolygons } from "./coast.ts";
 import { pixelAt } from "./frame.ts";
 
 // 1 degree = 111.32 km at the equator; this grid has 0.05 degree pixels (about 5.6 km).
@@ -62,4 +62,14 @@ test("land just outside the image still masks its edge (no seam on a detail box)
   // Inside a big grid it matches the plain mask away from the edges.
   const plain = coastMask(landMask(island as never, grid), grid);
   assert.deepEqual(coastMaskFor(island as never, grid), plain);
+});
+
+test("coastlines leave out the land file's straight clip edges", () => {
+  // The file's box is 0..4 by 0..4 (set by `frame`, which runs along all four edges).
+  const frame: [number, number][] = [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]];
+  // Land cut by the west edge: its west side is a clip edge, the rest is coast.
+  const cape: [number, number][] = [[0, 1], [2, 1], [2, 3], [0, 3], [0, 1]];
+  const island: [number, number][] = [[1, 1.5], [1.5, 1.5], [1.5, 2], [1, 1.5]];
+  const lines = coastlines([[frame], [cape], [island]]).coordinates;
+  assert.deepEqual(lines, [[[0, 1], [2, 1], [2, 3], [0, 3]], island]);
 });
