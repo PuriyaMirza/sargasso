@@ -60,13 +60,13 @@ test("decode matches the encoding in latest.json", () => {
 });
 
 test("the color scale gets lighter all the way up", () => {
-  let previous = -1;
+  let peak = -1;
   for (let i = 0; i <= 254; i++) {
     const l = luminance(colorAt(i / 254));
+    peak = Math.max(peak, l);
     // 0.003 of luminance (well under one visible step) allows for rounding
     // each channel to an integer between stops of different hue.
-    assert.ok(l >= previous - 0.003, `step ${i} is darker than step ${i - 1}`);
-    previous = l;
+    assert.ok(l >= peak - 0.003, `step ${i} is darker than an earlier step`);
   }
   // The top of the scale is clearly visible on the ink ground (WCAG 3:1 for graphics).
   const ink = luminance([0x19, 0x1a, 0x18]);
