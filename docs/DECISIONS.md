@@ -575,3 +575,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The owner asked for the page to open on the History view and for that tab to be called "Monthly" (2026-12-17). The page now opens on Monthly, showing the newest month with data, compared with each spot's usual level, with its month in the "Showing" box. Without monthly.json it opens on Now, as before. Tab order is unchanged (Now, 30 days, Monthly, Regions).
 - Only the visible label changed; the code still calls the view "history". The plan's view list (docs/PLAN.md, Design) still says History; this entry supersedes it.
 - Source: Owner's message in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Zoomed-in frames drawn as hard pixels (preview)
+- The owner found the colors fuzzy when zoomed in and, after comparing less blur (A) with hard pixels (B), asked to see B on a preview (2026-12-17). From zoom 7 in, the overview and monthly frames are drawn with nearest-pixel scaling, so each ~4.7 km pixel shows as a crisp square; below zoom 7 they stay blended as before. The switch happens live as the zoom crosses 7 (`HARD_PIXELS_ZOOM` in app/sargassum-map.tsx).
+- Not affected: the full-detail layer (about 1.7 km) that Now and 30 days swap in when zoomed, which stays blended. The data, smoothing and levels are unchanged; only how the image is scaled on screen.
+- Trade-off: the squares also show the coarse coastal mask as stepped edges near land. Not merged until the owner has checked the preview.
+- Source: Owner's messages in chat, 2026-12-17. Injection check: none found.
