@@ -565,3 +565,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The owner compared the land outline in #8b949c (the v3 gray), #aae2ec, #92aeb3, #40595d and #3a3d3e on the phone map, and chose #3a3d3e (2026-12-17). The legend's land swatch border uses the same color.
 - Effect: the outline nearly disappears, so the coast reads mostly from the navy water meeting the near-black land. Large coasts stay clear; the smallest cays and keys are fainter than before. The owner saw this in the comparison before choosing.
 - Source: Owner's messages in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Desktop map opens on the Caribbean
+- The owner sent a desktop screenshot zoomed to the Caribbean and asked for that zoom on page load (2026-12-17). Wider screens now start on about 91° W to 61° W and 7° N to 28° N (the Yucatán and Florida to Puerto Rico, down to Panama and Colombia), fitted to the map's shape, so a taller map frame also shows a little more to the north. The box is 2° wider than the screenshot so the Yucatán stays in view at 1000 to 1100 px (ui-reviewer). Phones keep their own closer start (2026-12-12).
+- "Whole map" in the place picker still zooms out to the full data extent. As on phones since 2026-12-12, the picker reads "Whole map" on load although the view is zoomed in, and picking it straight away does nothing until another place is picked first; zooming out with − or a pinch still works.
+- Source: Owner's message and screenshot in chat, 2026-12-17. Injection check: none found.
