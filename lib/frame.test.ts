@@ -17,8 +17,9 @@ import {
   formatDataDate,
   formatDateRange,
   luminance,
-  paintGaps,
-  GAP_RGB,
+  paintClouds,
+  CLOUD_BASE_RGB,
+  cloudDensity,
   pixelAt,
   scalePosition,
   type Density,
@@ -172,11 +173,32 @@ test("gap filling closes a pin-hole but leaves a large gap as no data", async ()
   assert.ok(fillSmallGaps(hole, w, h).every((v) => v === 50), "a 4 px hole is closed");
 });
 
-test("paintGaps paints only transparent pixels inside the coverage", () => {
-  // pixel 0: data; 1: gap inside; 2: gap outside
-  const rgba = new Uint8ClampedArray([9, 9, 9, 255, 0, 0, 0, 0, 0, 0, 0, 0]);
-  paintGaps(rgba, new Uint8Array([1, 1, 0]));
-  assert.deepEqual([...rgba.slice(0, 4)], [9, 9, 9, 255]);
-  assert.deepEqual([...rgba.slice(4, 8)], [...GAP_RGB, 255]);
-  assert.deepEqual([...rgba.slice(8, 12)], [0, 0, 0, 0]);
+test("paintClouds paints gaps inside the coverage and leaves the rest", () => {
+  const grid = { bounds: { west: -80, south: 10, east: -70, north: 20 }, width: 20, height: 20 };
+  const n = 400;
+  const rgba = new Uint8ClampedArray(n * 4);
+  const inside = new Uint8Array(n).fill(1);
+  for (let i = 0; i < n; i++) {
+    const x = i % 20;
+    if (x >= 10) rgba.set([10, 20, 30, 255], i * 4); // data on the east half
+    if (x < 2) inside[i] = 0; // outside the coverage on the far west
+  }
+  paintClouds(rgba, inside, grid);
+  // Outside the coverage stays transparent.
+  assert.equal(rgba[(10 * 20 + 0) * 4 + 3], 0);
+  // Deep inside the gap: opaque, and lighter than the base (cloud on top).
+  const deep = (10 * 20 + 6) * 4;
+  assert.equal(rgba[deep + 3], 255);
+  assert.ok(rgba[deep] > CLOUD_BASE_RGB[0]);
+  // Data far from the gap is untouched; data at the edge is only veiled.
+  assert.deepEqual([...rgba.slice((10 * 20 + 19) * 4, (10 * 20 + 19) * 4 + 4)], [10, 20, 30, 255]);
+  assert.ok(rgba[(10 * 20 + 10) * 4] > 10);
+});
+
+test("cloud texture is fixed to the map and stays in 0..1", () => {
+  assert.equal(cloudDensity(-75.3, 18.2), cloudDensity(-75.3, 18.2));
+  for (let i = 0; i < 200; i++) {
+    const d = cloudDensity(-98 + i * 0.3, i * 0.19);
+    assert.ok(d >= 0 && d <= 1);
+  }
 });

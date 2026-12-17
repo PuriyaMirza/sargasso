@@ -512,8 +512,16 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-12-17: Map look v3: sea-blue to gold scale, dark land, charcoal cloud gaps
 - The owner edited the Figma map frame and asked for land and outside-coverage no-data in one much darker color, a lighter outline on all land, a lighter sea-blue for low signal with the scale adjusted from there, and cloud gaps in #222427 ("Build v3 PR", 2026-12-17). This changes the design direction from the ember scale (owner's choice "C", 2026-12-01).
-- Colors: land, outside coverage and the 10 km coastal strip #0f1114; coastline #8b949c, 1 px; cloud and glint gaps inside the coverage #222427 (painted into the frame image, so outside coverage stays land-dark); scale #2e6f93 → #2f86a0 → #349b9f → #4caf93 → #82c07f → #bccb6c → #e4d064 → #fdd47c → #fde7ad → #fef4d8, stops at the Figma band edges.
+- Colors: land, outside coverage and the 10 km coastal strip #0f1114; coastline #8b949c, 1 px; cloud and glint gaps inside the coverage #222427 (painted into the frame image, so outside coverage stays land-dark); scale #2e6f93 → #2f86a0 → #349b9f → #4caf93 → #82c07f → #bccb6c → #e4d064 → #fdd47c → #fde7ad, stops at the Figma band edges.
 - Deviation from the Figma frame: its gold #e6c45a and orange #f49c4c were nudged to #e4d064 and #fdd47c. The orange was darker than the gold below it, which breaks the scale's "lighter at every step" rule (grayscale and colour-blind reading; tested in lib/frame.test.ts).
 - The brighter outline showed the straight edges where land.geojson is clipped to its box; the outline is now drawn from the land rings without those edges (`coastlines`, lib/coast.ts).
 - Revises 2026-12-15 and 2026-12-16 (one charcoal, then dusty blue, for all no data): outside coverage and cloud now differ again, but only by shade, with no pattern.
 - Source: Owner's messages in chat and their Figma frame, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Cloud gaps drawn as soft white clouds
+- The owner asked whether the no-data areas could look white and wispy like clouds, and chose to build it in code (2026-12-17).
+- How (`paintClouds`, lib/frame.ts): gaps inside the coverage get a muted sea-gray base (#5a6e7a) with white (#e8eef3, up to 92% opacity) on top. The opacity fades over a few pixels at each edge (Gaussian share of gap pixels, sigma 2.5 px), so a cloud's edge veils the first pixel or two of sea next to it. A smooth fractal noise fixed to lon/lat (features about 40–300 km, stretched east–west) varies the opacity, so the texture doesn't move between dates and is never pixel speckle. Outside coverage stays near-black, as land.
+- This is drawing, not data: the clouds' shapes are the real gaps, but the texture inside them is invented. The legend still says "No data this time (cloud, sun glint or other gaps)".
+- Risk: a white cloud could be mistaken for a peak. Mitigations: the scale now ends at the Figma cream #fde7ad (not the lighter #fef4d8 added in v3), the clouds are a cool white, soft-edged and textured, and the peaks are small warm specks. The owner checks this on a phone.
+- Revises the #222427 charcoal gaps from the v3 entry above.
+- Source: Owner's messages in chat, 2026-12-17. Injection check: none found.

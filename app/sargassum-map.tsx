@@ -2,7 +2,7 @@
 
 // The map: MapLibre with no outside tiles. Layers, bottom to top:
 //   outside coverage (near-black, as land) → the shown frame, with cloud and
-//   glint gaps painted charcoal inside the coverage (small holes are filled
+//   glint gaps drawn as soft white clouds inside the coverage (small holes are filled
 //   first, lib/frame.ts fillSmallGaps) →
 //   the shown frame → land → coastline (Natural Earth zoomed out; GSHHG tiles from
 //   zoom 7, lib/land-detail.ts),
@@ -27,7 +27,7 @@ import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
-  buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintGaps, smoothCodes, type FrameRef,
+  buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintClouds, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 
 export type MapStatus = "loading" | "ready" | "error";
@@ -42,7 +42,7 @@ export type MapFocus =
 
 // Owner's v3 look (Figma, 2026-12-17): land and outside coverage share one
 // near-black, the coast has a light outline, and cloud gaps inside the
-// coverage are charcoal (lib/frame.ts GAP_RGB).
+// coverage are soft white clouds over a muted sea-gray (lib/frame.ts paintClouds).
 const LAND = "#0f1114";
 const OUTSIDE = LAND;
 const COASTLINE = "#8b949c";
@@ -159,11 +159,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           if (f.density) {
             // USF density is already a 5 km average, so it isn't smoothed.
             const pixels = colorize(applyMask(codes, mask), buildDensityLut(f.encoding));
-            return { rects, url: await coloredImageUrl(paintMask(paintGaps(pixels, inside), mask), f) };
+            return { rects, url: await coloredImageUrl(paintMask(paintClouds(pixels, inside, f), mask), f) };
           }
           if (!f.baseline) {
             const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_DAILY, f.encoding.nodata);
-            return { rects, url: await coloredImageUrl(paintMask(paintGaps(colorize(smooth, buildLut(f.encoding)), inside), mask), f) };
+            return { rects, url: await coloredImageUrl(paintMask(paintClouds(colorize(smooth, buildLut(f.encoding)), inside, f), mask), f) };
           }
           let base = baselines.get(f.baseline.url);
           if (!base) {
@@ -177,7 +177,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const baseCodes = await base;
           const smooth = smoothCodes(prep(codes), f.width, f.height, SMOOTH_SIGMA_MONTHLY, f.encoding.nodata);
           const pixels = colorizeAnomaly(smooth, baseCodes.smooth, f.encoding, f.baseline.anomalyMax * SMOOTH_ANOMALY_GAIN);
-          return { rects, url: await coloredImageUrl(paintMask(paintGaps(pixels, inside), mask), f) };
+          return { rects, url: await coloredImageUrl(paintMask(paintClouds(pixels, inside, f), mask), f) };
         })();
         entry.catch(() => cache.delete(f.url)); // let a later try fetch again
         cache.set(f.url, entry);

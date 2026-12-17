@@ -261,18 +261,117 @@ export const SCALE_STOPS: [number, RGB][] = [
   [0.54, [0xe4, 0xd0, 0x64]], // gold
   [0.7, [0xfd, 0xd4, 0x7c]], // amber (Figma had #e6c45a, #f49c4c; nudged so each step is lighter)
   [0.86, [0xfd, 0xe7, 0xad]], // pale cream
-  [1, [0xfe, 0xf4, 0xd8]],
+  [1, [0xfd, 0xe7, 0xad]], // the top stays warm cream, so white means cloud only
 ];
 
-/** Cloud, sun glint and other gaps inside the product's coverage: a charcoal
- * a step lighter than land and outside-coverage, and below the scale. */
-export const GAP_RGB: RGB = [0x22, 0x24, 0x27];
+// Clouds (owner's ask, 2026-12-17): cloud and glint gaps inside the coverage
+// are drawn as soft, wispy white over a muted sea-gray, so they read as weather,
+// not data. Edges fade over a few pixels and a smooth noise, fixed to the map
+// (lon/lat), varies the opacity, so the texture doesn't move between dates.
+// The noise is coarse (features about 40 to 300 km), never pixel speckle.
+export const CLOUD_RGB: RGB = [0xe8, 0xee, 0xf3];
+export const CLOUD_MAX_ALPHA = 0.92;
+/** Under the clouds: a muted sea-gray, so thin cloud and soft edges read as
+ * haze over the sea, not as a dark rim. */
+export const CLOUD_BASE_RGB: RGB = [0x5a, 0x6e, 0x7a];
+export const CLOUD_EDGE_SIGMA = 2.5;
 
-/** Paint transparent (no data) pixels GAP_RGB where `inside` is set. */
-export function paintGaps(rgba: Uint8ClampedArray, inside: Uint8Array): Uint8ClampedArray {
-  for (let i = 0; i < inside.length; i++) {
-    if (!inside[i] || rgba[i * 4 + 3] !== 0) continue;
-    rgba.set([GAP_RGB[0], GAP_RGB[1], GAP_RGB[2], 255], i * 4);
+function hash2(x: number, y: number): number {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function valueNoise(x: number, y: number): number {
+  const x0 = Math.floor(x), y0 = Math.floor(y);
+  const fx = x - x0, fy = y - y0;
+  const sx = fx * fx * fx * (fx * (fx * 6 - 15) + 10), sy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const a = hash2(x0, y0), b = hash2(x0 + 1, y0), c = hash2(x0, y0 + 1), d = hash2(x0 + 1, y0 + 1);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+
+/** Fractal noise, 0 to 1, smooth at the scale of `x`, `y`. */
+function fbm(x: number, y: number, octaves = 5): number {
+  let sum = 0, amp = 0.5, norm = 0;
+  for (let o = 0; o < octaves; o++) {
+    sum += amp * valueNoise(x, y);
+    norm += amp;
+    x = x * 2.03 + 17.1; y = y * 2.03 + 3.7;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+/** Cloud opacity at a place (0 to 1, before the edge fade): wispy, stretched east-west. */
+export function cloudDensity(lon: number, lat: number): number {
+  const x = lon / 3.2, y = lat / 1.6;
+  // A little domain warping turns round blobs into streaks.
+  const wx = x + 0.9 * fbm(x + 5.2, y + 1.3, 3), wy = y + 0.9 * fbm(x + 1.7, y + 9.2, 3);
+  const n = fbm(wx, wy);
+  // fbm sits mostly between 0.28 and 0.73; stretch that to 0..1 for contrast.
+  return Math.min(1, Math.max(0, (n - 0.28) / 0.45));
+}
+
+// The texture sampled every CLOUD_STEP pixels and smoothly upsampled: its
+// features are 40 km or more and a pixel is about 5 km, so nothing visible is
+// lost. Cached per grid, since it depends only on the place, not the date.
+const CLOUD_STEP = 4;
+const cloudFields = new Map<string, { cols: number; field: Float32Array }>();
+
+function cloudField(grid: Pick<FrameRef, "bounds" | "width" | "height">): { cols: number; field: Float32Array } {
+  const { width, height, bounds } = grid;
+  const key = `${width}x${height}@${bounds.west},${bounds.south},${bounds.east},${bounds.north}`;
+  let entry = cloudFields.get(key);
+  if (entry) return entry;
+  const cols = Math.ceil(width / CLOUD_STEP) + 2, rows = Math.ceil(height / CLOUD_STEP) + 2;
+  const field = new Float32Array(cols * rows);
+  const top = mercatorY(bounds.north), bottom = mercatorY(bounds.south);
+  for (let r = 0; r < rows; r++) {
+    const m = top - ((r * CLOUD_STEP + 0.5) / height) * (top - bottom);
+    const lat = (Math.atan(Math.sinh(m)) * 180) / Math.PI;
+    for (let c = 0; c < cols; c++) {
+      const lon = bounds.west + ((c * CLOUD_STEP + 0.5) / width) * (bounds.east - bounds.west);
+      field[r * cols + c] = cloudDensity(lon, lat);
+    }
+  }
+  entry = { cols, field };
+  cloudFields.set(key, entry);
+  return entry;
+}
+
+/**
+ * Paint the gaps inside the coverage as clouds: white (CLOUD_RGB) with a
+ * wispy texture, fading out over a few pixels at the edges, so the edge of a
+ * cloud veils the first pixel or two of sea beside it, as a real cloud would.
+ * Under the cloud the gap is CLOUD_BASE_RGB. Only gaps where `inside` is set.
+ */
+export function paintClouds(rgba: Uint8ClampedArray, inside: Uint8Array,
+  grid: Pick<FrameRef, "bounds" | "width" | "height">): Uint8ClampedArray {
+  const { width, height, bounds } = grid;
+  const gap = new Uint8Array(width * height);
+  let any = false;
+  for (let i = 0; i < gap.length; i++) if (inside[i] && rgba[i * 4 + 3] === 0) { gap[i] = 1; any = true; }
+  if (!any) return rgba;
+  for (let i = 0; i < gap.length; i++) if (gap[i]) rgba.set([CLOUD_BASE_RGB[0], CLOUD_BASE_RGB[1], CLOUD_BASE_RGB[2], 255], i * 4);
+  // Share of gap pixels in a Gaussian around each pixel: 1 deep inside a
+  // cloud, about 0.5 at its edge, falling to 0 a few pixels out.
+  const { w } = gaussianSums(gap, width, height, CLOUD_EDGE_SIGMA, 0, false);
+  const { cols, field } = cloudField(grid);
+  for (let y = 0; y < height; y++) {
+    const fy = y / CLOUD_STEP, r0 = Math.floor(fy), ty = fy - r0;
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (w[i] < 0.05 || rgba[i * 4 + 3] === 0) continue; // far from cloud, or outside the coverage
+      // Edge fade: 0 where under a tenth of the neighbourhood is gap, full at 80%.
+      const e = Math.min(1, Math.max(0, (w[i] - 0.1) / 0.7));
+      const edge = e * e * (3 - 2 * e);
+      const fx = x / CLOUD_STEP, c0 = Math.floor(fx), tx = fx - c0;
+      const k = r0 * cols + c0;
+      const d = (field[k] * (1 - tx) + field[k + 1] * tx) * (1 - ty) + (field[k + cols] * (1 - tx) + field[k + cols + 1] * tx) * ty;
+      // Thinnest cloud is half the full opacity, so a gap never looks empty.
+      const a = CLOUD_MAX_ALPHA * edge * (0.5 + 0.5 * d);
+      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.round(rgba[i * 4 + c] + (CLOUD_RGB[c] - rgba[i * 4 + c]) * a);
+    }
   }
   return rgba;
 }
@@ -300,7 +399,7 @@ export function smoothCodes(codes: Uint8Array, width: number, height: number, si
 }
 
 /** Gaussian-blurred sums of the data values (v) and of the data mask (w). */
-function gaussianSums(codes: Uint8Array, width: number, height: number, sigma: number, nodata: number) {
+function gaussianSums(codes: Uint8Array, width: number, height: number, sigma: number, nodata: number, values = true) {
   const r = Math.ceil(2.5 * sigma);
   const kernel: number[] = [];
   let sum = 0;
@@ -310,22 +409,26 @@ function gaussianSums(codes: Uint8Array, width: number, height: number, sigma: n
   const val = new Float32Array(n), wgt = new Float32Array(n);
   for (let i = 0; i < n; i++) if (codes[i] !== nodata) { val[i] = codes[i]; wgt[i] = 1; }
   // One pass along rows, then one along columns (a 2-D Gaussian is separable).
+  // Taps that fall off the image are skipped, as before; the range is clamped
+  // once per pixel instead of tested per tap.
+  const kern = Float32Array.from(kernel);
   const pass = (src: Float32Array, horizontal: boolean) => {
     const out = new Float32Array(n);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
+    const len = horizontal ? width : height, lines = horizontal ? height : width;
+    const step = horizontal ? 1 : width, lineStep = horizontal ? width : 1;
+    for (let l = 0; l < lines; l++) {
+      const base = l * lineStep;
+      for (let p = 0; p < len; p++) {
+        const k0 = p - r < 0 ? r - p : 0, k1 = p + r >= len ? r + len - 1 - p : 2 * r;
         let acc = 0;
-        for (let k = -r; k <= r; k++) {
-          const xx = horizontal ? x + k : x, yy = horizontal ? y : y + k;
-          if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
-          acc += src[yy * width + xx] * kernel[k + r];
-        }
-        out[y * width + x] = acc;
+        let at = base + (p - r + k0) * step;
+        for (let k = k0; k <= k1; k++, at += step) acc += src[at] * kern[k];
+        out[base + p * step] = acc;
       }
     }
     return out;
   };
-  return { v: pass(pass(val, true), false), w: pass(pass(wgt, true), false) };
+  return { v: values ? pass(pass(val, true), false) : val, w: pass(pass(wgt, true), false) };
 }
 
 // Small-gap filling (owner's pick from the no-data mockups, 2026-12-16): a no-data pixel takes a
