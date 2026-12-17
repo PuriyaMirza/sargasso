@@ -240,10 +240,22 @@ export function decode(code: number, enc: Encoding): number | null {
   return enc.afai_min + (code - enc.first_code) * step;
 }
 
-/** Where a code sits on the legend: 0 at the bottom of the scale, 1 at the top. */
+// Where the color scale leaves deep navy (owner, 2026-12-17). Values at or
+// below this read as plain water; about four fifths of the sea sits here (the
+// whole map's median AFAI on 16 Dec 2026 was -0.0014). Fixed, not per frame,
+// so a color means the same value on every date.
+export const WATER_AFAI = -0.0012;
+
+/**
+ * Where a code sits on the legend: 0 at the bottom of the scale, 1 at the top.
+ * Above WATER_AFAI the scale follows the square root, so faint wisps show as
+ * purple and magenta instead of near-navy (owner, 2026-12-17).
+ */
 export function scalePosition(code: number, enc: Encoding): number | null {
-  if (code === enc.nodata) return null;
-  return (code - enc.first_code) / (enc.last_code - enc.first_code);
+  const value = decode(code, enc);
+  if (value === null) return null;
+  const x = (value - WATER_AFAI) / (enc.afai_max - WATER_AFAI);
+  return Math.sqrt(Math.min(1, Math.max(0, x)));
 }
 
 // The level scale (docs/PLAN.md, Design; owner's choice "C", 2026-12-01, kept
