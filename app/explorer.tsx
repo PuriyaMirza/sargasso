@@ -44,7 +44,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "history", label: "History" },
   { id: "regions", label: "Regions" },
 ];
-const PLAY_MS = 900; // time per frame when playing
+const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
 async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {

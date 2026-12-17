@@ -556,3 +556,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The rest of the v3 look stays: near-black land and outside-coverage, the light coastline, soft white clouds, and the calendar's 5 to 95 percentile stretch. Navy water still reads apart from the near-black land (it has a blue-purple tint, and the coastline outline marks the edge).
 - On-screen wording is back to "Brighter colors mean a stronger seaweed-like satellite signal"; the calendar note says "Brighter means a higher average regional index" and keeps the percentile explanation. The "gets lighter all the way up" test is back. The entries above for the other scales are kept as a record of what was tried.
 - Source: Owner's message and color-bar screenshot in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Play runs at half speed
+- The owner asked to slow the days and months passing on "play" by half (2026-12-17). Each frame now stays 1.8 s (was 0.9 s, DECISIONS.md, crossfade entry). One setting, `PLAY_MS` in app/explorer.tsx, serves the 30-day and monthly players.
+- Source: Owner's message in chat, 2026-12-17. Injection check: none found.
