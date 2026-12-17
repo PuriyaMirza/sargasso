@@ -246,20 +246,20 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (owner's v3 look, 2026-12-17; the owner's third set of
-// six swatches, the same day): dark teal and navy for calm water, then
-// purple, pink, orange and a light orange for the strongest signal. From
-// purple up it gets brighter at every step; the dark teal to navy step at the
-// bottom goes darker (owner's choice, DECISIONS.md, 2026-12-17). White is left
-// for clouds. It's a continuous display stretch over the data's own range,
-// not level classes.
+// The level scale (docs/PLAN.md, Design; owner's choice "C", 2026-12-01, kept
+// for the v3 look after trying other palettes, 2026-12-17):
+// deep navy water, then purple, magenta, coral and a pale yellow, lighter at
+// every step so it still reads in grayscale and for color-blind viewers. The
+// lowest fifth stays navy so calm ocean looks like water. It's a continuous
+// display stretch over the data's own range, not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
-  [0, [0x0f, 0x59, 0x59]],
-  [0.2, [0x25, 0x19, 0x53]],
-  [0.4, [0x9b, 0x1d, 0xa6]],
-  [0.6, [0xda, 0x43, 0x6e]],
-  [0.8, [0xff, 0x7c, 0x25]],
-  [1, [0xff, 0xa7, 0x43]],
+  [0, [0x0b, 0x0d, 0x2e]], // deep navy: calm water
+  [0.2, [0x1b, 0x18, 0x47]], // navy turning purple
+  [0.38, [0x3b, 0x1c, 0x6e]], // purple
+  [0.54, [0x8c, 0x29, 0x81]], // magenta
+  [0.7, [0xde, 0x49, 0x68]], // rose
+  [0.86, [0xfe, 0x9f, 0x6d]], // coral
+  [1, [0xfc, 0xfd, 0xbf]], // pale yellow
 ];
 
 // Clouds (owner's ask, 2026-12-17): cloud and glint gaps inside the coverage

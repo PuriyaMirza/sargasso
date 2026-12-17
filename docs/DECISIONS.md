@@ -550,3 +550,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Known issue, raised with the owner: navy is close to the land and no-data color (#0f1114), about 1.2:1, so low-signal water near the coast can merge into land. A slightly lighter navy (about #2e2470) would fix it.
 - On-screen wording names the new colors: intro ("dark teal and navy through purple and pink to orange"), History note ("Pink and orange mean more than usual"), calendar note ("More orange means a higher average regional index"). Learn illustrations use dark teal water and orange sargassum.
 - Source: Owner's messages and swatch image in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Back to the original level scale
+- After trying the Figma sea-blue to gold scale, a pink and lilac top, three other palettes and three sets of the owner's own swatches, the owner decided the original scale was the best ("I think our original color bar was the best", 2026-12-17). The scale is back to owner's choice "C" (2026-12-01): deep navy #0b0d2e, purple, magenta, rose, coral, pale yellow #fcfdbf, lighter at every step.
+- The rest of the v3 look stays: near-black land and outside-coverage, the light coastline, soft white clouds, and the calendar's 5 to 95 percentile stretch. Navy water still reads apart from the near-black land (it has a blue-purple tint, and the coastline outline marks the edge).
+- On-screen wording is back to "Brighter colors mean a stronger seaweed-like satellite signal"; the calendar note says "Brighter means a higher average regional index" and keeps the percentile explanation. The "gets lighter all the way up" test is back. The entries above for the other scales are kept as a record of what was tried.
+- Source: Owner's message and color-bar screenshot in chat, 2026-12-17. Injection check: none found.
