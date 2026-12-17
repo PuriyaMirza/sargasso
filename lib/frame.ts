@@ -246,19 +246,20 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (owner's v3 look, 2026-12-17; colors are the owner's own
-// six swatches, picked the same day): teal for calm water, then blue, violet,
-// purple and magenta for the strongest signal. It goes by hue, not lightness:
+// The level scale (owner's v3 look, 2026-12-17; the owner's own six swatches,
+// picked the same day, then a muted low end and a more saturated middle on
+// their ask): grey-teal for calm water, then blue, violet, purple and magenta
+// for the strongest signal. Only saturation was changed from the swatches. It goes by hue, not lightness:
 // teal is the lightest color and the purples are the darkest, so it doesn't
 // read in grayscale (owner's choice, DECISIONS.md, 2026-12-17). White is left
 // for clouds. It's a continuous display stretch over the data's own range,
 // not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
-  [0, [0x53, 0xb9, 0xb7]],
-  [0.2, [0x3f, 0x8c, 0xb4]],
-  [0.4, [0x34, 0x73, 0xbc]],
-  [0.6, [0x7a, 0x63, 0xe7]],
-  [0.8, [0x90, 0x2b, 0xc9]],
+  [0, [0x6e, 0x9e, 0x9d]],
+  [0.2, [0x53, 0x86, 0xa0]],
+  [0.4, [0x1a, 0x71, 0xd6]],
+  [0.6, [0x6f, 0x52, 0xf8]],
+  [0.8, [0x95, 0x18, 0xdc]],
   [1, [0xde, 0x31, 0xcb]],
 ];
 

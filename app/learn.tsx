@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 const PAPER = "#f6f3ee";
 const STONE = "#a39b8c";
 const LINE = "#5b5d58";
-const WATER = "#3f8cb4";
+const WATER = "#5386a0";
 const LAND = "#0f1114";
 const WEED = "#de31cb"; // sargassum (the map's magenta)
 
