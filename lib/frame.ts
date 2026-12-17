@@ -246,22 +246,23 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (owner's v3 look from the Figma mockup, 2026-12-17): a
-// light sea-blue for calm water, then teal, green, gold, amber and a pale
-// cream, lighter at every step so it still reads in grayscale and for
-// color-blind viewers. The stops sit at the Figma band edges. It's a
-// continuous display stretch over the data's own range, not level classes.
+// The level scale (owner's v3 look, 2026-12-17, with pink and purple at the
+// top on the owner's ask the same day): a light sea-blue for calm water, then
+// teal and green, through mauve to pink, orchid and a pale lilac. Lighter at
+// every step (to within rounding), so it still reads in grayscale and for
+// color-blind viewers. White is left for clouds. It's a continuous display
+// stretch over the data's own range, not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
   [0, [0x2e, 0x6f, 0x93]], // sea-blue: calm water
   [0.08, [0x2f, 0x86, 0xa0]],
   [0.14, [0x34, 0x9b, 0x9f]], // teal
   [0.2, [0x4c, 0xaf, 0x93]],
-  [0.3, [0x82, 0xc0, 0x7f]], // green
-  [0.38, [0xbc, 0xcb, 0x6c]],
-  [0.54, [0xe4, 0xd0, 0x64]], // gold
-  [0.7, [0xfd, 0xd4, 0x7c]], // amber (Figma had #e6c45a, #f49c4c; nudged so each step is lighter)
-  [0.86, [0xfd, 0xe7, 0xad]], // pale cream
-  [1, [0xfd, 0xe7, 0xad]], // the top stays warm cream, so white means cloud only
+  [0.3, [0x6d, 0xb6, 0x8b]], // green
+  [0.42, [0xbc, 0xa9, 0xb2]], // mauve
+  [0.54, [0xff, 0x92, 0xd0]], // pink
+  [0.7, [0xf2, 0xa6, 0xf2]], // orchid
+  [0.86, [0xdc, 0xbc, 0xff]], // lilac
+  [1, [0xeb, 0xcd, 0xff]], // pale lilac
 ];
 
 // Clouds (owner's ask, 2026-12-17): cloud and glint gaps inside the coverage

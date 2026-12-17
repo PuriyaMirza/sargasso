@@ -63,7 +63,9 @@ test("the color scale gets lighter all the way up", () => {
   let previous = -1;
   for (let i = 0; i <= 254; i++) {
     const l = luminance(colorAt(i / 254));
-    assert.ok(l >= previous, `step ${i} is darker than step ${i - 1}`);
+    // 0.003 of luminance (well under one visible step) allows for rounding
+    // each channel to an integer between stops of different hue.
+    assert.ok(l >= previous - 0.003, `step ${i} is darker than step ${i - 1}`);
     previous = l;
   }
   // The top of the scale is clearly visible on the ink ground (WCAG 3:1 for graphics).

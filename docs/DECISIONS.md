@@ -526,3 +526,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Feathered edges (owner, same day: "feather out the edges of the clouds in an organic way"): the edge blur is wider (sigma 3.5 px) and a finer noise (features about 10–40 km) moves the fade line in and out, so edges break into wisps that veil the sea beside them (at most 60% opacity). One smooth opacity covers gaps and sea alike, so lone readings inside a cloud don't poke through as dots. Small or edge gaps start from the average colour of the readings within 3 px, so thin cloud there reads as a veil, not a gray speck. The 10 km coastal strip is left out of the clouds, or every coast would grow a cloud.
 - Revises the #222427 charcoal gaps from the v3 entry above.
 - Source: Owner's messages in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Pink and purple at the top of the scale; calendar stretched
+- On a phone the owner found the History calendar hard to read ("we need a more dramatic color range") and asked for pinks or purples as the highest levels, on the whole scale, map and calendar.
+- Scale: sea-blue #2e6f93 → #2f86a0 → teal #349b9f → #4caf93 → green #6db68b → mauve #bca9b2 → pink #ff92d0 → orchid #f2a6f2 → lilac #dcbcff → pale lilac #ebcdff. Gold and cream are gone, so white now means cloud only.
+- Lighter at every step is kept, so the pinks and purples are light ones (a saturated magenta is darker than the greens below it). Between stops of very different hue, rounding each channel to an integer makes luminance wobble by up to 0.0025; the test now allows 0.003, well under a visible step.
+- Calendar: colours now span the grid's own lowest to highest month (0.1–1 of the scale) instead of 0.3–1 of the maximum, because the monthly scores sit in a narrow band. The note under it says so.
+- Trade-off: on the map the strongest patches are pink, about as light as the greens, so they stand out by hue more than by brightness, and less than the gold did.
+- Source: Owner's messages and phone screenshot in chat, 2026-12-17. Injection check: none found.

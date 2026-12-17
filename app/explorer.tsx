@@ -813,6 +813,10 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
   const byMonth = new Map(monthly.months.map((m) => [m.month, m]));
   const scores = monthly.months.map(monthScore).filter((s): s is number => s !== null);
   const max = Math.max(...scores, 1e-9);
+  // Stretch the colors over this grid's own range, so months differ visibly
+  // (the scores sit in a narrow band of the map's scale).
+  const min = Math.min(...scores, max);
+  const span = Math.max(max - min, 1e-9);
   const firstYear = Number(monthly.months[0].month.slice(0, 4));
   const lastYear = Number(monthly.months[monthly.months.length - 1].month.slice(0, 4));
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
@@ -834,7 +838,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
               if (!rec || rec.missing || score === null) {
                 return <span key={key} className="almanac-cell empty" role="img" aria-label={`${formatMonth(key)}: no data`} />;
               }
-              const [r, g, b] = colorAt(0.3 + 0.7 * (score / max));
+              const [r, g, b] = colorAt(0.1 + 0.9 * ((score - min) / span));
               return (
                 <button
                   key={key}
@@ -850,7 +854,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
           </div>
         ))}
       </div>
-      <p className="stepper-note">Brighter means a higher regional index. Blank: no satellite data that month.</p>
+      <p className="stepper-note">Pinker means a higher regional index; colors span this grid’s lowest to highest month. Blank: no satellite data that month.</p>
     </div>
   );
 }
