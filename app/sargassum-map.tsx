@@ -64,6 +64,11 @@ type Loaded = { rects: Rect[]; url: string };
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
 const PHONE_START: [[number, number], [number, number]] = [[-85, 12], [-69, 27]];
 
+/** Where a wider screen starts: the Yucatán and Florida to Puerto Rico and
+ *  down to Panama and Colombia (owner's pick from a screenshot, 2026-12-17).
+ *  "Whole map" in the region menu still shows the full data extent. */
+const DESKTOP_START: [[number, number], [number, number]] = [[-91, 7], [-61, 28]];
+
 export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
@@ -207,9 +212,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           sources: {},
           layers: [{ id: "nodata", type: "background", paint: { "background-color": OUTSIDE } }],
         },
-        // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12);
-        // "Whole map" in the place picker still zooms out to the whole frame.
-        bounds: window.matchMedia("(max-width: 999px)").matches ? PHONE_START : [[west, south], [east, north]],
+        // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12),
+        // and wider screens on the Caribbean from the Yucatán to Puerto Rico
+        // (owner, 2026-12-17); "Whole map" in the place picker still zooms out
+        // to the whole frame.
+        bounds: window.matchMedia("(max-width: 999px)").matches ? PHONE_START : DESKTOP_START,
         fitBoundsOptions: { padding: 8 },
         maxBounds: [[-115, -12], [-21, 50]],
         minZoom: 1,
