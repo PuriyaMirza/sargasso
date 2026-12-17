@@ -543,3 +543,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Follow-up the same day: the owner asked for a more desaturated low end and a more saturated middle. Hue and lightness of each swatch are kept; only saturation changed: #6e9e9d (was #53b9b7), #5386a0 (#3f8cb4), #1a71d6 (#3473bc), #6f52f8 (#7a63e7), #9518dc (#902bc9); magenta #de31cb unchanged. Calm water reads as a muted grey-teal and the blue to violet middle stands out more, on the map and in the calendar.
 - White clouds sit on light teal now, with less contrast than on the old blue; they still read in the phone screenshots.
 - Source: Owner's messages and swatch image in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Scale set to the owner's teal-to-orange swatches (preview)
+- The owner found the teal-to-magenta scale "still not there" and sent a third set of six swatches: dark teal #0f5959, navy #251953, purple #9b1da6, pink #da436e, orange #ff7c25, light orange #ffa743. Applied as given so the owner can preview it on a phone (2026-12-17).
+- From purple up the scale gets brighter at every step, so the strongest signal is the brightest; the dark teal to navy step at the bottom goes darker. The test now checks the hue order (teal through red to orange) and that the scale brightens from purple up.
+- Known issue, raised with the owner: navy is close to the land and no-data color (#0f1114), about 1.2:1, so low-signal water near the coast can merge into land. A slightly lighter navy (about #2e2470) would fix it.
+- On-screen wording names the new colors: intro ("dark teal and navy through purple and pink to orange"), History note ("Pink and orange mean more than usual"), calendar note ("More orange means a higher average regional index"). Learn illustrations use dark teal water and orange sargassum.
+- Source: Owner's messages and swatch image in chat, 2026-12-17. Injection check: none found.

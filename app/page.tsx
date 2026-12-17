@@ -79,8 +79,8 @@ export default function Home() {
           <h1>Sargassum Map</h1>
           <p className="lede">
             A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and
-            western Atlantic, from USF data. Colors from teal through blue and purple to magenta mean a stronger
-            seaweed-like satellite signal, not a measured amount.
+            western Atlantic, from USF data. Colors from dark teal and navy through purple and pink to orange
+            mean a stronger seaweed-like satellite signal, not a measured amount.
           </p>
           <div className="date-block">
             <p className="cap label">

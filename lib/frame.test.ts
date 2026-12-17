@@ -59,28 +59,37 @@ test("decode matches the encoding in latest.json", () => {
   assert.equal(scalePosition(255, enc), 1);
 });
 
-test("the color scale runs by hue from teal to magenta", () => {
-  // The owner's scale goes by hue, not lightness (DECISIONS.md, 2026-12-17):
-  // the hue turns steadily from teal (about 180°) through blue and violet to
-  // magenta (about 305°), never back.
+test("the color scale turns by hue from teal to orange, brightening from purple up", () => {
+  // The owner's scale (DECISIONS.md, 2026-12-17): the hue turns steadily from
+  // teal (about 180°) through navy, purple and pink to orange (about 30°,
+  // counted as 390° after passing red), never back.
   const hue = ([r, g, b]: [number, number, number]) => {
+    // (Every color on this scale has distinct channels, so d is never 0.)
     const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
     const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
     return (h * 60 + 360) % 360;
   };
-  // (Every color on this scale has distinct channels, so d is never 0.)
-  let previous = hue(colorAt(0));
+  const unwrap = (h: number) => (h < 120 ? h + 360 : h); // red and orange come after magenta
+  let previous = unwrap(hue(colorAt(0)));
   assert.ok(previous > 170 && previous < 190, "bottom is teal");
   for (let i = 1; i <= 254; i++) {
-    const h = hue(colorAt(i / 254));
+    const h = unwrap(hue(colorAt(i / 254)));
     // 1° allows for rounding each channel to an integer.
     assert.ok(h >= previous - 1, `hue turns back at step ${i}`);
     previous = h;
   }
-  assert.ok(previous > 295 && previous < 315, "top is magenta");
-  // Both ends are clearly visible on the ink ground (WCAG 3:1 for graphics).
+  assert.ok(previous > 380 && previous < 400, "top is light orange");
+  // From the purple stop (0.4) up, each step is lighter, so the strongest
+  // signal is the brightest; 0.003 allows for rounding between hues.
+  let peak = -1;
+  for (let i = Math.round(0.4 * 254); i <= 254; i++) {
+    const l = luminance(colorAt(i / 254));
+    peak = Math.max(peak, l);
+    assert.ok(l >= peak - 0.003, `step ${i} is darker than an earlier step`);
+  }
+  // The top is clearly visible on the ink ground (WCAG 3:1 for graphics).
   const ink = luminance([0x19, 0x1a, 0x18]);
-  for (const t of [0, 1]) assert.ok((luminance(colorAt(t)) + 0.05) / (ink + 0.05) >= 3, `end ${t}`);
+  assert.ok((luminance(colorAt(1)) + 0.05) / (ink + 0.05) >= 3);
 });
 
 test("no data stays transparent and data is opaque", () => {
