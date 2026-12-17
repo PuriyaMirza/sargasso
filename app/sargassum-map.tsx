@@ -151,7 +151,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           const rects = coveredRects(f, codes, f.encoding.nodata);
           // The coastal strip only where the product has coverage.
           const mask = clipToRects(f, landMask, rects);
+          // Cloud gaps: inside the coverage, but not the coastal strip.
           const inside = insideRects(f, rects);
+          for (let i = 0; i < inside.length; i++) if (mask[i]) inside[i] = 0;
           // Clear the strip, close small no-data holes, then clear the strip
           // again so filled strip pixels can't feed the smoothing.
           const prep = (c: Uint8Array) =>

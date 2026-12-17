@@ -274,7 +274,9 @@ export const CLOUD_MAX_ALPHA = 0.92;
 /** Under the clouds: a muted sea-gray, so thin cloud and soft edges read as
  * haze over the sea, not as a dark rim. */
 export const CLOUD_BASE_RGB: RGB = [0x5a, 0x6e, 0x7a];
-export const CLOUD_EDGE_SIGMA = 2.5;
+export const CLOUD_EDGE_SIGMA = 3.5;
+/** The most a cloud's feathered edge veils the sea next to it. */
+export const CLOUD_VEIL_ALPHA = 0.6;
 
 function hash2(x: number, y: number): number {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
@@ -312,64 +314,114 @@ export function cloudDensity(lon: number, lat: number): number {
   return Math.min(1, Math.max(0, (n - 0.28) / 0.45));
 }
 
+/** Finer noise (features about 10 to 40 km) that makes cloud edges ragged. */
+export function cloudEdgeNoise(lon: number, lat: number): number {
+  const n = fbm(lon / 0.45 + 31.7, lat / 0.32 + 12.9, 3);
+  return Math.min(1, Math.max(0, (n - 0.25) / 0.5));
+}
+
 // The texture sampled every CLOUD_STEP pixels and smoothly upsampled: its
 // features are 40 km or more and a pixel is about 5 km, so nothing visible is
 // lost. Cached per grid, since it depends only on the place, not the date.
 const CLOUD_STEP = 4;
-const cloudFields = new Map<string, { cols: number; field: Float32Array }>();
+const EDGE_STEP = 2;
+type Field = { cols: number; step: number; field: Float32Array };
+const cloudFields = new Map<string, Field>();
 
-function cloudField(grid: Pick<FrameRef, "bounds" | "width" | "height">): { cols: number; field: Float32Array } {
+/** A noise sampled every `step` pixels over a grid, cached per grid. */
+function sampledField(grid: Pick<FrameRef, "bounds" | "width" | "height">, step: number,
+  noise: (lon: number, lat: number) => number, name: string): Field {
   const { width, height, bounds } = grid;
-  const key = `${width}x${height}@${bounds.west},${bounds.south},${bounds.east},${bounds.north}`;
+  const key = `${name}:${width}x${height}@${bounds.west},${bounds.south},${bounds.east},${bounds.north}`;
   let entry = cloudFields.get(key);
   if (entry) return entry;
-  const cols = Math.ceil(width / CLOUD_STEP) + 2, rows = Math.ceil(height / CLOUD_STEP) + 2;
+  const cols = Math.ceil(width / step) + 2, rows = Math.ceil(height / step) + 2;
   const field = new Float32Array(cols * rows);
   const top = mercatorY(bounds.north), bottom = mercatorY(bounds.south);
   for (let r = 0; r < rows; r++) {
-    const m = top - ((r * CLOUD_STEP + 0.5) / height) * (top - bottom);
+    const m = top - ((r * step + 0.5) / height) * (top - bottom);
     const lat = (Math.atan(Math.sinh(m)) * 180) / Math.PI;
     for (let c = 0; c < cols; c++) {
-      const lon = bounds.west + ((c * CLOUD_STEP + 0.5) / width) * (bounds.east - bounds.west);
-      field[r * cols + c] = cloudDensity(lon, lat);
+      const lon = bounds.west + ((c * step + 0.5) / width) * (bounds.east - bounds.west);
+      field[r * cols + c] = noise(lon, lat);
     }
   }
-  entry = { cols, field };
+  entry = { cols, step, field };
   cloudFields.set(key, entry);
   return entry;
 }
 
+/** Bilinear lookup of a sampled field at pixel (x, y). */
+function sampleAt(f: Field, x: number, y: number): number {
+  const fx = x / f.step, fy = y / f.step;
+  const c0 = Math.floor(fx), r0 = Math.floor(fy), tx = fx - c0, ty = fy - r0;
+  const k = r0 * f.cols + c0, v = f.field;
+  return (v[k] * (1 - tx) + v[k + 1] * tx) * (1 - ty) + (v[k + f.cols] * (1 - tx) + v[k + f.cols + 1] * tx) * ty;
+}
+
+const smooth01 = (t: number) => { const e = Math.min(1, Math.max(0, t)); return e * e * (3 - 2 * e); };
+
 /**
- * Paint the gaps inside the coverage as clouds: white (CLOUD_RGB) with a
- * wispy texture, fading out over a few pixels at the edges, so the edge of a
- * cloud veils the first pixel or two of sea beside it, as a real cloud would.
- * Under the cloud the gap is CLOUD_BASE_RGB. Only gaps where `inside` is set.
+ * Paint the gaps inside the coverage as clouds: white (CLOUD_RGB) over a
+ * sea-gray base (CLOUD_BASE_RGB), with a wispy texture. The edges are
+ * feathered: a finer noise moves the fade line in and out, so a cloud's edge
+ * breaks into wisps that veil the sea beside it (up to CLOUD_VEIL_ALPHA, a few
+ * pixels out), as a real cloud would. Only gaps where `inside` is set; leave
+ * the coastal strip out of `inside`, or every coast grows a cloud.
  */
 export function paintClouds(rgba: Uint8ClampedArray, inside: Uint8Array,
   grid: Pick<FrameRef, "bounds" | "width" | "height">): Uint8ClampedArray {
-  const { width, height, bounds } = grid;
+  const { width, height } = grid;
   const gap = new Uint8Array(width * height);
   let any = false;
   for (let i = 0; i < gap.length; i++) if (inside[i] && rgba[i * 4 + 3] === 0) { gap[i] = 1; any = true; }
   if (!any) return rgba;
-  for (let i = 0; i < gap.length; i++) if (gap[i]) rgba.set([CLOUD_BASE_RGB[0], CLOUD_BASE_RGB[1], CLOUD_BASE_RGB[2], 255], i * 4);
   // Share of gap pixels in a Gaussian around each pixel: 1 deep inside a
-  // cloud, about 0.5 at its edge, falling to 0 a few pixels out.
+  // cloud, about 0.5 at its edge, falling to 0 several pixels out.
   const { w } = gaussianSums(gap, width, height, CLOUD_EDGE_SIGMA, 0, false);
-  const { cols, field } = cloudField(grid);
+  // Small or edge gaps start from the sea colour around them (7x7 average of
+  // readings), so thin cloud there reads as a veil, not a gray speck; deep in
+  // a cloud the base is CLOUD_BASE_RGB.
+  const base = new Uint8ClampedArray(rgba.length);
   for (let y = 0; y < height; y++) {
-    const fy = y / CLOUD_STEP, r0 = Math.floor(fy), ty = fy - r0;
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
-      if (w[i] < 0.05 || rgba[i * 4 + 3] === 0) continue; // far from cloud, or outside the coverage
-      // Edge fade: 0 where under a tenth of the neighbourhood is gap, full at 80%.
-      const e = Math.min(1, Math.max(0, (w[i] - 0.1) / 0.7));
-      const edge = e * e * (3 - 2 * e);
-      const fx = x / CLOUD_STEP, c0 = Math.floor(fx), tx = fx - c0;
-      const k = r0 * cols + c0;
-      const d = (field[k] * (1 - tx) + field[k + 1] * tx) * (1 - ty) + (field[k + cols] * (1 - tx) + field[k + cols + 1] * tx) * ty;
-      // Thinnest cloud is half the full opacity, so a gap never looks empty.
-      const a = CLOUD_MAX_ALPHA * edge * (0.5 + 0.5 * d);
+      if (!gap[i]) continue;
+      let sr = 0, sg = 0, sb = 0, cnt = 0;
+      if (w[i] < 0.8) {
+        for (let yy = Math.max(0, y - 3); yy <= Math.min(height - 1, y + 3); yy++) {
+          for (let xx = Math.max(0, x - 3); xx <= Math.min(width - 1, x + 3); xx++) {
+            const j = yy * width + xx;
+            if (gap[j] || rgba[j * 4 + 3] === 0) continue;
+            sr += rgba[j * 4]; sg += rgba[j * 4 + 1]; sb += rgba[j * 4 + 2]; cnt++;
+          }
+        }
+      }
+      const k = cnt ? smooth01((w[i] - 0.3) / 0.5) : 1;
+      base[i * 4] = cnt ? sr / cnt + (CLOUD_BASE_RGB[0] - sr / cnt) * k : CLOUD_BASE_RGB[0];
+      base[i * 4 + 1] = cnt ? sg / cnt + (CLOUD_BASE_RGB[1] - sg / cnt) * k : CLOUD_BASE_RGB[1];
+      base[i * 4 + 2] = cnt ? sb / cnt + (CLOUD_BASE_RGB[2] - sb / cnt) * k : CLOUD_BASE_RGB[2];
+    }
+  }
+  const body = sampledField(grid, CLOUD_STEP, cloudDensity, "body");
+  const rag = sampledField(grid, EDGE_STEP, cloudEdgeNoise, "edge");
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (w[i] < 0.02) continue; // far from any cloud
+      if (!gap[i] && rgba[i * 4 + 3] === 0) continue; // outside the coverage
+      const d = sampleAt(body, x, y), r = sampleAt(rag, x, y);
+      // One smooth opacity for gaps and sea alike (so lone readings inside a
+      // cloud don't poke through as dots). The edge noise moves the fade line
+      // in and out by a few pixels, so edges break into wisps.
+      const t = w[i] + 0.4 * (r - 0.5);
+      let a = CLOUD_MAX_ALPHA * (0.55 + 0.45 * d) * smooth01((t - 0.12) / 0.6);
+      if (gap[i]) {
+        rgba.set([base[i * 4], base[i * 4 + 1], base[i * 4 + 2], 255], i * 4);
+        a = Math.max(a, 0.45 * smooth01(w[i] / 0.6)); // a gap always shows some veil
+      } else {
+        a = Math.min(a, Math.max(CLOUD_VEIL_ALPHA, a * w[i] * 1.6)); // sea at the edge: a veil
+      }
       for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.round(rgba[i * 4 + c] + (CLOUD_RGB[c] - rgba[i * 4 + c]) * a);
     }
   }
