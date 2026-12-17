@@ -41,11 +41,11 @@ export type MapFocus =
   | { kind: "whole"; at: number };
 
 // Owner's v3 look (Figma, 2026-12-17): land and outside coverage share one
-// near-black, the coast has a light outline, and cloud gaps inside the
+// near-black, the coast has a faint dark outline, and cloud gaps inside the
 // coverage are soft white clouds over a muted sea-gray (lib/frame.ts paintClouds).
 const LAND = "#0f1114";
 const OUTSIDE = LAND;
-const COASTLINE = "#8b949c";
+const COASTLINE = "#3a3d3e"; // dark charcoal: the coast reads mostly from water meeting land (owner, 2026-12-17)
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
 
 type Props = {

@@ -560,3 +560,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-17: Play runs at half speed
 - The owner asked to slow the days and months passing on "play" by half (2026-12-17). Each frame now stays 1.8 s (was 0.9 s, DECISIONS.md, crossfade entry). One setting, `PLAY_MS` in app/explorer.tsx, serves the 30-day and monthly players.
 - Source: Owner's message in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Coastline outline darkened to charcoal
+- The owner compared the land outline in #8b949c (the v3 gray), #aae2ec, #92aeb3, #40595d and #3a3d3e on the phone map, and chose #3a3d3e (2026-12-17). The legend's land swatch border uses the same color.
+- Effect: the outline nearly disappears, so the coast reads mostly from the navy water meeting the near-black land. Large coasts stay clear; the smallest cays and keys are fainter than before. The owner saw this in the comparison before choosing.
+- Source: Owner's messages in chat, 2026-12-17. Injection check: none found.

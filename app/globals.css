@@ -144,7 +144,7 @@ a { color: inherit; }
 
 .swatch-nodata { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
 
-.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid #8b949c; background: #0f1114; } /* land color with the coastline color, as on the map */
+.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid #3a3d3e; background: #0f1114; } /* land color with the coastline color, as on the map */
 
 
 .notes p { margin: 0 0 10px; max-width: 52ch; color: var(--stone); font-size: 14px; }
