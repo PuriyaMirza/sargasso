@@ -44,7 +44,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "history", label: "History" },
   { id: "regions", label: "Regions" },
 ];
-const PLAY_MS = 900; // time per frame when playing
+const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
 async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {
@@ -474,11 +474,11 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           <div className="legend-key">
             <p className="legend-nodata">
               <span className="swatch-nodata" aria-hidden="true" />
-              No data this time (cloud, sun glint or outside the satellite product’s coverage)
+              No data this time (cloud, sun glint or other gaps)
             </p>
             <p className="legend-nodata">
               <span className="swatch-coast" aria-hidden="true" />
-              Within {COAST_KM} km of land: too close to shore to read
+              Within {COAST_KM} km of land (too close to shore to read), or outside the satellite product’s coverage
             </p>
           </div>
 
@@ -511,7 +511,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             </p>
             )}
             <p>
-              The gray strip within {COAST_KM} km of land is left out. Near shore, shallow water,
+              The strip within {COAST_KM} km of land is shown as land and left out. Near shore, shallow water,
               sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
               also leave out a strip along the coast; its width varies by product.
             </p>
@@ -725,7 +725,7 @@ function PlaceDetail({ place, ringKm }: { place: PlaceSummary; ringKm: [number, 
       )}
       <p className="stepper-note">
         Both charts show the index for the sea inside the dashed {ringKm[1]} km circle on the map,
-        leaving out the strip within {ringKm[0]} km of land (slate): how far the signal rises above
+        leaving out the strip within {ringKm[0]} km of land (shown as land): how far the signal rises above
         each spot’s usual range. Each day is a 7-day composite, so neighbouring days share most of
         their data. Gaps: too cloudy. Each chart has its own vertical scale, so compare days or months
         within one place, not places with each other.
@@ -812,7 +812,13 @@ function Stepper({ label, count, index, onChange, format, note, onPlayingChange 
 function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; selected: string; onSelect: (m: string) => void }) {
   const byMonth = new Map(monthly.months.map((m) => [m.month, m]));
   const scores = monthly.months.map(monthScore).filter((s): s is number => s !== null);
-  const max = Math.max(...scores, 1e-9);
+  // Stretch the colors over this grid's own range, so months differ visibly
+  // (the scores sit in a narrow band of the map's scale). The 5th to 95th
+  // percentile, so a few extreme months don't flatten the rest.
+  const sorted = [...scores].sort((x, y) => x - y);
+  const pct = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
+  const lo = pct(0.05), hi = pct(0.95);
+  const span = Math.max(hi - lo, 1e-9);
   const firstYear = Number(monthly.months[0].month.slice(0, 4));
   const lastYear = Number(monthly.months[monthly.months.length - 1].month.slice(0, 4));
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
@@ -834,7 +840,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
               if (!rec || rec.missing || score === null) {
                 return <span key={key} className="almanac-cell empty" role="img" aria-label={`${formatMonth(key)}: no data`} />;
               }
-              const [r, g, b] = colorAt(0.3 + 0.7 * (score / max));
+              const [r, g, b] = colorAt(hi - lo < 1e-6 ? 0.5 : 0.1 + 0.9 * Math.min(1, Math.max(0, (score - lo) / span)));
               return (
                 <button
                   key={key}
@@ -850,7 +856,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
           </div>
         ))}
       </div>
-      <p className="stepper-note">Brighter means a higher regional index. Blank: no satellite data that month.</p>
+      <p className="stepper-note">Brighter means a higher average regional index. Colors span this grid’s range of months (the top and bottom 5% share the end colors), so they aren’t on the same scale as the map. Blank: too little satellite data that month.</p>
     </div>
   );
 }

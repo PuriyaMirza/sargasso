@@ -26,6 +26,37 @@ export function landPolygons(geojson: unknown): Ring[][] {
   return polys;
 }
 
+/**
+ * The coastline of the land polygons as a GeoJSON MultiLineString, leaving out
+ * the straight edges where the land file was clipped to its box, so a visible
+ * outline traces only real coasts.
+ */
+export function coastlines(polys: Ring[][]): { type: "MultiLineString"; coordinates: Ring[] } {
+  let west = Infinity, east = -Infinity, south = Infinity, north = -Infinity;
+  for (const poly of polys) for (const ring of poly) for (const [x, y] of ring) {
+    west = Math.min(west, x); east = Math.max(east, x); south = Math.min(south, y); north = Math.max(north, y);
+  }
+  const eps = 1e-6;
+  const onEdge = (a: [number, number], b: [number, number]) =>
+    (Math.abs(a[0] - west) < eps && Math.abs(b[0] - west) < eps) || (Math.abs(a[0] - east) < eps && Math.abs(b[0] - east) < eps) ||
+    (Math.abs(a[1] - south) < eps && Math.abs(b[1] - south) < eps) || (Math.abs(a[1] - north) < eps && Math.abs(b[1] - north) < eps);
+  const lines: Ring[] = [];
+  for (const poly of polys) for (const ring of poly) {
+    let line: Ring = [];
+    for (let i = 1; i < ring.length; i++) {
+      if (onEdge(ring[i - 1], ring[i])) {
+        if (line.length > 1) lines.push(line);
+        line = [];
+        continue;
+      }
+      if (line.length === 0) line.push(ring[i - 1]);
+      line.push(ring[i]);
+    }
+    if (line.length > 1) lines.push(line);
+  }
+  return { type: "MultiLineString", coordinates: lines };
+}
+
 /** Latitude at the centre of image row `y` (rows evenly spaced in Web Mercator). */
 function rowLat(grid: Grid, y: number): number {
   const top = mercatorY(grid.bounds.north);
@@ -140,11 +171,11 @@ export function applyMask(codes: Uint8Array, mask: Uint8Array): Uint8Array {
   return out;
 }
 
-// Masked pixels are painted this slate blue-gray: distinct from calm navy
-// water, from no-data dusty blue and from land.
-export const COAST_RGB: [number, number, number] = [0x3a, 0x3d, 0x5c];
+// Masked pixels are painted the land color, so the strip reads as part of
+// the shore (owner's v3 look, 2026-12-17).
+export const COAST_RGB: [number, number, number] = [0x0f, 0x11, 0x14];
 
-/** Paint masked pixels slate, opaque, in an RGBA image. */
+/** Paint masked pixels the land color, opaque, in an RGBA image. */
 export function paintMask(rgba: Uint8ClampedArray, mask: Uint8Array): Uint8ClampedArray {
   for (let i = 0; i < mask.length; i++) {
     if (!mask[i]) continue;

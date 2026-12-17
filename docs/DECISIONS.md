@@ -509,3 +509,54 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - On the owner's iPhone, every no-data area inside the frame (including the big outside-coverage block) showed a pattern of navy dots, though the data there is all empty (checked: every daily frame is 0 in that block). Cause: Safari's fingerprinting protection adds random noise to canvas reads (`getImageData`, `toBlob`). We decoded the data PNGs through a canvas, so some empty pixels came back as code 1, the lowest level, and drew as navy dots. It also nudged real values slightly. On the old charcoal no-data color the dots were nearly invisible.
 - Fix: decode the data PNGs and encode the colored map image in JavaScript with fast-png (image-js, MIT, maintained; depends on fflate and iobuffer). No canvas is read, so nothing can be added.
 - Source: Owner's screenshot in chat, 2026-12-16. Injection check: none found.
+
+## 2026-12-17: Map look v3: sea-blue to gold scale, dark land, charcoal cloud gaps
+- The owner edited the Figma map frame and asked for land and outside-coverage no-data in one much darker color, a lighter outline on all land, a lighter sea-blue for low signal with the scale adjusted from there, and cloud gaps in #222427 ("Build v3 PR", 2026-12-17). This changes the design direction from the ember scale (owner's choice "C", 2026-12-01).
+- Colors: land, outside coverage and the 10 km coastal strip #0f1114; coastline #8b949c, 1 px; cloud and glint gaps inside the coverage #222427 (painted into the frame image, so outside coverage stays land-dark); scale #2e6f93 → #2f86a0 → #349b9f → #4caf93 → #82c07f → #bccb6c → #e4d064 → #fdd47c → #fde7ad, stops at the Figma band edges.
+- Deviation from the Figma frame: its gold #e6c45a and orange #f49c4c were nudged to #e4d064 and #fdd47c. The orange was darker than the gold below it, which breaks the scale's "lighter at every step" rule (grayscale and colour-blind reading; tested in lib/frame.test.ts).
+- The brighter outline showed the straight edges where land.geojson is clipped to its box; the outline is now drawn from the land rings without those edges (`coastlines`, lib/coast.ts).
+- Revises 2026-12-15 and 2026-12-16 (one charcoal, then dusty blue, for all no data): outside coverage and cloud now differ again, but only by shade, with no pattern.
+- Source: Owner's messages in chat and their Figma frame, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Cloud gaps drawn as soft white clouds
+- The owner asked whether the no-data areas could look white and wispy like clouds, and chose to build it in code (2026-12-17).
+- How (`paintClouds`, lib/frame.ts): gaps inside the coverage get a muted sea-gray base (#5a6e7a) with white (#e8eef3, up to 92% opacity) on top. The opacity fades over a few pixels at each edge (Gaussian share of gap pixels, sigma 2.5 px), so a cloud's edge veils the first pixel or two of sea next to it. A smooth fractal noise fixed to lon/lat (features about 40–300 km, stretched east–west) varies the opacity, so the texture doesn't move between dates and is never pixel speckle. Outside coverage stays near-black, as land.
+- This is drawing, not data: the clouds' shapes are the real gaps, but the texture inside them is invented. The legend still says "No data this time (cloud, sun glint or other gaps)".
+- Risk: a white cloud could be mistaken for a peak. Mitigations: the scale now ends at the Figma cream #fde7ad (not the lighter #fef4d8 added in v3), the clouds are a cool white, soft-edged and textured, and the peaks are small warm specks. The owner checks this on a phone.
+- Feathered edges (owner, same day: "feather out the edges of the clouds in an organic way"): the edge blur is wider (sigma 3.5 px) and a finer noise (features about 10–40 km) moves the fade line in and out, so edges break into wisps that veil the sea beside them (at most 60% opacity). One smooth opacity covers gaps and sea alike, so lone readings inside a cloud don't poke through as dots. Small or edge gaps start from the average colour of the readings within 3 px, so thin cloud there reads as a veil, not a gray speck. The 10 km coastal strip is left out of the clouds, or every coast would grow a cloud.
+- Revises the #222427 charcoal gaps from the v3 entry above.
+- Source: Owner's messages in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Pink and purple at the top of the scale; calendar stretched
+- On a phone the owner found the History calendar hard to read ("we need a more dramatic color range") and asked for pinks or purples as the highest levels, on the whole scale, map and calendar.
+- Scale: sea-blue #2e6f93 → #2f86a0 → teal #349b9f → #4caf93 → green #6db68b → mauve #bca9b2 → pink #ff92d0 → orchid #f2a6f2 → lilac #dcbcff → pale lilac #ebcdff. Gold and cream are gone, so white now means cloud only.
+- Lighter at every step is kept, so the pinks and purples are light ones (a saturated magenta is darker than the greens below it). Between stops of very different hue, rounding each channel to an integer makes luminance wobble by up to 0.0025; the test now allows a dip of 0.003 below the highest step so far, well under a visible step.
+- Calendar: colours now span the grid's own range, from the 5th to the 95th percentile month (0.1–1 of the scale; months beyond share the end colours), instead of 0.3–1 of the maximum. The monthly scores sit in a narrow band, and with plain min–max a few extreme months (the partial 2016) flattened the rest. The note under it says so, and that these colours aren't on the map's scale.
+- Map: pink starts sooner (stops moved to green 0.26, mauve 0.34, pink 0.44, orchid 0.62, lilac 0.82), so moderate patches turn pink rather than only the rare peaks (ui-reviewer).
+- Trade-off: on the map the strongest patches are pink, about as light as the greens, so they stand out by hue more than by brightness, and less than the gold did.
+- Source: Owner's messages and phone screenshot in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Scale set to the owner's teal-to-magenta swatches
+- The owner didn't like the pink and lilac scale, saw three other palettes, then sent six swatches (teal #53b9b7, #3f8cb4, #3473bc, violet #7a63e7, purple #902bc9, magenta #de31cb) and asked to try them as the range. Shown two ways: D, the swatches exactly, and E, the same hues reordered dark to bright. The owner chose D (2026-12-17).
+- Deviation from docs/PLAN.md ("rising in lightness so it reads in grayscale and for color-blind viewers"): D goes by hue, not lightness. Teal at the bottom is the lightest color and purple near the top the darkest, so the scale doesn't read in grayscale. The owner chose it after being told this. The test "gets lighter all the way up" is replaced by one that checks the hue turns steadily from teal to magenta and that both ends stand out on the ink ground.
+- On-screen wording that said "brighter means stronger" now names the colors: the intro ("Colors from teal through blue and purple to magenta mean a stronger seaweed-like satellite signal"), the History anomaly note ("Purple and magenta mean more than usual") and the calendar note ("More magenta means a higher average regional index"). The Learn illustrations use the map's teal-blue for water and magenta for sargassum.
+- Follow-up the same day: the owner asked for a more desaturated low end and a more saturated middle. Hue and lightness of each swatch are kept; only saturation changed: #6e9e9d (was #53b9b7), #5386a0 (#3f8cb4), #1a71d6 (#3473bc), #6f52f8 (#7a63e7), #9518dc (#902bc9); magenta #de31cb unchanged. Calm water reads as a muted grey-teal and the blue to violet middle stands out more, on the map and in the calendar.
+- White clouds sit on light teal now, with less contrast than on the old blue; they still read in the phone screenshots.
+- Source: Owner's messages and swatch image in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Scale set to the owner's teal-to-orange swatches (preview)
+- The owner found the teal-to-magenta scale "still not there" and sent a third set of six swatches: dark teal #0f5959, navy #251953, purple #9b1da6, pink #da436e, orange #ff7c25, light orange #ffa743. Applied as given so the owner can preview it on a phone (2026-12-17).
+- From purple up the scale gets brighter at every step, so the strongest signal is the brightest; the dark teal to navy step at the bottom goes darker. The test now checks the hue order (teal through red to orange) and that the scale brightens from purple up.
+- Known issue, raised with the owner: navy is close to the land and no-data color (#0f1114), about 1.2:1, so low-signal water near the coast can merge into land. A slightly lighter navy (about #2e2470) would fix it.
+- On-screen wording names the new colors: intro ("dark teal and navy through purple and pink to orange"), History note ("Pink and orange mean more than usual"), calendar note ("More orange means a higher average regional index"). Learn illustrations use dark teal water and orange sargassum.
+- Source: Owner's messages and swatch image in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Back to the original level scale
+- After trying the Figma sea-blue to gold scale, a pink and lilac top, three other palettes and three sets of the owner's own swatches, the owner decided the original scale was the best ("I think our original color bar was the best", 2026-12-17). The scale is back to owner's choice "C" (2026-12-01): deep navy #0b0d2e, purple, magenta, rose, coral, pale yellow #fcfdbf, lighter at every step.
+- The rest of the v3 look stays: near-black land and outside-coverage, the light coastline, soft white clouds, and the calendar's 5 to 95 percentile stretch. Navy water still reads apart from the near-black land (it has a blue-purple tint, and the coastline outline marks the edge).
+- On-screen wording is back to "Brighter colors mean a stronger seaweed-like satellite signal"; the calendar note says "Brighter means a higher average regional index" and keeps the percentile explanation. The "gets lighter all the way up" test is back. The entries above for the other scales are kept as a record of what was tried.
+- Source: Owner's message and color-bar screenshot in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Play runs at half speed
+- The owner asked to slow the days and months passing on "play" by half (2026-12-17). Each frame now stays 1.8 s (was 0.9 s, DECISIONS.md, crossfade entry). One setting, `PLAY_MS` in app/explorer.tsx, serves the 30-day and monthly players.
+- Source: Owner's message in chat, 2026-12-17. Injection check: none found.

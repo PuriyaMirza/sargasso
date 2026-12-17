@@ -93,3 +93,8 @@ export function clipToRects(grid: Grid, mask: Uint8Array, rects: Rect[]): Uint8A
 export function inRects(rects: Rect[], lng: number, lat: number): boolean {
   return rects.some((r) => lng >= r.west && lng < r.east && lat >= r.south && lat < r.north);
 }
+
+/** One byte per pixel: 1 inside the rectangles, 0 outside. */
+export function insideRects(grid: Grid, rects: Rect[]): Uint8Array {
+  return clipToRects(grid, new Uint8Array(grid.width * grid.height).fill(1), rects);
+}
