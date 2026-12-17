@@ -246,23 +246,20 @@ export function scalePosition(code: number, enc: Encoding): number | null {
   return (code - enc.first_code) / (enc.last_code - enc.first_code);
 }
 
-// The level scale (owner's v3 look, 2026-12-17, with pink and purple at the
-// top on the owner's ask the same day): a light sea-blue for calm water, then
-// teal and green, through mauve to pink, orchid and a pale lilac. Lighter at
-// every step (to within rounding), so it still reads in grayscale and for
-// color-blind viewers. White is left for clouds. It's a continuous display
-// stretch over the data's own range, not level classes.
+// The level scale (owner's v3 look, 2026-12-17; colors are the owner's own
+// six swatches, picked the same day): teal for calm water, then blue, violet,
+// purple and magenta for the strongest signal. It goes by hue, not lightness:
+// teal is the lightest color and the purples are the darkest, so it doesn't
+// read in grayscale (owner's choice, DECISIONS.md, 2026-12-17). White is left
+// for clouds. It's a continuous display stretch over the data's own range,
+// not level classes.
 export const SCALE_STOPS: [number, RGB][] = [
-  [0, [0x2e, 0x6f, 0x93]], // sea-blue: calm water
-  [0.08, [0x2f, 0x86, 0xa0]],
-  [0.14, [0x34, 0x9b, 0x9f]], // teal
-  [0.2, [0x4c, 0xaf, 0x93]],
-  [0.26, [0x6d, 0xb6, 0x8b]], // green
-  [0.34, [0xbc, 0xa9, 0xb2]], // mauve
-  [0.44, [0xff, 0x92, 0xd0]], // pink
-  [0.62, [0xf2, 0xa6, 0xf2]], // orchid
-  [0.82, [0xdc, 0xbc, 0xff]], // lilac
-  [1, [0xeb, 0xcd, 0xff]], // pale lilac
+  [0, [0x53, 0xb9, 0xb7]],
+  [0.2, [0x3f, 0x8c, 0xb4]],
+  [0.4, [0x34, 0x73, 0xbc]],
+  [0.6, [0x7a, 0x63, 0xe7]],
+  [0.8, [0x90, 0x2b, 0xc9]],
+  [1, [0xde, 0x31, 0xcb]],
 ];
 
 // Clouds (owner's ask, 2026-12-17): cloud and glint gaps inside the coverage
@@ -588,6 +585,6 @@ export type Coastal = {
 
 // Coastal risk line colors, shared by the map and its legend: warning,
 // medium, high. They get lighter (and the lines wider) as risk rises, so the
-// levels read in grayscale too; the top two reuse the level scale's brass and
-// gold, because this is sargassum data.
+// levels read in grayscale too. They are their own colors, not the level
+// scale's.
 export const RISK_COLORS: Record<1 | 2 | 3, string> = { 1: "#a39b8c", 2: "#a8845a", 3: "#f2d080" };

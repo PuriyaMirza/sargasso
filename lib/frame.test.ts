@@ -59,19 +59,28 @@ test("decode matches the encoding in latest.json", () => {
   assert.equal(scalePosition(255, enc), 1);
 });
 
-test("the color scale gets lighter all the way up", () => {
-  let peak = -1;
-  for (let i = 0; i <= 254; i++) {
-    const l = luminance(colorAt(i / 254));
-    peak = Math.max(peak, l);
-    // 0.003 of luminance (well under one visible step) allows for rounding
-    // each channel to an integer between stops of different hue.
-    assert.ok(l >= peak - 0.003, `step ${i} is darker than an earlier step`);
+test("the color scale runs by hue from teal to magenta", () => {
+  // The owner's scale goes by hue, not lightness (DECISIONS.md, 2026-12-17):
+  // the hue turns steadily from teal (about 180°) through blue and violet to
+  // magenta (about 305°), never back.
+  const hue = ([r, g, b]: [number, number, number]) => {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  // (Every color on this scale has distinct channels, so d is never 0.)
+  let previous = hue(colorAt(0));
+  assert.ok(previous > 170 && previous < 190, "bottom is teal");
+  for (let i = 1; i <= 254; i++) {
+    const h = hue(colorAt(i / 254));
+    // 1° allows for rounding each channel to an integer.
+    assert.ok(h >= previous - 1, `hue turns back at step ${i}`);
+    previous = h;
   }
-  // The top of the scale is clearly visible on the ink ground (WCAG 3:1 for graphics).
+  assert.ok(previous > 295 && previous < 315, "top is magenta");
+  // Both ends are clearly visible on the ink ground (WCAG 3:1 for graphics).
   const ink = luminance([0x19, 0x1a, 0x18]);
-  const top = luminance(colorAt(1));
-  assert.ok((top + 0.05) / (ink + 0.05) >= 3);
+  for (const t of [0, 1]) assert.ok((luminance(colorAt(t)) + 0.05) / (ink + 0.05) >= 3, `end ${t}`);
 });
 
 test("no data stays transparent and data is opaque", () => {

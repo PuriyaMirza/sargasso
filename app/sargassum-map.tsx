@@ -471,7 +471,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         if (!on) return;
         map.addSource("coastal", { type: "geojson", data: url });
         // A dark casing under each line, 2 px wider, so the lines stay visible
-        // over bright (gold, cream) parts of the map.
+        // over the light teal parts of the map.
         map.addLayer({
           id: "coastal-casing",
           type: "line",

@@ -422,8 +422,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
               {monthly.baseline && (
                 <p className="stepper-note">
                   Each spot is compared with its own usual level (its median over every month since
-                  2016). Bright means more than usual there; places that are bright every month, such as
-                  shallow banks and some coasts, stay dark. Scattered faint specks can be noise. Each month
+                  2016). Purple and magenta mean more than usual there; places that are high every month, such as
+                  shallow banks and some coasts, stay teal. Scattered faint specks can be noise. Each month
                   averages 7-day composites, so it’s a quicklook too.
                 </p>
               )}
@@ -856,7 +856,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
           </div>
         ))}
       </div>
-      <p className="stepper-note">Pinker means a higher average regional index. Colors span this grid’s range of months (the top and bottom 5% share the end colors), so they aren’t on the same scale as the map. Blank: too little satellite data that month.</p>
+      <p className="stepper-note">More magenta means a higher average regional index. Colors span this grid’s range of months (the top and bottom 5% share the end colors), so they aren’t on the same scale as the map. Blank: too little satellite data that month.</p>
     </div>
   );
 }

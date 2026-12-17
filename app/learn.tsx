@@ -3,17 +3,17 @@
 // claim is cited in Sources at the end (checked by science-reviewer).
 //
 // Illustration colors follow the page: paper and stone for lines and words,
-// sea-blue for water, near-black for land, and the map's gold for sargassum
-// itself (gold means sargassum, as on the map).
+// the map's teal for water, near-black for land, and the map's magenta for
+// sargassum itself (magenta means a strong signal, as on the map).
 
 import type { ReactNode } from "react";
 
 const PAPER = "#f6f3ee";
 const STONE = "#a39b8c";
 const LINE = "#5b5d58";
-const WATER = "#2e6f93";
+const WATER = "#3f8cb4";
 const LAND = "#0f1114";
-const WEED = "#e4d064"; // sargassum (the map's gold)
+const WEED = "#de31cb"; // sargassum (the map's magenta)
 
 // The owner asked to hide the illustrations for now (2026-12-01). They stay in
 // this file; set this to true to show them again.

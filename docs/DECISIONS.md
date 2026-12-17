@@ -535,3 +535,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Map: pink starts sooner (stops moved to green 0.26, mauve 0.34, pink 0.44, orchid 0.62, lilac 0.82), so moderate patches turn pink rather than only the rare peaks (ui-reviewer).
 - Trade-off: on the map the strongest patches are pink, about as light as the greens, so they stand out by hue more than by brightness, and less than the gold did.
 - Source: Owner's messages and phone screenshot in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Scale set to the owner's teal-to-magenta swatches
+- The owner didn't like the pink and lilac scale, saw three other palettes, then sent six swatches (teal #53b9b7, #3f8cb4, #3473bc, violet #7a63e7, purple #902bc9, magenta #de31cb) and asked to try them as the range. Shown two ways: D, the swatches exactly, and E, the same hues reordered dark to bright. The owner chose D (2026-12-17).
+- Deviation from docs/PLAN.md ("rising in lightness so it reads in grayscale and for color-blind viewers"): D goes by hue, not lightness. Teal at the bottom is the lightest color and purple near the top the darkest, so the scale doesn't read in grayscale. The owner chose it after being told this. The test "gets lighter all the way up" is replaced by one that checks the hue turns steadily from teal to magenta and that both ends stand out on the ink ground.
+- On-screen wording that said "brighter means stronger" now names the colors: the intro ("Colors from teal through blue and purple to magenta mean a stronger seaweed-like satellite signal"), the History anomaly note ("Purple and magenta mean more than usual") and the calendar note ("More magenta means a higher average regional index"). The Learn illustrations use the map's teal-blue for water and magenta for sargassum.
+- White clouds sit on light teal now, with less contrast than on the old blue; they still read in the phone screenshots.
+- Source: Owner's messages and swatch image in chat, 2026-12-17. Injection check: none found.
