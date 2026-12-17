@@ -18,7 +18,7 @@ function readLatest(): Latest {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-// monthly.json is optional: without it, the History and Regions views are off.
+// monthly.json is optional: without it, the Monthly and Regions views are off (and the page opens on Now).
 function readMonthly(): Monthly | null {
   const file = path.join(process.cwd(), "public", "data", "monthly.json");
   if (!existsSync(file)) return null;

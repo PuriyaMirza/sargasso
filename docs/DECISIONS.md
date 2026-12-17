@@ -570,3 +570,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The owner sent a desktop screenshot zoomed to the Caribbean and asked for that zoom on page load (2026-12-17). Wider screens now start on about 91° W to 61° W and 7° N to 28° N (the Yucatán and Florida to Puerto Rico, down to Panama and Colombia), fitted to the map's shape, so a taller map frame also shows a little more to the north. The box is 2° wider than the screenshot so the Yucatán stays in view at 1000 to 1100 px (ui-reviewer). Phones keep their own closer start (2026-12-12).
 - "Whole map" in the place picker still zooms out to the full data extent. As on phones since 2026-12-12, the picker reads "Whole map" on load although the view is zoomed in, and picking it straight away does nothing until another place is picked first; zooming out with − or a pinch still works.
 - Source: Owner's message and screenshot in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-17: Page opens on the monthly view, renamed "Monthly"
+- The owner asked for the page to open on the History view and for that tab to be called "Monthly" (2026-12-17). The page now opens on Monthly, showing the newest month with data, compared with each spot's usual level, with its month in the "Showing" box. Without monthly.json it opens on Now, as before. Tab order is unchanged (Now, 30 days, Monthly, Regions).
+- Only the visible label changed; the code still calls the view "history". The plan's view list (docs/PLAN.md, Design) still says History; this entry supersedes it.
+- Source: Owner's message in chat, 2026-12-17. Injection check: none found.

@@ -41,7 +41,7 @@ type View = "now" | "days" | "history" | "regions";
 const VIEWS: { id: View; label: string }[] = [
   { id: "now", label: "Now" },
   { id: "days", label: "30 days" },
-  { id: "history", label: "History" },
+  { id: "history", label: "Monthly" },
   { id: "regions", label: "Regions" },
 ];
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
@@ -79,7 +79,9 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
 }
 
 export default function Explorer({ latest, monthly, coastal, summary, density }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null; density: Density | null }) {
-  const [view, setView] = useState<View>("now");
+  // The page opens on the monthly view when there are months to show
+  // (owner, 2026-12-17); without monthly.json it opens on Now.
+  const [view, setView] = useState<View>(() => (monthly?.months.some((m) => !m.missing) ? "history" : "now"));
   // Now view only: show USF's weekly density instead of our AFAI signal.
   const [densityOn, setDensityOn] = useState(false);
   const showDensity = view === "now" && densityOn && density !== null;
@@ -867,7 +869,7 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
   const H = 56;
   // Start at the first unbroken stretch (3+ months in a row). The record's
   // first two months (July–August 2016) are followed by five missing ones and
-  // drew as a stray stub; they still show in History.
+  // drew as a stray stub; they still show in the Monthly view.
   const first = monthly.months.findIndex((_, i, ms) => ms.slice(i, i + 3).length === 3 && ms.slice(i, i + 3).every((m) => !m.missing));
   const months = monthly.months.slice(Math.max(0, first));
   const n = months.length;
