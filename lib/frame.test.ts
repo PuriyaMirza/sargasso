@@ -202,3 +202,13 @@ test("cloud texture is fixed to the map and stays in 0..1", () => {
     assert.ok(d >= 0 && d <= 1);
   }
 });
+
+test("paintClouds handles a cloud touching the image corner", () => {
+  const grid = { bounds: { west: -80, south: 10, east: -70, north: 20 }, width: 9, height: 7 };
+  const n = 63;
+  const rgba = new Uint8ClampedArray(n * 4);
+  for (let i = 0; i < n; i++) if (i % 9 < 5 || Math.floor(i / 9) < 3) rgba.set([10, 20, 30, 255], i * 4);
+  paintClouds(rgba, new Uint8Array(n).fill(1), grid);
+  for (let i = 0; i < n; i++) assert.equal(rgba[i * 4 + 3], 255); // every gap painted, no out-of-range reads
+  assert.ok(rgba[(n - 1) * 4] > 100); // the corner is cloud-white, not base gray
+});

@@ -414,13 +414,19 @@ export function paintClouds(rgba: Uint8ClampedArray, inside: Uint8Array,
       // One smooth opacity for gaps and sea alike (so lone readings inside a
       // cloud don't poke through as dots). The edge noise moves the fade line
       // in and out by a few pixels, so edges break into wisps.
+      // w is about 0.5 at a gap edge; the noise shifts it by up to ±0.2, so the
+      // fade line moves a few pixels in or out along the edge.
       const t = w[i] + 0.4 * (r - 0.5);
+      // Fade from nothing (t = 0.12, a few pixels out) to full (t = 0.72, inside);
+      // the body texture keeps even the thickest cloud a little uneven.
       let a = CLOUD_MAX_ALPHA * (0.55 + 0.45 * d) * smooth01((t - 0.12) / 0.6);
       if (gap[i]) {
         rgba.set([base[i * 4], base[i * 4 + 1], base[i * 4 + 2], 255], i * 4);
         a = Math.max(a, 0.45 * smooth01(w[i] / 0.6)); // a gap always shows some veil
       } else {
-        a = Math.min(a, Math.max(CLOUD_VEIL_ALPHA, a * w[i] * 1.6)); // sea at the edge: a veil
+        // Sea at the edge gets at most a CLOUD_VEIL_ALPHA veil; sea well inside a
+        // cloud (w over about 0.6) gets the full cloud, so it can't show as a dot.
+        a = Math.min(a, Math.max(CLOUD_VEIL_ALPHA, a * w[i] * 1.6));
       }
       for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.round(rgba[i * 4 + c] + (CLOUD_RGB[c] - rgba[i * 4 + c]) * a);
     }
