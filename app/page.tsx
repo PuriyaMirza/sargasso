@@ -7,6 +7,7 @@ import path from "node:path";
 
 import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
 import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
+import { readOutlook, type Outlook } from "@/lib/layers";
 import CreditsLink from "./credits-link";
 import Explorer from "./explorer";
 import Learn from "./learn";
@@ -38,16 +39,20 @@ function readDensity(): Density | null {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
-// The owner asked to hide NOAA's coastal risk lines for now (2026-12-02): they
-// read as "sargassum on every beach". The daily job still updates coastal.json;
-// set this to true to show the lines and their panel again.
-const SHOW_COASTAL = false;
-
-// coastal.json is optional too: without it, the coastal risk layer is off.
+// coastal.json is optional too: without it, there's no "NOAA beaching risk"
+// switch. The lines were hidden on 2026-12-02 (they read as "sargassum on
+// every beach"); they're back as a switch that starts off, with Medium and
+// High only and a line saying what they are (DECISIONS.md, 2026-12-18).
 function readCoastal(): Coastal | null {
-  if (!SHOW_COASTAL) return null;
   const file = path.join(process.cwd(), "public", "data", "coastal.json");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+// usf-outlook.json is updated by hand each month from USF's bulletin
+// (DECISIONS.md, 2026-12-18). Missing or out of shape: no tonnage card.
+function readUsfOutlook(): Outlook | null {
+  const file = path.join(process.cwd(), "public", "data", "usf-outlook.json");
+  return existsSync(file) ? readOutlook(JSON.parse(readFileSync(file, "utf8"))) : null;
 }
 
 const SUMMARY_NOTE =
@@ -68,6 +73,7 @@ export default function Home() {
   const coastal = readCoastal();
   const density = readDensity();
   const summary = readSummary();
+  const outlook = readUsfOutlook();
   return (
     <main className="now">
       {/* Everything above Learn. On desktop it's the two-column part, and the map
@@ -94,7 +100,7 @@ export default function Home() {
             </p>
           </div>
         </header>
-        <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} />
+        <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} outlook={outlook} />
         {/* After the map in the page; on desktop it ends the left column (globals.css). */}
         {summary && (
           <section className="summary" aria-labelledby="summary-title">

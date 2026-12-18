@@ -68,6 +68,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </dd>
               </div>
               <div>
+                <dt>Other layers</dt>
+                <dd>
+                  Percent cover: USF’s weekly density from its{" "}
+                  <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">Sargassum Watch System</a>,
+                  redrawn. Monthly tonnage: USF’s{" "}
+                  <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">Sargassum outlook bulletins</a>,
+                  Optical Oceanography Lab, USF College of Marine Science. Beaching risk:{" "}
+                  <a href="https://cwcgom.aoml.noaa.gov/SIR/" target="_blank" rel="noopener noreferrer">NOAA’s Sargassum Inundation Risk</a>{" "}
+                  (NOAA/AOML, NOAA CoastWatch and USF). Their own estimates, not this map’s signal.
+                </dd>
+              </div>
+              <div>
                 <dt>Coastlines</dt>
                 <dd>
                   Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>, and

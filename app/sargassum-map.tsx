@@ -14,7 +14,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { FilterSpecification, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
@@ -25,6 +25,7 @@ import { loadCodes } from "./load-codes";
 import { clipToRects, coveredRects, insideRects, type Rect } from "@/lib/coverage";
 import { ENCODING, type Box, type DetailFrame } from "@/lib/detail";
 import { DETAIL_MIN_ZOOM, cellsInView } from "@/lib/land-detail";
+import { BEACHING_FILTER } from "@/lib/layers";
 import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
   buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintClouds, smoothCodes, type FrameRef,
@@ -467,9 +468,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       }).catch((err) => console.error("Couldn't draw the detail image:", err));
     }
 
-    // NOAA's coastal risk ratings: lines along the coast, above the land.
-    // Lightness and width both rise with risk, so the levels read without
-    // color too. Added the first time they're switched on.
+    // NOAA's coastal risk ratings ("NOAA beaching risk"): lines along the
+    // coast, above the land, Medium and High only (lib/layers.ts). Lightness
+    // and width both rise with risk, so the levels read without color too.
+    // Added the first time they're switched on.
     function showCoastalLines(on: boolean) {
       if (!map) return;
       const url = coastalRef.current.url;
@@ -477,12 +479,14 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!map.getSource("coastal")) {
         if (!on) return;
         map.addSource("coastal", { type: "geojson", data: url });
+        const filter = [...BEACHING_FILTER] as unknown as FilterSpecification;
         // A dark casing under each line, 2 px wider, so the lines stay visible
         // over the bright (coral, pale yellow) parts of the map.
         map.addLayer({
           id: "coastal-casing",
           type: "line",
           source: "coastal",
+          filter,
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
             "line-color": LAND,
@@ -493,6 +497,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           id: "coastal",
           type: "line",
           source: "coastal",
+          filter,
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
             "line-color": ["match", ["get", "risk"], 1, RISK_COLORS[1], 2, RISK_COLORS[2], RISK_COLORS[3]],
