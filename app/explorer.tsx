@@ -454,7 +454,12 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
                   format={(i) => formatMonth(months[i])}
                 />
               )}
-              {monthly.baseline && (
+              {frame.density ? (
+                <p className="stepper-note">
+                  USF’s percent cover, the mean of its 7-day images ending on the 7th, 14th, 21st and 28th
+                  of the month. Each spot’s own value, not compared with its usual level.
+                </p>
+              ) : monthly.baseline && (
                 <p className="stepper-note">
                   Each spot is compared with its own usual level (its median over every month since
                   2016). Bright means more than usual there; places that are bright every month, such as

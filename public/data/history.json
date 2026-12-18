@@ -21,6 +21,342 @@
  },
  "cover_days": [
   {
+   "date": "2026-11-18",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-26",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
    "date": "2026-12-16",
    "regions": [
     "GCOOS",
@@ -63,9 +399,417 @@
     "SECOORA",
     "YUCATAN"
    ]
+  },
+  {
+   "month": "2025-06",
+   "days": [
+    "2025-06-07",
+    "2025-06-14",
+    "2025-06-21",
+    "2025-06-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2025-07",
+   "days": [
+    "2025-07-07",
+    "2025-07-14",
+    "2025-07-21",
+    "2025-07-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2025-08",
+   "days": [
+    "2025-08-07",
+    "2025-08-14",
+    "2025-08-21",
+    "2025-08-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2025-09",
+   "days": [
+    "2025-09-07",
+    "2025-09-14",
+    "2025-09-21",
+    "2025-09-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2025-10",
+   "days": [
+    "2025-10-07",
+    "2025-10-14",
+    "2025-10-21",
+    "2025-10-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2025-11",
+   "days": [
+    "2025-11-07",
+    "2025-11-14",
+    "2025-11-21",
+    "2025-11-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2025-12",
+   "days": [
+    "2025-12-07",
+    "2025-12-14",
+    "2025-12-21",
+    "2025-12-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-01",
+   "days": [
+    "2026-01-07",
+    "2026-01-14",
+    "2026-01-21",
+    "2026-01-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-02",
+   "days": [
+    "2026-02-07",
+    "2026-02-14",
+    "2026-02-21",
+    "2026-02-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-03",
+   "days": [
+    "2026-03-07",
+    "2026-03-14",
+    "2026-03-21",
+    "2026-03-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-04",
+   "days": [
+    "2026-04-07",
+    "2026-04-14",
+    "2026-04-21",
+    "2026-04-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-05",
+   "days": [
+    "2026-05-07",
+    "2026-05-14",
+    "2026-05-21",
+    "2026-05-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-06",
+   "days": [
+    "2026-06-07",
+    "2026-06-14",
+    "2026-06-21",
+    "2026-06-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-07",
+   "days": [
+    "2026-07-07",
+    "2026-07-14",
+    "2026-07-21",
+    "2026-07-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-08",
+   "days": [
+    "2026-08-07",
+    "2026-08-14",
+    "2026-08-21",
+    "2026-08-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-09",
+   "days": [
+    "2026-09-07",
+    "2026-09-14",
+    "2026-09-21",
+    "2026-09-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-10",
+   "days": [
+    "2026-10-07",
+    "2026-10-14",
+    "2026-10-21",
+    "2026-10-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  },
+  {
+   "month": "2026-11",
+   "days": [
+    "2026-11-07",
+    "2026-11-14",
+    "2026-11-21",
+    "2026-11-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
   }
  ],
  "beaching_days": [
+  {
+   "date": "2026-11-18"
+  },
+  {
+   "date": "2026-11-19"
+  },
+  {
+   "date": "2026-11-20"
+  },
+  {
+   "date": "2026-11-21"
+  },
+  {
+   "date": "2026-11-22"
+  },
+  {
+   "date": "2026-11-23"
+  },
+  {
+   "date": "2026-11-24"
+  },
+  {
+   "date": "2026-11-25"
+  },
+  {
+   "date": "2026-11-26"
+  },
+  {
+   "date": "2026-11-27"
+  },
+  {
+   "date": "2026-11-28"
+  },
+  {
+   "date": "2026-11-29"
+  },
+  {
+   "date": "2026-11-30"
+  },
+  {
+   "date": "2026-12-01"
+  },
+  {
+   "date": "2026-12-02"
+  },
+  {
+   "date": "2026-12-03"
+  },
+  {
+   "date": "2026-12-04"
+  },
+  {
+   "date": "2026-12-05"
+  },
+  {
+   "date": "2026-12-06"
+  },
+  {
+   "date": "2026-12-07"
+  },
+  {
+   "date": "2026-12-08"
+  },
+  {
+   "date": "2026-12-09"
+  },
+  {
+   "date": "2026-12-10"
+  },
+  {
+   "date": "2026-12-11"
+  },
+  {
+   "date": "2026-12-12"
+  },
+  {
+   "date": "2026-12-13"
+  },
+  {
+   "date": "2026-12-14"
+  },
+  {
+   "date": "2026-12-15"
+  },
   {
    "date": "2026-12-16"
   },
@@ -81,6 +825,150 @@
     "2025-07-14",
     "2025-07-21",
     "2025-07-28"
+   ]
+  },
+  {
+   "month": "2025-08",
+   "days": [
+    "2025-08-07",
+    "2025-08-14",
+    "2025-08-21",
+    "2025-08-28"
+   ]
+  },
+  {
+   "month": "2025-09",
+   "days": [
+    "2025-09-07",
+    "2025-09-14",
+    "2025-09-21",
+    "2025-09-28"
+   ]
+  },
+  {
+   "month": "2025-10",
+   "days": [
+    "2025-10-07",
+    "2025-10-14",
+    "2025-10-21",
+    "2025-10-28"
+   ]
+  },
+  {
+   "month": "2025-11",
+   "days": [
+    "2025-11-07",
+    "2025-11-14",
+    "2025-11-21",
+    "2025-11-28"
+   ]
+  },
+  {
+   "month": "2025-12",
+   "days": [
+    "2025-12-07",
+    "2025-12-14",
+    "2025-12-21",
+    "2025-12-28"
+   ]
+  },
+  {
+   "month": "2026-01",
+   "days": [
+    "2026-01-07",
+    "2026-01-14",
+    "2026-01-21",
+    "2026-01-28"
+   ]
+  },
+  {
+   "month": "2026-02",
+   "days": [
+    "2026-02-07",
+    "2026-02-14",
+    "2026-02-21",
+    "2026-02-28"
+   ]
+  },
+  {
+   "month": "2026-03",
+   "days": [
+    "2026-03-07",
+    "2026-03-14",
+    "2026-03-21",
+    "2026-03-28"
+   ]
+  },
+  {
+   "month": "2026-04",
+   "days": [
+    "2026-04-07",
+    "2026-04-14",
+    "2026-04-21",
+    "2026-04-28"
+   ]
+  },
+  {
+   "month": "2026-05",
+   "days": [
+    "2026-05-07",
+    "2026-05-14",
+    "2026-05-21",
+    "2026-05-28"
+   ]
+  },
+  {
+   "month": "2026-06",
+   "days": [
+    "2026-06-07",
+    "2026-06-14",
+    "2026-06-21",
+    "2026-06-28"
+   ]
+  },
+  {
+   "month": "2026-07",
+   "days": [
+    "2026-07-07",
+    "2026-07-14",
+    "2026-07-21",
+    "2026-07-28"
+   ]
+  },
+  {
+   "month": "2026-08",
+   "days": [
+    "2026-08-07",
+    "2026-08-14",
+    "2026-08-21",
+    "2026-08-28"
+   ]
+  },
+  {
+   "month": "2026-09",
+   "days": [
+    "2026-09-07",
+    "2026-09-14",
+    "2026-09-21",
+    "2026-09-28"
+   ]
+  },
+  {
+   "month": "2026-10",
+   "days": [
+    "2026-10-07",
+    "2026-10-14",
+    "2026-10-21",
+    "2026-10-28"
+   ]
+  },
+  {
+   "month": "2026-11",
+   "days": [
+    "2026-11-07",
+    "2026-11-14",
+    "2026-11-21",
+    "2026-11-28"
    ]
   }
  ]
