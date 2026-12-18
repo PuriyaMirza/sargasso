@@ -1,17 +1,9 @@
 // The map's data layers that visitors can switch (DECISIONS.md, 2026-12-18):
-// the main layer (our relative signal or USF's percent cover), NOAA's
+// USF's percent cover in place of our relative signal, NOAA's
 // beaching risk lines and USF's monthly tonnage card. Pure helpers with no
 // browser APIs, so `npm test` can check them.
 
 import type { Coastal } from "./frame.ts";
-
-/** The main map layer on Now: our AFAI signal or USF's weekly percent cover. */
-export type MainLayer = "signal" | "cover";
-
-export const MAIN_LAYERS: { id: MainLayer; label: string }[] = [
-  { id: "signal", label: "Signal (relative)" },
-  { id: "cover", label: "Percent cover (USF estimate)" },
-];
 
 /**
  * NOAA's beaching risk: only Medium (2) and High (3) are drawn. The lowest

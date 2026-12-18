@@ -32,7 +32,7 @@ import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceS
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { MAP_CREDITS } from "@/lib/credits";
-import { MAIN_LAYERS, beachingLevels, formatMillions, outlookBars, type MainLayer, type Outlook } from "@/lib/layers";
+import { beachingLevels, formatMillions, outlookBars, type Outlook } from "@/lib/layers";
 import { loadCodes } from "./load-codes";
 import type { MapFocus, MapStatus } from "./sargassum-map";
 
@@ -91,12 +91,13 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
   // (owner, 2026-12-17); without monthly.json it opens on Now.
   const [view, setView] = useState<View>(() => (monthly?.months.some((m) => !m.missing) ? "history" : "now"));
   // The data layers a visitor can switch (DECISIONS.md, 2026-12-18).
-  // Main layer, Now view only: our AFAI signal or USF's weekly percent cover.
-  // USF keeps only its newest week, so 30 days and Monthly always show the signal.
-  const [mainLayer, setMainLayer] = useState<MainLayer>("signal");
-  const showDensity = view === "now" && mainLayer === "cover" && density !== null;
+  // Every layer is an on/off switch shown on every view (owner, 2026-12-18).
+  // Percent cover and beaching risk exist only for the newest week, so turning
+  // one on switches to Now, and leaving Now turns them off.
+  const [coverOn, setCoverOn] = useState(false);
+  const showDensity = view === "now" && coverOn && density !== null;
   const [status, setStatus] = useState<MapStatus>("loading");
-  // NOAA beaching risk (Medium and High only), Now view only, off by default.
+  // NOAA beaching risk (Medium and High only), off by default.
   const [coastalOn, setCoastalOn] = useState(false);
   // USF's monthly tonnage card, on by default, on every view.
   const [outlookOn, setOutlookOn] = useState(true);
@@ -293,7 +294,16 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
   // In full screen the Now view plays the last 30 days, so stepping or
   // playing there switches to the 30-day view. Full screen has its own
   // Stepper, so a timelapse that is playing stops when you enter or leave it.
-  const pickDay = (i: number) => { if (view !== "days") setView("days"); setDayIndex(i); };
+  const changeView = (v: View) => {
+    if (v !== "now") { setCoverOn(false); setCoastalOn(false); }
+    setView(v);
+  };
+  const pickDay = (i: number) => { if (view !== "days") changeView("days"); setDayIndex(i); };
+  // Turning on a newest-week layer jumps to Now; turning it off stays put.
+  const toggleNowLayer = (on: boolean, set: (on: boolean) => void) => {
+    if (!on && view !== "now") setView("now");
+    set(!on);
+  };
 
   const legend = <LegendBar frame={frame} />;
 
@@ -381,7 +391,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
               className="tab cap"
               aria-pressed={view === v.id}
               disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-              onClick={() => setView(v.id)}
+              onClick={() => changeView(v.id)}
             >
               {v.label}
             </button>
@@ -444,13 +454,12 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
           {(density || coastal || outlook) && (
             <LayerControls
               view={view}
-              latest={latest}
               density={density}
-              mainLayer={mainLayer}
-              onMainLayer={setMainLayer}
+              coverOn={coverOn}
+              onCover={() => toggleNowLayer(coverOn, setCoverOn)}
               coastal={coastal}
               coastalOn={coastalOn}
-              onCoastal={() => setCoastalOn(!coastalOn)}
+              onCoastal={() => toggleNowLayer(coastalOn, setCoastalOn)}
               outlook={outlook}
               outlookOn={outlookOn}
               onOutlook={() => setOutlookOn(!outlookOn)}
@@ -619,13 +628,12 @@ function Fold({ title, className, action, defaultOpen = false, forceOpen = false
   );
 }
 
-/** The layer switches: the main map layer (Now), NOAA beaching risk (Now) and USF's monthly tonnage card. */
-function LayerControls({ view, latest, density, mainLayer, onMainLayer, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook }: {
+/** The layer switches, on every view: USF percent cover, NOAA beaching risk and USF's monthly tonnage card. */
+function LayerControls({ view, density, coverOn, onCover, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook }: {
   view: View;
-  latest: Latest;
   density: Density | null;
-  mainLayer: MainLayer;
-  onMainLayer: (layer: MainLayer) => void;
+  coverOn: boolean;
+  onCover: () => void;
   coastal: Coastal | null;
   coastalOn: boolean;
   onCoastal: () => void;
@@ -633,42 +641,20 @@ function LayerControls({ view, latest, density, mainLayer, onMainLayer, coastal,
   outlookOn: boolean;
   onOutlook: () => void;
 }) {
-  const mainId = useId();
-  const now = view === "now";
-  const cover = now && mainLayer === "cover" && density !== null;
   return (
     <div className="layers" role="group" aria-label="Map layers">
       <p className="cap label">Map layers</p>
 
-      {now && density && (
-        <div className="layer-group" role="group" aria-labelledby={mainId}>
-          <p className="layer-name" id={mainId}>Main map layer</p>
-          <div className="layer-choice">
-            {MAIN_LAYERS.map((l) => (
-              <button key={l.id} type="button" className="tab cap" aria-pressed={mainLayer === l.id} onClick={() => onMainLayer(l.id)}>
-                {l.label}
-              </button>
-            ))}
-          </div>
-          <p className="stepper-note">
-            {cover ? (
-              <>
-                USF’s estimate of the share of sea surface covered, for{" "}
-                <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time> (updated weekly).
-                Redrawn for this map from USF’s images; not an official USF product. No USF region covers the
-                open Atlantic north of about 23° N and east of 75° W, so it shows as outside coverage.
-              </>
-            ) : (
-              <>
-                This site’s relative satellite signal (AFAI), 7-day composite of{" "}
-                <time dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time> (updated daily). Not an amount.
-              </>
-            )}
-          </p>
-        </div>
+      {density && (
+        <LayerSwitch name="Percent cover (USF estimate)" on={coverOn} onToggle={onCover}>
+          USF’s estimate of the share of sea surface covered, for{" "}
+          <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time> (updated weekly), in
+          place of this site’s relative signal. Redrawn from USF’s images; not an official USF product. No USF
+          region covers the open Atlantic north of about 23° N and east of 75° W.
+        </LayerSwitch>
       )}
 
-      {now && coastal && (
+      {coastal && (
         <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
           NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
           seaweed seen on the beach. Report of <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>.
@@ -681,10 +667,9 @@ function LayerControls({ view, latest, density, mainLayer, onMainLayer, coastal,
         </LayerSwitch>
       )}
 
-      {!now && (density || coastal) && (
+      {view !== "now" && (density || coastal) && (
         <p className="stepper-note">
-          Percent cover and NOAA beaching risk are on the Now view: USF keeps only its newest week and NOAA
-          only its newest report, so they can’t follow the 30-day or monthly timeline.
+          Percent cover and beaching risk exist only for the newest week, so turning one on switches to Now.
         </p>
       )}
     </div>

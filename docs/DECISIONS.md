@@ -600,6 +600,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Sources: owner's messages in chat, 2026-12-18; https://optics.marine.usf.edu/projects/SaWS/pdf/Sargassum_outlook_2026_bulletin11_USF.pdf; https://cwcgom.aoml.noaa.gov/SIR/ (2026-11-30 entry); entries of 2026-11-30, 2026-12-02 and 2026-12-03 above.
 - Injection check: none found
 
+## 2026-12-18: Every layer is an on/off switch on every view
+- The owner asked for all three layers to be on/off switches, shown on every view (chat, 2026-12-18). Before, percent cover was a Signal/Percent cover choice and it and beaching risk showed only on Now.
+- Decision: three switches (Percent cover, NOAA beaching risk, USF monthly tonnage) on Now, 30 days and Monthly. Percent cover and beaching risk exist only for the newest week, so turning either on switches to Now, and picking 30 days or Monthly turns them off, so a switch never reads On while its layer is hidden. Tonnage stays as it is on any view.
+- Sources: owner's message in chat, 2026-12-18.
+- Injection check: none found
+
 ## 2026-12-18: Percent cover drawn on USF's own 0–0.4% scale
 - The owner saw the percent cover layer make the sea around Cuba and Hispaniola look heavily covered, although the scale topped out at 0.1% (chat, 2026-12-18). The old scale jumped a fifth of the way up for any cover at all and followed a square root to 0.1%, so 0.01% looked half-way up. The owner compared four options in mockups (plain labels; an even spread to 0.1%; an even spread to USF's top) and chose USF's own scale "because it's closer to the real data USF shows", after checking a busy summer week (24–30 June 2026) against December.
 - Decision: the percent cover colors run evenly from 0 to 0.4% cover, the top of USF's weekly color bar (">0.4"). Legend marks: 0, 0.1%, 0.2%, 0.3%, 0.4%+. `DENSITY_TOP = 0.4`, no floor or square root (lib/frame.ts). The 5 km map now stores the bar's whole range (`ENCODE_MAX = COVER_MAX = 0.4` in pipeline/src/sargasso_pipeline/density.py); it stored 0–0.1 before, which clipped 2,948 cells, about 8% of the cells with any cover, in density.png for 10–16 Dec 2026 (main-session count). Steps are now 0.0016% cover (December's median cell with cover: 0.016%; June's: 0.038%). The 1 km tiles already stored 0–0.4.
