@@ -522,8 +522,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
             {showDensity ? (
               <p>
                 USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
-                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: 0.1% means a tenth of a
-                percent of each square. Thin lines of weed are spread over their square, so they look
+                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: the top color, 0.4% or
+                more (USF’s own top), still means over 99.6% open water. Thin lines of weed are spread over their square, so they look
                 fainter than on USF’s own maps. Not a forecast.{" "}
                 <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
               </p>
