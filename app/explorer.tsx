@@ -292,7 +292,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           dissolves and these blocks show in this order. */}
       <div className="stage">
         {/* "Showing" and the info button sit on the map's upper left. On a
-            phone only the date shows, and the credits sit under the legend. */}
+            phone this row sits above the map: only the date shows, with the
+            full-screen button beside it, and the credits sit under the legend. */}
         <div className="showing-row">
           <div className="showing" aria-live="polite">
             <p className="cap label">Showing</p>
@@ -300,6 +301,10 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             <p className="sub">{shownKind}</p>
           </div>
           <MapInfo />
+          {/* Phone only (globals.css): above the map, on the date's row. */}
+          <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
+          </button>
         </div>
 
         <div
@@ -326,9 +331,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
               {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
             </p>
           )}
-          <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
-          </button>
           {full && (
             <>
               <div ref={fsTop} className="fs-top">

@@ -60,14 +60,12 @@ type Props = {
 
 type Loaded = { rects: Rect[]; url: string };
 
-/** Where a phone starts: the Yucatán to Hispaniola, centred on Cuba and Jamaica.
- *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
-const PHONE_START: [[number, number], [number, number]] = [[-85, 12], [-69, 27]];
-
-/** Where a wider screen starts: the Yucatán and Florida to Puerto Rico and
+/** Where every screen starts: the Yucatán and Florida to Puerto Rico and
  *  down to Panama and Colombia (owner's pick from a screenshot, 2026-12-17).
- *  "Whole map" in the region menu still shows the full data extent. */
-const DESKTOP_START: [[number, number], [number, number]] = [[-91, 7], [-61, 28]];
+ *  Phones use it too, since their map now has the desktop's square-ish shape
+ *  (owner, 2026-12-18). "Whole map" in the region menu still shows the full
+ *  data extent. */
+const START_VIEW: [[number, number], [number, number]] = [[-91, 7], [-61, 28]];
 
 export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -212,11 +210,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           sources: {},
           layers: [{ id: "nodata", type: "background", paint: { "background-color": OUTSIDE } }],
         },
-        // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12),
-        // and wider screens on the Caribbean from the Yucatán to Puerto Rico
-        // (owner, 2026-12-17); "Whole map" in the place picker still zooms out
-        // to the whole frame.
-        bounds: window.matchMedia("(max-width: 999px)").matches ? PHONE_START : DESKTOP_START,
+        // Every screen opens on the Caribbean from the Yucatán to Puerto Rico
+        // (owner, 2026-12-17; phones too since 2026-12-18); "Whole map" in the
+        // place picker still zooms out to the whole frame.
+        bounds: START_VIEW,
         fitBoundsOptions: { padding: 8 },
         maxBounds: [[-115, -12], [-21, 50]],
         minZoom: 1,
