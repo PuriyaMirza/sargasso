@@ -5,7 +5,7 @@
   --ink: #191a18;        /* ground */
   --paper: #f6f3ee;      /* main text */
   --stone: #a39b8c;      /* secondary text, control borders */
-  --brass: #a8845a;      /* reserved for sargassum data (and the focus ring) */
+  --brass: #a8845a;      /* reserved for sargassum data */
   --frame-line: #5b5d58; /* hairlines only, never text */
 
   /* Column field */
@@ -41,7 +41,7 @@ body {
 }
 
 a { color: inherit; }
-:focus-visible { outline: 1px solid var(--brass); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; } /* 2 px, paper: brass is kept for sargassum data */
 
 /* Small uppercase label style */
 .cap { font-weight: 400; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
@@ -133,7 +133,7 @@ a { color: inherit; }
   display: grid; place-items: center; padding: 16px; text-align: center;
   color: var(--stone); pointer-events: none;
 }
-.map-wrap:has(.maplibregl-canvas:focus-visible) { outline: 1px solid var(--brass); outline-offset: 4px; }
+.map-wrap:has(.maplibregl-canvas:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
 .maplibregl-canvas:focus-visible { outline: none; }
 
 .panel { display: grid; gap: 28px; align-content: start; }
@@ -227,13 +227,13 @@ a { color: inherit; }
 .map-wrap .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 .map-wrap .maplibregl-ctrl-group button + button { border-top: 1px solid var(--frame-line); }
 .map-wrap .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
-/* Our brass focus ring replaces MapLibre's blue glow on every map button. */
+/* Our paper focus ring replaces MapLibre's blue glow on every map button. */
 .map-wrap .maplibregl-ctrl-group button:focus,
 .map-wrap .maplibregl-ctrl-group button:focus:focus-visible,
 .map-wrap .maplibregl-ctrl-attrib-button:focus,
 .map-wrap .maplibregl-ctrl-attrib-button:focus:focus-visible { box-shadow: none; }
 .map-wrap .maplibregl-ctrl button:focus-visible,
-.map-wrap .maplibregl-ctrl-attrib-button:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
+.map-wrap .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .map-wrap .maplibregl-ctrl.maplibregl-ctrl-attrib,
 .map-wrap .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
   background: rgba(25, 26, 24, 0.9); color: var(--stone); font-size: 11px; border-radius: 0;
@@ -362,6 +362,7 @@ a { color: inherit; }
 .credits dd { margin: 0; max-width: 72ch; }
 .credits a, .disclaimer a, .data-credit a { color: var(--paper); }
 .data-credit { margin: 6px 0 0; color: var(--stone); font-size: 13px; }
+.data-credit a { display: inline-block; padding: 12px 2px; margin: -12px -2px; } /* 44 px tall to tap, without changing the layout */
 .link-button { font: inherit; color: var(--paper); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .link-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 @media (min-width: 700px) {

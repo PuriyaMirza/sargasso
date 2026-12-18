@@ -630,3 +630,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Not changed: the colors, the 0–0.4% percent cover scale, NOAA's medium and high only, the levels method.
 - Sources: owner's messages in chat, 2026-12-18; https://optics.marine.usf.edu/subscription/multi_sensor_fusion/JAMAICA/ (folder listing); https://cwcgom.aoml.noaa.gov/SIR/KMZ/ (per-day files).
 - Injection check: none found
+
+## 2026-12-18: UI fixes: cyan beaching lines, 2 px focus ring, bigger credit links
+- The owner asked to fix the issues ui-reviewer found on main (chat, 2026-12-18).
+- Beaching lines: Medium #5f9fb3 and High #a8ecf7 (cool cyans), replacing brass #a8845a and pale gold #f2d080, which looked like the sargassum scale. Lightness and width still rise with risk; the dark casing stays.
+- Focus ring: 2 px in paper (#f6f3ee) instead of 1 px brass, so brass stays for sargassum data and the ring is easier to see.
+- "Latest data" credit links: 44 px tall tap area (padding with a matching negative margin, as the map credits already do), layout unchanged.
+- Not changed: month-grid cells (24 px at 390 px wide, which meets WCAG 2.2 AA's 24 px minimum; the month slider and arrows are the 44 px way to pick a month) and the view tabs (34 px only with a mouse on wide screens; touch screens keep 44 px).
+- Sources: owner's message in chat, 2026-12-18; ui-reviewer report on PR #60.
+- Injection check: none found

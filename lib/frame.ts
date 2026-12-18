@@ -611,4 +611,6 @@ export type Coastal = {
 // medium, high. They get lighter (and the lines wider) as risk rises, so the
 // levels read in grayscale too. They are their own colors, not the level
 // scale's.
-export const RISK_COLORS: Record<1 | 2 | 3, string> = { 1: "#a39b8c", 2: "#a8845a", 3: "#f2d080" };
+// Cool cyans, so the beaching lines never look like the sargassum scale
+// (navy, purple, coral, pale yellow) or brass (owner, 2026-12-18).
+export const RISK_COLORS: Record<1 | 2 | 3, string> = { 1: "#a39b8c", 2: "#5f9fb3", 3: "#a8ecf7" };
