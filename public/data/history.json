@@ -1,0 +1,87 @@
+{
+ "what": "percent cover (USF) and beaching risk (NOAA) for the 30 days and Monthly views",
+ "cover": {
+  "source": "USF Optical Oceanography Lab, Sargassum Watch System: 7-day FAD (floating algae density)",
+  "values": "estimated percent cover of sargassum, averaged over about 5 km cells (USF model)",
+  "day": "the 7-day image that ends on that day",
+  "month": "mean of the 7-day images ending on the 7th, 14th, 21st and 28th",
+  "encoding": {
+   "nodata": 0,
+   "first_code": 1,
+   "last_code": 255,
+   "cover_min": 0.0,
+   "cover_max": 0.4
+  },
+  "rows": "evenly spaced in Web Mercator, north at the top"
+ },
+ "beaching": {
+  "source": "NOAA Sargassum Inundation Risk (SIR), NOAA/AOML, NOAA CoastWatch and USF",
+  "day": "NOAA's report of that day, medium and high only",
+  "month": "the highest rating each stretch of coast had in the reports of the 7th, 14th, 21st and 28th"
+ },
+ "cover_days": [
+  {
+   "date": "2026-12-16",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  }
+ ],
+ "cover_months": [
+  {
+   "month": "2025-05",
+   "days": [
+    "2025-05-07",
+    "2025-05-14",
+    "2025-05-21",
+    "2025-05-28"
+   ],
+   "regions": [
+    "C_ATLANTIC",
+    "ECARIB",
+    "GCOOS",
+    "JAMAICA",
+    "PANAMA",
+    "SECOORA",
+    "YUCATAN"
+   ]
+  }
+ ],
+ "beaching_days": [
+  {
+   "date": "2026-12-16"
+  },
+  {
+   "date": "2026-12-17"
+  }
+ ],
+ "beaching_months": [
+  {
+   "month": "2025-07",
+   "days": [
+    "2025-07-07",
+    "2025-07-14",
+    "2025-07-21",
+    "2025-07-28"
+   ]
+  }
+ ]
+}
