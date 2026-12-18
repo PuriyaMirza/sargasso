@@ -630,3 +630,18 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Not changed: the colors, the 0–0.4% percent cover scale, NOAA's medium and high only, the levels method.
 - Sources: owner's messages in chat, 2026-12-18; https://optics.marine.usf.edu/subscription/multi_sensor_fusion/JAMAICA/ (folder listing); https://cwcgom.aoml.noaa.gov/SIR/KMZ/ (per-day files).
 - Injection check: none found
+
+## 2026-12-18: UI fixes: sargassum-colored beaching lines, 2 px focus ring, bigger credit links
+- The owner asked to fix the issues ui-reviewer found on main (chat, 2026-12-18).
+- Beaching lines: Medium #7a6326 (dark olive brown) and High #f0a830 (golden amber), replacing brass #a8845a and pale gold #f2d080. The owner first saw cool cyans, then asked for more distinct levels in colors closer to real sargassum (chat, 2026-12-18). The two are far apart in lightness, and the amber is more orange than the map scale's pale yellow; width still rises with risk and the dark casing stays.
+- Focus ring: 2 px in paper (#f6f3ee) instead of 1 px brass, so brass stays for sargassum data and the ring is easier to see.
+- "Latest data" credit links: 44 px tall tap area (padding with a matching negative margin, as the map credits already do), layout unchanged.
+- Not changed: month-grid cells (24 px at 390 px wide, which meets WCAG 2.2 AA's 24 px minimum; the month slider and arrows are the 44 px way to pick a month) and the view tabs (34 px only with a mouse on wide screens; touch screens keep 44 px).
+- Sources: owner's message in chat, 2026-12-18; ui-reviewer report on PR #60.
+- Injection check: none found
+
+## 2026-12-18: Monthly beaching shows the usual rating; square map, tabs below, Regions as a section
+- Monthly beaching risk: each ~1 km piece of coast shows the rating it had on at least 3 of the 4 sample reports (7th, 14th, 21st, 28th), not the highest. November 2026 under "highest" flagged nearly every coast (owner, chat 2026-12-18); with 3-of-4, Medium cells drop from 17,788 to 7,286 and High from 11,438 to 1,931. Owner compared both in a mockup and chose this. Code: usual_risk in pipeline/src/sargasso_pipeline/history.py; all monthly files rebuilt.
+- Layout (owner's request, chat 2026-12-18): "Whole map" place picker removed (zoom does the job); map is square; Now / 30 days / Monthly tabs sit below the map; Regions sparklines are a plain section above Learn instead of a tab. Full-screen map still fills the screen.
+- Sources: owner's messages in chat, 2026-12-18; NOAA SIR daily KMZ reports from cwcgom.aoml.noaa.gov. Injection check: none found.
+- Fix (same day): NOAA's points can be several km apart, so the first 3-of-4 build compared only line corners and kept scraps too short to see. Lines are now given a point about every 1 km before counting; all monthly files rebuilt. Beaching lines are now 1 px, as thin as the coastline (owner, chat 2026-12-18); color alone tells Medium from High.

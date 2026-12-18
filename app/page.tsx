@@ -9,7 +9,7 @@ import { formatDataDate, type Coastal, type Density, type Latest, type Monthly }
 import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import CreditsLink from "./credits-link";
-import Explorer from "./explorer";
+import Explorer, { Sparklines } from "./explorer";
 import Learn from "./learn";
 
 // No try/catch on purpose: if latest.json is missing or broken, the build
@@ -137,6 +137,12 @@ export default function Home() {
           </section>
         )}
       </div>
+      {/* Regions: a section of its own above Learn, not a map view (owner, 2026-12-18). */}
+      {monthly && monthly.months.some((m) => !m.missing && m.regions) && (
+        <section className="regions" aria-label="Regions">
+          <Sparklines monthly={monthly} selected={monthly.months.filter((m) => !m.missing).at(-1)!.month} />
+        </section>
+      )}
       <Learn />
     </main>
   );

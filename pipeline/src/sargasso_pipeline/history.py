@@ -11,7 +11,7 @@ sources keep their old files online:
 For Monthly, like the AFAI monthly maps (monthly.py), we sample the 7th,
 14th, 21st and 28th of each month:
 - percent cover: the mean of the four 7-day images, cell by cell;
-- beaching risk: the highest rating each stretch of coast had on those days.
+- beaching risk: the rating each stretch of coast had on most of those days.
 
 Outputs, all under public/data/:
 - cover-days/<date>.png and cover-months/<YYYY-MM>.png (same layout and
@@ -180,34 +180,68 @@ def shown_geojson(lines, label):
     return geo
 
 
-def highest_risk(reports):
-    """The highest rating each ~1 km of coast had in any of the reports, as
-    [(risk, points), ...] for medium and high only.
+USUAL_DAYS = 3  # a monthly rating needs at least this many of the 4 reports
+
+
+def cell(point):
+    x, y = point
+    return round(x / CELL_DEGREES), round(y / CELL_DEGREES)
+
+
+def densify(pts, step=0.01):
+    """The line with extra points so no two are more than `step` degrees apart."""
+    pts = np.asarray(pts, dtype=float)
+    out = [pts[0]]
+    for a, b in zip(pts[:-1], pts[1:]):
+        n = max(1, int(np.ceil(np.abs(b - a).max() / step)))
+        out.extend(a + (b - a) * (np.arange(1, n + 1)[:, None] / n))
+    return np.array(out)
+
+
+def usual_risk(reports):
+    """The rating each ~1 km of coast had on most of the reports (at least
+    USUAL_DAYS of 4; all of them if there are fewer), as [(risk, points), ...]
+    for medium and high only (owner, 2026-12-18: "highest of the 4" lit up
+    almost every coast).
 
     NOAA's stretches change shape from day to day, so we can't match them
-    one to one. Instead we walk each day's lines, highest rating first, and
-    keep only the pieces of coast (1 km cells) no earlier line has already
-    claimed at that rating or above. Overlaps can't stack up, and a stretch
-    that was high on any day shows as high."""
-    claimed = set()
-    out = []
-    for risk in sorted(BEACH_SHOWN, reverse=True):
-        for lines in reports:
-            for r, pts in lines:
-                if r != risk:
-                    continue
-                cells = [(round(x / CELL_DEGREES), round(y / CELL_DEGREES)) for x, y in pts]
-                run = []
-                for p, c in zip(pts, cells):
-                    if c in claimed:
-                        if len(run) >= 2:
-                            out.append((risk, np.array(run)))
-                        run = []
-                    else:
-                        run.append(p)
-                if len(run) >= 2:
-                    out.append((risk, np.array(run)))
-                claimed.update(cells)
+    one to one. Instead we count, per 1 km cell, on how many days it was
+    rated medium or above and high or above, give each cell the highest
+    level it reached on enough days, then walk the days' lines and keep the
+    runs of points whose cells have a level and aren't drawn yet."""
+    need = min(USUAL_DAYS, len(reports))
+    # NOAA's points can be several km apart: add points about every cell
+    # along each line, so every ~1 km of coast is counted, not just corners.
+    reports = [[(risk, densify(pts)) for risk, pts in lines] for lines in reports]
+    counts = {r: {} for r in BEACH_SHOWN}
+    for lines in reports:
+        for r in BEACH_SHOWN:
+            for c in {cell(p) for risk, pts in lines if risk >= r for p in pts}:
+                counts[r][c] = counts[r].get(c, 0) + 1
+    level = {}
+    for r in sorted(BEACH_SHOWN):  # medium first, so high overwrites it
+        level.update({c: r for c, n in counts[r].items() if n >= need})
+
+    drawn, out = set(), []
+    for lines in reports:
+        for _, pts in lines:
+            run, run_level, mine = [], None, set()  # mine: cells of this line
+            for p in pts:
+                c = cell(p)
+                lv = level.get(c) if c not in drawn or c in mine else None
+                if lv != run_level:
+                    if run_level is not None and lv is not None:
+                        run.append(p)  # meet the next run, no gap
+                    if run_level is not None and len(run) >= 2:
+                        out.append((run_level, np.array(run)))
+                    run, run_level = [], lv
+                if lv is not None:
+                    run.append(p)
+                    if c not in mine:
+                        mine.add(c)
+            drawn |= mine
+            if run_level is not None and len(run) >= 2:
+                out.append((run_level, np.array(run)))
     return out
 
 
@@ -345,11 +379,11 @@ def _add_missing(data_dir, today, days, days_per_run, months_per_run, usf, noaa,
             print(f"  beaching risk {month}: no NOAA reports; skipped")
             skipped("beaching-month", month)
             continue
-        save_geojson(shown_geojson(highest_risk(reports), month), data_dir / BEACH_MONTHS / f"{month}.geojson")
+        save_geojson(shown_geojson(usual_risk(reports), month), data_dir / BEACH_MONTHS / f"{month}.geojson")
         beach_months[month] = {"month": month, "days": used}
         done("beaching-month", month)
         added += 1
-        print(f"  beaching risk {month}: highest of {len(reports)} reports")
+        print(f"  beaching risk {month}: usual rating of {len(reports)} reports")
 
     return added
 
@@ -375,7 +409,7 @@ def _prune_and_write(data_dir, cover_days, beach_days, cover_months, beach_month
         "beaching": {
             "source": "NOAA Sargassum Inundation Risk (SIR), NOAA/AOML, NOAA CoastWatch and USF",
             "day": "NOAA's report of that day, medium and high only",
-            "month": "the highest rating each stretch of coast had in the reports of the 7th, 14th, 21st and 28th",
+            "month": "the rating each stretch of coast had on at least 3 of the reports of the 7th, 14th, 21st and 28th",
         },
         "cover_days": [cover_days[d] for d in sorted(cover_days)],
         "cover_months": [cover_months[m] for m in sorted(cover_months)],

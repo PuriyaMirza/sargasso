@@ -44,19 +44,21 @@ def line(x0, x1, y=20.0, n=50):
     return np.column_stack([np.linspace(x0, x1, n), np.full(n, y)])
 
 
-def test_highest_risk_keeps_high_and_drops_repeats():
-    day1 = [(2, line(-70.0, -69.0)), (3, line(-68.0, -67.5))]
-    day2 = [(3, line(-70.0, -69.5)), (2, line(-68.0, -67.5)), (1, line(-66.0, -65.0))]
-    out = history.highest_risk([day1, day2])
-    # Only medium and high are kept.
-    assert {r for r, _ in out} <= {2, 3}
-    highs = [p for r, p in out if r == 3]
-    mediums = [p for r, p in out if r == 2]
-    # -70 to -69.5 was high on day 2, so it shows as high, not medium too.
-    assert any(p[:, 0].min() <= -69.99 for p in highs)
-    assert all(p[:, 0].min() > -69.52 for p in mediums if p[:, 0].max() < -68.9)
-    # -68 to -67.5 was high on day 1; day 2's medium there is dropped.
-    assert not any(p[:, 0].min() >= -68.01 and p[:, 0].max() <= -67.49 for p in mediums)
+def test_usual_risk_keeps_only_what_most_days_had():
+    seg_a, seg_b, seg_c = line(-70.0, -69.0), line(-68.0, -67.0), line(-66.0, -65.0)
+    reports = [
+        [(3, seg_a), (2, seg_b), (3, seg_c)],  # seg_c high on one day only
+        [(3, seg_a), (2, seg_b)],
+        [(3, seg_a), (3, seg_b)],
+        [(2, seg_a), (1, seg_b)],
+    ]
+    out = history.usual_risk(reports)
+    by = lambda x0: {r for r, p in out if abs(p[:, 0].min() - x0) < 0.05}
+    assert by(-70.0) == {3}  # high on 3 of 4 days
+    assert by(-68.0) == {2}  # medium or above on 3 of 4 days, high only once
+    assert by(-66.0) == set()  # flagged on a single day: left out
+    # Each piece of coast is drawn once.
+    assert sum(1 for r, p in out if abs(p[:, 0].min() + 70) < 0.05) == 1  # one unbroken line
 
 
 def test_run_adds_days_and_drops_old_ones(tmp_path, monkeypatch):

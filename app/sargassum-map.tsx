@@ -501,7 +501,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
             "line-color": LAND,
-            "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 3.5, 2, 4.5, 5.5], 8, ["match", ["get", "risk"], 1, 5, 2, 7, 9]],
+            "line-width": 3, // 1 px dark edge each side
           },
         });
         map.addLayer({
@@ -512,7 +512,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
           layout: { "line-cap": "round", "line-join": "round" },
           paint: {
             "line-color": ["match", ["get", "risk"], 1, RISK_COLORS[1], 2, RISK_COLORS[2], RISK_COLORS[3]],
-            "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["match", ["get", "risk"], 1, 1.5, 2, 2.5, 3.5], 8, ["match", ["get", "risk"], 1, 3, 2, 5, 7]],
+            "line-width": 1, // as thin as the coastline (owner, 2026-12-18); color tells the levels apart
           },
         });
       }
