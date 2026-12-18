@@ -188,6 +188,16 @@ def cell(point):
     return round(x / CELL_DEGREES), round(y / CELL_DEGREES)
 
 
+def densify(pts, step=0.01):
+    """The line with extra points so no two are more than `step` degrees apart."""
+    pts = np.asarray(pts, dtype=float)
+    out = [pts[0]]
+    for a, b in zip(pts[:-1], pts[1:]):
+        n = max(1, int(np.ceil(np.abs(b - a).max() / step)))
+        out.extend(a + (b - a) * (np.arange(1, n + 1)[:, None] / n))
+    return np.array(out)
+
+
 def usual_risk(reports):
     """The rating each ~1 km of coast had on most of the reports (at least
     USUAL_DAYS of 4; all of them if there are fewer), as [(risk, points), ...]
@@ -200,6 +210,9 @@ def usual_risk(reports):
     level it reached on enough days, then walk the days' lines and keep the
     runs of points whose cells have a level and aren't drawn yet."""
     need = min(USUAL_DAYS, len(reports))
+    # NOAA's points can be several km apart: add points about every cell
+    # along each line, so every ~1 km of coast is counted, not just corners.
+    reports = [[(risk, densify(pts)) for risk, pts in lines] for lines in reports]
     counts = {r: {} for r in BEACH_SHOWN}
     for lines in reports:
         for r in BEACH_SHOWN:
@@ -212,17 +225,21 @@ def usual_risk(reports):
     drawn, out = set(), []
     for lines in reports:
         for _, pts in lines:
-            run, run_level = [], None
+            run, run_level, mine = [], None, set()  # mine: cells of this line
             for p in pts:
                 c = cell(p)
-                lv = level.get(c) if c not in drawn else None
+                lv = level.get(c) if c not in drawn or c in mine else None
                 if lv != run_level:
+                    if run_level is not None and lv is not None:
+                        run.append(p)  # meet the next run, no gap
                     if run_level is not None and len(run) >= 2:
                         out.append((run_level, np.array(run)))
                     run, run_level = [], lv
                 if lv is not None:
                     run.append(p)
-                    drawn.add(c)
+                    if c not in mine:
+                        mine.add(c)
+            drawn |= mine
             if run_level is not None and len(run) >= 2:
                 out.append((run_level, np.array(run)))
     return out

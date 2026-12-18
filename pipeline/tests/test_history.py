@@ -58,7 +58,7 @@ def test_usual_risk_keeps_only_what_most_days_had():
     assert by(-68.0) == {2}  # medium or above on 3 of 4 days, high only once
     assert by(-66.0) == set()  # flagged on a single day: left out
     # Each piece of coast is drawn once.
-    assert sum(len(p) for r, p in out if abs(p[:, 0].min() + 70) < 0.05) == 50
+    assert sum(1 for r, p in out if abs(p[:, 0].min() + 70) < 0.05) == 1  # one unbroken line
 
 
 def test_run_adds_days_and_drops_old_ones(tmp_path, monkeypatch):
