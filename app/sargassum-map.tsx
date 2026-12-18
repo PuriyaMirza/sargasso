@@ -46,6 +46,10 @@ export type MapFocus =
 const LAND = "#0f1114";
 const OUTSIDE = LAND;
 const COASTLINE = "#3a3d3e"; // dark charcoal: the coast reads mostly from water meeting land (owner, 2026-12-17)
+// From this zoom in, the overview frame's pixels (about 4.7 km) are drawn as
+// hard squares instead of blended, so zoomed-in views look crisp rather than
+// fuzzy (owner, 2026-12-17). The full-detail layer is not affected.
+const HARD_PIXELS_ZOOM = 7;
 const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
 
 type Props = {
@@ -311,7 +315,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
             id: "frame",
             type: "raster",
             source: "frame",
-            paint: { "raster-resampling": "linear", "raster-fade-duration": 0 }, // smooth scaling (option C)
+            paint: { "raster-resampling": resamplingAt(map.getZoom()), "raster-fade-duration": 0 },
           },
           "land",
         );
@@ -319,9 +323,19 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         // one (crossfade) instead of cutting.
         map.addSource("frame-b", { type: "image", url: loaded.url, coordinates: corners(first) });
         map.addLayer(
-          { id: "frame-b", type: "raster", source: "frame-b", paint: { "raster-resampling": "linear", "raster-fade-duration": 0, "raster-opacity": 0 } },
+          { id: "frame-b", type: "raster", source: "frame-b", paint: { "raster-resampling": resamplingAt(map.getZoom()), "raster-fade-duration": 0, "raster-opacity": 0 } },
           "frame",
         );
+        // Switch between blended and hard pixels as the zoom crosses HARD_PIXELS_ZOOM.
+        // Remember the current mode so the paint only changes when the zoom crosses the line.
+        let resampling = resamplingAt(map.getZoom());
+        map.on("zoom", () => {
+          if (!map) return;
+          const next = resamplingAt(map.getZoom());
+          if (next === resampling) return;
+          resampling = next;
+          for (const id of ["frame", "frame-b"]) map.setPaintProperty(id, "raster-resampling", next);
+        });
         frameReady = true;
         callbacks.current.onStatus("ready");
         showRef.current = show;
@@ -636,4 +650,9 @@ async function coloredImageUrl(pixels: Uint8ClampedArray, frame: { width: number
   // output (fingerprinting protection), which would speckle the map.
   const png = encode({ width: frame.width, height: frame.height, data: pixels, channels: 4, depth: 8 }, { zlib: { level: 1 } }); // fast over small
   return URL.createObjectURL(new Blob([png as BlobPart], { type: "image/png" }));
+}
+
+/** Blended pixels for the wide view, hard squares once zoomed in. */
+function resamplingAt(zoom: number): "linear" | "nearest" {
+  return zoom >= HARD_PIXELS_ZOOM ? "nearest" : "linear";
 }
