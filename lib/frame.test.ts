@@ -22,6 +22,7 @@ import {
   cloudDensity,
   pixelAt,
   scalePosition,
+  WATER_AFAI,
   type Density,
   type Latest,
 } from "./frame.ts";
@@ -57,6 +58,22 @@ test("decode matches the encoding in latest.json", () => {
   assert.equal(scalePosition(0, enc), null);
   assert.equal(scalePosition(1, enc), 0);
   assert.equal(scalePosition(255, enc), 1);
+});
+
+test("plain water stays at the bottom and faint signal is lifted", () => {
+  const enc = latest.encoding;
+  const codeOf = (afai: number) => Math.round(enc.first_code + ((afai - enc.afai_min) / (enc.afai_max - enc.afai_min)) * (enc.last_code - enc.first_code));
+  assert.equal(scalePosition(codeOf(WATER_AFAI - 0.0003), enc), 0);
+  // A quarter of the way from water to the top shows about halfway up the scale.
+  const quarter = scalePosition(codeOf(WATER_AFAI + 0.25 * (enc.afai_max - WATER_AFAI)), enc) as number;
+  assert.ok(quarter > 0.45 && quarter < 0.55, `quarter sits at ${quarter}`);
+  // Never darker for a higher value.
+  let previous = -1;
+  for (let code = enc.first_code; code <= enc.last_code; code++) {
+    const t = scalePosition(code, enc) as number;
+    assert.ok(t >= previous);
+    previous = t;
+  }
 });
 
 test("the color scale gets lighter all the way up", () => {
