@@ -1029,8 +1029,8 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
   );
 }
 
-// Legend ticks for USF density (percent cover), placed on its square-root scale.
-const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.01, "0.01%"], [0.04, "0.04%"], [Infinity, "0.1%+"]];
+// Legend ticks for USF density (percent cover): USF's own linear 0-0.4% scale.
+const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.1, "0.1%"], [0.2, "0.2%"], [0.3, "0.3%"], [Infinity, "0.4%+"]];
 function densityTick(value: number, enc: FrameRef["encoding"]): number {
   const top = enc.afai_max;
   const code = enc.first_code + Math.round((Math.min(value, top) / top) * (enc.last_code - enc.first_code));

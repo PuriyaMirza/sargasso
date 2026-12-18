@@ -13,7 +13,7 @@ import {
   decode,
   densityFrame,
   densityPosition,
-  DENSITY_FLOOR,
+  DENSITY_TOP,
   formatDataDate,
   formatDateRange,
   luminance,
@@ -129,16 +129,17 @@ test("USF density: points land on the pixels Python computes for density.json", 
   assert.deepEqual(pixelAt(f, -59.55, 13.17), { x: 845, y: 613 }, "Barbados");
 });
 
-test("USF density: zero is calm water, any cover starts past the navy, the top is 1", () => {
+test("USF density: linear from 0 to USF's 0.4% top, thin scatter stays dark", () => {
   const enc = densityFrame(density).encoding;
   assert.equal(densityPosition(0, enc), null);
   assert.equal(densityPosition(1, enc), 0); // zero cover
-  const faint = densityPosition(2, enc)!; // the smallest cover the PNG can hold
-  assert.ok(faint > DENSITY_FLOOR && faint < DENSITY_FLOOR + 0.06);
-  assert.equal(densityPosition(255, enc), 1);
-  // Square root: a quarter of the top sits halfway up the part above the floor.
-  const quarter = 1 + Math.round(254 / 4);
-  assert.ok(Math.abs(densityPosition(quarter, enc)! - (DENSITY_FLOOR + (1 - DENSITY_FLOOR) * 0.5)) < 0.01);
+  // The top code is the top of the stored range: 0.4% now, 0.1% in files made before 2026-12-18.
+  assert.equal(densityPosition(255, enc), Math.min(1, enc.afai_max / DENSITY_TOP));
+  const quarter = 1 + Math.round(254 / 4); // a quarter of the stored range
+  assert.ok(Math.abs(densityPosition(quarter, enc)! - (quarter - 1) / 254 * (enc.afai_max / DENSITY_TOP)) < 1e-9);
+  // 0.01% cover, typical scatter, sits near the bottom of the scale.
+  const code = 1 + Math.round((0.01 / enc.afai_max) * 254);
+  assert.ok(densityPosition(code, enc)! < 0.05);
 });
 
 test("USF density: the lookup table leaves no data transparent and colors zero navy", () => {

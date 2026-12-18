@@ -139,9 +139,9 @@ def test_overlap_keeps_the_region_with_more_readable_pixels():
     assert mosaic[16 * 22, 8 * 22] == 0.2
 
 
-def test_encoding_spans_0_to_0_1():
-    codes = density.encode_cover(np.array([0.0, 0.05, 0.1, 0.4, np.nan]))
-    assert list(codes) == [1, 128, 255, 255, encode.NODATA]
+def test_encoding_spans_usf_bar_0_to_0_4():
+    codes = density.encode_cover(np.array([0.0, 0.1, 0.2, 0.4, 0.6, np.nan]))
+    assert list(codes) == [1, 65, 128, 255, 255, encode.NODATA]
 
 
 def fake_server(images):

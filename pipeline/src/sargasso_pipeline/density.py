@@ -63,10 +63,10 @@ MIN_VALID = 13  # a cell needs more than half of its 25 pixels readable
 BAR_SIZE = (63, 275)
 BAR_TOP, BAR_BOTTOM, BAR_COLUMN = 30, 259, 20
 COVER_MAX = 0.4  # percent cover at the top of the bar
-# Averaging 25 pixels lowers the peaks (0.4 per pixel became 0.084 per cell in
-# the Yucatan on 2 Dec 2026), so the PNG spans 0-0.1 for finer steps; higher
-# cell averages are clipped to 0.1.
-ENCODE_MAX = 0.1
+# The PNG spans USF's whole bar, 0-0.4, so the map can use USF's own scale
+# (owner, 2026-12-18). It spanned 0-0.1 before, which clipped about 8% of the
+# cells with any cover; steps are now 0.0016% (median cell with cover: 0.013%).
+ENCODE_MAX = COVER_MAX
 
 LAND, COAST, NO_DATA = (101, 67, 33), (255, 255, 255), (0, 0, 0)
 MAX_COLOR_DISTANCE = 12  # a sea pixel this close to a bar color takes its value
