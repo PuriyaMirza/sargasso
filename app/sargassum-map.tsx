@@ -476,7 +476,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     function showCoastalLines(on: boolean) {
       if (!map) return;
       const url = coastalRef.current.url;
-      if (!url) return;
+      if (!url) {
+        // No report for this day or month: hide the previous one's lines.
+        for (const id of ["coastal-casing", "coastal"]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
+        return;
+      }
       const source = map.getSource("coastal") as GeoJSONSource | undefined;
       if (source && on && coastalLoaded !== url) {
         source.setData(url); // another day or month (lib/layers.ts beachingUrl)

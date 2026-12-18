@@ -456,8 +456,9 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
               )}
               {frame.density ? (
                 <p className="stepper-note">
-                  USF’s percent cover, the mean of its 7-day images ending on the 7th, 14th, 21st and 28th
-                  of the month. Each spot’s own value, not compared with its usual level.
+                  Mean of USF’s four 7-day estimates (weeks ending the 7th, 14th, 21st and 28th, so days
+                  1–28). Cells with fewer than two readable weeks are blank. Each spot’s own value, not
+                  compared with its usual level. An average of estimates, not a measured monthly cover.
                 </p>
               ) : monthly.baseline && (
                 <p className="stepper-note">
@@ -685,8 +686,9 @@ function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoasta
       {coastal && (
         <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
           NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
-          seaweed seen on the beach. Monthly shows the highest rating each coast had on four days of the
-          month{beachFrom ? `, from ${formatMonth(beachFrom)}` : ""}.
+          seaweed seen on the beach. Monthly combines four daily reports (the 7th, 14th, 21st and
+          28th{beachFrom ? `, from ${formatMonth(beachFrom)}` : ""}): each piece of coast shows its highest rating
+          on any of those days, so it can overstate a typical day.
         </LayerSwitch>
       )}
 
@@ -730,7 +732,11 @@ function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal;
       : <>NOAA has no report for <time dateTime={moment.date}>{formatDataDate(moment.date)}</time>.</>;
   } else {
     when = shown
-      ? <>The highest rating each stretch of coast had in NOAA’s reports of the 7th, 14th, 21st and 28th of {formatMonth(moment.month)}.</>
+      ? <>
+          Four NOAA reports combined (the 7th, 14th, 21st and 28th of {formatMonth(moment.month)}): each piece of
+          coast shows its highest rating on any of those days, so it can overstate a typical day and misses the
+          other days. Lines are redrawn in about 1 km pieces, not NOAA’s own stretches.
+        </>
       : firstMonth && moment.month < firstMonth
         ? <>No NOAA reports for {formatMonth(moment.month)}: this map has them from {formatMonth(firstMonth)}.</>
         : <>No NOAA reports for {formatMonth(moment.month)}.</>;

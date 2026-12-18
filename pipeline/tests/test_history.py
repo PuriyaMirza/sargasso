@@ -82,3 +82,24 @@ def test_run_adds_days_and_drops_old_ones(tmp_path, monkeypatch):
 
     # A second run has nothing to add.
     assert history.run(tmp_path, today=date(2026, 12, 18), days_per_run=5, months_per_run=0, sleep=lambda s: None) == 0
+
+
+def test_a_day_with_nothing_goes_to_the_back_of_the_queue(tmp_path, monkeypatch):
+    days = ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"]
+    (tmp_path / "latest.json").write_text(json.dumps({"daily_frames": days}))
+    asked = []
+
+    def composite(self, end):
+        asked.append(end.isoformat())
+        return np.full((2, 2), np.nan), []  # USF never has anything
+
+    monkeypatch.setattr(history.Usf, "composite", composite)
+    monkeypatch.setattr(history, "noaa_report", lambda day, get=None: None)
+    run = lambda today: history.run(tmp_path, today=today, days_per_run=2, months_per_run=0, sleep=lambda s: None)
+    run(date(2026, 12, 18))
+    assert asked == ["2026-12-17", "2026-12-16"]  # newest first
+    asked.clear()
+    run(date(2026, 12, 19))
+    assert asked == ["2026-12-15", "2026-12-14"]  # the untried ones, not the same two again
+    index = json.loads((tmp_path / "history.json").read_text())
+    assert index["tried"]["cover-day:2026-12-17"] == "2026-12-18"

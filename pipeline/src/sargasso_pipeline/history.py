@@ -256,45 +256,64 @@ def run(data_dir, today=None, days_per_run=DAYS_PER_RUN, months_per_run=MONTHS_P
     beach_days = {d["date"]: d for d in index.get("beaching_days", []) if d["date"] in days}
     cover_months = {m["month"]: m for m in index.get("cover_months", [])}
     beach_months = {m["month"]: m for m in index.get("beaching_months", [])}
+    # When a day or month was last tried and had nothing (USF or NOAA had no
+    # file). Those go to the back of the queue, so one that never appears
+    # can't use up every run's slots.
+    tried = dict(index.get("tried", {}))
 
     try:
         added = _add_missing(data_dir, today, days, days_per_run, months_per_run, usf, noaa,
-                             cover_days, beach_days, cover_months, beach_months)
+                             cover_days, beach_days, cover_months, beach_months, tried)
     finally:
         # Always save what was added, even if a later download failed.
-        _prune_and_write(data_dir, cover_days, beach_days, cover_months, beach_months)
+        _prune_and_write(data_dir, cover_days, beach_days, cover_months, beach_months, tried, days)
     return added
 
 
 def _add_missing(data_dir, today, days, days_per_run, months_per_run, usf, noaa,
-                 cover_days, beach_days, cover_months, beach_months):
+                 cover_days, beach_days, cover_months, beach_months, tried):
     added = 0
+
+    def queue(kind, items):
+        """Never-tried items first (in the given order), then the ones tried longest ago."""
+        return sorted(items, key=lambda k: tried.get(f"{kind}:{k}", ""))
+
+    def skipped(kind, key):
+        tried[f"{kind}:{key}"] = today.isoformat()
+
+    def done(kind, key):
+        tried.pop(f"{kind}:{key}", None)
+
     # Days, newest first, so the view fills from today backwards.
-    todo = [d for d in reversed(days) if d not in cover_days or not (data_dir / COVER_DAYS / f"{d}.png").exists()]
+    todo = queue("cover-day", [d for d in reversed(days) if d not in cover_days or not (data_dir / COVER_DAYS / f"{d}.png").exists()])
     for day in todo[:days_per_run]:
         mosaic, found = usf.composite(date.fromisoformat(day))
         if not found or not np.isfinite(mosaic).any():
             print(f"  percent cover {day}: USF has no image yet")
+            skipped("cover-day", day)
             continue
         save_cover(mosaic, date.fromisoformat(day), data_dir / COVER_DAYS / f"{day}.png")
         cover_days[day] = {"date": day, "regions": found}
+        done("cover-day", day)
         added += 1
         print(f"  percent cover {day}: {len(found)} regions")
 
-    todo = [d for d in reversed(days) if d not in beach_days or not (data_dir / BEACH_DAYS / f"{d}.geojson").exists()]
+    todo = queue("beaching-day", [d for d in reversed(days) if d not in beach_days or not (data_dir / BEACH_DAYS / f"{d}.geojson").exists()])
     for day in todo[:days_per_run]:
         lines = noaa(date.fromisoformat(day))
         if lines is None:
             print(f"  beaching risk {day}: no NOAA report")
+            skipped("beaching-day", day)
             continue
         save_geojson(shown_geojson(lines, day), data_dir / BEACH_DAYS / f"{day}.geojson")
         beach_days[day] = {"date": day}
+        done("beaching-day", day)
         added += 1
         print(f"  beaching risk {day}: {len(lines)} stretches")
 
     # Months, oldest first.
-    todo = [m for m in finished_months(COVER_FIRST_MONTH, today)
-            if m not in cover_months or not (data_dir / COVER_MONTHS / f"{m}.png").exists()]
+    todo = queue("cover-month", [m for m in finished_months(COVER_FIRST_MONTH, today)
+                                 if m not in cover_months or not (data_dir / COVER_MONTHS / f"{m}.png").exists()])
     for month in todo[:months_per_run]:
         mosaics, used, regions = [], [], set()
         for day in sample_days(month):
@@ -305,14 +324,16 @@ def _add_missing(data_dir, today, days, days_per_run, months_per_run, usf, noaa,
                 regions.update(found)
         if len(mosaics) < MIN_SAMPLES:
             print(f"  percent cover {month}: only {len(mosaics)} USF images; skipped")
+            skipped("cover-month", month)
             continue
         save_cover(monthly_mean(mosaics), sample_days(month)[-1], data_dir / COVER_MONTHS / f"{month}.png")
         cover_months[month] = {"month": month, "days": used, "regions": sorted(regions)}
+        done("cover-month", month)
         added += 1
         print(f"  percent cover {month}: mean of {len(mosaics)} images")
 
-    todo = [m for m in finished_months(BEACH_FIRST_MONTH, today)
-            if m not in beach_months or not (data_dir / BEACH_MONTHS / f"{m}.geojson").exists()]
+    todo = queue("beaching-month", [m for m in finished_months(BEACH_FIRST_MONTH, today)
+                                    if m not in beach_months or not (data_dir / BEACH_MONTHS / f"{m}.geojson").exists()])
     for month in todo[:months_per_run]:
         reports, used = [], []
         for day in sample_days(month):
@@ -322,16 +343,18 @@ def _add_missing(data_dir, today, days, days_per_run, months_per_run, usf, noaa,
                 used.append(day.isoformat())
         if not reports:
             print(f"  beaching risk {month}: no NOAA reports; skipped")
+            skipped("beaching-month", month)
             continue
         save_geojson(shown_geojson(highest_risk(reports), month), data_dir / BEACH_MONTHS / f"{month}.geojson")
         beach_months[month] = {"month": month, "days": used}
+        done("beaching-month", month)
         added += 1
         print(f"  beaching risk {month}: highest of {len(reports)} reports")
 
     return added
 
 
-def _prune_and_write(data_dir, cover_days, beach_days, cover_months, beach_months):
+def _prune_and_write(data_dir, cover_days, beach_days, cover_months, beach_months, tried, days):
     # Days that left the 30 days view.
     for folder, keep, ext in ((COVER_DAYS, cover_days, "png"), (BEACH_DAYS, beach_days, "geojson")):
         for f in (data_dir / folder).glob(f"*.{ext}") if (data_dir / folder).exists() else []:
@@ -358,6 +381,8 @@ def _prune_and_write(data_dir, cover_days, beach_days, cover_months, beach_month
         "cover_months": [cover_months[m] for m in sorted(cover_months)],
         "beaching_days": [beach_days[d] for d in sorted(beach_days)],
         "beaching_months": [beach_months[m] for m in sorted(beach_months)],
+        # Days and months tried with nothing found, and when (YYYY-MM-DD).
+        "tried": {k: tried[k] for k in sorted(tried) if not k.split(":")[0].endswith("day") or k.split(":", 1)[1] in days},
     }
     text = json.dumps(out, indent=1) + "\n"
     write_atomically(data_dir / INDEX, lambda tmp: tmp.write_text(text))
