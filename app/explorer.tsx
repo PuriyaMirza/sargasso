@@ -29,22 +29,24 @@ import {
   type Monthly,
 } from "@/lib/frame";
 import { COAST_KM } from "@/lib/coast";
-import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceSummary, type Summary } from "@/lib/summary";
+import type { Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { MAP_CREDITS } from "@/lib/credits";
 import { beachingLevels, beachingUrl, coverUrl, formatMillions, outlookBars, type History, type Moment, type Outlook } from "@/lib/layers";
 import { loadCodes } from "./load-codes";
-import type { MapFocus, MapStatus } from "./sargassum-map";
+import type { MapStatus } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
+// Regions is no longer a view: its charts are a section near the end of the
+// page, above "Learn" (owner, 2026-12-18). "regions" stays in the type so
+// the monthly checks below keep working unchanged.
 type View = "now" | "days" | "history" | "regions";
 const VIEWS: { id: View; label: string }[] = [
   { id: "now", label: "Now" },
   { id: "days", label: "30 days" },
   { id: "history", label: "Monthly" },
-  { id: "regions", label: "Regions" },
 ];
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
 
@@ -80,7 +82,7 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
   return assembleFine(key, box, fine, tiles);
 }
 
-export default function Explorer({ latest, monthly, coastal, summary, density, outlook, layerHistory }: {
+export default function Explorer({ latest, monthly, coastal, density, outlook, layerHistory }: {
   latest: Latest;
   monthly: Monthly | null;
   coastal: Coastal | null;
@@ -103,31 +105,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
   const [coastalOn, setCoastalOn] = useState(false);
   // USF's monthly tonnage card, on by default, on every view.
   const [outlookOn, setOutlookOn] = useState(true);
-  // The place picked above the map (null: the whole map). Picking one zooms
-  // the map to it and draws its 50 km circle; "Whole map" zooms back out.
-  const places = useMemo(() => (summary ? [...summary.places].sort((a, b) => a.name.localeCompare(b.name)) : []), [summary]);
-  const [placeName, setPlaceName] = useState<string | null>(null);
-  const place = places.find((p) => p.name === placeName) ?? null;
-  const [mapFocus, setMapFocus] = useState<MapFocus | null>(null);
   // Phone only: the map fills the screen, with the key and controls laid over it.
   const [full, setFull] = useState(false);
-  const pickPlace = (name: string | null) => {
-    setPlaceName(name);
-    // On a phone the picker sits under the map: if the map is partly off
-    // screen, bring it into view so the zoom can be seen.
-    const map = document.querySelector(".map-wrap");
-    if (!full && map) {
-      const r = map.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > window.innerHeight) {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        map.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-      }
-    }
-    const p = places.find((x) => x.name === name);
-    setMapFocus(p && summary
-      ? { kind: "place", name: p.name, lon: p.lon, lat: p.lat, ringKm: summary.ring_km, at: Date.now() }
-      : { kind: "whole", at: Date.now() });
-  };
 
   const days = latest.daily_frames;
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
@@ -357,7 +336,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
             showCoastal={coastalOn && beachUrl !== null}
             onStatus={setStatus}
             onView={setMapView}
-            focus={mapFocus}
           />
           {status === "ready" && detailLoading && (
             <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
@@ -386,12 +364,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
                 {legend}
               </div>
               <div ref={fsBottom} className="fs-bottom">
-                {places.length > 0 && (
-                  <div className="place-picker">
-                    <label className="cap label" htmlFor="fs-place-pick">Near a place</label>
-                    <PlaceSelect id="fs-place-pick" places={places} value={placeName} onPick={pickPlace} />
-                  </div>
-                )}
                 {monthlyView ? (
                   <Stepper label="Month" count={months.length} index={monthIndex} onChange={setMonthIndex} format={(i) => formatMonth(months[i])} />
                 ) : days.length > 0 && (
@@ -416,20 +388,12 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
             </button>
           ))}
         </nav>
-
-        {places.length > 0 && (
-          <div className="place-picker">
-            <label className="cap label" htmlFor="place-pick">Near a place</label>
-            <PlaceSelect id="place-pick" places={places} value={placeName} onPick={pickPlace} />
-          </div>
-        )}
       </div>
 
       <section className="panel" aria-label="Controls and legend">
         {/* On desktop the panel is one column under the header, legend first; on a
             phone the blocks join the page's own order (globals.css). */}
         <div className="panel-col">
-          {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
 
           {view === "days" && !full && (
             <Stepper
@@ -472,9 +436,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
             </>
           )}
 
-          {view === "regions" && monthly && (
-            <Sparklines monthly={monthly} selected={months[monthIndex]} />
-          )}
 
           {(density || coastal || outlook) && (
             <LayerControls
@@ -616,16 +577,6 @@ function LegendBar({ frame }: { frame: FrameRef }) {
   );
 }
 
-/** "Near a place" dropdown (used under the map and in full screen). */
-function PlaceSelect({ id, places, value, onPick }: { id: string; places: PlaceSummary[]; value: string | null; onPick: (name: string | null) => void }) {
-  return (
-    <select id={id} className="place-pick" value={value ?? ""} onChange={(e) => onPick(e.target.value || null)}>
-      <option value="">Whole map</option>
-      {places.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
-    </select>
-  );
-}
-
 /** A panel block. On a phone its title is a button that folds the body away;
  *  on desktop the body always shows and the title is a plain label. */
 function Fold({ title, className, action, defaultOpen = false, forceOpen = false, showTitleOnDesktop = true, children }: {
@@ -687,8 +638,8 @@ function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoasta
         <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
           NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
           seaweed seen on the beach. Monthly combines four daily reports (the 7th, 14th, 21st and
-          28th{beachFrom ? `, from ${formatMonth(beachFrom)}` : ""}): each piece of coast shows its highest rating
-          on any of those days, so it can overstate a typical day.
+          28th{beachFrom ? `, from ${formatMonth(beachFrom)}` : ""}): each piece of coast shows the rating it had
+          on at least three of them (or all, if a month has fewer), so one-off spikes are left out.
         </LayerSwitch>
       )}
 
@@ -734,8 +685,8 @@ function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal;
     when = shown
       ? <>
           Four NOAA reports combined (the 7th, 14th, 21st and 28th of {formatMonth(moment.month)}): each piece of
-          coast shows its highest rating on any of those days, so it can overstate a typical day and misses the
-          other days. Lines are redrawn in about 1 km pieces, not NOAA’s own stretches.
+          coast shows the rating it had on at least three of them (or all, if a month has fewer), so one-off spikes are left out and other days
+          aren’t counted. Lines are redrawn in about 1 km pieces, not NOAA’s own stretches.
         </>
       : firstMonth && moment.month < firstMonth
         ? <>No NOAA reports for {formatMonth(moment.month)}: this map has them from {formatMonth(firstMonth)}.</>
@@ -804,82 +755,6 @@ function OutlookCard({ outlook }: { outlook: Outlook }) {
         map; the E Atlantic region lies east of this map. Not for a specific beach.
       </p>
     </section>
-  );
-}
-
-/** A plain answer about the sea near the place picked above the map (summary.json, places). */
-function PlaceCard({ place, summary }: { place: PlaceSummary; summary: Summary }) {
-  const [inner, outer] = summary.ring_km;
-  return (
-    <div className="place">
-      <p className="cap label">Near {place.name}</p>
-      <p className="place-answer" aria-live="polite">
-        <strong>{place.name}:</strong> {placeSentence(place, summary)}
-      </p>
-      <p className="stepper-note">
-        The sea {inner}–{outer} km from {place.name}, {windowLabel(summary)}, against about the same
-        time of year since 2016. A quicklook signal: it can’t say what’s on the beach, and it isn’t a
-        forecast. Shallow water and cloud edges can raise it.
-      </p>
-      {place.focus && <PlaceDetail place={place} ringKm={summary.ring_km} />}
-    </div>
-  );
-}
-
-/** The breakdown for a focus place: its last 30 days and every month since
- * 2016 (summary.json, places[].focus). */
-function PlaceDetail({ place, ringKm }: { place: PlaceSummary; ringKm: [number, number] }) {
-  const focus = place.focus!;
-  const days = focus.days;
-  const months = focus.months;
-  const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-  return (
-    <div className="place-detail">
-      {days.length > 1 && (
-        <MiniChart
-          title="Last 30 days"
-          values={days.map(([, v]) => v)}
-          start={dayLabel(days[0][0])}
-          end={dayLabel(days[days.length - 1][0])}
-          label={`${place.name}: index for each day from ${dayLabel(days[0][0])} to ${dayLabel(days[days.length - 1][0])}`}
-        />
-      )}
-      <p className="place-answer">{recentTrendSentence(place)}</p>
-      {months.length > 1 && (
-        <MiniChart
-          title="Every month since 2016"
-          values={months.map(([, v]) => v)}
-          start={formatMonth(months[0][0])}
-          end={formatMonth(months[months.length - 1][0])}
-          label={`${place.name}: index for each month from ${formatMonth(months[0][0])} to ${formatMonth(months[months.length - 1][0])}`}
-        />
-      )}
-      <p className="stepper-note">
-        Both charts show the index for the sea inside the dashed {ringKm[1]} km circle on the map,
-        leaving out the strip within {ringKm[0]} km of land (shown as land): how far the signal rises above
-        each spot’s usual range. Each day is a 7-day composite, so neighbouring days share most of
-        their data. Gaps: too cloudy. Each chart has its own vertical scale, so compare days or months
-        within one place, not places with each other.
-        {focus.in_gulf ? " Gulf readings run high from October to December." : ""}
-      </p>
-    </div>
-  );
-}
-
-/** A small line chart with its start and end labels. */
-function MiniChart({ title, values, start, end, label }: { title: string; values: (number | null)[]; start: string; end: string; label: string }) {
-  const W = 300;
-  const H = 56;
-  const max = Math.max(...values.filter((v): v is number => v !== null), 0);
-  const paths = linePaths(values, W, H, max);
-  return (
-    <figure className="spark">
-      <figcaption><span>{title}</span></figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
-        {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
-      </svg>
-      <div className="spark-ends" aria-hidden="true"><span>{start}</span><span>{end}</span></div>
-    </figure>
   );
 }
 
@@ -993,7 +868,7 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
 }
 
 /** One small line chart per region, over every month. */
-function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
+export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
   const W = 300;
   const H = 56;
   // Start at the first unbroken stretch (3+ months in a row). The record's

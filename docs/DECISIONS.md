@@ -639,3 +639,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Not changed: month-grid cells (24 px at 390 px wide, which meets WCAG 2.2 AA's 24 px minimum; the month slider and arrows are the 44 px way to pick a month) and the view tabs (34 px only with a mouse on wide screens; touch screens keep 44 px).
 - Sources: owner's message in chat, 2026-12-18; ui-reviewer report on PR #60.
 - Injection check: none found
+
+## 2026-12-18: Monthly beaching shows the usual rating; square map, tabs below, Regions as a section
+- Monthly beaching risk: each ~1 km piece of coast shows the rating it had on at least 3 of the 4 sample reports (7th, 14th, 21st, 28th), not the highest. November 2026 under "highest" flagged nearly every coast (owner, chat 2026-12-18); with 3-of-4, Medium cells drop from 17,788 to 7,286 and High from 11,438 to 1,931. Owner compared both in a mockup and chose this. Code: usual_risk in pipeline/src/sargasso_pipeline/history.py; all monthly files rebuilt.
+- Layout (owner's request, chat 2026-12-18): "Whole map" place picker removed (zoom does the job); map is square; Now / 30 days / Monthly tabs sit below the map; Regions sparklines are a plain section above Learn instead of a tab. Full-screen map still fills the screen.
+- Sources: owner's messages in chat, 2026-12-18; NOAA SIR daily KMZ reports from cwcgom.aoml.noaa.gov. Injection check: none found.

@@ -17,7 +17,7 @@
  "beaching": {
   "source": "NOAA Sargassum Inundation Risk (SIR), NOAA/AOML, NOAA CoastWatch and USF",
   "day": "NOAA's report of that day, medium and high only",
-  "month": "the highest rating each stretch of coast had in the reports of the 7th, 14th, 21st and 28th"
+  "month": "the rating each stretch of coast had on at least 3 of the reports of the 7th, 14th, 21st and 28th"
  },
  "cover_days": [
   {
@@ -971,5 +971,6 @@
     "2026-11-28"
    ]
   }
- ]
+ ],
+ "tried": {}
 }
