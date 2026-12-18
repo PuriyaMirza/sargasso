@@ -82,6 +82,19 @@ export function densityFrame(d: Density): FrameRef {
 }
 
 /**
+ * A day or month of percent cover (pipeline history.py). Same size and
+ * bounds as density.png; its own encoding, since density.png can lag a week
+ * behind on an older one.
+ */
+export function coverFrame(d: Density, url: string, e: Density["encoding"]): FrameRef {
+  return {
+    ...densityFrame(d),
+    url,
+    encoding: { nodata: e.nodata, first_code: e.first_code, last_code: e.last_code, afai_min: e.cover_min, afai_max: e.cover_max },
+  };
+}
+
+/**
  * Where a density code sits on the scale (0 to 1), or null for no data.
  * USF's own weekly scale (owner, 2026-12-18): linear from 0 to 0.4% cover,
  * the top of USF's color bar. Thin scatter stays dark, as it does on USF's

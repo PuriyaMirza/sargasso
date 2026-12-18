@@ -14,7 +14,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { FilterSpecification, Map as MapLibreMap } from "maplibre-gl";
+import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
@@ -96,10 +96,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     focusShowRef.current?.(focus);
   }, [focus]);
 
-  // Show or hide NOAA's coastal risk lines.
+  // Show or hide NOAA's coastal risk lines, or swap in another day's or month's.
   useEffect(() => {
     coastalShowRef.current?.(showCoastal);
-  }, [showCoastal]);
+  }, [showCoastal, coastalUrl]);
 
   // Show or remove the full-detail image when it changes.
   useEffect(() => {
@@ -113,6 +113,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 
   useEffect(() => {
     let map: MapLibreMap | undefined;
+    let coastalLoaded: string | null = null; // the beaching lines' URL now on the map
     // Colored images we've made, by data PNG URL, so replaying is instant.
     const cache = new Map<string, Promise<Loaded>>();
     let shown: { frame: FrameRef; rects: Rect[] } | undefined; // what's on screen
@@ -476,9 +477,15 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       if (!map) return;
       const url = coastalRef.current.url;
       if (!url) return;
-      if (!map.getSource("coastal")) {
+      const source = map.getSource("coastal") as GeoJSONSource | undefined;
+      if (source && on && coastalLoaded !== url) {
+        source.setData(url); // another day or month (lib/layers.ts beachingUrl)
+        coastalLoaded = url;
+      }
+      if (!source) {
         if (!on) return;
         map.addSource("coastal", { type: "geojson", data: url });
+        coastalLoaded = url;
         const filter = [...BEACHING_FILTER] as unknown as FilterSpecification;
         // A dark casing under each line, 2 px wider, so the lines stay visible
         // over the bright (coral, pale yellow) parts of the map.

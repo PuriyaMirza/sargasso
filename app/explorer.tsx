@@ -10,6 +10,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 
 import {
   colorAt,
+  coverFrame,
   dailyFrame,
   densityFrame,
   densityPosition,
@@ -32,7 +33,7 @@ import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceS
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { MAP_CREDITS } from "@/lib/credits";
-import { beachingLevels, formatMillions, outlookBars, type Outlook } from "@/lib/layers";
+import { beachingLevels, beachingUrl, coverUrl, formatMillions, outlookBars, type History, type Moment, type Outlook } from "@/lib/layers";
 import { loadCodes } from "./load-codes";
 import type { MapFocus, MapStatus } from "./sargassum-map";
 
@@ -79,21 +80,22 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
   return assembleFine(key, box, fine, tiles);
 }
 
-export default function Explorer({ latest, monthly, coastal, summary, density, outlook }: {
+export default function Explorer({ latest, monthly, coastal, summary, density, outlook, layerHistory }: {
   latest: Latest;
   monthly: Monthly | null;
   coastal: Coastal | null;
   summary: Summary | null;
   density: Density | null;
   outlook: Outlook | null;
+  layerHistory: History | null; // percent cover and beaching risk for 30 days and Monthly
 }) {
   // The page opens on the monthly view when there are months to show
   // (owner, 2026-12-17); without monthly.json it opens on Now.
   const [view, setView] = useState<View>(() => (monthly?.months.some((m) => !m.missing) ? "history" : "now"));
   // The data layers a visitor can switch (DECISIONS.md, 2026-12-18).
-  // Every layer is an on/off switch shown on every view (owner, 2026-12-18).
-  // Percent cover and beaching risk exist only for the newest week, so turning
-  // one on switches to Now, and leaving Now turns them off.
+  // Every layer is an on/off switch that works on every view (owner,
+  // 2026-12-18): Now uses the newest files, 30 days and Monthly the history
+  // (pipeline history.py).
   const [coverOn, setCoverOn] = useState(false);
   const showDensity = view === "now" && coverOn && density !== null;
   const [status, setStatus] = useState<MapStatus>("loading");
@@ -132,21 +134,45 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
   const [dayIndex, setDayIndex] = useState(days.length - 1);
   const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
 
+  const monthlyShown = (view === "history" || view === "regions") && monthly !== null && months.length > 0;
+  const moment: Moment = view === "days" && days.length > 0
+    ? { kind: "day", date: days[dayIndex] }
+    : monthlyShown ? { kind: "month", month: months[monthIndex] } : { kind: "now" };
+  // Percent cover for this day or month, if USF has it (null on Now: density.png).
+  const pastCover = coverOn && density && layerHistory ? coverUrl(moment, layerHistory) : null;
+  const firstCoverMonth = layerHistory?.cover_months[0]?.month ?? null;
+
   let frame: FrameRef;
   let frameDate: string | null = null; // YYYY-MM-DD for daily frames (full detail is possible)
   let shownDate: string;
   let shownKind: string;
   if (view === "days" && days.length > 0) {
-    frame = dailyFrame(latest, days[dayIndex]);
-    frameDate = days[dayIndex];
     shownDate = formatDataDate(days[dayIndex]);
-    shownKind = "7-day composite";
-  } else if ((view === "history" || view === "regions") && monthly && months.length > 0) {
-    frame = monthlyFrame(monthly, months[monthIndex]);
+    if (pastCover && density && layerHistory) {
+      frame = coverFrame(density, pastCover, layerHistory.cover.encoding);
+      shownKind = "USF percent cover (7-day estimate ending this day)";
+    } else {
+      frame = dailyFrame(latest, days[dayIndex]);
+      frameDate = days[dayIndex];
+      shownKind = coverOn ? "7-day composite (USF has no percent cover for this day)" : "7-day composite";
+    }
+  } else if (monthlyShown && monthly) {
     shownDate = formatMonth(months[monthIndex]);
-    shownKind = monthly.baseline
-      ? "Monthly mean, compared with each spot’s usual level"
-      : "Monthly mean of 7-day composites";
+    if (pastCover && density && layerHistory) {
+      frame = coverFrame(density, pastCover, layerHistory.cover.encoding);
+      shownKind = "USF percent cover, monthly mean of 7-day estimates";
+    } else {
+      frame = monthlyFrame(monthly, months[monthIndex]);
+      const usual = monthly.baseline
+        ? "Monthly mean, compared with each spot’s usual level"
+        : "Monthly mean of 7-day composites";
+      const before = firstCoverMonth !== null && months[monthIndex] < firstCoverMonth;
+      shownKind = !coverOn
+        ? usual
+        : before && firstCoverMonth
+          ? `${usual} (USF percent cover starts ${formatMonth(firstCoverMonth)})`
+          : `${usual} (no USF percent cover for this month)`;
+    }
   } else if (showDensity) {
     frame = densityFrame(density);
     shownDate = formatDateRange(density.start, density.end);
@@ -294,16 +320,9 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
   // In full screen the Now view plays the last 30 days, so stepping or
   // playing there switches to the 30-day view. Full screen has its own
   // Stepper, so a timelapse that is playing stops when you enter or leave it.
-  const changeView = (v: View) => {
-    if (v !== "now") { setCoverOn(false); setCoastalOn(false); }
-    setView(v);
-  };
-  const pickDay = (i: number) => { if (view !== "days") changeView("days"); setDayIndex(i); };
-  // Turning on a newest-week layer jumps to Now; turning it off stays put.
-  const toggleNowLayer = (on: boolean, set: (on: boolean) => void) => {
-    if (!on && view !== "now") setView("now");
-    set(!on);
-  };
+  const pickDay = (i: number) => { if (view !== "days") setView("days"); setDayIndex(i); };
+  // NOAA's beaching lines for this moment (null: no report for it).
+  const beachUrl = coastal ? beachingUrl(moment, coastal.image, layerHistory) : null;
 
   const legend = <LegendBar frame={frame} />;
 
@@ -334,8 +353,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
           <SargassumMap
             frame={stableFrame}
             detail={detail}
-            coastalUrl={coastal ? `/data/${coastal.image}` : null}
-            showCoastal={view === "now" && coastalOn && coastal !== null}
+            coastalUrl={beachUrl}
+            showCoastal={coastalOn && beachUrl !== null}
             onStatus={setStatus}
             onView={setMapView}
             focus={mapFocus}
@@ -391,7 +410,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
               className="tab cap"
               aria-pressed={view === v.id}
               disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-              onClick={() => changeView(v.id)}
+              onClick={() => setView(v.id)}
             >
               {v.label}
             </button>
@@ -453,20 +472,22 @@ export default function Explorer({ latest, monthly, coastal, summary, density, o
 
           {(density || coastal || outlook) && (
             <LayerControls
-              view={view}
+              layerHistory={layerHistory}
               density={density}
               coverOn={coverOn}
-              onCover={() => toggleNowLayer(coverOn, setCoverOn)}
+              onCover={() => setCoverOn(!coverOn)}
               coastal={coastal}
               coastalOn={coastalOn}
-              onCoastal={() => toggleNowLayer(coastalOn, setCoastalOn)}
+              onCoastal={() => setCoastalOn(!coastalOn)}
               outlook={outlook}
               outlookOn={outlookOn}
               onOutlook={() => setOutlookOn(!outlookOn)}
             />
           )}
 
-          {view === "now" && coastal && coastalOn && <CoastalRisk coastal={coastal} />}
+          {coastal && coastalOn && (
+            <CoastalRisk coastal={coastal} moment={moment} shown={beachUrl !== null} firstMonth={layerHistory?.beaching_months[0]?.month ?? null} />
+          )}
 
           {outlook && outlookOn && <OutlookCard outlook={outlook} />}
 
@@ -629,8 +650,7 @@ function Fold({ title, className, action, defaultOpen = false, forceOpen = false
 }
 
 /** The layer switches, on every view: USF percent cover, NOAA beaching risk and USF's monthly tonnage card. */
-function LayerControls({ view, density, coverOn, onCover, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook }: {
-  view: View;
+function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook, layerHistory }: {
   density: Density | null;
   coverOn: boolean;
   onCover: () => void;
@@ -640,24 +660,28 @@ function LayerControls({ view, density, coverOn, onCover, coastal, coastalOn, on
   outlook: Outlook | null;
   outlookOn: boolean;
   onOutlook: () => void;
+  layerHistory: History | null;
 }) {
+  const coverFrom = layerHistory?.cover_months[0]?.month;
+  const beachFrom = layerHistory?.beaching_months[0]?.month;
   return (
     <div className="layers" role="group" aria-label="Map layers">
       <p className="cap label">Map layers</p>
 
       {density && (
         <LayerSwitch name="Percent cover (USF estimate)" on={coverOn} onToggle={onCover}>
-          USF’s estimate of the share of sea surface covered, for{" "}
-          <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time> (updated weekly), in
-          place of this site’s relative signal. Redrawn from USF’s images; not an official USF product. No USF
-          region covers the open Atlantic north of about 23° N and east of 75° W.
+          USF’s estimate of the share of sea surface covered, from its 7-day images, in place of this site’s
+          relative signal. Monthly shows the mean of four images a month{coverFrom ? `, from ${formatMonth(coverFrom)}` : ""}.
+          Redrawn from USF’s images; not an official USF product. No USF region covers the open Atlantic
+          north of about 23° N and east of 75° W.
         </LayerSwitch>
       )}
 
       {coastal && (
         <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
           NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
-          seaweed seen on the beach. Report of <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>.
+          seaweed seen on the beach. Monthly shows the highest rating each coast had on four days of the
+          month{beachFrom ? `, from ${formatMonth(beachFrom)}` : ""}.
         </LayerSwitch>
       )}
 
@@ -665,12 +689,6 @@ function LayerControls({ view, density, coverOn, onCover, coastal, coastalOn, on
         <LayerSwitch name="USF monthly tonnage" on={outlookOn} onToggle={onOutlook}>
           USF’s estimate of the amount in each region for {formatMonth(outlook.month)}, from its monthly bulletin.
         </LayerSwitch>
-      )}
-
-      {view !== "now" && (density || coastal) && (
-        <p className="stepper-note">
-          Percent cover and beaching risk exist only for the newest week, so turning one on switches to Now.
-        </p>
       )}
     </div>
   );
@@ -692,20 +710,36 @@ function LayerSwitch({ name, on, onToggle, children }: { name: string; on: boole
 }
 
 /** NOAA beaching risk, when it's on: a legend for Medium and High, what they mean, and links. */
-function CoastalRisk({ coastal }: { coastal: Coastal }) {
+function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal; moment: Moment; shown: boolean; firstMonth: string | null }) {
+  let when: ReactNode;
+  if (moment.kind === "now") {
+    when = (
+      <>
+        NOAA report: <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>. NOAA usually
+        publishes it a day or two after the satellite data, so it can be a little older than the map.
+      </>
+    );
+  } else if (moment.kind === "day") {
+    when = shown
+      ? <>NOAA report: <time dateTime={moment.date}>{formatDataDate(moment.date)}</time>.</>
+      : <>NOAA has no report for <time dateTime={moment.date}>{formatDataDate(moment.date)}</time>.</>;
+  } else {
+    when = shown
+      ? <>The highest rating each stretch of coast had in NOAA’s reports of the 7th, 14th, 21st and 28th of {formatMonth(moment.month)}.</>
+      : firstMonth && moment.month < firstMonth
+        ? <>No NOAA reports for {formatMonth(moment.month)}: this map has them from {formatMonth(firstMonth)}.</>
+        : <>No NOAA reports for {formatMonth(moment.month)}.</>;
+  }
   return (
     <div className="coastal">
       <p className="cap label">NOAA beaching risk (experimental)</p>
-      <p className="stepper-note">
-        NOAA report: <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>. NOAA usually
-        publishes it a day or two after the satellite data, so it can be a little older than the map.
-      </p>
+      <p className="stepper-note">{when}</p>
       <ul className="coastal-legend" aria-label="Beaching risk levels shown">
         {beachingLevels(coastal).map(({ risk, name, count }) => (
           <li key={risk}>
             <span className={`coastal-swatch r${risk}`} style={{ background: RISK_COLORS[risk] }} aria-hidden="true" />
             {name}
-            <span className="coastal-count">{count.toLocaleString("en-US")} stretches</span>
+            {moment.kind === "now" && <span className="coastal-count">{count.toLocaleString("en-US")} stretches</span>}
           </li>
         ))}
       </ul>

@@ -76,3 +76,50 @@ export function formatMillions(tons: number): string {
   if (tons === 0) return "0";
   return String(Number((tons / 1e6).toPrecision(2)));
 }
+
+/**
+ * public/data/history.json (pipeline history.py): which days and months have
+ * percent cover and beaching risk, for the 30 days and Monthly views
+ * (owner, 2026-12-18). Files: cover-days/<date>.png, cover-months/<month>.png,
+ * beaching-days/<date>.geojson, beaching-months/<month>.geojson.
+ */
+export type History = {
+  cover: { encoding: { nodata: number; first_code: number; last_code: number; cover_min: number; cover_max: number } };
+  cover_days: { date: string; regions: string[] }[];
+  cover_months: { month: string; days: string[]; regions: string[] }[];
+  beaching_days: { date: string }[];
+  beaching_months: { month: string; days: string[] }[];
+};
+
+/** history.json checked for shape; null if it's broken (the layers then stay on Now only). */
+export function readHistory(raw: unknown): History | null {
+  if (!raw || typeof raw !== "object") return null;
+  const h = raw as Partial<History>;
+  const e = h.cover?.encoding;
+  if (!e || ![e.nodata, e.first_code, e.last_code, e.cover_min, e.cover_max].every((v) => typeof v === "number")) return null;
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const ok = (list: unknown, key: "date" | "month", re: RegExp) =>
+    Array.isArray(list) && list.every((x) => x && typeof x === "object" && isDate((x as Record<string, unknown>)[key], re));
+  if (!ok(h.cover_days, "date", day) || !ok(h.beaching_days, "date", day)) return null;
+  if (!ok(h.cover_months, "month", month) || !ok(h.beaching_months, "month", month)) return null;
+  return h as History;
+}
+
+/** Which view and date the map shows: "now", a day of 30 days, or a month. */
+export type Moment = { kind: "now" } | { kind: "day"; date: string } | { kind: "month"; month: string };
+
+/** The beaching lines' URL for a moment, or null if NOAA has no report for it. */
+export function beachingUrl(m: Moment, nowImage: string | null, history: History | null): string | null {
+  if (m.kind === "now") return nowImage ? `/data/${nowImage}` : null;
+  if (!history) return null;
+  if (m.kind === "day") return history.beaching_days.some((d) => d.date === m.date) ? `/data/beaching-days/${m.date}.geojson` : null;
+  return history.beaching_months.some((d) => d.month === m.month) ? `/data/beaching-months/${m.month}.geojson` : null;
+}
+
+/** The percent cover image's URL for a day or month, or null if USF has none. */
+export function coverUrl(m: Moment, history: History | null): string | null {
+  if (!history || m.kind === "now") return null;
+  if (m.kind === "day") return history.cover_days.some((d) => d.date === m.date) ? `/data/cover-days/${m.date}.png` : null;
+  return history.cover_months.some((d) => d.month === m.month) ? `/data/cover-months/${m.month}.png` : null;
+}

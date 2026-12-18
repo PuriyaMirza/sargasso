@@ -1,6 +1,7 @@
 """Daily update: fetch the newest 7-day AFAI frame and write the map's data files,
 then refresh NOAA's coastal risk ratings (coastal.py), USF's weekly density
-map (density.py) and the plain-language summary (summary.py).
+map (density.py), the 30 days and Monthly history of those two (history.py)
+and the plain-language summary (summary.py).
 
 Run it with `uv run sargasso-pipeline` from the pipeline/ folder.
 It exits with an error (and changes nothing) if every server fails, so the
@@ -11,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import backfill, coastal, density, encode, grid, output, summary
+from . import backfill, coastal, density, encode, grid, history, output, summary
 from .fetch import FetchError, fetch_newest
 
 # pipeline/src/sargasso_pipeline/__init__.py -> repository root
@@ -105,6 +106,17 @@ def fill_gaps(data_dir):
         print(f"WARNING: missing days not filled: {err}", file=sys.stderr)
 
 
+def update_history(data_dir, cache_dir=None):
+    """Add a few missing days and months of percent cover and beaching risk
+    for 30 days and Monthly (history.py). Like the coastal step, a failure
+    only warns: what's there stays and the next run tries again."""
+    try:
+        added = history.run(data_dir, cache_dir=cache_dir)
+        print(f"History: added {added} file(s)")
+    except (FetchError, ValueError, OSError, KeyError) as err:
+        print(f"WARNING: history not updated: {err!r}", file=sys.stderr)
+
+
 def update_summary(data_dir, cache_dir=None):
     """Refresh the plain-language summary (summary.py). Like the coastal step,
     a failure only warns: the old summary.json stays and the next run tries again."""
@@ -126,5 +138,6 @@ def main(argv=None):
     fill_gaps(args.data_dir)
     update_coastal(args.data_dir, force=args.force)
     update_density(args.data_dir, force=args.force, cache_dir=args.cache_dir)
+    update_history(args.data_dir, cache_dir=args.cache_dir)
     update_summary(args.data_dir, cache_dir=args.cache_dir)
     return 0

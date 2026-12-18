@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { BEACHING_FILTER, beachingLevels, formatMillions, isBeachingShown, outlookBars, readOutlook } from "./layers.ts";
+import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, outlookBars, readHistory, readOutlook } from "./layers.ts";
 import type { Coastal } from "./frame.ts";
 
 const coastal: Coastal = {
@@ -61,4 +61,34 @@ test("outlook bars are shares of the largest region; millions print as USF print
   assert.equal(formatMillions(550_000), "0.55");
   assert.equal(formatMillions(10_000), "0.01");
   assert.equal(formatMillions(0), "0");
+});
+
+const HISTORY = {
+  cover: { encoding: { nodata: 0, first_code: 1, last_code: 255, cover_min: 0, cover_max: 0.4 } },
+  cover_days: [{ date: "2026-12-17", regions: ["JAMAICA"] }],
+  cover_months: [{ month: "2025-05", days: ["2025-05-07"], regions: ["JAMAICA"] }],
+  beaching_days: [{ date: "2026-12-16" }],
+  beaching_months: [{ month: "2025-07", days: ["2025-07-07"] }],
+};
+
+test("history.json: checked for shape, broken files give null", () => {
+  assert.ok(readHistory(HISTORY));
+  assert.equal(readHistory(null), null);
+  assert.equal(readHistory({ ...HISTORY, cover_days: [{ date: "17 Dec" }] }), null);
+  assert.equal(readHistory({ ...HISTORY, beaching_months: [{ month: "2025-13" }] }), null);
+  assert.equal(readHistory({ ...HISTORY, cover: {} }), null);
+});
+
+test("history URLs: a file only for days and months that have one", () => {
+  const h = readHistory(HISTORY)!;
+  assert.equal(coverUrl({ kind: "day", date: "2026-12-17" }, h), "/data/cover-days/2026-12-17.png");
+  assert.equal(coverUrl({ kind: "day", date: "2026-12-16" }, h), null);
+  assert.equal(coverUrl({ kind: "month", month: "2025-05" }, h), "/data/cover-months/2025-05.png");
+  assert.equal(coverUrl({ kind: "month", month: "2016-07" }, h), null); // before USF's archive
+  assert.equal(coverUrl({ kind: "now" }, h), null); // Now uses density.png
+  assert.equal(beachingUrl({ kind: "now" }, "coastal-risk.geojson", h), "/data/coastal-risk.geojson");
+  assert.equal(beachingUrl({ kind: "day", date: "2026-12-16" }, null, h), "/data/beaching-days/2026-12-16.geojson");
+  assert.equal(beachingUrl({ kind: "day", date: "2026-12-17" }, null, h), null);
+  assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, h), "/data/beaching-months/2025-07.geojson");
+  assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, null), null);
 });

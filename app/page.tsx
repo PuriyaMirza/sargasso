@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
 import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
-import { readOutlook, type Outlook } from "@/lib/layers";
+import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import CreditsLink from "./credits-link";
 import Explorer from "./explorer";
 import Learn from "./learn";
@@ -62,6 +62,19 @@ function readUsfOutlook(): Outlook | null {
   }
 }
 
+// history.json (pipeline history.py): percent cover and beaching risk for
+// 30 days and Monthly. Missing or broken: those layers show on Now only.
+function readLayerHistory(): History | null {
+  const file = path.join(process.cwd(), "public", "data", "history.json");
+  if (!existsSync(file)) return null;
+  try {
+    return readHistory(JSON.parse(readFileSync(file, "utf8")));
+  } catch (e) {
+    console.error("history.json could not be read:", e);
+    return null;
+  }
+}
+
 const SUMMARY_NOTE =
   "The past four weeks against about the same time of year in every year since 2016 (ten years; sensor changes not corrected), for the signal more than 10 km from shore. A quicklook, not amounts or a forecast.";
 
@@ -107,7 +120,7 @@ export default function Home() {
             </p>
           </div>
         </header>
-        <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} outlook={outlook} />
+        <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} outlook={outlook} layerHistory={readLayerHistory()} />
         {/* After the map in the page; on desktop it ends the left column (globals.css). */}
         {summary && (
           <section className="summary" aria-labelledby="summary-title">

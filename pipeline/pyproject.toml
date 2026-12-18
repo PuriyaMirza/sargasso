@@ -16,6 +16,7 @@ dependencies = [
 sargasso-pipeline = "sargasso_pipeline:main"
 sargasso-monthly = "sargasso_pipeline.monthly:main"
 sargasso-backfill = "sargasso_pipeline.backfill:main"
+sargasso-history = "sargasso_pipeline.history:main"
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
