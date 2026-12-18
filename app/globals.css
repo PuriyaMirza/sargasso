@@ -429,7 +429,7 @@ a { color: inherit; }
 /* Full screen: phone only (the button shows below 1000 px). The map covers
    the screen; the key sits on top and the place picker and timeline below. */
 .full-btn { display: none; }
-.map-wrap.is-full { position: fixed; inset: 0; z-index: 100; height: auto; min-height: 0; border: 0; }
+.map-wrap.is-full { position: fixed; inset: 0; z-index: 100; justify-self: stretch; align-self: stretch; width: auto; height: auto; min-height: 0; aspect-ratio: auto; border: 0; }
 .fs-top, .fs-bottom {
   position: absolute; left: 0; right: 0; z-index: 3; display: grid; gap: 10px;
   padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
@@ -453,10 +453,10 @@ a { color: inherit; }
 .map-wrap.is-full .map-badge { top: calc(var(--fs-top, 0px) + 10px); }
 
 /* Phone and tablet (owner's mobile design, 2026-12-10; controls moved inside
-   the map, 2026-12-12): the header, then the map at almost the window's
-   height (the color bar just above it) with Showing upper left, full screen and
-   info upper right (no zoom buttons), and the place picker over the view tabs at the bottom;
-   then the timeline, the reading, the swatches,
+   the map 2026-12-12, back outside it 2026-12-18): the header, the color bar,
+   the date with the full-screen button, then a square map (the desktop map's
+   shape and starting view; no zoom buttons), the view tabs and the place
+   picker under it; then the timeline, the reading, the swatches,
    Lately, and the panel blocks as fold-out rows. The panel's columns dissolve
    so each block can take its place in that order. */
 @media (max-width: 999px) {
@@ -481,39 +481,36 @@ a { color: inherit; }
   .date-block .sub { grid-column: 2; grid-row: 1; align-self: center; margin: 0; text-align: right; font-size: 13px; }
   .date-block .data-credit { grid-column: 1 / -1; margin-top: 8px; }
 
-  /* The map and every control over it, on 80% ink so the map shows through. */
-  .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map"; position: relative; }
-  .map-wrap { grid-area: map; height: calc(0.95 * (100svh - 48px)); min-height: min(456px, calc(100svh - 48px)); } /* a landscape phone keeps the whole map on screen */
+  /* The date row, the map, then the tabs and place picker, each in its own row. */
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "showing" "map" "tabs" "picker"; row-gap: 10px; position: relative; }
+  /* Square, like the desktop map (0.94 to 1.1 wide per tall on common laptops);
+     a landscape phone shrinks it so the whole map stays on screen. */
+  .map-wrap { grid-area: map; justify-self: center; align-self: start; width: min(100%, calc(100svh - 48px)); height: auto; min-height: 0; aspect-ratio: 1 / 1; }
   .showing-row {
-    display: block; grid-area: map; align-self: start; justify-self: start; z-index: 2;
-    margin: 10px; max-width: calc(100% - 84px); /* clear of the buttons on the right */
-    pointer-events: none; /* taps go through to the map */
+    display: flex; grid-area: showing; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .showing-row > .showing { padding: 8px 12px 10px; background: rgba(25, 26, 24, 0.8); }
+  .showing-row > .showing { min-width: 0; }
   .showing-row .showing p { margin: 0; }
   /* Only the date shows; "Showing" and the kind stay for screen readers. */
   .showing-row .showing .label, .showing-row .showing .sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .showing-row .showing-date { font-size: 18px; line-height: 1.2; }
-  /* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12).
-     Right-hand column: full screen at 10 px, info at 64 px. */
+  .showing-row .showing-date { margin: 0; font-size: 22px; line-height: 1.2; }
+  /* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12). */
   .map-wrap .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; }
   .map-info { display: none; } /* the credits sit under the legend instead */
   .map-credits { display: block; }
   .panel-col > .map-credits { order: 9; }
   .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the credits sit under the legend */
   .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
-  .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 122px; left: 50%; transform: translateX(-50%); } /* above the picker */
-  .stage > .tabs { grid-area: map; align-self: end; z-index: 2; margin: 10px; background: rgba(25, 26, 24, 0.8); }
-  .stage > .place-picker { grid-area: map; align-self: end; z-index: 2; margin: 0 10px 66px; }
+  .map-wrap:not(.is-full) .map-badge { left: 50%; transform: translateX(-50%); }
+  .stage > .tabs { grid-area: tabs; }
+  .stage > .place-picker { grid-area: picker; }
   .stage > .place-picker .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still read by screen readers */
-  .stage > .place-picker .place-pick { min-height: 44px; background-color: rgba(25, 26, 24, 0.8); }
+  .stage > .place-picker .place-pick { min-height: 44px; }
   .full-btn {
-    display: flex; align-items: center; justify-content: center;
-    position: absolute; right: 10px; top: 10px; z-index: 2;
+    display: flex; flex: none; align-items: center; justify-content: center;
     width: 44px; height: 44px; padding: 0; border: 1px solid var(--stone); border-radius: 0;
     background: rgba(25, 26, 24, 0.8); color: var(--paper); cursor: pointer;
   }
-  .full-btn.fs-exit { position: static; flex: none; }
   .full-btn[hidden] { display: none; }
 
   /* Place picker box with an arrow in the text color (full screen shows its label beside it). */

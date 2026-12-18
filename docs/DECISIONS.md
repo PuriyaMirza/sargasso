@@ -575,3 +575,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The owner asked for the page to open on the History view and for that tab to be called "Monthly" (2026-12-17). The page now opens on Monthly, showing the newest month with data, compared with each spot's usual level, with its month in the "Showing" box. Without monthly.json it opens on Now, as before. Tab order is unchanged (Now, 30 days, Monthly, Regions).
 - Only the visible label changed; the code still calls the view "history". The plan's view list (docs/PLAN.md, Design) still says History; this entry supersedes it.
 - Source: Owner's message in chat, 2026-12-17. Injection check: none found.
+
+## 2026-12-18: Phone map is square, with the desktop's start view; controls outside it
+- The owner asked for the desktop map's shape and zoom on phones, with full screen and the view tabs moved out of the map frame (2026-12-18). The desktop map is about square on common laptop windows (0.94 to 1.1 wide per tall: 808 × 836 px at 1440 × 900), so phone and tablet maps (under 1000 px) are now square and as wide as the column, shrunk on a landscape phone so the whole map stays on screen.
+- Every screen now opens on the desktop's view (91° W to 61° W, 7° N to 28° N, 2026-12-17). The phone's own closer start (2026-12-12, zoomed in on 2026-12-15) is dropped. "Same zoom" is read as the same area shown: on a 358 px map the zoom number is lower than on an 808 px one, because the same area is drawn smaller.
+- Phone order around the map: the date with the full-screen button on its right, above the map; the view tabs, then the place picker, below it. Nothing sits on the map any more except the "Sharpening…" badge. Full screen is unchanged.
+- Source: Owner's message in chat, 2026-12-18. Injection check: none found.
