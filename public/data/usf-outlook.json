@@ -1,0 +1,18 @@
+{
+  "month": "2026-11",
+  "bulletin": 11,
+  "bulletin_date": "2026-11-30",
+  "source": "USF Optical Oceanography Lab, Outlook of 2026 Sargassum blooms (monthly bulletin)",
+  "source_url": "https://optics.marine.usf.edu/projects/SaWS/pdf/Sargassum_outlook_2026_bulletin11_USF.pdf",
+  "units": "metric tons, wet weight",
+  "read_from": "the labels on the bulletin's orange bars (November 2026 mean), copied by hand",
+  "summary": "As projected last month, total Sargassum amount in every region continued to decline substantially in November. The Gulf is mostly Sargassum free.",
+  "total": { "name": "All five regions", "tons": 1100000 },
+  "regions": [
+    { "id": "gom", "name": "Gulf of Mexico", "tons": 10000 },
+    { "id": "wcar", "name": "W Caribbean", "tons": 100000 },
+    { "id": "ecar", "name": "E Caribbean", "tons": 180000 },
+    { "id": "watl", "name": "W Atlantic", "tons": 280000 },
+    { "id": "eatl", "name": "E Atlantic", "tons": 550000 }
+  ]
+}

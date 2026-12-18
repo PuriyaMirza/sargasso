@@ -32,6 +32,7 @@ import { linePaths, placeSentence, recentTrendSentence, windowLabel, type PlaceS
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { MAP_CREDITS } from "@/lib/credits";
+import { beachingLevels, formatMillions, outlookBars, type Outlook } from "@/lib/layers";
 import { loadCodes } from "./load-codes";
 import type { MapFocus, MapStatus } from "./sargassum-map";
 
@@ -78,16 +79,28 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
   return assembleFine(key, box, fine, tiles);
 }
 
-export default function Explorer({ latest, monthly, coastal, summary, density }: { latest: Latest; monthly: Monthly | null; coastal: Coastal | null; summary: Summary | null; density: Density | null }) {
+export default function Explorer({ latest, monthly, coastal, summary, density, outlook }: {
+  latest: Latest;
+  monthly: Monthly | null;
+  coastal: Coastal | null;
+  summary: Summary | null;
+  density: Density | null;
+  outlook: Outlook | null;
+}) {
   // The page opens on the monthly view when there are months to show
   // (owner, 2026-12-17); without monthly.json it opens on Now.
   const [view, setView] = useState<View>(() => (monthly?.months.some((m) => !m.missing) ? "history" : "now"));
-  // Now view only: show USF's weekly density instead of our AFAI signal.
-  const [densityOn, setDensityOn] = useState(false);
-  const showDensity = view === "now" && densityOn && density !== null;
+  // The data layers a visitor can switch (DECISIONS.md, 2026-12-18).
+  // Every layer is an on/off switch shown on every view (owner, 2026-12-18).
+  // Percent cover and beaching risk exist only for the newest week, so turning
+  // one on switches to Now, and leaving Now turns them off.
+  const [coverOn, setCoverOn] = useState(false);
+  const showDensity = view === "now" && coverOn && density !== null;
   const [status, setStatus] = useState<MapStatus>("loading");
-  // NOAA's coastal risk ratings, shown on the Now view (its own report date).
-  const [coastalOn, setCoastalOn] = useState(true);
+  // NOAA beaching risk (Medium and High only), off by default.
+  const [coastalOn, setCoastalOn] = useState(false);
+  // USF's monthly tonnage card, on by default, on every view.
+  const [outlookOn, setOutlookOn] = useState(true);
   // The place picked above the map (null: the whole map). Picking one zooms
   // the map to it and draws its 50 km circle; "Whole map" zooms back out.
   const places = useMemo(() => (summary ? [...summary.places].sort((a, b) => a.name.localeCompare(b.name)) : []), [summary]);
@@ -281,7 +294,16 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
   // In full screen the Now view plays the last 30 days, so stepping or
   // playing there switches to the 30-day view. Full screen has its own
   // Stepper, so a timelapse that is playing stops when you enter or leave it.
-  const pickDay = (i: number) => { if (view !== "days") setView("days"); setDayIndex(i); };
+  const changeView = (v: View) => {
+    if (v !== "now") { setCoverOn(false); setCoastalOn(false); }
+    setView(v);
+  };
+  const pickDay = (i: number) => { if (view !== "days") changeView("days"); setDayIndex(i); };
+  // Turning on a newest-week layer jumps to Now; turning it off stays put.
+  const toggleNowLayer = (on: boolean, set: (on: boolean) => void) => {
+    if (!on && view !== "now") setView("now");
+    set(!on);
+  };
 
   const legend = <LegendBar frame={frame} />;
 
@@ -369,7 +391,7 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
               className="tab cap"
               aria-pressed={view === v.id}
               disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-              onClick={() => setView(v.id)}
+              onClick={() => changeView(v.id)}
             >
               {v.label}
             </button>
@@ -389,14 +411,6 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             phone the blocks join the page's own order (globals.css). */}
         <div className="panel-col">
           {view === "now" && summary && place && <PlaceCard place={place} summary={summary} />}
-
-          {view === "now" && density && (
-            <DensityToggle density={density} on={densityOn} onToggle={() => setDensityOn(!densityOn)} />
-          )}
-
-          {view === "now" && coastal && (
-            <CoastalRisk coastal={coastal} on={coastalOn} onToggle={() => setCoastalOn(!coastalOn)} />
-          )}
 
           {view === "days" && !full && (
             <Stepper
@@ -436,6 +450,25 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
           {view === "regions" && monthly && (
             <Sparklines monthly={monthly} selected={months[monthIndex]} />
           )}
+
+          {(density || coastal || outlook) && (
+            <LayerControls
+              view={view}
+              density={density}
+              coverOn={coverOn}
+              onCover={() => toggleNowLayer(coverOn, setCoverOn)}
+              coastal={coastal}
+              coastalOn={coastalOn}
+              onCoastal={() => toggleNowLayer(coastalOn, setCoastalOn)}
+              outlook={outlook}
+              outlookOn={outlookOn}
+              onOutlook={() => setOutlookOn(!outlookOn)}
+            />
+          )}
+
+          {view === "now" && coastal && coastalOn && <CoastalRisk coastal={coastal} />}
+
+          {outlook && outlookOn && <OutlookCard outlook={outlook} />}
 
         </div>
         <div className="panel-col">
@@ -498,8 +531,8 @@ export default function Explorer({ latest, monthly, coastal, summary, density }:
             {showDensity ? (
               <p>
                 USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
-                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: 0.1% means a tenth of a
-                percent of each square. Thin lines of weed are spread over their square, so they look
+                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: the top color, 0.4% or
+                more (USF’s own top), still means over 99.6% open water. Thin lines of weed are spread over their square, so they look
                 fainter than on USF’s own maps. Not a forecast.{" "}
                 <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
               </p>
@@ -595,60 +628,80 @@ function Fold({ title, className, action, defaultOpen = false, forceOpen = false
   );
 }
 
-/** Switch the Now map between our AFAI signal and USF's weekly density. */
-function DensityToggle({ density, on, onToggle }: { density: Density; on: boolean; onToggle: () => void }) {
+/** The layer switches, on every view: USF percent cover, NOAA beaching risk and USF's monthly tonnage card. */
+function LayerControls({ view, density, coverOn, onCover, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook }: {
+  view: View;
+  density: Density | null;
+  coverOn: boolean;
+  onCover: () => void;
+  coastal: Coastal | null;
+  coastalOn: boolean;
+  onCoastal: () => void;
+  outlook: Outlook | null;
+  outlookOn: boolean;
+  onOutlook: () => void;
+}) {
   return (
-    <Fold
-      title="USF weekly density"
-      className="fold-density coastal"
-      defaultOpen
-      action={
-        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label="Show on map: USF weekly density" onClick={onToggle}>
-          Show on map
-        </button>
-      }
-    >
-      <p className="stepper-note">
-        {on
-          ? "The map shows USF’s estimate of sargassum cover for "
-          : "Show USF’s estimate of sargassum cover for "}
-        <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time>
-        {on ? ", instead of this site’s AFAI signal." : ", from USF’s satellite-derived estimate, instead of this site’s AFAI signal."}
-      </p>
-      <p className="stepper-note">
-        Data: USF Optical Oceanography Lab, Sargassum Watch System (7-day density). Redrawn for this map
-        from USF’s images; not an official USF product. No USF region covers the open Atlantic north of
-        about 23° N and east of 75° W, so it shows as outside coverage.
-      </p>
-    </Fold>
+    <div className="layers" role="group" aria-label="Map layers">
+      <p className="cap label">Map layers</p>
+
+      {density && (
+        <LayerSwitch name="Percent cover (USF estimate)" on={coverOn} onToggle={onCover}>
+          USF’s estimate of the share of sea surface covered, for{" "}
+          <time dateTime={density.end}>{formatDateRange(density.start, density.end)}</time> (updated weekly), in
+          place of this site’s relative signal. Redrawn from USF’s images; not an official USF product. No USF
+          region covers the open Atlantic north of about 23° N and east of 75° W.
+        </LayerSwitch>
+      )}
+
+      {coastal && (
+        <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
+          NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
+          seaweed seen on the beach. Report of <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>.
+        </LayerSwitch>
+      )}
+
+      {outlook && (
+        <LayerSwitch name="USF monthly tonnage" on={outlookOn} onToggle={onOutlook}>
+          USF’s estimate of the amount in each region for {formatMonth(outlook.month)}, from its monthly bulletin.
+        </LayerSwitch>
+      )}
+
+      {view !== "now" && (density || coastal) && (
+        <p className="stepper-note">
+          Percent cover and beaching risk exist only for the newest week, so turning one on switches to Now.
+        </p>
+      )}
+    </div>
   );
 }
 
-/** NOAA's coastal risk ratings: a toggle, a legend and what they mean. */
-function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean; onToggle: () => void }) {
-  const levels: [1 | 2 | 3, string, number][] = [
-    [1, "Warning", coastal.stretches.warning],
-    [2, "Medium", coastal.stretches.medium],
-    [3, "High", coastal.stretches.high],
-  ];
+/** One on/off layer: its name, a line about it and a pressed/unpressed button. */
+function LayerSwitch({ name, on, onToggle, children }: { name: string; on: boolean; onToggle: () => void; children: ReactNode }) {
+  return (
+    <div className="layer-switch">
+      <div>
+        <p className="layer-name">{name}</p>
+        <p className="stepper-note">{children}</p>
+      </div>
+      <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label={`Show: ${name}`} onClick={onToggle}>
+        {on ? "On" : "Off"}
+      </button>
+    </div>
+  );
+}
+
+/** NOAA beaching risk, when it's on: a legend for Medium and High, what they mean, and links. */
+function CoastalRisk({ coastal }: { coastal: Coastal }) {
   return (
     <div className="coastal">
-      <div className="coastal-head">
-        <p className="cap label">Coastal risk (NOAA, experimental)</p>
-        <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} onClick={onToggle}>
-          {on ? "Shown" : "Hidden"}
-        </button>
-      </div>
+      <p className="cap label">NOAA beaching risk (experimental)</p>
       <p className="stepper-note">
-        NOAA report: <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>
+        NOAA report: <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>. NOAA usually
+        publishes it a day or two after the satellite data, so it can be a little older than the map.
       </p>
-      <p className="stepper-note">
-        Why two dates? The colored squares are the newest 7-day satellite average (its date is at the
-        top). NOAA usually publishes these coast ratings a day or two after the satellite data, so the
-        lines can be a little older than the squares.
-      </p>
-      <ul className="coastal-legend" aria-label="Coastal risk levels">
-        {levels.map(([risk, name, count]) => (
+      <ul className="coastal-legend" aria-label="Beaching risk levels shown">
+        {beachingLevels(coastal).map(({ risk, name, count }) => (
           <li key={risk}>
             <span className={`coastal-swatch r${risk}`} style={{ background: RISK_COLORS[risk] }} aria-hidden="true" />
             {name}
@@ -657,10 +710,10 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
         ))}
       </ul>
       <p className="stepper-note">
-        NOAA’s Sargassum Inundation Risk rates each stretch of coast by comparing floating sargassum
-        within 50–100 km with a multi-day baseline. It’s experimental and not a forecast. Coasts with
-        no line are rated low or have too little data: no line doesn’t mean no sargassum. Colors
-        differ from NOAA’s own map.
+        NOAA’s Sargassum Inundation Risk compares floating sargassum within 50–100 km of each stretch of
+        coast with a multi-day baseline. These are risk ratings, not seaweed seen on the beach, and not a
+        forecast. Only Medium and High are drawn; NOAA’s lower “Warning” level and coasts with no line
+        are left out, so no line doesn’t mean no sargassum. Colors differ from NOAA’s own map.
       </p>
       <p className="stepper-note">
         Data courtesy of NOAA/AOML, NOAA CoastWatch and USF; lines simplified for this map, which
@@ -675,6 +728,37 @@ function CoastalRisk({ coastal, on, onToggle }: { coastal: Coastal; on: boolean;
         </li>
       </ul>
     </div>
+  );
+}
+
+/** USF's monthly tonnage: the total, a bar per region, USF's own summary and the bulletin link. */
+function OutlookCard({ outlook }: { outlook: Outlook }) {
+  return (
+    <section className="outlook" aria-labelledby="outlook-title">
+      <p className="cap label" id="outlook-title">USF estimate · {formatMonth(outlook.month)}</p>
+      <p className="outlook-total">
+        {formatMillions(outlook.total.tons)} million <span>{outlook.units}</span>
+      </p>
+      <p className="stepper-note">{outlook.total.name}, monthly average. USF: “{outlook.summary}”</p>
+      <ul className="outlook-bars" aria-label={`USF estimate by region, ${formatMonth(outlook.month)}, millions of ${outlook.units}`}>
+        {outlookBars(outlook).map((r) => (
+          <li key={r.id}>
+            <span className="outlook-region">{r.name}</span>
+            <span className="outlook-track" aria-hidden="true">
+              <span className="outlook-bar" style={{ width: `${Math.max(r.share * 100, 1)}%` }} />
+            </span>
+            <span className="outlook-value">{formatMillions(r.tons)} M</span>
+          </li>
+        ))}
+      </ul>
+      <p className="stepper-note">
+        From USF’s{" "}
+        <a href={outlook.source_url} target="_blank" rel="noopener noreferrer">monthly Sargassum outlook bulletin</a>{" "}
+        of <time dateTime={outlook.bulletin_date}>{formatDataDate(outlook.bulletin_date)}</time> (updated monthly),
+        Optical Oceanography Lab, USF College of Marine Science. One number per region, not from this
+        map; the E Atlantic region lies east of this map. Not for a specific beach.
+      </p>
+    </section>
   );
 }
 
@@ -930,8 +1014,8 @@ function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string 
   );
 }
 
-// Legend ticks for USF density (percent cover), placed on its square-root scale.
-const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.01, "0.01%"], [0.04, "0.04%"], [Infinity, "0.1%+"]];
+// Legend ticks for USF density (percent cover): USF's own linear 0-0.4% scale.
+const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.1, "0.1%"], [0.2, "0.2%"], [0.3, "0.3%"], [Infinity, "0.4%+"]];
 function densityTick(value: number, enc: FrameRef["encoding"]): number {
   const top = enc.afai_max;
   const code = enc.first_code + Math.round((Math.min(value, top) / top) * (enc.last_code - enc.first_code));

@@ -83,22 +83,21 @@ export function densityFrame(d: Density): FrameRef {
 
 /**
  * Where a density code sits on the scale (0 to 1), or null for no data.
- * Zero cover is the bottom (calm sea-blue). Any cover starts at 0.2, past the
- * blue stops, so a faint streak never looks like empty water; above that the
- * scale follows the square root, because most cells are well under a tenth
- * of the top (median 0.008% of 0.1%, on 2 Dec 2026).
+ * USF's own weekly scale (owner, 2026-12-18): linear from 0 to 0.4% cover,
+ * the top of USF's color bar. Thin scatter stays dark, as it does on USF's
+ * images, so the map doesn't make a mostly empty sea look covered. (Before:
+ * a jump at zero and a square root up to 0.1%, which made 0.01% look
+ * half-way up.)
  */
 export function densityPosition(code: number, enc: Encoding, top = DENSITY_TOP): number | null {
   const value = decode(code, enc);
   if (value === null) return null;
-  if (value <= 0) return 0;
-  return DENSITY_FLOOR + (1 - DENSITY_FLOOR) * Math.sqrt(Math.min(1, value / top));
+  return Math.min(1, Math.max(0, value / top));
 }
-export const DENSITY_FLOOR = 0.2;
-// The top of the density color scale, percent cover. The 5 km map stores
-// 0-0.1 (density.py's ENCODE_MAX); the 1 km tiles store 0-0.4 but use the
-// same scale, so colors don't jump when the map sharpens.
-export const DENSITY_TOP = 0.1;
+// The top of the density color scale, percent cover: USF's ">0.4". The 5 km
+// map and the 1 km tiles both store 0-0.4, so colors don't jump when the map
+// sharpens (5 km cells are averages, so they rarely reach the top).
+export const DENSITY_TOP = 0.4;
 
 /** Lookup table for the density frame (code 0, no data, is transparent). */
 export function buildDensityLut(enc: Encoding, top = DENSITY_TOP): Uint8ClampedArray {

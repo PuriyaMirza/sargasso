@@ -6,7 +6,7 @@ Show where sargassum is this week across the Caribbean, Gulf of Mexico and weste
 ## Data
 - Main: USF AFAI on NOAA ERDDAP, https://cwcgom.aoml.noaa.gov/erddap/griddap/noaa_aoml_atlantic_oceanwatch_AFAI_7D.html (also _1D and _3D). Grid 0.015 degrees (2534 latitudes x 4001 longitudes), 0 to 38N, 98W to 38W, daily since 2016-06-18, timestamps at 12:00Z. License: free to use and redistribute, not for legal use.
 - Mirror, fallback only: upwell.pfeg.noaa.gov (7-day USF AFAI).
-- Validation only: USF monthly outlook bulletins, https://optics.marine.usf.edu/projects/saws.html (regional totals in metric tons). Don't copy their images.
+- Validation, and since 2026-12-18 a credited tonnage card on the page (owner approved; DECISIONS.md, 2026-12-18): USF monthly outlook bulletins, https://optics.marine.usf.edu/projects/saws.html (regional totals in metric tons). Don't copy their images.
 - Coastal method model: NOAA Sargassum Inundation Risk, https://cwcgom.aoml.noaa.gov/SIR/ (AFAI within 50 km of each coastal pixel compared with a multi-day baseline; thresholds 0.001 and 0.003; experimental).
 - Phase 4 stretch: CARICOOS biomass stations, https://dm3.caricoos.org/erddap/tabledap/Sargassum_Biomass_SC.html
 - Basemap: Natural Earth 1:10m land (public domain), from the world-atlas npm package or the nvkelso/natural-earth-vector GitHub repo, clipped to the region once. Zoomed in (zoom 7 and up), GSHHG "high" coastline tiles (LGPL; DECISIONS.md, 2026-12-08).
