@@ -670,7 +670,7 @@ function LayerControls({ view, latest, density, mainLayer, onMainLayer, coastal,
 
       {now && coastal && (
         <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
-          NOAA’s rating of the risk of sargassum reaching each coast, against a recent baseline. Not
+          NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
           seaweed seen on the beach. Report of <time dateTime={coastal.date}>{formatDataDate(coastal.date)}</time>.
         </LayerSwitch>
       )}

@@ -52,7 +52,14 @@ function readCoastal(): Coastal | null {
 // (DECISIONS.md, 2026-12-18). Missing or out of shape: no tonnage card.
 function readUsfOutlook(): Outlook | null {
   const file = path.join(process.cwd(), "public", "data", "usf-outlook.json");
-  return existsSync(file) ? readOutlook(JSON.parse(readFileSync(file, "utf8"))) : null;
+  if (!existsSync(file)) return null;
+  try {
+    return readOutlook(JSON.parse(readFileSync(file, "utf8")));
+  } catch (e) {
+    // A broken file only hides the card; it must not fail the build.
+    console.error("usf-outlook.json could not be read:", e);
+    return null;
+  }
 }
 
 const SUMMARY_NOTE =

@@ -6,7 +6,7 @@
   "source_url": "https://optics.marine.usf.edu/projects/SaWS/pdf/Sargassum_outlook_2026_bulletin11_USF.pdf",
   "units": "metric tons, wet weight",
   "read_from": "the labels on the bulletin's orange bars (November 2026 mean), copied by hand",
-  "summary": "Total sargassum amount in every region continued to decline substantially in November. The Gulf is mostly sargassum free.",
+  "summary": "As projected last month, total Sargassum amount in every region continued to decline substantially in November. The Gulf is mostly Sargassum free.",
   "total": { "name": "All five regions", "tons": 1100000 },
   "regions": [
     { "id": "gom", "name": "Gulf of Mexico", "tons": 10000 },
