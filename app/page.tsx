@@ -119,17 +119,16 @@ export default function Home() {
           <p className="wip cap">Work in progress · may change</p>
           <h1>Sargassum Map</h1>
           <p className="lede">
-            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and
-            western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a
-            measured amount.
+            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic.
           </p>
           <div className="date-block">
-            <p className="cap label">
-              Latest data <time className="date" dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
+            <p className="latest">
+              <span className="cap label">Latest data:</span>{" "}
+              <time className="date" dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>{" "}
+              <span className="kind">(7-day composite)</span>
             </p>
-            <p className="sub">7-day composite</p>
             <p className="data-credit">
-              Data: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
+              Data Source: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
               <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>{" "}
               · <CreditsLink />
             </p>
@@ -138,8 +137,10 @@ export default function Home() {
         <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} outlook={outlook} layerHistory={readLayerHistory()} />
         {/* After the map in the page; on desktop it ends the left column (globals.css). */}
         {summary && (
-          <section className="summary" aria-labelledby="summary-title">
-            <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
+          // A closed accordion (owner, 2026-12-20).
+          <details className="summary fold-acc">
+            <summary className="cap label">About the past 4 weeks</summary>
+            <p className="stepper-note">{windowLabel(summary)}</p>
             <p className="summary-line">{headline(summary)}</p>
             {/* The region list shows in full on wider screens; on a phone it folds away to keep the page short. */}
             <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
@@ -149,7 +150,7 @@ export default function Home() {
               <ul className="summary-regions">{regionRows(summary)}</ul>
               <p className="summary-note">{SUMMARY_NOTE}</p>
             </details>
-          </section>
+          </details>
         )}
       </div>
       {/* Regions: a section of its own above Learn, not a map view (owner, 2026-12-18). */}

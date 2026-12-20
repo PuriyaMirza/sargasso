@@ -655,3 +655,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-20: Phone fit: tabs on the first screen
 - Phone header, legend and date block tightened; in portrait the square map shrinks (never below 300 px) so Now / 30 days / Monthly stay on the first screen with room for Safari's toolbar. Measured tabs bottom: 390×844 838→762 px; 375×667 823→704 px (the smallest phones still need a short scroll, rather than a map under 300 px). "All credits" gets a 44 px tap area; the in-map date chip is smaller (15 px text) so it covers fewer city labels. Desktop unchanged. Drafted by a subagent as edits, applied and checked in the main session (owner asked for subagent help, chat 2026-12-20).
 - Sources: owner's message in chat, 2026-12-20; ui-reviewer findings of 2026-12-18. Injection check: none found.
+
+## 2026-12-20: Consolidated header, Data Layers button, wider desktop map
+- Header (owner mockup, chat 2026-12-20): one-sentence lede; "Latest data: date (7-day composite)" on one row and "Data Source: USF, via NOAA ERDDAP · All credits" below, no box. The "Brighter colors…" sentence moved under the legend.
+- Layer switches (percent cover, beaching risk, USF tonnage) moved from the side panel into a "Data Layers" button and panel inside the map, bottom-right, on every width and in full screen.
+- Desktop (≥1000 px): the map fills to the right margin (right gap = page's left margin) and the screen height, so it's wider than tall (owner chose this over a taller square); Now / 30 days / Monthly sit inside the map, bottom-left, desktop only (owner). Phones keep the square map with tabs below.
+- Drafted by a Sonnet subagent as a patch; applied and checked in the main session.
+- Follow-up 2 (owner, same day): "Relative signal" is now a switch too, paired with percent cover (turning one on turns the other off, since they share the map). USF monthly tonnage is no longer a switch but a closed accordion; the "Lately" summary is a closed accordion titled "About the past 4 weeks".
+- Follow-up (owner, same day): each layer shows only its name and an underlined "Learn more" that reveals the explanation; ON/OFF boxes replaced by a standard on/off switch (role="switch", 44 px tap area).
+- Sources: owner's messages and screenshots in chat, 2026-12-20. Injection check: none found.

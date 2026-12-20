@@ -104,7 +104,6 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
   // NOAA beaching risk (Medium and High only), off by default.
   const [coastalOn, setCoastalOn] = useState(false);
   // USF's monthly tonnage card, on by default, on every view.
-  const [outlookOn, setOutlookOn] = useState(true);
   // Phone only: the map fills the screen, with the key and controls laid over it.
   const [full, setFull] = useState(false);
 
@@ -348,6 +347,17 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
           <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
           </button>
+          {(density || coastal) && (
+            <DataLayers
+              layerHistory={layerHistory}
+              density={density}
+              coverOn={coverOn}
+              onCover={() => setCoverOn(!coverOn)}
+              coastal={coastal}
+              coastalOn={coastalOn}
+              onCoastal={() => setCoastalOn(!coastalOn)}
+            />
+          )}
           {full && (
             <>
               <div ref={fsTop} className="fs-top">
@@ -437,26 +447,11 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
           )}
 
 
-          {(density || coastal || outlook) && (
-            <LayerControls
-              layerHistory={layerHistory}
-              density={density}
-              coverOn={coverOn}
-              onCover={() => setCoverOn(!coverOn)}
-              coastal={coastal}
-              coastalOn={coastalOn}
-              onCoastal={() => setCoastalOn(!coastalOn)}
-              outlook={outlook}
-              outlookOn={outlookOn}
-              onOutlook={() => setOutlookOn(!outlookOn)}
-            />
-          )}
-
           {coastal && coastalOn && (
             <CoastalRisk coastal={coastal} moment={moment} shown={beachUrl !== null} firstMonth={layerHistory?.beaching_months[0]?.month ?? null} />
           )}
 
-          {outlook && outlookOn && <OutlookCard outlook={outlook} />}
+          {outlook && <OutlookCard outlook={outlook} />}
 
         </div>
         <div className="panel-col">
@@ -492,7 +487,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
             </Fold>
           )}
 
-          {legend}
+          <LegendBar frame={frame} hint />
 
           <div className="legend-key">
             <p className="legend-nodata">
@@ -552,7 +547,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
 }
 
 /** The color bar with its end labels (or USF's ticks), above the map on a phone. */
-function LegendBar({ frame }: { frame: FrameRef }) {
+function LegendBar({ frame, hint = false }: { frame: FrameRef; hint?: boolean }) {
   return (
     <div className="legend">
       <p className="cap label">
@@ -572,6 +567,9 @@ function LegendBar({ frame }: { frame: FrameRef }) {
           <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
           <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
         </div>
+      )}
+      {hint && !frame.density && (
+        <p className="legend-hint">Brighter colors mean a stronger seaweed-like satellite signal, not a measured amount.</p>
       )}
     </div>
   );
@@ -606,24 +604,66 @@ function Fold({ title, className, action, defaultOpen = false, forceOpen = false
   );
 }
 
-/** The layer switches, on every view: USF percent cover, NOAA beaching risk and USF's monthly tonnage card. */
-function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook, layerHistory }: {
+type LayerProps = {
   density: Density | null;
   coverOn: boolean;
   onCover: () => void;
   coastal: Coastal | null;
   coastalOn: boolean;
   onCoastal: () => void;
-  outlook: Outlook | null;
-  outlookOn: boolean;
-  onOutlook: () => void;
   layerHistory: History | null;
-}) {
+};
+
+/** "Data Layers": a button over the map's lower right (also in full screen) that opens a
+ *  small panel with the layer switches. Closes with the button, Escape or the × button. */
+function DataLayers(props: LayerProps) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (open) panelRef.current?.focus(); }, [open]);
+  const close = () => { setOpen(false); btnRef.current?.focus(); };
+  return (
+    <div
+      className="data-layers"
+      onKeyDown={(e) => {
+        // Escape closes the panel first; it must not also leave full screen.
+        if (e.key === "Escape" && open) { e.stopPropagation(); close(); }
+      }}
+    >
+      <div ref={panelRef} id={id} className="data-layers-panel" role="group" aria-label="Data layers" tabIndex={-1} hidden={!open}>
+        <div className="data-layers-head">
+          <p className="cap label">Data layers</p>
+          <button type="button" className="data-layers-close" aria-label="Close data layers" onClick={close}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+          </button>
+        </div>
+        <LayerControls {...props} />
+      </div>
+      <button ref={btnRef} type="button" className="data-layers-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+          <path d="M10 8.2 2 12l8 3.8 8-3.8-.9-.4M2 15.5 10 19.3l8-3.8" />
+          <path d="M10 1c-2 0-3.4 1.5-3.4 3.3C6.6 6.7 10 10 10 10s3.4-3.3 3.4-5.7C13.4 2.5 12 1 10 1Z" />
+          <circle cx="10" cy="4.3" r="1.1" />
+        </svg>
+        <span>Data Layers</span>
+      </button>
+    </div>
+  );
+}
+
+/** The layer switches: relative signal or USF percent cover (one at a time), and NOAA beaching risk. */
+function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoastal, layerHistory }: LayerProps) {
   const coverFrom = layerHistory?.cover_months[0]?.month;
   const beachFrom = layerHistory?.beaching_months[0]?.month;
   return (
-    <div className="layers" role="group" aria-label="Map layers">
-      <p className="cap label">Map layers</p>
+    <div className="layers">
+      {density && (
+        <LayerSwitch name="Relative signal" on={!coverOn} onToggle={onCover}>
+          This site’s quicklook index from USF’s satellite data: each spot compared with its usual level. It
+          and percent cover share the map, so turning one on turns the other off.
+        </LayerSwitch>
+      )}
 
       {density && (
         <LayerSwitch name="Percent cover (USF estimate)" on={coverOn} onToggle={onCover}>
@@ -643,25 +683,26 @@ function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoasta
         </LayerSwitch>
       )}
 
-      {outlook && (
-        <LayerSwitch name="USF monthly tonnage" on={outlookOn} onToggle={onOutlook}>
-          USF’s estimate of the amount in each region for {formatMonth(outlook.month)}, from its monthly bulletin.
-        </LayerSwitch>
-      )}
     </div>
   );
 }
 
 /** One on/off layer: its name, a line about it and a pressed/unpressed button. */
 function LayerSwitch({ name, on, onToggle, children }: { name: string; on: boolean; onToggle: () => void; children: ReactNode }) {
+  const [more, setMore] = useState(false);
+  const noteId = useId();
   return (
     <div className="layer-switch">
       <div>
         <p className="layer-name">{name}</p>
-        <p className="stepper-note">{children}</p>
+        <button type="button" className="learn-more" aria-expanded={more} aria-controls={noteId} onClick={() => setMore(!more)}>
+          {more ? "Show less" : "Learn more"}
+        </button>
+        <p className="stepper-note" id={noteId} hidden={!more}>{children}</p>
       </div>
-      <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label={`Show: ${name}`} onClick={onToggle}>
-        {on ? "On" : "Off"}
+      {/* A standard on/off switch (owner, 2026-12-20). */}
+      <button type="button" role="switch" className="toggle" aria-checked={on} aria-label={`Show: ${name}`} onClick={onToggle}>
+        <span className="toggle-thumb" aria-hidden="true" />
       </button>
     </div>
   );
@@ -730,8 +771,9 @@ function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal;
 /** USF's monthly tonnage: the total, a bar per region, USF's own summary and the bulletin link. */
 function OutlookCard({ outlook }: { outlook: Outlook }) {
   return (
-    <section className="outlook" aria-labelledby="outlook-title">
-      <p className="cap label" id="outlook-title">USF estimate · {formatMonth(outlook.month)}</p>
+    // A closed accordion (owner, 2026-12-20), no longer a layer switch.
+    <details className="outlook fold-acc">
+      <summary className="cap label">USF monthly tonnage · {formatMonth(outlook.month)}</summary>
       <p className="outlook-total">
         {formatMillions(outlook.total.tons)} million <span>{outlook.units}</span>
       </p>
@@ -754,7 +796,7 @@ function OutlookCard({ outlook }: { outlook: Outlook }) {
         Optical Oceanography Lab, USF College of Marine Science. One number per region, not from this
         map; the E Atlantic region lies east of this map. Not for a specific beach.
       </p>
-    </section>
+    </details>
   );
 }
 
