@@ -668,4 +668,5 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-20: Header and legend trimmed
 - Removed (owner, chat 2026-12-20): the "Work in progress · may change" badge, the header's "Latest data: date (7-day composite)" line, and the "Brighter colors…" sentence under the legend. Legend keys reworded to "Missing data due to clouds or other gaps" and "Outside the satellite product's coverage".
 - The data-date rule still holds: the map's "Showing" label gives each view's date (Now and 30 days: the day; Monthly: the month). The footer disclaimer still says the map is experimental and a quicklook. The near-shore strip is still explained in the Learn section and the map notes, though the legend no longer names it.
+- Desktop only: 20% extra space above the title (padding-top: 20% of the text column, about 80 px); the map stays where it was (owner, same day).
 - Sources: owner's message in chat, 2026-12-20. Injection check: none found.

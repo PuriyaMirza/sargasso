@@ -275,7 +275,7 @@ a { color: inherit; }
     row-gap: 40px;
     align-items: start;
   }
-  .now-head { grid-column: 1; grid-row: 1; }
+  .now-head { grid-column: 1; grid-row: 1; padding-top: 20%; } /* extra space above the title, desktop only; the map stays put (owner, 2026-12-20) */
   .panel { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 32px; }
   .panel-col { display: contents; }
   .panel .legend, .panel .legend-key { order: -1; } /* the legend sits right under the data date, as in the mockup */
