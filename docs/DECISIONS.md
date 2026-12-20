@@ -661,4 +661,5 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Layer switches (percent cover, beaching risk, USF tonnage) moved from the side panel into a "Data Layers" button and panel inside the map, bottom-right, on every width and in full screen.
 - Desktop (≥1000 px): the map fills to the right margin (right gap = page's left margin) and the screen height, so it's wider than tall (owner chose this over a taller square); Now / 30 days / Monthly sit inside the map, bottom-left, desktop only (owner). Phones keep the square map with tabs below.
 - Drafted by a Sonnet subagent as a patch; applied and checked in the main session.
+- Follow-up (owner, same day): each layer shows only its name and an underlined "Learn more" that reveals the explanation; ON/OFF boxes replaced by a standard on/off switch (role="switch", 44 px tap area).
 - Sources: owner's messages and screenshots in chat, 2026-12-20. Injection check: none found.

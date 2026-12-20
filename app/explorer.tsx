@@ -694,14 +694,20 @@ function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoasta
 
 /** One on/off layer: its name, a line about it and a pressed/unpressed button. */
 function LayerSwitch({ name, on, onToggle, children }: { name: string; on: boolean; onToggle: () => void; children: ReactNode }) {
+  const [more, setMore] = useState(false);
+  const noteId = useId();
   return (
     <div className="layer-switch">
       <div>
         <p className="layer-name">{name}</p>
-        <p className="stepper-note">{children}</p>
+        <button type="button" className="learn-more" aria-expanded={more} aria-controls={noteId} onClick={() => setMore(!more)}>
+          {more ? "Show less" : "Learn more"}
+        </button>
+        <p className="stepper-note" id={noteId} hidden={!more}>{children}</p>
       </div>
-      <button type="button" className="btn btn-text cap coastal-toggle" aria-pressed={on} aria-label={`Show: ${name}`} onClick={onToggle}>
-        {on ? "On" : "Off"}
+      {/* A standard on/off switch (owner, 2026-12-20). */}
+      <button type="button" role="switch" className="toggle" aria-checked={on} aria-label={`Show: ${name}`} onClick={onToggle}>
+        <span className="toggle-thumb" aria-hidden="true" />
       </button>
     </div>
   );
