@@ -588,3 +588,10 @@ a { color: inherit; }
   .data-layers { left: auto; right: 16px; top: 16px; bottom: 16px; }
   .data-layers-panel { max-height: calc(100% - 144px); } /* clear of the zoom buttons above */
 }
+
+/* Closed accordions: USF monthly tonnage and "About the past 4 weeks" (owner, 2026-12-20) */
+.fold-acc > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 44px; cursor: pointer; margin: 0; }
+.fold-acc > summary::-webkit-details-marker { display: none; }
+.fold-acc > summary::after { content: "+"; font-size: 18px; color: var(--stone); }
+.fold-acc[open] > summary::after { content: "−"; }
+.fold-acc:not([open]) { gap: 0; }

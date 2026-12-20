@@ -137,8 +137,10 @@ export default function Home() {
         <Explorer latest={latest} monthly={monthly} coastal={coastal} summary={summary} density={density} outlook={outlook} layerHistory={readLayerHistory()} />
         {/* After the map in the page; on desktop it ends the left column (globals.css). */}
         {summary && (
-          <section className="summary" aria-labelledby="summary-title">
-            <p className="cap label" id="summary-title">Lately: {windowLabel(summary)}</p>
+          // A closed accordion (owner, 2026-12-20).
+          <details className="summary fold-acc">
+            <summary className="cap label">About the past 4 weeks</summary>
+            <p className="stepper-note">{windowLabel(summary)}</p>
             <p className="summary-line">{headline(summary)}</p>
             {/* The region list shows in full on wider screens; on a phone it folds away to keep the page short. */}
             <ul className="summary-regions summary-wide">{regionRows(summary)}</ul>
@@ -148,7 +150,7 @@ export default function Home() {
               <ul className="summary-regions">{regionRows(summary)}</ul>
               <p className="summary-note">{SUMMARY_NOTE}</p>
             </details>
-          </section>
+          </details>
         )}
       </div>
       {/* Regions: a section of its own above Learn, not a map view (owner, 2026-12-18). */}

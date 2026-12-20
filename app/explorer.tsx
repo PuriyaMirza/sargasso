@@ -104,7 +104,6 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
   // NOAA beaching risk (Medium and High only), off by default.
   const [coastalOn, setCoastalOn] = useState(false);
   // USF's monthly tonnage card, on by default, on every view.
-  const [outlookOn, setOutlookOn] = useState(true);
   // Phone only: the map fills the screen, with the key and controls laid over it.
   const [full, setFull] = useState(false);
 
@@ -348,7 +347,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
           <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
           </button>
-          {(density || coastal || outlook) && (
+          {(density || coastal) && (
             <DataLayers
               layerHistory={layerHistory}
               density={density}
@@ -357,9 +356,6 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
               coastal={coastal}
               coastalOn={coastalOn}
               onCoastal={() => setCoastalOn(!coastalOn)}
-              outlook={outlook}
-              outlookOn={outlookOn}
-              onOutlook={() => setOutlookOn(!outlookOn)}
             />
           )}
           {full && (
@@ -455,7 +451,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
             <CoastalRisk coastal={coastal} moment={moment} shown={beachUrl !== null} firstMonth={layerHistory?.beaching_months[0]?.month ?? null} />
           )}
 
-          {outlook && outlookOn && <OutlookCard outlook={outlook} />}
+          {outlook && <OutlookCard outlook={outlook} />}
 
         </div>
         <div className="panel-col">
@@ -615,9 +611,6 @@ type LayerProps = {
   coastal: Coastal | null;
   coastalOn: boolean;
   onCoastal: () => void;
-  outlook: Outlook | null;
-  outlookOn: boolean;
-  onOutlook: () => void;
   layerHistory: History | null;
 };
 
@@ -659,12 +652,19 @@ function DataLayers(props: LayerProps) {
   );
 }
 
-/** The layer switches: USF percent cover, NOAA beaching risk and USF's monthly tonnage card. */
-function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoastal, outlook, outlookOn, onOutlook, layerHistory }: LayerProps) {
+/** The layer switches: relative signal or USF percent cover (one at a time), and NOAA beaching risk. */
+function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoastal, layerHistory }: LayerProps) {
   const coverFrom = layerHistory?.cover_months[0]?.month;
   const beachFrom = layerHistory?.beaching_months[0]?.month;
   return (
     <div className="layers">
+      {density && (
+        <LayerSwitch name="Relative signal" on={!coverOn} onToggle={onCover}>
+          This site’s quicklook index from USF’s satellite data: each spot compared with its usual level. It
+          and percent cover share the map, so turning one on turns the other off.
+        </LayerSwitch>
+      )}
+
       {density && (
         <LayerSwitch name="Percent cover (USF estimate)" on={coverOn} onToggle={onCover}>
           USF’s estimate of the share of sea surface covered, from its 7-day images, in place of this site’s
@@ -683,11 +683,6 @@ function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoasta
         </LayerSwitch>
       )}
 
-      {outlook && (
-        <LayerSwitch name="USF monthly tonnage" on={outlookOn} onToggle={onOutlook}>
-          USF’s estimate of the amount in each region for {formatMonth(outlook.month)}, from its monthly bulletin.
-        </LayerSwitch>
-      )}
     </div>
   );
 }
@@ -776,8 +771,9 @@ function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal;
 /** USF's monthly tonnage: the total, a bar per region, USF's own summary and the bulletin link. */
 function OutlookCard({ outlook }: { outlook: Outlook }) {
   return (
-    <section className="outlook" aria-labelledby="outlook-title">
-      <p className="cap label" id="outlook-title">USF estimate · {formatMonth(outlook.month)}</p>
+    // A closed accordion (owner, 2026-12-20), no longer a layer switch.
+    <details className="outlook fold-acc">
+      <summary className="cap label">USF monthly tonnage · {formatMonth(outlook.month)}</summary>
       <p className="outlook-total">
         {formatMillions(outlook.total.tons)} million <span>{outlook.units}</span>
       </p>
@@ -800,7 +796,7 @@ function OutlookCard({ outlook }: { outlook: Outlook }) {
         Optical Oceanography Lab, USF College of Marine Science. One number per region, not from this
         map; the E Atlantic region lies east of this map. Not for a specific beach.
       </p>
-    </section>
+    </details>
   );
 }
 
