@@ -664,3 +664,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Follow-up 2 (owner, same day): "Relative signal" is now a switch too, paired with percent cover (turning one on turns the other off, since they share the map). USF monthly tonnage is no longer a switch but a closed accordion; the "Lately" summary is a closed accordion titled "About the past 4 weeks".
 - Follow-up (owner, same day): each layer shows only its name and an underlined "Learn more" that reveals the explanation; ON/OFF boxes replaced by a standard on/off switch (role="switch", 44 px tap area).
 - Sources: owner's messages and screenshots in chat, 2026-12-20. Injection check: none found.
+
+## 2026-12-20: Header and legend trimmed
+- Removed (owner, chat 2026-12-20): the "Work in progress · may change" badge, the header's "Latest data: date (7-day composite)" line, and the "Brighter colors…" sentence under the legend. Legend keys reworded to "Missing data due to clouds or other gaps" and "Outside the satellite product's coverage".
+- The data-date rule still holds: the map's "Showing" label gives each view's date (Now and 30 days: the day; Monthly: the month). The footer disclaimer still says the map is experimental and a quicklook. The near-shore strip is still explained in the Learn section and the map notes, though the legend no longer names it.
+- Sources: owner's message in chat, 2026-12-20. Injection check: none found.

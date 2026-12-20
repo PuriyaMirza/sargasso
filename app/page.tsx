@@ -1,11 +1,11 @@
-// The page: header with the latest data date, then the views (Explorer).
+// The page: header, then the views (Explorer).
 // latest.json and monthly.json are read when the site is built, so the data
 // date is in the page itself. The daily data job commits new
 // data, and Vercel rebuilds the site each time.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
+import { type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
 import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import CreditsLink from "./credits-link";
@@ -116,17 +116,12 @@ export default function Home() {
           dissolves so its blocks take the phone order (globals.css). */}
       <div className="top">
         <header className="now-head">
-          <p className="wip cap">Work in progress · may change</p>
           <h1>Sargassum Map</h1>
           <p className="lede">
             A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic.
           </p>
           <div className="date-block">
-            <p className="latest">
-              <span className="cap label">Latest data:</span>{" "}
-              <time className="date" dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>{" "}
-              <span className="kind">(7-day composite)</span>
-            </p>
+            {/* No "Latest data" line (owner, 2026-12-20): the map's own label shows each view's data date. */}
             <p className="data-credit">
               Data Source: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
               <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>{" "}
