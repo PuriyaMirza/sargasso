@@ -10,6 +10,7 @@ import { headline, regionStatus, windowLabel, type Summary } from "@/lib/summary
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import CreditsLink from "./credits-link";
 import Explorer, { Sparklines } from "./explorer";
+import GroundTruth, { type Caricoos } from "./ground-truth";
 import Learn from "./learn";
 
 // No try/catch on purpose: if latest.json is missing or broken, the build
@@ -46,6 +47,19 @@ function readDensity(): Density | null {
 function readCoastal(): Coastal | null {
   const file = path.join(process.cwd(), "public", "data", "coastal.json");
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+// caricoos.json is optional (pipeline caricoos.py): without it, no Ground truth section.
+function readCaricoos(): Caricoos | null {
+  const file = path.join(process.cwd(), "public", "data", "caricoos.json");
+  if (!existsSync(file)) return null;
+  try {
+    const data: Caricoos = JSON.parse(readFileSync(file, "utf8"));
+    return Array.isArray(data.weeks) && Array.isArray(data.stations) ? data : null;
+  } catch (e) {
+    console.error("caricoos.json could not be read:", e); // hides the section, doesn't fail the build
+    return null;
+  }
 }
 
 // usf-outlook.json is updated by hand each month from USF's bulletin
@@ -90,6 +104,7 @@ function regionRows(summary: Summary) {
 export default function Home() {
   const latest = readLatest();
   const monthly = readMonthly();
+  const caricoos = readCaricoos();
   const coastal = readCoastal();
   const density = readDensity();
   const summary = readSummary();
@@ -143,6 +158,7 @@ export default function Home() {
           <Sparklines monthly={monthly} selected={monthly.months.filter((m) => !m.missing).at(-1)!.month} />
         </section>
       )}
+      {caricoos && <GroundTruth data={caricoos} />}
       <Learn />
     </main>
   );

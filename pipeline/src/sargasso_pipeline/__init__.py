@@ -12,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import backfill, coastal, density, encode, grid, history, output, summary
+from . import backfill, caricoos, coastal, density, encode, grid, history, output, summary
 from .fetch import FetchError, fetch_newest
 
 # pipeline/src/sargasso_pipeline/__init__.py -> repository root
@@ -117,6 +117,16 @@ def update_history(data_dir, cache_dir=None):
         print(f"WARNING: history not updated: {err!r}", file=sys.stderr)
 
 
+def update_caricoos(data_dir):
+    """Refresh the CARICOOS ground measurements (caricoos.py). A failure only
+    warns: the old caricoos.json stays and the next run tries again."""
+    try:
+        if caricoos.run(data_dir):
+            print("Updated the CARICOOS measurements")
+    except (FetchError, ValueError, OSError) as err:
+        print(f"WARNING: CARICOOS not updated: {err!r}", file=sys.stderr)
+
+
 def update_summary(data_dir, cache_dir=None):
     """Refresh the plain-language summary (summary.py). Like the coastal step,
     a failure only warns: the old summary.json stays and the next run tries again."""
@@ -140,4 +150,5 @@ def main(argv=None):
     update_density(args.data_dir, force=args.force, cache_dir=args.cache_dir)
     update_history(args.data_dir, cache_dir=args.cache_dir)
     update_summary(args.data_dir, cache_dir=args.cache_dir)
+    update_caricoos(args.data_dir)
     return 0

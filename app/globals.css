@@ -529,3 +529,15 @@ a { color: inherit; }
 @media (min-width: 700px) and (max-width: 999px) {
   .map-wrap:not(.is-full) { width: min(100%, calc(100svh - 500px)); }
 }
+
+/* Ground truth: CARICOOS trap measurements (app/ground-truth.tsx) */
+.ground { display: grid; gap: 16px; margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(246, 243, 238, 0.15); max-width: 720px; }
+.ground-lead { margin: 0; font-size: 18px; line-height: 1.45; }
+.ground-lead strong { font-weight: 500; }
+.ground-chart svg { height: 80px; }
+.ground-bars { fill: none; stroke: var(--paper); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ground-stations summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--paper); }
+.ground-stations ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ground-stations li { display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid var(--frame-line); padding-bottom: 6px; }
+.ground .stepper-note a { color: inherit; }
+@media (max-width: 999px) { .now > .ground { order: 19; margin-top: 40px; } }
