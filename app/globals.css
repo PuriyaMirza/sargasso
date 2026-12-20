@@ -335,6 +335,7 @@ a { color: inherit; }
 .credits a, .disclaimer a, .data-credit a { color: var(--paper); }
 .data-credit { margin: 6px 0 0; color: var(--stone); font-size: 13px; }
 .data-credit a { display: inline-block; padding: 12px 2px; margin: -12px -2px; } /* 44 px tall to tap, without changing the layout */
+.data-credit .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; line-height: inherit; vertical-align: baseline; } /* 44 px tall to tap, like the links beside it */
 .link-button { font: inherit; color: var(--paper); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .link-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 @media (min-width: 700px) {
@@ -433,12 +434,15 @@ a { color: inherit; }
    Lately, and the panel blocks as fold-out rows. The panel's columns dissolve
    so each block can take its place in that order. */
 @media (max-width: 999px) {
-  .now { row-gap: 24px; }
+  .now { row-gap: 16px; padding-block: 14px 40px; }
+  .wip { margin-bottom: 8px; }
+  .now-head h1 { font-size: 34px; }
+  .now-head .lede { margin-top: 8px; }
   .panel, .panel-col { display: contents; }
   .panel-col > * { order: 7; }
   .top > .now-head { order: 1; }
   .stage { order: 4; }
-  .panel-col > .legend { order: 3; padding-top: 20px; border-top: 1px solid var(--frame-line); } /* the color bar, right above the map */
+  .panel-col > .legend { order: 3; padding-top: 12px; border-top: 1px solid var(--frame-line); } /* the color bar, right above the map */
   .panel-col > .legend .legend-bar { margin-top: 6px; }
   .panel-col > .legend-key { order: 9; }
   .top > .summary { order: 10; }
@@ -449,11 +453,11 @@ a { color: inherit; }
   .now > .learn { order: 20; margin-top: 40px; }
 
   /* Header: the data date on one row with its kind. */
-  .now-head .lede { font-size: 15px; line-height: 1.5; }
-  .date-block { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--frame-line); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .now-head .lede { font-size: 14px; line-height: 1.4; }
+  .date-block { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--frame-line); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
   .date-block .label { grid-column: 1; align-self: center; }
   .date-block .sub { grid-column: 2; grid-row: 1; align-self: center; margin: 0; text-align: right; font-size: 13px; }
-  .date-block .data-credit { grid-column: 1 / -1; margin-top: 8px; }
+  .date-block .data-credit { grid-column: 1 / -1; margin-top: 4px; }
 
   /* The map and every control over it, on 80% ink so the map shows through. */
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "tabs"; position: relative; }
@@ -463,11 +467,11 @@ a { color: inherit; }
     margin: 10px; max-width: calc(100% - 84px); /* clear of the buttons on the right */
     pointer-events: none; /* taps go through to the map */
   }
-  .showing-row > .showing { padding: 8px 12px 10px; background: rgba(25, 26, 24, 0.8); }
+  .showing-row > .showing { padding: 4px 8px 5px; background: rgba(25, 26, 24, 0.8); }
   .showing-row .showing p { margin: 0; }
   /* Only the date shows; "Showing" and the kind stay for screen readers. */
   .showing-row .showing .label, .showing-row .showing .sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .showing-row .showing-date { font-size: 18px; line-height: 1.2; }
+  .showing-row .showing-date { font-size: 15px; line-height: 1.2; }
   /* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12).
      Right-hand column: full screen at 10 px, info at 64 px. */
   .map-wrap .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; }
@@ -478,6 +482,8 @@ a { color: inherit; }
   .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
   .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); }
   .stage > .tabs { grid-area: tabs; margin-top: 10px; } /* below the map */
+  /* Portrait phone: shrink the square map so the tabs stay on the first screen (about 475 px of header, legend and tabs, plus room for Safari's toolbar). Never below 300 px: on the smallest phones the tabs then need a short scroll. */
+  @media (orientation: portrait) { .map-wrap { width: min(100%, max(300px, calc(100svh - 476px))); } }
   .full-btn {
     display: flex; align-items: center; justify-content: center;
     position: absolute; right: 10px; top: 10px; z-index: 2;
