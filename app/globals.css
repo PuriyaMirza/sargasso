@@ -87,7 +87,7 @@ a { color: inherit; }
 }
 .now-head .lede { margin: 12px 0 0; max-width: 46ch; color: var(--stone); }
 .wip { display: inline-block; margin: 0 0 14px; padding: 4px 8px; border: 1px solid var(--stone); color: var(--stone); font-size: 11px; }
-.date-block { margin-top: 24px; }
+.date-block { margin-top: 16px; display: grid; gap: 2px; }
 .summary { padding-top: 14px; border-top: 1px solid var(--frame-line); }
 .summary-line { margin: 6px 0 10px; font-family: var(--display); font-size: 19px; line-height: 1.25; max-width: 60ch; }
 .summary-regions { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
@@ -109,9 +109,11 @@ a { color: inherit; }
 .place-answer strong { font-weight: 400; }
 .place-detail { display: grid; gap: 14px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(91, 93, 88, 0.5); }
 .spark-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--stone); font-size: 13px; }
-/* The date on the "Latest data" row, in the label's type but regular case and paper. */
-.date-block .date { margin-left: 0.6em; color: var(--paper); text-transform: none; }
-.date-block .sub { margin: 4px 0 0; color: var(--stone); font-size: 14px; }
+/* "LATEST DATA: 16 December 2026 (7-day composite)": one row that wraps on a phone. */
+.latest { margin: 0; line-height: 1.5; }
+.latest .label { margin-right: 0.2em; }
+.latest .date { color: var(--paper); font-weight: 400; font-size: 16px; }
+.latest .kind { color: var(--stone); font-size: 14px; }
 
 /* The map sits on its own opaque ground, so the column lines never cross it. */
 .map-wrap {
@@ -137,6 +139,7 @@ a { color: inherit; }
 .legend-bar { height: 12px; margin-top: 10px; border: 1px solid var(--frame-line); }
 .legend-ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--stone); font-size: 14px; }
 .legend-nodata { margin: 12px 0 0; color: var(--stone); font-size: 14px; }
+.legend-hint { margin: 8px 0 0; color: var(--stone); font-size: 12px; line-height: 1.45; max-width: 52ch; }
 
 .swatch-nodata { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
 
@@ -288,10 +291,10 @@ a { color: inherit; }
   .stage {
     grid-column: 2; grid-row: 1 / 4;
     position: sticky; top: 32px;
-    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "tabs";
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "map";
+    height: calc(100svh - 64px); min-height: 480px; /* the map fits the screen: wider than tall, its right edge at the page's own margin */
   }
-  /* Square, and short enough that the tabs below it stay on screen. */
-  .map-wrap { grid-area: map; width: min(100%, calc(100svh - 120px)); }
+  .map-wrap { grid-area: map; width: 100%; height: 100%; aspect-ratio: auto; }
   /* The controls lie over the map, on 80% ink so the map shows through. */
   .showing-row {
     grid-area: map; align-self: start; justify-self: start; z-index: 2;
@@ -309,15 +312,15 @@ a { color: inherit; }
   .map-wrap .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
   .map-badge { left: 50%; transform: translateX(-50%); } /* clear of "Showing" */
 
-  .tabs { grid-area: tabs; width: min(100%, calc(100svh - 120px)); margin-top: 12px; } /* below the map */
+  /* The view tabs sit inside the map, lower left, as a compact segmented control. */
+  .stage > .tabs {
+    grid-area: map; align-self: end; justify-self: start; z-index: 2;
+    width: 270px; max-width: calc(100% - 32px); margin: 0 0 16px 16px;
+    background: rgba(25, 26, 24, 0.85);
+  }
 
-  .date-block { margin-top: 28px; padding: 20px; border: 1px solid var(--frame-line); display: inline-block; min-width: 236px; }
   .summary-regions { grid-template-columns: minmax(0, 1fr); }
   .summary-line { font-size: 21px; }
-}
-/* With a mouse, the tabs can be a little smaller (touch screens keep 44 px). */
-@media (min-width: 1000px) and (pointer: fine) {
-  .tab { min-height: 34px; font-size: 11px; letter-spacing: 0.12em; }
 }
 
 /* Footer credit, on every page */
@@ -425,6 +428,9 @@ a { color: inherit; }
 .map-wrap.is-full .maplibregl-ctrl-top-right { top: var(--fs-top, 0px); }
 .map-wrap.is-full .maplibregl-ctrl-bottom-right, .map-wrap.is-full .maplibregl-ctrl-bottom-left { bottom: var(--fs-bottom, 0px); }
 .map-wrap.is-full .map-badge { top: calc(var(--fs-top, 0px) + 10px); }
+/* Data Layers sits above the bottom bar; MapLibre's credits button moves up out of its way. */
+.map-wrap.is-full .data-layers { top: calc(var(--fs-top, 0px) + 10px); bottom: calc(var(--fs-bottom, 0px) + 10px); }
+.map-wrap.is-full .maplibregl-ctrl-bottom-right { bottom: calc(var(--fs-bottom, 0px) + 54px); }
 
 /* Phone and tablet (owner's mobile design, 2026-12-10; controls moved inside
    the map, 2026-12-12): the header, then the map at almost the window's
@@ -452,12 +458,9 @@ a { color: inherit; }
   .now > .regions { order: 19; margin-top: 40px; }
   .now > .learn { order: 20; margin-top: 40px; }
 
-  /* Header: the data date on one row with its kind. */
+  /* Header: the lede and the date block, as plain rows. */
   .now-head .lede { font-size: 14px; line-height: 1.4; }
-  .date-block { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--frame-line); display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
-  .date-block .label { grid-column: 1; align-self: center; }
-  .date-block .sub { grid-column: 2; grid-row: 1; align-self: center; margin: 0; text-align: right; font-size: 13px; }
-  .date-block .data-credit { grid-column: 1 / -1; margin-top: 4px; }
+  .date-block { margin-top: 10px; }
 
   /* The map and every control over it, on 80% ink so the map shows through. */
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "tabs"; position: relative; }
@@ -480,7 +483,7 @@ a { color: inherit; }
   .panel-col > .map-credits { order: 9; }
   .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the credits sit under the legend */
   .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
-  .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); }
+  .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 10px; left: 10px; transform: none; } /* lower left: the Data Layers button has the lower right */
   .stage > .tabs { grid-area: tabs; margin-top: 10px; } /* below the map */
   /* Portrait phone: shrink the square map so the tabs stay on the first screen (about 475 px of header, legend and tabs, plus room for Safari's toolbar). Never below 300 px: on the smallest phones the tabs then need a short scroll. */
   @media (orientation: portrait) { .map-wrap { width: min(100%, max(300px, calc(100svh - 476px))); } }
@@ -547,3 +550,31 @@ a { color: inherit; }
 .ground-stations li { display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid var(--frame-line); padding-bottom: 6px; }
 .ground .stepper-note a { color: inherit; }
 @media (max-width: 999px) { .now > .ground { order: 19; margin-top: 40px; } }
+
+/* Data Layers: the button over the map's lower right and the panel above it
+   (explorer.tsx DataLayers). Phone first; desktop spacing below. */
+.data-layers { position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; z-index: 4; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; } /* top and bottom give the panel a height to fit inside the map */
+.data-layers > * { pointer-events: auto; }
+.data-layers-btn {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px;
+  border: 1px solid var(--stone); border-radius: 0; background: rgba(25, 26, 24, 0.85); color: var(--paper);
+  font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.data-layers-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
+.data-layers-panel {
+  order: -1; width: 380px; max-width: 100%; min-height: 0; max-height: calc(100% - 52px); overflow-y: auto; padding: 12px 14px 14px;
+  background: rgba(25, 26, 24, 0.95); border: 1px solid var(--frame-line); outline: none;
+}
+.data-layers-panel[hidden] { display: none; }
+.data-layers-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.data-layers-close {
+  display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px -10px -8px 0; padding: 0;
+  border: 0; background: transparent; color: var(--paper); cursor: pointer;
+}
+.data-layers-panel .layers { gap: 14px; }
+.data-layers-panel .layer-name { font-size: 14px; }
+.data-layers-panel .stepper-note { font-size: 12px; line-height: 1.45; }
+@media (min-width: 1000px) {
+  .data-layers { left: auto; right: 16px; top: 16px; bottom: 16px; }
+  .data-layers-panel { max-height: calc(100% - 144px); } /* clear of the zoom buttons above */
+}

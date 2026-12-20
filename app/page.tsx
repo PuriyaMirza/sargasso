@@ -119,17 +119,16 @@ export default function Home() {
           <p className="wip cap">Work in progress · may change</p>
           <h1>Sargassum Map</h1>
           <p className="lede">
-            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and
-            western Atlantic, from USF data. Brighter colors mean a stronger seaweed-like satellite signal, not a
-            measured amount.
+            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic.
           </p>
           <div className="date-block">
-            <p className="cap label">
-              Latest data <time className="date" dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>
+            <p className="latest">
+              <span className="cap label">Latest data:</span>{" "}
+              <time className="date" dateTime={latest.data_date}>{formatDataDate(latest.data_date)}</time>{" "}
+              <span className="kind">(7-day composite)</span>
             </p>
-            <p className="sub">7-day composite</p>
             <p className="data-credit">
-              Data: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
+              Data Source: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
               <a href="https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html" target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>{" "}
               · <CreditsLink />
             </p>
