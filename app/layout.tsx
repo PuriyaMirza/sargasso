@@ -80,6 +80,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </dd>
               </div>
               <div>
+                <dt>Ground measurements</dt>
+                <dd>
+                  La Parguera, Puerto Rico: the Sargassum Monitoring Program of the University of Puerto Rico at
+                  Mayagüez and CARICOOS, from the{" "}
+                  <a href="https://dm3.caricoos.org/erddap/tabledap/Sargassum_Biomass_SC.html" target="_blank" rel="noopener noreferrer">CARICOOS ERDDAP server</a>.
+                </dd>
+              </div>
+              <div>
                 <dt>Coastlines</dt>
                 <dd>
                   Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>, and
@@ -96,7 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </dl>
             <p className="disclaimer">
               Experimental; may contain inaccuracies; not for navigation or legal use. A quicklook signal,
-              not amounts or a forecast. Not an official USF or NOAA product, and not endorsed by them.
+              not amounts or a forecast. Not an official USF, NOAA or CARICOOS product, and not endorsed by them.
             </p>
           </footer>
         </div>
