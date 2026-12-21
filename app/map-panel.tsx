@@ -66,12 +66,7 @@ export default function MapPanel({ date, frame, layerName, layerText, notice, sh
 
   const toggle = () => {
     if (mode !== "closed") return setMode("closed");
-    if (!window.matchMedia(PHONE).matches) return setMode("panel");
-    // The sheet covers the lower part of the screen, so bring the map to the
-    // top first: it stays in view while the timeline moves.
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    btnRef.current?.closest(".map-wrap")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    setMode("sheet");
+    setMode(window.matchMedia(PHONE).matches ? "sheet" : "panel");
   };
 
   const key = (withInfo: boolean) => (

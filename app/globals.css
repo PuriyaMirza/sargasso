@@ -256,8 +256,7 @@ a { color: inherit; }
 .layer-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-block: 18px 20px; border-top: 1px solid #474741; }
 .layer-name { margin: 0; font-weight: 400; font-size: 17px; line-height: 1.4; }
 .layer-note { margin: 6px 0 0; max-width: 290px; color: var(--stone); font-size: 14px; line-height: 1.43; }
-/* The controls sheet: no dimming, so the map stays readable while the timeline moves. */
-.controls-sheet:modal { max-height: 62svh; } /* the notes scroll inside, so the map stays in view */
+/* The controls sheet covers part of the map; what shows above it isn't dimmed, so its colors stay true while the timeline moves. */
 .controls-sheet::backdrop { background: transparent; }
 .controls-body { padding: 34px 22px max(24px, env(safe-area-inset-bottom, 0px)); }
 .controls-head { display: flex; align-items: center; justify-content: space-between; }
