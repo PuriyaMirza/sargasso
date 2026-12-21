@@ -38,13 +38,26 @@ export type Summary = {
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const monthName = (m: number) => MONTHS[m - 1] ?? "";
 
-// How each region reads in a sentence.
-const REGION_PHRASE: Record<string, string> = {
-  gulf: "the Gulf of Mexico",
+// How each region reads in a sentence. "in" goes before the first of these
+// that needs it: "in the Caribbean and east of the islands".
+const REGION_PHRASE: Record<string, { text: string; needsIn: boolean }> = {
+  gulf: { text: "the Gulf", needsIn: true },
+  caribbean: { text: "the Caribbean", needsIn: true },
+  cwa: { text: "east of the islands", needsIn: false },
+  wa: { text: "the Atlantic off the US", needsIn: true },
+};
+// The same regions as things, not places: "Clouds obscured much of the Gulf".
+const REGION_NOUN: Record<string, string> = {
+  gulf: "the Gulf",
   caribbean: "the Caribbean",
   cwa: "the Atlantic east of the islands",
   wa: "the Atlantic off the US",
 };
+
+/** A region's name in the page's lists. The data files call "wa" "Western Atlantic (north)". */
+export function regionName(r: { id: string; name: string }): string {
+  return r.id === "wa" ? "Northern West Atlantic" : r.name;
+}
 
 // Lead words. "Little signal" rather than "quiet", so it doesn't read as
 // "no sargassum"; "high signal" rather than "busy", since near shallow reefs
@@ -71,28 +84,42 @@ function levelPhrase(e: Entry, s: Summary): string {
   return `higher than usual for ${m}`;
 }
 
-/**
- * One or two sentences for the top of the page, e.g. "Little signal in the
- * Caribbean and the Atlantic east of the islands. Too cloudy to tell in the
- * Atlantic off the US."
- */
+function placesPhrase(regions: RegionSummary[]): string {
+  let saidIn = false;
+  return joinList(regions.map((r) => {
+    const p = REGION_PHRASE[r.id] ?? { text: r.name, needsIn: true };
+    if (!p.needsIn || saidIn) return p.text;
+    saidIn = true;
+    return `in ${p.text}`;
+  }));
+}
+
+/** The "Lately" heading, e.g. "Little signal in the Caribbean and east of the islands." */
 export function headline(s: Summary): string {
   const parts: string[] = [];
   for (const amount of ["busy", "some", "quiet"] as const) {
-    const names = s.regions.filter((r) => r.amount === amount).map((r) => REGION_PHRASE[r.id] ?? r.name);
-    if (names.length) parts.push(`${AMOUNT_WORD[amount]} in ${joinList(names)}.`);
+    const regions = s.regions.filter((r) => r.amount === amount);
+    if (regions.length) parts.push(`${AMOUNT_WORD[amount]} ${placesPhrase(regions)}.`);
   }
-  const cloudy = s.regions.filter((r) => r.amount === "cloudy").map((r) => REGION_PHRASE[r.id] ?? r.name);
-  if (cloudy.length) parts.push(`Too cloudy to tell in ${joinList(cloudy)}.`);
-  const off = s.regions.filter((r) => r.amount === "unreliable").map((r) => REGION_PHRASE[r.id] ?? r.name);
-  if (off.length) parts.push(`No call for ${joinList(off)}: its readings aren’t reliable this time of year.`);
-  return parts.join(" ");
+  return parts.join(" ") || "No clear reading lately.";
 }
 
-/** A short status for one region, e.g. "Little signal, falling" or "High signal, higher than usual for November". */
+/** What the heading leaves out: regions too cloudy or not reliable enough to call. "" if none. */
+export function headlineGaps(s: Summary): string {
+  const nouns = (amount: Amount) => joinList(s.regions.filter((r) => r.amount === amount).map((r) => REGION_NOUN[r.id] ?? r.name));
+  const cloudy = nouns("cloudy");
+  const off = nouns("unreliable");
+  return [
+    cloudy && `Clouds obscured much of ${cloudy}.`,
+    off && `No call for ${off}: readings there aren’t reliable this time of year.`,
+  ].filter(Boolean).join(" ");
+}
+
+/** A short status for one region, e.g. "Low and falling" or "High signal, higher than usual for November". */
 export function regionStatus(r: RegionSummary, s: Summary): string {
-  if (r.amount === "cloudy") return "Too cloudy to tell";
+  if (r.amount === "cloudy") return "Too cloudy";
   if (r.amount === "unreliable") return "Not reliable this time of year";
+  if (r.amount === "quiet" && (r.trend === "rising" || r.trend === "falling")) return `Low and ${r.trend}`;
   const bits = [AMOUNT_WORD[r.amount]];
   const level = levelPhrase(r, s);
   if (level) bits.push(level);
@@ -111,10 +138,14 @@ export function placeSentence(p: PlaceSummary, s: Summary): string {
   return p.amount === "busy" ? `${first} Near shallow reefs or banks, this can be the sea floor rather than sargassum.` : first;
 }
 
-/** "10 November to 1 December" */
+/** "28 Nov – 19 Dec 2026" (the first year shows only when it differs) */
 export function windowLabel(s: Summary): string {
-  const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-  return `${fmt(s.window[0])} to ${fmt(s.window[s.window.length - 1])}`;
+  const [from, to] = [s.window[0], s.window[s.window.length - 1]];
+  const fmt = (d: string, year: boolean) => {
+    const [y, m, day] = d.split("-").map(Number);
+    return `${day} ${monthName(m).slice(0, 3)}${year ? ` ${y}` : ""}`;
+  };
+  return `${fmt(from, from.slice(0, 4) !== to.slice(0, 4))} – ${fmt(to, true)}`;
 }
 
 /** One sentence on the focus place's last four weeks. */

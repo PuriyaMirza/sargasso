@@ -1,25 +1,21 @@
 "use client";
 
-// Everything below the header: view tabs, the map, the controls for the
-// chosen view and the legend. One map is shared by all
-// views; switching views or moving a slider only swaps its image.
+// The map with everything on it (zoom and full screen, the controls panel,
+// Data Layers), its key and the monthly archive. One map is shared by all
+// views; switching views or moving the timeline only swaps its image.
 // MapLibre is large, so the map code loads after the page has appeared.
 
 import dynamic from "next/dynamic";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
-  colorAt,
   coverFrame,
   dailyFrame,
   densityFrame,
-  densityPosition,
   formatDataDate,
   formatDateRange,
   formatMonth,
   latestFrame,
-  legendGradient,
-  monthScore,
   monthlyFrame,
   RISK_COLORS,
   type Coastal,
@@ -29,25 +25,19 @@ import {
   type Monthly,
 } from "@/lib/frame";
 import { COAST_KM } from "@/lib/coast";
-import type { Summary } from "@/lib/summary";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
-import { MAP_CREDITS } from "@/lib/credits";
-import { beachingLevels, beachingUrl, coverUrl, formatMillions, outlookBars, type History, type Moment, type Outlook } from "@/lib/layers";
+import { beachingLevels, beachingUrl, coverUrl, type History, type Moment } from "@/lib/layers";
+import { frameWindow, MONTHS_SHOWN } from "@/lib/timeline";
+import Archive from "./archive";
+import DataLayers from "./data-layers";
+import { CollapseIcon, ExpandIcon, PauseOutlineIcon, PlayOutlineIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
 import { loadCodes } from "./load-codes";
+import MapPanel, { BeachingKey, CoverageKey, type View } from "./map-panel";
 import type { MapStatus } from "./sargassum-map";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
-// Regions is no longer a view: its charts are a section near the end of the
-// page, above "Learn" (owner, 2026-12-18). "regions" stays in the type so
-// the monthly checks below keep working unchanged.
-type View = "now" | "days" | "history" | "regions";
-const VIEWS: { id: View; label: string }[] = [
-  { id: "now", label: "Now" },
-  { id: "days", label: "30 days" },
-  { id: "history", label: "Monthly" },
-];
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
@@ -82,13 +72,11 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
   return assembleFine(key, box, fine, tiles);
 }
 
-export default function Explorer({ latest, monthly, coastal, density, outlook, layerHistory }: {
+export default function Explorer({ latest, monthly, coastal, density, layerHistory }: {
   latest: Latest;
   monthly: Monthly | null;
   coastal: Coastal | null;
-  summary: Summary | null;
   density: Density | null;
-  outlook: Outlook | null;
   layerHistory: History | null; // percent cover and beaching risk for 30 days and Monthly
 }) {
   // The page opens on the monthly view when there are months to show
@@ -103,8 +91,8 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
   const [status, setStatus] = useState<MapStatus>("loading");
   // NOAA beaching risk (Medium and High only), off by default.
   const [coastalOn, setCoastalOn] = useState(false);
-  // USF's monthly tonnage card, on by default, on every view.
-  // Phone only: the map fills the screen, with the key and controls laid over it.
+  const [layersOpen, setLayersOpen] = useState(false);
+  // Full screen: the map and its controls fill the window, at every width.
   const [full, setFull] = useState(false);
 
   const days = latest.daily_frames;
@@ -112,7 +100,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
   const [dayIndex, setDayIndex] = useState(days.length - 1);
   const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
 
-  const monthlyShown = (view === "history" || view === "regions") && monthly !== null && months.length > 0;
+  const monthlyShown = view === "history" && monthly !== null && months.length > 0;
   const moment: Moment = view === "days" && days.length > 0
     ? { kind: "day", date: days[dayIndex] }
     : monthlyShown ? { kind: "month", month: months[monthIndex] } : { kind: "now" };
@@ -172,7 +160,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
   // itself once the view is about 3 degrees across or less, and belongs to one
   // date, so it's only drawn while that frame is on screen.
   const [mapView, setMapView] = useState<Box | null>(null);
-  const [playing, setPlaying] = useState(false); // the 30-day timelapse
+  const [playing, setPlaying] = useState(false);
   // Recent replies by detailKey (oldest first), so panning back is instant.
   const [detailCache, setDetailCache] = useState<Map<string, DetailFrame>>(() => new Map());
   // The newest reply: it stays on screen while the next area loads.
@@ -233,17 +221,11 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
   };
 
 
-  // Full screen (phone): Escape leaves; focus moves to Exit and back to the
-  // button; the rest of the page is inert and doesn't scroll underneath.
-  const fullButton = useRef<HTMLButtonElement>(null);
-  const exitButton = useRef<HTMLButtonElement>(null);
-  const fsTop = useRef<HTMLDivElement>(null);
-  const fsBottom = useRef<HTMLDivElement>(null);
+  // Full screen: Escape or the same button leaves; the rest of the page is inert and doesn't scroll underneath.
   const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!full) return;
     const wrap = wrapRef.current;
-    const back = fullButton.current;
     // Everything but the map goes inert: the siblings of the map and of each
     // of its ancestors up to <body>, so no nesting of the page can catch it.
     const others: HTMLElement[] = [];
@@ -255,11 +237,11 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
     others.forEach((el) => { el.inert = true; });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    exitButton.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setFull(false); return; }
       // Keep Tab inside full screen: past the last control, back to the first.
-      if (e.key !== "Tab" || !wrap) return;
+      // The Data Layers sheet keeps Tab inside itself.
+      if (e.key !== "Tab" || !wrap || document.querySelector("dialog:modal")) return;
       const items = Array.from(wrap.querySelectorAll<HTMLElement>("button, select, input, a[href], [tabindex]:not([tabindex='-1'])"))
         .filter((el) => !el.hasAttribute("disabled") && !el.hidden && el.offsetParent !== null);
       if (items.length === 0) return;
@@ -269,65 +251,78 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
       else if (!e.shiftKey && (at === last || !wrap.contains(at))) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener("keydown", onKey);
-    // Full screen is phone-only: if the window widens to the desktop layout
-    // (a tablet turned, a window resized), leave it, since Exit is hidden there.
-    const wide = window.matchMedia("(min-width: 1000px)");
-    const onWide = () => { if (wide.matches) setFull(false); };
-    onWide();
-    wide.addEventListener("change", onWide);
-    // The map's own buttons move clear of the top and bottom bars.
-    const fit = () => {
-      wrap?.style.setProperty("--fs-top", `${fsTop.current?.offsetHeight ?? 0}px`);
-      wrap?.style.setProperty("--fs-bottom", `${fsBottom.current?.offsetHeight ?? 0}px`);
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    if (fsTop.current) observer.observe(fsTop.current);
-    if (fsBottom.current) observer.observe(fsBottom.current);
     return () => {
       others.forEach((el) => { el.inert = false; });
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onWide);
-      observer.disconnect();
-      back?.focus();
     };
   }, [full]);
 
-  const monthlyView = (view === "history" || view === "regions") && months.length > 0;
-  // In full screen the Now view plays the last 30 days, so stepping or
-  // playing there switches to the 30-day view. Full screen has its own
-  // Stepper, so a timelapse that is playing stops when you enter or leave it.
-  const pickDay = (i: number) => { if (view !== "days") setView("days"); setDayIndex(i); };
+  // The timeline: a year of months, or the saved days. Now has the days too,
+  // resting on the newest; moving or playing it switches to 30 days.
+  const onMonths = monthlyShown;
+  const count = onMonths ? months.length : days.length;
+  const index = onMonths ? monthIndex : view === "days" ? dayIndex : days.length - 1;
+  const [first, last] = frameWindow(count, index, onMonths ? MONTHS_SHOWN : Math.max(1, days.length));
+  const showIndex = (i: number) => {
+    if (onMonths) setMonthIndex(i);
+    else { setView("days"); setDayIndex(i); }
+  };
+  const pickIndex = (i: number) => { setPlaying(false); showIndex(i); };
+  const changeView = (v: View) => { setPlaying(false); setView(v); };
+  const togglePlay = () => {
+    if (!playing && index >= last) showIndex(first); // replay from the start
+    setPlaying(!playing);
+  };
+  // While playing, step forward one frame at a time; stop on the last one.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      const next = Math.min(index + 1, last);
+      showIndex(next);
+      if (next >= last) setPlaying(false);
+    }, PLAY_MS);
+    return () => clearTimeout(timer);
+    // showIndex only depends on the view, and changing the view stops playing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, index, last]);
+
+  // A month picked in the archive: show it, and bring the map back if it has
+  // mostly scrolled away, so the tap visibly does something.
+  const pickMonth = (month: string) => {
+    changeView("history");
+    setMonthIndex(months.indexOf(month));
+    const box = wrapRef.current?.getBoundingClientRect();
+    if (box && box.bottom < box.height / 2) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      wrapRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    }
+  };
+
+  const zoomBy = useRef<((step: 1 | -1) => void) | null>(null);
   // NOAA's beaching lines for this moment (null: no report for it).
   const beachUrl = coastal ? beachingUrl(moment, coastal.image, layerHistory) : null;
 
-  const legend = <LegendBar frame={frame} />;
+  const coverMissing = coverOn && !frame.density;
+  const layerName = frame.density ? "Percent Cover (USF estimate)" : "Relative Sargassum Signal";
+  const layerText = frame.density
+    ? "USF’s estimate of the share of sea surface covered by sargassum. It replaces the relative signal."
+    : frame.baseline
+      ? "Each location is compared with its usual satellite signal. Selecting percent cover replaces this layer."
+      : "How strongly the satellite sees a floating-algae-like signal. Selecting percent cover replaces this layer.";
 
   return (
     <>
-      {/* The map with its controls. On desktop (globals.css) this is the right-hand
-          column and stays in view while the left column scrolls; on a phone it
-          dissolves and these blocks show in this order. */}
-      <div className="stage">
-        {/* "Showing" and the info button sit on the map's upper left. On a
-            phone only the date shows, and the credits sit under the legend. */}
-        <div className="showing-row">
-          <div className="showing" aria-live="polite">
-            <p className="cap label">Showing</p>
-            <p className="showing-date">{shownDate}</p>
-            <p className="sub">{shownKind}</p>
-          </div>
-          <MapInfo />
-        </div>
-
-        <div
-          ref={wrapRef}
-          className={full ? "map-wrap is-full" : "map-wrap"}
-          role={full ? "dialog" : "region"}
-          aria-modal={full || undefined}
-          aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
-        >
+      <div
+        ref={wrapRef}
+        id="map-view"
+        className={full ? "map-wrap is-full" : "map-wrap"}
+        role={full ? "dialog" : "region"}
+        aria-modal={full || undefined}
+        aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
+      >
+        <p className="sr-only" aria-live={playing ? "off" : "polite"}>Showing {shownDate}. {shownKind}.</p>
+        <div className="map-area">
           <SargassumMap
             frame={stableFrame}
             detail={detail}
@@ -335,372 +330,157 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
             showCoastal={coastalOn && beachUrl !== null}
             onStatus={setStatus}
             onView={setMapView}
+            onZoomer={(zoom) => { zoomBy.current = zoom; }}
+            full={full}
           />
-          {status === "ready" && detailLoading && (
-            <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
-          )}
-          {status !== "ready" && (
+          {status !== "ready" ? (
             <p className="map-status" role="status">
               {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
             </p>
+          ) : detailLoading ? (
+            <p className="map-badge cap" aria-hidden="true">Sharpening…</p>
+          ) : detailError !== null && (
+            <div className="map-badge map-problem" role="alert">
+              <p>Couldn’t sharpen this view. {detailError}</p>
+              <button type="button" className="link-button" onClick={retryDetail}>Try again</button>
+            </div>
           )}
-          <button ref={fullButton} type="button" className="full-btn fs-open" aria-label="Full-screen map" hidden={full} onClick={() => setFull(true)}>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7V1h6M11 1h6v6M1 11v6h6M17 11v6h-6" /></svg>
-          </button>
+          <div className="map-buttons">
+            <button type="button" aria-label={full ? "Exit full screen" : "Full-screen map"} onClick={() => setFull(!full)}>
+              {full ? <CollapseIcon /> : <ExpandIcon />}
+            </button>
+            {/* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12). */}
+            <button type="button" className="wide-only" aria-label="Zoom in" onClick={() => zoomBy.current?.(1)}><ZoomInIcon /></button>
+            <button type="button" className="wide-only" aria-label="Zoom out" onClick={() => zoomBy.current?.(-1)}><ZoomOutIcon /></button>
+          </div>
+          {last > first && (
+            <button type="button" className="play-map phone-only" onClick={togglePlay}>
+              {playing ? <PauseOutlineIcon /> : <PlayOutlineIcon />} {playing ? "Pause timeline" : "Play timeline"}
+            </button>
+          )}
           {(density || coastal) && (
             <DataLayers
-              layerHistory={layerHistory}
               density={density}
               coverOn={coverOn}
               onCover={() => setCoverOn(!coverOn)}
               coastal={coastal}
               coastalOn={coastalOn}
               onCoastal={() => setCoastalOn(!coastalOn)}
+              open={layersOpen}
+              onOpen={setLayersOpen}
             />
           )}
-          {full && (
-            <>
-              <div ref={fsTop} className="fs-top">
-                <div className="fs-head">
-                  <button ref={exitButton} type="button" className="full-btn fs-exit" aria-label="Exit full screen" onClick={() => setFull(false)}>
-                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7 1v6H1M11 1v6h6M7 17v-6H1M11 17v-6h6" /></svg>
-                  </button>
-                  <div className="fs-showing" aria-live="polite">
-                    <p className="cap label">Showing</p>
-                    <p className="showing-date">{shownDate}</p>
-                    <p className="sub">{shownKind}</p>
-                  </div>
-                </div>
-                {legend}
-              </div>
-              <div ref={fsBottom} className="fs-bottom">
-                {monthlyView ? (
-                  <Stepper label="Month" count={months.length} index={monthIndex} onChange={setMonthIndex} format={(i) => formatMonth(months[i])} />
-                ) : days.length > 0 && (
-                  <Stepper label="Day" count={days.length} index={view === "days" ? dayIndex : days.length - 1} onChange={pickDay} onPlayingChange={setPlaying} format={(i) => formatDataDate(days[i])} />
-                )}
-              </div>
-            </>
-          )}
         </div>
-
-        <nav className="tabs" aria-label="Views">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              className="tab cap"
-              aria-pressed={view === v.id}
-              disabled={(v.id === "history" || v.id === "regions") && months.length === 0}
-              onClick={() => setView(v.id)}
-            >
-              {v.label}
-            </button>
-          ))}
-        </nav>
+        <MapPanel
+          date={shownDate}
+          frame={frame}
+          layerName={layerName}
+          layerText={layerText}
+          notice={coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null}
+          showLayerName={layersOpen || coverOn}
+          beaching={coastal && coastalOn && <BeachingKey levels={beachingLevels(coastal)} missing={beachUrl === null} />}
+          notes={<MapNotes kind={shownKind} frame={frame} density={density} onMonths={onMonths} dataFraction={view === "now" ? latest.data_fraction : null} canSharpen={detailSource !== null} />}
+          timeline={{
+            view,
+            onView: changeView,
+            hasMonths: months.length > 0,
+            hasDays: days.length > 0,
+            first,
+            last,
+            index,
+            onIndex: pickIndex,
+            shortLabel: (i) => (onMonths ? formatMonth(months[i]).slice(0, 3) : shortDay(days[i])),
+            fullLabel: (i) => (onMonths ? formatMonth(months[i]) : formatDataDate(days[i])),
+            playing,
+            onPlay: togglePlay,
+          }}
+        />
       </div>
+      <CoverageKey />
 
-      <section className="panel" aria-label="Controls and legend">
-        {/* On desktop the panel is one column under the header, legend first; on a
-            phone the blocks join the page's own order (globals.css). */}
-        <div className="panel-col">
+      {coastal && coastalOn && (
+        <CoastalRisk coastal={coastal} moment={moment} shown={beachUrl !== null} firstMonth={layerHistory?.beaching_months[0]?.month ?? null} />
+      )}
 
-          {view === "days" && !full && (
-            <Stepper
-              label="Day"
-              count={days.length}
-              index={dayIndex}
-              onChange={setDayIndex}
-              onPlayingChange={setPlaying}
-              format={(i) => formatDataDate(days[i])}
-              note={`Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.${days.length < 30 ? ` Only ${days.length} day${days.length === 1 ? "" : "s"} saved so far.` : ""}`}
-            />
-          )}
-
-          {view === "history" && monthly && (
-            <>
-              {!full && (
-                <Stepper
-                  label="Month"
-                  count={months.length}
-                  index={monthIndex}
-                  onChange={setMonthIndex}
-                  format={(i) => formatMonth(months[i])}
-                />
-              )}
-              {frame.density ? (
-                <p className="stepper-note">
-                  Mean of USF’s four 7-day estimates (weeks ending the 7th, 14th, 21st and 28th, so days
-                  1–28). Cells with fewer than two readable weeks are blank. Each spot’s own value, not
-                  compared with its usual level. An average of estimates, not a measured monthly cover.
-                </p>
-              ) : monthly.baseline && (
-                <p className="stepper-note">
-                  Each spot is compared with its own median levels every month since 2016. Brighter means
-                  more than usual. Places that always show brightly, such as shallow banks and some coasts,
-                  stay dark to minimize noise in the data. Each month averages 7-day composites.
-                </p>
-              )}
-              <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
-            </>
-          )}
-
-
-          {coastal && coastalOn && (
-            <CoastalRisk coastal={coastal} moment={moment} shown={beachUrl !== null} firstMonth={layerHistory?.beaching_months[0]?.month ?? null} />
-          )}
-
-          {outlook && <OutlookCard outlook={outlook} />}
-
-        </div>
-        <div className="panel-col">
-          {detailSource && (
-            <Fold title="Full detail" className="fold-detail" forceOpen={detailError !== null}>
-              <p className="stepper-note" role="status">
-                {playing
-                  ? "Sharpening pauses while the timelapse plays."
-                  : !detailBox
-                    ? showDensity
-                      ? "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to USF’s 1 km pixels."
-                      : "Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to every satellite pixel (about 1.7 km)."
-                    : detailLoading
-                      ? showDensity
-                        ? "Sharpening: loading USF’s 1 km pixels for this view…"
-                        : "Sharpening: loading every satellite pixel (about 1.7 km) for this view from NOAA…"
-                      : detail
-                        ? showDensity
-                          ? "Showing USF’s 1 km pixels inside the dashed outline. Pan or zoom and it follows."
-                          : "Showing every satellite pixel (about 1.7 km) inside the dashed outline. Pan or zoom and it follows."
-                        : detailError !== null
-                          ? "Couldn’t sharpen this view."
-                          : "Sharpening this view…"}
-              </p>
-              {detailError !== null && (
-                <>
-                  <p className="stepper-note" role="alert">{detailError}</p>
-                  <button type="button" className="btn btn-text cap detail-load" onClick={retryDetail}>
-                    Try again
-                  </button>
-                </>
-              )}
-            </Fold>
-          )}
-
-          <LegendBar frame={frame} />
-
-          <div className="legend-key">
-            <p className="legend-nodata">
-              <span className="swatch-nodata" aria-hidden="true" />
-              Missing data due to clouds or other gaps
-            </p>
-            <p className="legend-nodata">
-              <span className="swatch-coast" aria-hidden="true" />
-              Outside the satellite product’s coverage
-            </p>
-          </div>
-
-          {/* Phone only: the map's credits (desktop has them behind the info button). */}
-          <p className="map-credits">
-            Map credits:{" "}
-            {MAP_CREDITS.map((c, i) => (
-              <span key={c.name}>{i > 0 && " · "}<a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></span>
-            ))}
-          </p>
-
-        </div>
-        <div className="panel-col">
-          <Fold title="How to read this map" className="fold-notes notes" showTitleOnDesktop={false}>
-            {showDensity ? (
-              <p>
-                USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
-                from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: the top color, 0.4% or
-                more (USF’s own top), still means over 99.6% open water. Thin lines of weed are spread over their square, so they look
-                fainter than on USF’s own maps. Not a forecast.{" "}
-                <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
-              </p>
-            ) : (
-            <p>
-              A quicklook, not a measurement. Colors show how strongly the satellite sees a
-              floating-algae-like signal (AFAI). Sun glint, cloud edges, other floating material and
-              shallow or muddy water can also raise it. Turning it into percent cover or tons needs
-              USF’s detection and coverage models, which this map doesn’t run.{" "}
-              <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
-            </p>
-            )}
-            <p>
-              The strip within {COAST_KM} km of land is shown as land and left out. Near shore, shallow water,
-              sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
-              also leave out a strip along the coast; its width varies by product.
-            </p>
-            {view === "now" && !frame.density && (
-              <p>
-                {Math.round(latest.data_fraction * 100)}% of the frame has data in this composite; the
-                rest is cloud, land or outside coverage.
-              </p>
-            )}
-          </Fold>
-        </div>
-      </section>
+      {monthly && months.length > 0 && (
+        <Archive monthly={monthly} selected={onMonths ? months[monthIndex] : null} onSelect={pickMonth} />
+      )}
     </>
   );
 }
 
-/** The color bar with its end labels (or USF's ticks), above the map on a phone. */
-function LegendBar({ frame }: { frame: FrameRef }) {
-  return (
-    <div className="legend">
-      <p className="cap label">
-        {frame.density
-          ? "Sargassum cover (USF estimate)"
-          : frame.baseline ? "Sargassum signal above usual (relative)" : "Sargassum signal (relative)"}
-      </p>
-      <div className="legend-bar" style={{ background: legendGradient() }} />
-      {frame.density ? (
-        <div className="legend-ticks">
-          {DENSITY_TICKS.map(([value, label]) => (
-            <span key={label} style={{ left: `${densityTick(value, frame.encoding) * 100}%` }}>{label}</span>
-          ))}
-        </div>
-      ) : (
-        <div className="legend-ends">
-          <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
-          <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
-        </div>
-      )}
-    </div>
-  );
+/** "2026-12-14" -> "14 Dec" */
+function shortDay(date: string): string {
+  const [day, month] = formatDataDate(date).split(" ");
+  return `${day} ${month.slice(0, 3)}`;
 }
 
-/** A panel block. On a phone its title is a button that folds the body away;
- *  on desktop the body always shows and the title is a plain label. */
-function Fold({ title, className, action, defaultOpen = false, forceOpen = false, showTitleOnDesktop = true, children }: {
-  title: string;
-  className: string;
-  action?: ReactNode;
-  defaultOpen?: boolean;
-  forceOpen?: boolean;
-  showTitleOnDesktop?: boolean;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const bodyId = useId();
-  const shown = open || forceOpen;
-  return (
-    <div className={`fold ${className}${shown ? " open" : ""}`}>
-      <div className={showTitleOnDesktop || action ? "fold-head" : "fold-head phone-only"}>
-        <button type="button" className="fold-toggle cap" aria-expanded={shown} aria-controls={bodyId} onClick={() => setOpen(!open)}>
-          <span>{title}</span>
-          <span className="fold-mark" aria-hidden="true">{shown ? "−" : "+"}</span>
-        </button>
-        {showTitleOnDesktop && <p className="fold-title cap label">{title}</p>}
-        {action}
-      </div>
-      <div id={bodyId} className="fold-body">{children}</div>
-    </div>
-  );
-}
-
-type LayerProps = {
+/** What the info button in the open panel shows: how this view is made and how far to trust it. */
+function MapNotes({ kind, frame, density, onMonths, dataFraction, canSharpen }: {
+  kind: string;
+  frame: FrameRef;
   density: Density | null;
-  coverOn: boolean;
-  onCover: () => void;
-  coastal: Coastal | null;
-  coastalOn: boolean;
-  onCoastal: () => void;
-  layerHistory: History | null;
-};
-
-/** "Data Layers": a button over the map's lower right (also in full screen) that opens a
- *  small panel with the layer switches. Closes with the button, Escape or the × button. */
-function DataLayers(props: LayerProps) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open) panelRef.current?.focus(); }, [open]);
-  const close = () => { setOpen(false); btnRef.current?.focus(); };
+  onMonths: boolean;
+  dataFraction: number | null; // Now only
+  canSharpen: boolean;
+}) {
   return (
-    <div
-      className="data-layers"
-      onKeyDown={(e) => {
-        // Escape closes the panel first; it must not also leave full screen.
-        if (e.key === "Escape" && open) { e.stopPropagation(); close(); }
-      }}
-    >
-      <div ref={panelRef} id={id} className="data-layers-panel" role="group" aria-label="Data layers" tabIndex={-1} hidden={!open}>
-        <div className="data-layers-head">
-          <p className="cap label">Data layers</p>
-          <button type="button" className="data-layers-close" aria-label="Close data layers" onClick={close}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
-          </button>
-        </div>
-        <LayerControls {...props} />
-      </div>
-      <button ref={btnRef} type="button" className="data-layers-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
-          <path d="M10 8.2 2 12l8 3.8 8-3.8-.9-.4M2 15.5 10 19.3l8-3.8" />
-          <path d="M10 1c-2 0-3.4 1.5-3.4 3.3C6.6 6.7 10 10 10 10s3.4-3.3 3.4-5.7C13.4 2.5 12 1 10 1Z" />
-          <circle cx="10" cy="4.3" r="1.1" />
-        </svg>
-        <span>Data Layers</span>
-      </button>
-    </div>
-  );
-}
-
-/** The layer switches: relative signal or USF percent cover (one at a time), and NOAA beaching risk. */
-function LayerControls({ density, coverOn, onCover, coastal, coastalOn, onCoastal, layerHistory }: LayerProps) {
-  const coverFrom = layerHistory?.cover_months[0]?.month;
-  const beachFrom = layerHistory?.beaching_months[0]?.month;
-  return (
-    <div className="layers">
-      {density && (
-        <LayerSwitch name="Relative signal" on={!coverOn} onToggle={onCover}>
-          This site’s quicklook index from USF’s satellite data: each spot compared with its usual level. It
-          and percent cover share the map, so turning one on turns the other off.
-        </LayerSwitch>
+    <>
+      <p>{kind}.</p>
+      {frame.density && density ? (
+        <>
+          <p>
+            USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
+            from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: the top color, 0.4% or
+            more (USF’s own top), still means over 99.6% open water. Thin lines of weed are spread over their square, so they look
+            fainter than on USF’s own maps. Redrawn from USF’s images; not an official USF product and not a forecast. No USF
+            region covers the open Atlantic north of about 23° N and east of 75° W.{" "}
+            <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
+          </p>
+          {onMonths && (
+            <p>
+              Mean of USF’s four 7-day estimates (weeks ending the 7th, 14th, 21st and 28th, so days
+              1–28). Cells with fewer than two readable weeks are blank. Each spot’s own value, not
+              compared with its usual level. An average of estimates, not a measured monthly cover.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <p>
+            A quicklook, not a measurement. Colors show how strongly the satellite sees a
+            floating-algae-like signal (AFAI). Sun glint, cloud edges, other floating material and
+            shallow or muddy water can also raise it. Turning it into percent cover or tons needs
+            USF’s detection and coverage models, which this map doesn’t run.{" "}
+            <a href="https://doi.org/10.1016/j.hal.2025.102840" target="_blank" rel="noopener noreferrer">Hu et al. 2025</a>
+          </p>
+          {frame.baseline ? (
+            <p>
+              Each spot is compared with its own median levels every month since 2016. Brighter means
+              more than usual. Places that always show brightly, such as shallow banks and some coasts,
+              stay dark to minimize noise in the data. Each month averages 7-day composites.
+            </p>
+          ) : !onMonths && (
+            <p>Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.</p>
+          )}
+        </>
       )}
-
-      {density && (
-        <LayerSwitch name="Percent cover (USF estimate)" on={coverOn} onToggle={onCover}>
-          USF’s estimate of the share of sea surface covered, from its 7-day images, in place of this site’s
-          relative signal. Monthly shows the mean of four images a month{coverFrom ? `, from ${formatMonth(coverFrom)}` : ""}.
-          Redrawn from USF’s images; not an official USF product. No USF region covers the open Atlantic
-          north of about 23° N and east of 75° W.
-        </LayerSwitch>
+      <p>
+        The strip within {COAST_KM} km of land is shown as land and left out. Near shore, shallow water,
+        sediment and part-land pixels can look like seaweed to the satellite. USF’s own maps
+        also leave out a strip along the coast; its width varies by product.
+      </p>
+      {dataFraction !== null && !frame.density && (
+        <p>{Math.round(dataFraction * 100)}% of the frame has data in this composite; the rest is cloud, land or outside coverage.</p>
       )}
-
-      {coastal && (
-        <LayerSwitch name="NOAA beaching risk" on={coastalOn} onToggle={onCoastal}>
-          NOAA’s rating of the risk of sargassum washing ashore on each coast, against a recent baseline. Not
-          seaweed seen on the beach. Monthly combines four daily reports (the 7th, 14th, 21st and
-          28th{beachFrom ? `, from ${formatMonth(beachFrom)}` : ""}): each piece of coast shows the rating it had
-          on at least three of them (or all, if a month has fewer), so one-off spikes are left out.
-        </LayerSwitch>
+      {canSharpen && (
+        <p>
+          Zoom in to an area about 3° across (roughly 330 km) and the map sharpens to{" "}
+          {frame.density ? "USF’s 1 km pixels" : "every satellite pixel (about 1.7 km)"} inside a dashed outline.
+          Sharpening pauses while the timeline plays.
+        </p>
       )}
-
-    </div>
-  );
-}
-
-/** One on/off layer: its name, a line about it and a pressed/unpressed button. */
-function LayerSwitch({ name, on, onToggle, children }: { name: string; on: boolean; onToggle: () => void; children: ReactNode }) {
-  const [more, setMore] = useState(false);
-  const noteId = useId();
-  return (
-    <div className="layer-switch">
-      <div>
-        <p className="layer-name">{name}</p>
-        <button type="button" className="learn-more" aria-expanded={more} aria-controls={noteId} onClick={() => setMore(!more)}>
-          {more ? "Show less" : "Learn more"}
-        </button>
-        <p className="stepper-note" id={noteId} hidden={!more}>{children}</p>
-      </div>
-      {/* A standard on/off switch (owner, 2026-12-20). */}
-      <button type="button" role="switch" className="toggle" aria-checked={on} aria-label={`Show: ${name}`} onClick={onToggle}>
-        <span className="toggle-thumb" aria-hidden="true" />
-      </button>
-    </div>
+    </>
   );
 }
 
@@ -730,7 +510,7 @@ function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal;
         : <>No NOAA reports for {formatMonth(moment.month)}.</>;
   }
   return (
-    <div className="coastal">
+    <section className="coastal" aria-label="NOAA beaching risk">
       <p className="cap label">NOAA beaching risk (experimental)</p>
       <p className="stepper-note">{when}</p>
       <ul className="coastal-legend" aria-label="Beaching risk levels shown">
@@ -760,281 +540,6 @@ function CoastalRisk({ coastal, moment, shown, firstMonth }: { coastal: Coastal;
           </a>
         </li>
       </ul>
-    </div>
-  );
-}
-
-/** USF's monthly tonnage: the total, a bar per region, USF's own summary and the bulletin link. */
-function OutlookCard({ outlook }: { outlook: Outlook }) {
-  return (
-    // A closed accordion (owner, 2026-12-20), no longer a layer switch.
-    <details className="outlook fold-acc">
-      <summary className="cap label">USF monthly tonnage · {formatMonth(outlook.month)}</summary>
-      <p className="outlook-total">
-        {formatMillions(outlook.total.tons)} million <span>{outlook.units}</span>
-      </p>
-      <p className="stepper-note">{outlook.total.name}, monthly average. USF: “{outlook.summary}”</p>
-      <ul className="outlook-bars" aria-label={`USF estimate by region, ${formatMonth(outlook.month)}, millions of ${outlook.units}`}>
-        {outlookBars(outlook).map((r) => (
-          <li key={r.id}>
-            <span className="outlook-region">{r.name}</span>
-            <span className="outlook-track" aria-hidden="true">
-              <span className="outlook-bar" style={{ width: `${Math.max(r.share * 100, 1)}%` }} />
-            </span>
-            <span className="outlook-value">{formatMillions(r.tons)} M</span>
-          </li>
-        ))}
-      </ul>
-      <p className="stepper-note">
-        From USF’s{" "}
-        <a href={outlook.source_url} target="_blank" rel="noopener noreferrer">monthly Sargassum outlook bulletin</a>{" "}
-        of <time dateTime={outlook.bulletin_date}>{formatDataDate(outlook.bulletin_date)}</time> (updated monthly),
-        Optical Oceanography Lab, USF College of Marine Science. One number per region, not from this
-        map; the E Atlantic region lies east of this map. Not for a specific beach.
-      </p>
-    </details>
-  );
-}
-
-/** Previous / play / next buttons and a slider over a list of frames. */
-function Stepper({ label, count, index, onChange, format, note, onPlayingChange }: {
-  label: string;
-  count: number;
-  index: number;
-  onChange: (i: number) => void;
-  format: (i: number) => string;
-  note?: string;
-  onPlayingChange?: (playing: boolean) => void;
-}) {
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => { onPlayingChange?.(playing); }, [playing, onPlayingChange]);
-  useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]); // stops when the view changes
-
-  // While playing, step forward one frame at a time; stop on the last one.
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => {
-      const next = Math.min(index + 1, count - 1);
-      onChange(next);
-      if (next >= count - 1) setPlaying(false);
-    }, PLAY_MS);
-    return () => clearTimeout(timer);
-  }, [playing, index, count, onChange]);
-
-  const togglePlay = () => {
-    if (!playing && index >= count - 1) onChange(0); // replay from the start
-    setPlaying(!playing);
-  };
-
-  return (
-    <div className="stepper">
-      <div className="stepper-row">
-        <button type="button" className="btn" onClick={() => { setPlaying(false); onChange(Math.max(0, index - 1)); }} disabled={index <= 0} aria-label={`Previous ${label.toLowerCase()}`}>‹</button>
-        <button type="button" className="btn btn-play cap" onClick={togglePlay} disabled={count < 2} aria-pressed={playing}>
-          {playing ? "Pause" : "Play"}
-        </button>
-        <button type="button" className="btn" onClick={() => { setPlaying(false); onChange(Math.min(count - 1, index + 1)); }} disabled={index >= count - 1} aria-label={`Next ${label.toLowerCase()}`}>›</button>
-      </div>
-      <label className="slider">
-        <span className="cap label">{label}</span>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(0, count - 1)}
-          value={index}
-          disabled={count < 2}
-          onChange={(e) => { setPlaying(false); onChange(Number(e.target.value)); }}
-          aria-valuetext={format(index)}
-        />
-      </label>
-      {note && <p className="stepper-note">{note}</p>}
-    </div>
-  );
-}
-
-/** Years down, months across; each cell is shaded by that month's index. */
-function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; selected: string; onSelect: (m: string) => void }) {
-  const byMonth = new Map(monthly.months.map((m) => [m.month, m]));
-  const scores = monthly.months.map(monthScore).filter((s): s is number => s !== null);
-  // Stretch the colors over this grid's own range, so months differ visibly
-  // (the scores sit in a narrow band of the map's scale). The 5th to 95th
-  // percentile, so a few extreme months don't flatten the rest.
-  const sorted = [...scores].sort((x, y) => x - y);
-  const pct = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
-  const lo = pct(0.05), hi = pct(0.95);
-  const span = Math.max(hi - lo, 1e-9);
-  const firstYear = Number(monthly.months[0].month.slice(0, 4));
-  const lastYear = Number(monthly.months[monthly.months.length - 1].month.slice(0, 4));
-  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
-  const letters = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-
-  return (
-    <div className="almanac">
-      <p className="cap label">Every month since 2016</p>
-      <div className="almanac-grid" role="group" aria-label="Monthly index by year and month">
-        <span aria-hidden="true" />
-        {letters.map((l, i) => <span key={i} className="almanac-head" aria-hidden="true">{l}</span>)}
-        {years.map((y) => (
-          <div key={y} className="almanac-row">
-            <span className="almanac-year" aria-hidden="true">{y}</span>
-            {letters.map((_, mi) => {
-              const key = `${y}-${String(mi + 1).padStart(2, "0")}`;
-              const rec = byMonth.get(key);
-              const score = rec ? monthScore(rec) : null;
-              if (!rec || rec.missing || score === null) {
-                return <span key={key} className="almanac-cell empty" role="img" aria-label={`${formatMonth(key)}: no data`} />;
-              }
-              const [r, g, b] = colorAt(hi - lo < 1e-6 ? 0.5 : 0.1 + 0.9 * Math.min(1, Math.max(0, (score - lo) / span)));
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className="almanac-cell"
-                  style={{ background: `rgb(${r} ${g} ${b})` }}
-                  aria-pressed={key === selected}
-                  aria-label={`${formatMonth(key)}: relative index ${score.toFixed(2)}`}
-                  onClick={() => onSelect(key)}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      <p className="stepper-note">Brighter means a higher average across the region. Colors span this grid’s range of months (the top and bottom 5% share the end colors), so they are not on the same scale as the map.</p>
-    </div>
-  );
-}
-
-// Time spans the Regions charts offer, in years; 5 is the default (owner, 2026-12-21).
-const SPARK_RANGES = [1, 3, 5, 10] as const;
-const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** One small line chart per region, over the last 1, 3, 5 or 10 years. */
-export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
-  const W = 300;
-  const H = 56;
-  const [span, setYears] = useState<(typeof SPARK_RANGES)[number]>(5);
-  // Start at the first unbroken stretch (3+ months in a row). The record's
-  // first two months (July–August 2016) are followed by five missing ones and
-  // drew as a stray stub; they still show in the Monthly view.
-  const first = monthly.months.findIndex((_, i, ms) => ms.slice(i, i + 3).length === 3 && ms.slice(i, i + 3).every((m) => !m.missing));
-  // Then keep only the chosen span, counted back from the newest month.
-  const start = Math.max(0, first, monthly.months.length - span * 12);
-  const months = monthly.months.slice(start);
-  const n = months.length;
-  // Axis ticks: each January; over one year, each quarter (labeled with the month).
-  const ticks = months
-    .map((m, i) => ({ i, year: Number(m.month.slice(0, 4)), mon: Number(m.month.slice(5, 7)) }))
-    .filter((t) => (span === 1 ? (t.mon - 1) % 3 === 0 : t.mon === 1));
-  // Labels: every quarter (1 year), every year (3 or 5), every other year (10).
-  const labels = ticks
-    .filter((t) => span !== 10 || t.year % 2 === 0)
-    .map((t) => ({ i: t.i, text: span === 1 ? `${MONTH_ABBR[t.mon - 1]} ${t.year}` : String(t.year) }));
-  const pct = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
-  return (
-    <div className="sparks">
-      <p className="cap label">Regional index by month</p>
-      <div className="tabs spark-range" role="group" aria-label="Time span">
-        {SPARK_RANGES.map((y) => (
-          <button key={y} type="button" className="tab cap" aria-pressed={span === y} onClick={() => setYears(y)}>
-            {y === 1 ? "1 year" : `${y} years`}
-          </button>
-        ))}
-      </div>
-      {monthly.regions.map((region) => {
-        const values = months.map((m) => (m.missing ? null : m.regions?.[region.id]?.index ?? null));
-        const max = Math.max(...values.filter((v): v is number => v !== null), 1e-9);
-        const x = (i: number) => (n === 1 ? W / 2 : (i / (n - 1)) * W);
-        const y = (v: number) => H - 2 - (v / max) * (H - 4);
-        // Break the line where a month is missing.
-        const paths: string[] = [];
-        let d = "";
-        values.forEach((v, i) => {
-          if (v === null) { if (d) paths.push(d); d = ""; return; }
-          d += `${d ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
-        });
-        if (d) paths.push(d);
-        const sel = months.findIndex((m) => m.month === selected);
-        const selValue = sel >= 0 ? values[sel] : null;
-        const latest = [...values].reverse().find((v) => v !== null) ?? null;
-        return (
-          <figure key={region.id} className="spark">
-            <figcaption>
-              <span>{region.name}</span>
-              <span className="spark-value">{latest !== null ? latest.toFixed(2) : "–"}</span>
-            </figcaption>
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-              aria-label={`${region.name}: regional index from ${formatMonth(months[0].month)} to ${formatMonth(months[n - 1].month)}`}>
-              {ticks.map((t) => <line key={t.i} x1={x(t.i)} x2={x(t.i)} y1={H - 4} y2={H} className="spark-tick" />)}
-              {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
-              {selValue !== null && sel >= 0 && <circle cx={x(sel)} cy={y(selValue)} r={3} className="spark-dot" />}
-            </svg>
-          </figure>
-        );
-      })}
-      <div className="spark-axis" aria-hidden="true">
-        {labels.map((t) => (
-          // A label at either end stays inside the chart instead of centering on its tick.
-          <span key={t.i} style={{ left: `${pct(t.i)}%`, transform: pct(t.i) < 4 ? "none" : pct(t.i) > 96 ? "translateX(-100%)" : undefined }}>{t.text}</span>
-        ))}
-      </div>
-      <details className="fold-acc spark-help">
-        <summary className="cap label">How to read this data</summary>
-        <p className="stepper-note">
-          Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
-          The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
-          chart has its own vertical scale, so compare months within a region, not regions with each
-          other. The strip within 10 km of land is left out, as on the map. Coastal water just beyond
-          it, sun glint and cloud edges can still raise Gulf and northern Atlantic values when sargassum
-          is scarce.
-          The index doesn’t match USF’s tonnages in size, and zero doesn’t mean no sargassum. Latest value shown on the right.
-        </p>
-      </details>
-    </div>
-  );
-}
-
-// Legend ticks for USF density (percent cover): USF's own linear 0-0.4% scale.
-const DENSITY_TICKS: [number, string][] = [[0, "0"], [0.1, "0.1%"], [0.2, "0.2%"], [0.3, "0.3%"], [Infinity, "0.4%+"]];
-function densityTick(value: number, enc: FrameRef["encoding"]): number {
-  const top = enc.afai_max;
-  const code = enc.first_code + Math.round((Math.min(value, top) / top) * (enc.last_code - enc.first_code));
-  return densityPosition(code, enc) ?? 0;
-}
-
-/** Desktop: the map's credits behind an info button beside "Showing". Escape
- *  or a click elsewhere closes it. */
-function MapInfo() {
-  const [open, setOpen] = useState(false);
-  const boxRef = useRef<HTMLDivElement>(null);
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const id = useId();
-  useEffect(() => {
-    if (!open) return;
-    // Escape closes and puts focus back on the button, so it isn't lost.
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
-    const onDown = (e: PointerEvent) => { if (!boxRef.current?.contains(e.target as Node)) setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
-  }, [open]);
-  return (
-    <div
-      ref={boxRef}
-      className="map-info"
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
-    >
-      <button ref={btnRef} type="button" className="map-info-btn" aria-label="Map credits" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7.5" /><path d="M9 8v5" /><circle cx="9" cy="5.3" r="0.6" fill="currentColor" /></svg>
-      </button>
-      <div id={id} className="map-info-pop" hidden={!open}>
-        <p className="cap label">Map credits</p>
-        <p>
-          {MAP_CREDITS.map((c, i) => (
-            <span key={c.name}>{i > 0 && " · "}<a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a></span>
-          ))}
-        </p>
-      </div>
-    </div>
+    </section>
   );
 }

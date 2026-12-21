@@ -56,6 +56,8 @@ type Props = {
   showCoastal?: boolean;
   onView?: (view: Box) => void; // the visible area, after each move
   onStatus: (status: MapStatus) => void;
+  onZoomer?: (zoom: ((step: 1 | -1) => void) | null) => void; // hands over the zoom for the page's own buttons
+  full?: boolean; // full screen: the wheel zooms without a modifier key
   focus?: MapFocus | null;
 };
 
@@ -65,31 +67,41 @@ type Loaded = { rects: Rect[]; url: string };
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
 const PHONE_START: [[number, number], [number, number]] = [[-85, 12], [-69, 27]];
 
-/** Where a wider screen starts: the Yucatán and Florida to Puerto Rico and
- *  down to Panama and Colombia (owner's pick from a screenshot, 2026-12-17).
- *  "Whole map" in the region menu still shows the full data extent. */
-const DESKTOP_START: [[number, number], [number, number]] = [[-91, 7], [-61, 28]];
+/** Where a wider screen starts: the Yucatán and Florida to Barbados, down to
+ *  Colombia and Venezuela, as in the owner's Figma (2026-12-21). The map is
+ *  wide and short there, so the height (16° of latitude) sets the zoom. */
+const DESKTOP_START: [[number, number], [number, number]] = [[-93, 9], [-56, 25]];
 
-export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, focus = null }: Props) {
+const PHONE = "(max-width: 999px)";
+
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, onZoomer, full = false, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
   const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
-  const callbacks = useRef({ onStatus, onView });
+  const callbacks = useRef({ onStatus, onView, onZoomer });
   const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
   const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
   const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
   const detailRef = useRef(detail);
   const focusShowRef = useRef<((f: MapFocus | null) => void) | null>(null);
   const focusRef = useRef(focus);
+  const wheelRef = useRef<(() => void) | null>(null);
+  const fullRef = useRef(full);
   useEffect(() => {
-    callbacks.current = { onStatus, onView };
+    callbacks.current = { onStatus, onView, onZoomer };
+    fullRef.current = full;
     detailRef.current = detail;
     coastalRef.current = { url: coastalUrl, on: showCoastal };
     frameRef.current = frame;
     focusRef.current = focus;
   });
+
+  // The wheel zooms freely in full screen, and scrolls the page otherwise.
+  useEffect(() => {
+    wheelRef.current?.();
+  }, [full]);
 
   // Move to a focus place, or remove its rings.
   useEffect(() => {
@@ -207,6 +219,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       // it again on a later mount is harmless.
       maplibre.setWorkerUrl(`/maplibre/maplibre-gl-worker.mjs?v=${maplibre.getVersion()}`);
 
+      const phone = window.matchMedia(PHONE);
       map = new maplibre.Map({
         container: containerRef.current,
         style: {
@@ -218,7 +231,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         // and wider screens on the Caribbean from the Yucatán to Puerto Rico
         // (owner, 2026-12-17); "Whole map" in the place picker still zooms out
         // to the whole frame.
-        bounds: window.matchMedia("(max-width: 999px)").matches ? PHONE_START : DESKTOP_START,
+        bounds: phone.matches ? PHONE_START : DESKTOP_START,
         fitBoundsOptions: { padding: 8 },
         maxBounds: [[-115, -12], [-21, 50]],
         minZoom: 1,
@@ -228,15 +241,26 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         touchPitch: false,
         fadeDuration: 0,
         hash: "map", // keeps the view in the address, e.g. #map=6/18.2/-66.4, so links can be shared
-        attributionControl: {
-          compact: true,
-          customAttribution: MAP_CREDITS
-            .map((c) => `<a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.name}</a>`)
-            .join(" · "),
-        },
+        attributionControl: false, // added below, for full screen only
       });
       map.touchZoomRotate.disableRotation();
-      map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+      // Credits on the map show only in full screen, where the page's own
+      // credits are out of reach (globals.css).
+      map.addControl(new maplibre.AttributionControl({
+        compact: true,
+        customAttribution: MAP_CREDITS
+          .map((c) => `<a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.name}</a>`)
+          .join(" · "),
+      }), "top-left");
+      callbacks.current.onZoomer?.((step) => { if (step > 0) map?.zoomIn(); else map?.zoomOut(); });
+      // On a wide screen the map spans the page, so a plain scroll over it
+      // must scroll the page: zooming takes Ctrl or ⌘ with the wheel, or the
+      // buttons. Phones keep one-finger panning.
+      wheelRef.current = () => {
+        if (fullRef.current || phone.matches) map?.cooperativeGestures.disable();
+        else map?.cooperativeGestures.enable();
+      };
+      wheelRef.current();
 
       // City labels: plain HTML markers, so they use the page's font and need
       // no glyph server. They ignore pointer events, so drags still pan the map.
@@ -614,6 +638,8 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     return () => {
       stopped = true;
       showRef.current = null;
+      wheelRef.current = null;
+      callbacks.current.onZoomer?.(null);
       map?.remove();
       detailShowRef.current = null;
       if (detailUrl) URL.revokeObjectURL(detailUrl);

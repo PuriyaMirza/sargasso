@@ -65,10 +65,14 @@ export function readOutlook(raw: unknown): Outlook | null {
   return o as Outlook;
 }
 
-/** Each region's bar, as a share (0 to 1) of the largest region. */
-export function outlookBars(o: Outlook): { id: string; name: string; tons: number; share: number }[] {
-  const max = Math.max(...o.regions.map((r) => r.tons));
-  return o.regions.map((r) => ({ ...r, share: max > 0 ? r.tons / max : 0 }));
+/** USF's chart abbreviates its regions ("W Caribbean"); spelled out for the page. */
+export function regionFullName(r: { name: string }): string {
+  return r.name.replace(/^W /, "Western ").replace(/^E /, "Eastern ");
+}
+
+/** Metric tons with thousands separators: 550000 -> "550,000". */
+export function formatTons(tons: number): string {
+  return tons.toLocaleString("en-US");
 }
 
 /** Metric tons in millions as USF prints them: 1100000 -> "1.1", 10000 -> "0.01". */

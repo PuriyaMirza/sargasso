@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { headline, joinList, linePaths, placeSentence, recentTrendSentence, regionStatus, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
+import { headline, headlineGaps, joinList, linePaths, placeSentence, recentTrendSentence, regionName, regionStatus, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
 
 const region = (id: string, amount: RegionSummary["amount"], extra: Partial<RegionSummary> = {}): RegionSummary =>
   ({ id, name: id, value: 0.1, data_fraction: 0.8, amount, level: "usual", trend: null, usually_quiet: false, ...extra });
@@ -18,16 +18,31 @@ test("lists read naturally", () => {
   assert.equal(joinList(["a", "b", "c"]), "a, b and c");
 });
 
-test("the headline groups regions by amount, highest first, clouds and no-calls last", () => {
+test("the headline groups regions by amount, highest first; clouds and no-calls go in the line under it", () => {
   const s = summary([region("gulf", "unreliable"), region("caribbean", "quiet"), region("cwa", "some"), region("wa", "cloudy")]);
-  assert.equal(headline(s), "Some signal in the Atlantic east of the islands. Little signal in the Caribbean. Too cloudy to tell in the Atlantic off the US. No call for the Gulf of Mexico: its readings aren’t reliable this time of year.");
+  assert.equal(headline(s), "Some signal east of the islands. Little signal in the Caribbean.");
+  assert.equal(headlineGaps(s), "Clouds obscured much of the Atlantic off the US. No call for the Gulf: readings there aren’t reliable this time of year.");
+});
+
+test("the headline says \"in\" once, and only where it fits", () => {
+  const all = (amount: RegionSummary["amount"]) => summary(["gulf", "caribbean", "cwa", "wa"].map((id) => region(id, amount)));
+  assert.equal(headline(summary([region("caribbean", "quiet"), region("cwa", "quiet")])), "Little signal in the Caribbean and east of the islands.");
+  assert.equal(headline(summary([region("cwa", "busy"), region("wa", "busy")])), "High signal east of the islands and in the Atlantic off the US.");
+  assert.equal(headline(all("quiet")), "Little signal in the Gulf, the Caribbean, east of the islands and the Atlantic off the US.");
+  assert.equal(headlineGaps(all("quiet")), "");
+  assert.equal(headline(all("cloudy")), "No clear reading lately.");
+});
+
+test("region names on the page", () => {
+  assert.equal(regionName({ id: "wa", name: "Western Atlantic (north)" }), "Northern West Atlantic");
+  assert.equal(regionName({ id: "gulf", name: "Gulf of Mexico" }), "Gulf of Mexico");
 });
 
 test("a region's status adds the season only when it says something", () => {
   assert.equal(regionStatus(region("gulf", "busy", { level: "above" }), S), "High signal, higher than usual for November");
   assert.equal(regionStatus(region("cwa", "some", { level: "usual" }), S), "Some signal"); // "about usual" adds nothing
-  assert.equal(regionStatus(region("caribbean", "quiet", { level: "above", trend: "falling" }), S), "Little signal, falling");
-  assert.equal(regionStatus(region("wa", "cloudy"), S), "Too cloudy to tell");
+  assert.equal(regionStatus(region("caribbean", "quiet", { level: "above", trend: "falling" }), S), "Low and falling");
+  assert.equal(regionStatus(region("wa", "cloudy"), S), "Too cloudy");
   assert.equal(regionStatus(region("gulf", "unreliable"), S), "Not reliable this time of year");
 });
 
@@ -49,7 +64,8 @@ test("a place's sentence never claims more than the category", () => {
 });
 
 test("the window reads as dates", () => {
-  assert.equal(windowLabel(S), "10 November to 1 December");
+  assert.equal(windowLabel(S), "10 Nov – 1 Dec 2026");
+  assert.equal(windowLabel({ ...S, window: ["2026-12-20", "2027-01-10"] }), "20 Dec 2026 – 10 Jan 2027");
 });
 
 test("the focus trend sentence follows the pipeline's word", () => {

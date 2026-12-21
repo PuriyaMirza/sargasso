@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant, Jost } from "next/font/google";
 import ColumnField from "./column-field";
+import ScrollLink from "./scroll-link";
 import "./globals.css";
 
 // next/font downloads these from Google Fonts at build time and serves them
 // from our own site, so visitors' browsers never contact Google.
 const cormorant = Cormorant({
   subsets: ["latin"],
-  weight: "300",
-  style: ["normal", "italic"],
+  weight: ["300", "400"],
   variable: "--font-cormorant",
   display: "swap",
 });
@@ -106,6 +106,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Experimental; may contain inaccuracies; not for navigation or legal use. A quicklook signal,
               not amounts or a forecast. Not an official USF, NOAA or CARICOOS product, and not endorsed by them.
             </p>
+            <div className="foot-row">
+              <p>Satellite data from USF via NOAA ERDDAP · Land by Natural Earth</p>
+              <ScrollLink to="map-view">Back to map{"\u00a0↑"}</ScrollLink>
+            </div>
           </footer>
         </div>
       </body>
