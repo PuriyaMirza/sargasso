@@ -670,3 +670,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The data-date rule still holds: the map's "Showing" label gives each view's date (Now and 30 days: the day; Monthly: the month). The footer disclaimer still says the map is experimental and a quicklook. The near-shore strip is still explained in the Learn section and the map notes, though the legend no longer names it.
 - Desktop only (owner, same day): title block top-aligned with the map; legend and controls pushed down so the month slider ends level with the map bottom (margin-top: 100svh − 573 px, measured at 1280–2000 px wide).
 - Sources: owner's message in chat, 2026-12-20. Injection check: none found.
+
+## 2026-12-21: Sonnet subagents may make small copy or styling edits
+- CLAUDE.md rule changed (owner approved in chat, 2026-12-21). Before: "Only the main session edits files. Don't use a subagent for a small, quick change." Now: small copy or styling edits may go to a Sonnet subagent when the owner asks; one editing subagent at a time; the main session reviews its diff before committing. Everything else stays with the main session, and the owner still merges.
+- Why: lets the owner hand small wording and design tweaks to a cheaper agent, with a review step kept in place. One editor at a time avoids two agents overwriting each other in the shared working folder.
+
+## 2026-12-21: Regions chart span and copy updates
+- Regional index by month: 1, 3, 5 or 10 years, default 5 (owner). Each chart's vertical scale follows the chosen span. The explanation moved into a closed "How to read this data" accordion.
+- Monthly map note and almanac note reworded to the owner's copy. Pending: science-reviewer on the new wording.
+- Sources: owner's messages in chat, 2026-12-21. Injection check: none found.
