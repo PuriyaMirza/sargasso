@@ -210,6 +210,7 @@ a { color: inherit; }
 .spark-tick { stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .spark-axis { position: relative; height: 18px; color: var(--stone); font-size: 12px; font-variant-numeric: tabular-nums; }
 .spark-axis span { position: absolute; top: 0; transform: translateX(-50%); }
+.spark-range { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* MapLibre's controls in the Almanac palette, with 44 px touch targets.
    Prefixed with .map-wrap so these win over MapLibre's own stylesheet,

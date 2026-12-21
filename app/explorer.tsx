@@ -436,10 +436,9 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
                 </p>
               ) : monthly.baseline && (
                 <p className="stepper-note">
-                  Each spot is compared with its own usual level (its median over every month since
-                  2016). Bright means more than usual there; places that are bright every month, such as
-                  shallow banks and some coasts, stay dark. Scattered faint specks can be noise. Each month
-                  averages 7-day composites, so it’s a quicklook too.
+                  Each spot is compared with its own median levels every month since 2016. Brighter means
+                  more than usual. Places that always show brightly, such as shallow banks and some coasts,
+                  stay dark to minimize noise in the data. Each month averages 7-day composites.
                 </p>
               )}
               <AlmanacGrid monthly={monthly} selected={months[monthIndex]} onSelect={(m) => setMonthIndex(months.indexOf(m))} />
@@ -901,29 +900,47 @@ function AlmanacGrid({ monthly, selected, onSelect }: { monthly: Monthly; select
           </div>
         ))}
       </div>
-      <p className="stepper-note">Brighter means a higher average regional index. Colors span this grid’s range of months (the top and bottom 5% share the end colors), so they aren’t on the same scale as the map. Blank: too little satellite data that month.</p>
+      <p className="stepper-note">Brighter means a higher average across the region. Colors span this grid’s range of months (the top and bottom 5% share the end colors), so they are not on the same scale as the map.</p>
     </div>
   );
 }
 
-/** One small line chart per region, over every month. */
+// Time spans the Regions charts offer, in years; 5 is the default (owner, 2026-12-21).
+const SPARK_RANGES = [1, 3, 5, 10] as const;
+const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** One small line chart per region, over the last 1, 3, 5 or 10 years. */
 export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
   const W = 300;
   const H = 56;
+  const [years_, setYears] = useState<(typeof SPARK_RANGES)[number]>(5);
   // Start at the first unbroken stretch (3+ months in a row). The record's
   // first two months (July–August 2016) are followed by five missing ones and
   // drew as a stray stub; they still show in the Monthly view.
   const first = monthly.months.findIndex((_, i, ms) => ms.slice(i, i + 3).length === 3 && ms.slice(i, i + 3).every((m) => !m.missing));
-  const months = monthly.months.slice(Math.max(0, first));
+  // Then keep only the chosen span, counted back from the newest month.
+  const start = Math.max(0, first, monthly.months.length - years_ * 12);
+  const months = monthly.months.slice(start);
   const n = months.length;
-  // A tick at each January; a label every other year so they don't crowd.
-  const years = months
-    .map((m, i) => ({ i, year: Number(m.month.slice(0, 4)), jan: m.month.endsWith("-01") }))
-    .filter((t) => t.jan);
+  // Axis ticks: each January; over one year, each quarter (labeled with the month).
+  const ticks = months
+    .map((m, i) => ({ i, year: Number(m.month.slice(0, 4)), mon: Number(m.month.slice(5, 7)) }))
+    .filter((t) => (years_ === 1 ? (t.mon - 1) % 3 === 0 : t.mon === 1));
+  // Labels: every quarter (1 year), every year (3 or 5), every other year (10).
+  const labels = ticks
+    .filter((t) => years_ !== 10 || t.year % 2 === 0)
+    .map((t) => ({ i: t.i, text: years_ === 1 ? `${MONTH_ABBR[t.mon - 1]} ${t.year}` : String(t.year) }));
   const pct = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
   return (
     <div className="sparks">
       <p className="cap label">Regional index by month</p>
+      <div className="tabs spark-range" role="group" aria-label="Time span">
+        {SPARK_RANGES.map((y) => (
+          <button key={y} type="button" className="tab cap" aria-pressed={years_ === y} onClick={() => setYears(y)}>
+            {y === 1 ? "1 year" : `${y} years`}
+          </button>
+        ))}
+      </div>
       {monthly.regions.map((region) => {
         const values = months.map((m) => (m.missing ? null : m.regions?.[region.id]?.index ?? null));
         const max = Math.max(...values.filter((v): v is number => v !== null), 1e-9);
@@ -948,7 +965,7 @@ export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: 
             </figcaption>
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
               aria-label={`${region.name}: regional index from ${formatMonth(months[0].month)} to ${formatMonth(months[n - 1].month)}`}>
-              {years.map((t) => <line key={t.i} x1={x(t.i)} x2={x(t.i)} y1={H - 4} y2={H} className="spark-tick" />)}
+              {ticks.map((t) => <line key={t.i} x1={x(t.i)} x2={x(t.i)} y1={H - 4} y2={H} className="spark-tick" />)}
               {paths.map((p, i) => <path key={i} d={p} className="spark-line" />)}
               {selValue !== null && sel >= 0 && <circle cx={x(sel)} cy={y(selValue)} r={3} className="spark-dot" />}
             </svg>
@@ -956,11 +973,14 @@ export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: 
         );
       })}
       <div className="spark-axis" aria-hidden="true">
-        {years.filter((t) => t.year % 2 === 0).map((t) => (
-          <span key={t.i} style={{ left: `${pct(t.i)}%` }}>{t.year}</span>
+        {labels.map((t) => (
+          // A label at either end stays inside the chart instead of centering on its tick.
+          <span key={t.i} style={{ left: `${pct(t.i)}%`, transform: pct(t.i) < 4 ? "none" : pct(t.i) > 96 ? "translateX(-100%)" : undefined }}>{t.text}</span>
         ))}
       </div>
-      <p className="stepper-note">
+      <details className="fold-acc spark-help">
+        <summary className="cap label">How to read this data</summary>
+        <p className="stepper-note">
         Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
         The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
         chart has its own vertical scale, so compare months within a region, not regions with each
@@ -968,7 +988,8 @@ export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: 
         it, sun glint and cloud edges can still raise Gulf and northern Atlantic values when sargassum
         is scarce.
         The index doesn’t match USF’s tonnages in size, and zero doesn’t mean no sargassum. Latest value shown on the right.
-      </p>
+        </p>
+      </details>
     </div>
   );
 }
