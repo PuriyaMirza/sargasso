@@ -86,7 +86,6 @@ a { color: inherit; }
   line-height: 1;
 }
 .now-head .lede { margin: 12px 0 0; max-width: 46ch; color: var(--stone); }
-.wip { display: inline-block; margin: 0 0 14px; padding: 4px 8px; border: 1px solid var(--stone); color: var(--stone); font-size: 11px; }
 .date-block { margin-top: 16px; display: grid; gap: 2px; }
 .summary { padding-top: 14px; border-top: 1px solid var(--frame-line); }
 .summary-line { margin: 6px 0 10px; font-family: var(--display); font-size: 19px; line-height: 1.25; max-width: 60ch; }
@@ -110,10 +109,6 @@ a { color: inherit; }
 .place-detail { display: grid; gap: 14px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(91, 93, 88, 0.5); }
 .spark-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--stone); font-size: 13px; }
 /* "LATEST DATA: 16 December 2026 (7-day composite)": one row that wraps on a phone. */
-.latest { margin: 0; line-height: 1.5; }
-.latest .label { margin-right: 0.2em; }
-.latest .date { color: var(--paper); font-weight: 400; font-size: 16px; }
-.latest .kind { color: var(--stone); font-size: 14px; }
 
 /* The map sits on its own opaque ground, so the column lines never cross it. */
 .map-wrap {
@@ -139,7 +134,6 @@ a { color: inherit; }
 .legend-bar { height: 12px; margin-top: 10px; border: 1px solid var(--frame-line); }
 .legend-ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--stone); font-size: 14px; }
 .legend-nodata { margin: 12px 0 0; color: var(--stone); font-size: 14px; }
-.legend-hint { margin: 8px 0 0; color: var(--stone); font-size: 12px; line-height: 1.45; max-width: 52ch; }
 
 .swatch-nodata { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
 
@@ -282,6 +276,8 @@ a { color: inherit; }
     align-items: start;
   }
   .now-head { grid-column: 1; grid-row: 1; }
+  /* Push the legend and controls down so the month slider ends level with the map bottom (owner, 2026-12-20). 573 px = map top gap + header + legend-to-slider height, measured. */
+  .panel { margin-top: max(0px, calc(100svh - 573px)); }
   .panel { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 32px; }
   .panel-col { display: contents; }
   .panel .legend, .panel .legend-key { order: -1; } /* the legend sits right under the data date, as in the mockup */
@@ -441,7 +437,6 @@ a { color: inherit; }
    so each block can take its place in that order. */
 @media (max-width: 999px) {
   .now { row-gap: 16px; padding-block: 14px 40px; }
-  .wip { margin-bottom: 8px; }
   .now-head h1 { font-size: 34px; }
   .now-head .lede { margin-top: 8px; }
   .panel, .panel-col { display: contents; }

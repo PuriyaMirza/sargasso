@@ -487,16 +487,16 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
             </Fold>
           )}
 
-          <LegendBar frame={frame} hint />
+          <LegendBar frame={frame} />
 
           <div className="legend-key">
             <p className="legend-nodata">
               <span className="swatch-nodata" aria-hidden="true" />
-              No data this time (cloud, sun glint or other gaps)
+              Missing data due to clouds or other gaps
             </p>
             <p className="legend-nodata">
               <span className="swatch-coast" aria-hidden="true" />
-              Within {COAST_KM} km of land (too close to shore to read), or outside the satellite product’s coverage
+              Outside the satellite product’s coverage
             </p>
           </div>
 
@@ -547,7 +547,7 @@ export default function Explorer({ latest, monthly, coastal, density, outlook, l
 }
 
 /** The color bar with its end labels (or USF's ticks), above the map on a phone. */
-function LegendBar({ frame, hint = false }: { frame: FrameRef; hint?: boolean }) {
+function LegendBar({ frame }: { frame: FrameRef }) {
   return (
     <div className="legend">
       <p className="cap label">
@@ -567,9 +567,6 @@ function LegendBar({ frame, hint = false }: { frame: FrameRef; hint?: boolean })
           <span>{frame.baseline ? "Usual or below" : "Lower"}</span>
           <span>{frame.baseline ? "Far above usual" : "Higher"}</span>
         </div>
-      )}
-      {hint && !frame.density && (
-        <p className="legend-hint">Brighter colors mean a stronger seaweed-like satellite signal, not a measured amount.</p>
       )}
     </div>
   );
