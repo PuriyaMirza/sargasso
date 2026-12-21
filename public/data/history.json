@@ -21,18 +21,6 @@
  },
  "cover_days": [
   {
-   "date": "2026-11-20",
-   "regions": [
-    "GCOOS",
-    "SECOORA",
-    "YUCATAN",
-    "JAMAICA",
-    "PANAMA",
-    "ECARIB",
-    "C_ATLANTIC"
-   ]
-  },
-  {
    "date": "2026-11-21",
    "regions": [
     "GCOOS",
@@ -346,6 +334,30 @@
   },
   {
    "date": "2026-12-17",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
+  },
+  {
+   "date": "2026-12-19",
    "regions": [
     "GCOOS",
     "SECOORA",
@@ -703,9 +715,6 @@
  ],
  "beaching_days": [
   {
-   "date": "2026-11-20"
-  },
-  {
    "date": "2026-11-21"
   },
   {
@@ -943,9 +952,9 @@
   }
  ],
  "tried": {
-  "beaching-day:2026-12-18": "2026-12-20",
-  "beaching-day:2026-12-19": "2026-12-20",
-  "cover-day:2026-12-18": "2026-12-20",
-  "cover-day:2026-12-19": "2026-12-20"
+  "beaching-day:2026-12-18": "2026-12-21",
+  "beaching-day:2026-12-19": "2026-12-21",
+  "beaching-day:2026-12-20": "2026-12-21",
+  "cover-day:2026-12-20": "2026-12-21"
  }
 }
