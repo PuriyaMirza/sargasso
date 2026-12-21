@@ -677,5 +677,5 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-12-21: Regions chart span and copy updates
 - Regional index by month: 1, 3, 5 or 10 years, default 5 (owner). Each chart's vertical scale follows the chosen span. The explanation moved into a closed "How to read this data" accordion.
-- Monthly map note and almanac note reworded to the owner's copy. Pending: science-reviewer on the new wording.
+- Monthly map note and almanac note reworded to the owner's copy. science-reviewer (2026-12-21): no must-fix; recommends rewording "stay dark to minimize noise" (the map isn't filtered). Owner kept the copy as is; open question in the PR.
 - Sources: owner's messages in chat, 2026-12-21. Injection check: none found.

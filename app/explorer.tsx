@@ -913,30 +913,30 @@ const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep
 export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: string }) {
   const W = 300;
   const H = 56;
-  const [years_, setYears] = useState<(typeof SPARK_RANGES)[number]>(5);
+  const [span, setYears] = useState<(typeof SPARK_RANGES)[number]>(5);
   // Start at the first unbroken stretch (3+ months in a row). The record's
   // first two months (July–August 2016) are followed by five missing ones and
   // drew as a stray stub; they still show in the Monthly view.
   const first = monthly.months.findIndex((_, i, ms) => ms.slice(i, i + 3).length === 3 && ms.slice(i, i + 3).every((m) => !m.missing));
   // Then keep only the chosen span, counted back from the newest month.
-  const start = Math.max(0, first, monthly.months.length - years_ * 12);
+  const start = Math.max(0, first, monthly.months.length - span * 12);
   const months = monthly.months.slice(start);
   const n = months.length;
   // Axis ticks: each January; over one year, each quarter (labeled with the month).
   const ticks = months
     .map((m, i) => ({ i, year: Number(m.month.slice(0, 4)), mon: Number(m.month.slice(5, 7)) }))
-    .filter((t) => (years_ === 1 ? (t.mon - 1) % 3 === 0 : t.mon === 1));
+    .filter((t) => (span === 1 ? (t.mon - 1) % 3 === 0 : t.mon === 1));
   // Labels: every quarter (1 year), every year (3 or 5), every other year (10).
   const labels = ticks
-    .filter((t) => years_ !== 10 || t.year % 2 === 0)
-    .map((t) => ({ i: t.i, text: years_ === 1 ? `${MONTH_ABBR[t.mon - 1]} ${t.year}` : String(t.year) }));
+    .filter((t) => span !== 10 || t.year % 2 === 0)
+    .map((t) => ({ i: t.i, text: span === 1 ? `${MONTH_ABBR[t.mon - 1]} ${t.year}` : String(t.year) }));
   const pct = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100);
   return (
     <div className="sparks">
       <p className="cap label">Regional index by month</p>
       <div className="tabs spark-range" role="group" aria-label="Time span">
         {SPARK_RANGES.map((y) => (
-          <button key={y} type="button" className="tab cap" aria-pressed={years_ === y} onClick={() => setYears(y)}>
+          <button key={y} type="button" className="tab cap" aria-pressed={span === y} onClick={() => setYears(y)}>
             {y === 1 ? "1 year" : `${y} years`}
           </button>
         ))}
@@ -981,13 +981,13 @@ export function Sparklines({ monthly, selected }: { monthly: Monthly; selected: 
       <details className="fold-acc spark-help">
         <summary className="cap label">How to read this data</summary>
         <p className="stepper-note">
-        Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
-        The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
-        chart has its own vertical scale, so compare months within a region, not regions with each
-        other. The strip within 10 km of land is left out, as on the map. Coastal water just beyond
-        it, sun glint and cloud edges can still raise Gulf and northern Atlantic values when sargassum
-        is scarce.
-        The index doesn’t match USF’s tonnages in size, and zero doesn’t mean no sargassum. Latest value shown on the right.
+          Regions are simple boxes that approximate USF’s bulletin regions, not their exact outlines.
+          The index is relative, for comparing months: a quicklook, not tons, percent cover or a forecast. Each
+          chart has its own vertical scale, so compare months within a region, not regions with each
+          other. The strip within 10 km of land is left out, as on the map. Coastal water just beyond
+          it, sun glint and cloud edges can still raise Gulf and northern Atlantic values when sargassum
+          is scarce.
+          The index doesn’t match USF’s tonnages in size, and zero doesn’t mean no sargassum. Latest value shown on the right.
         </p>
       </details>
     </div>
