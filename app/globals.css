@@ -138,6 +138,11 @@ a { color: inherit; }
 .archive .block-text { margin: 0 0 20px; max-width: none; }
 .archive-more { color: var(--stone); }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
+/* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
+@media (max-width: 359px) {
+  .almanac-grid { grid-template-columns: 24px repeat(12, minmax(0, 1fr)); margin-inline: -14px; }
+  .almanac-grid .almanac-year { font-size: 11px; }
+}
 .almanac-row { display: contents; }
 .almanac-head, .almanac-year { font-size: 13px; line-height: 24px; text-align: center; }
 .almanac-year { text-align: left; font-variant-numeric: tabular-nums; }
@@ -260,6 +265,7 @@ html:has(dialog:modal) { overflow: hidden; }
 .map-wrap.is-full { position: fixed; inset: 0; z-index: 100; margin: 0; display: flex; flex-direction: column; background: var(--ink); }
 .is-full .map-area { flex: 1; min-height: 0; height: auto; border: 0; }
 .is-full .map-panel { flex: none; max-height: 62svh; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+.is-full .map-badge { top: max(68px, calc(env(safe-area-inset-top, 0px) + 58px)); } /* below the credits */
 .is-full .map-buttons { top: max(10px, env(safe-area-inset-top, 0px)); }
 .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the page's own credits are in reach */
 .map-wrap.is-full .maplibregl-ctrl-attrib { margin: max(10px, env(safe-area-inset-top, 0px)) 66px 0 10px; }
@@ -385,7 +391,7 @@ html:has(dialog:modal) { overflow: hidden; }
   .almanac-year { text-align: center; }
 
   .map-wrap { position: relative; margin: 20px 0 0; }
-  .map-area { height: clamp(550px, calc(100svh - 270px), 800px); border: 1px solid #565650; }
+  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 1px solid #565650; }
   .map-buttons { right: 20px; top: 14px; border-color: rgba(255, 255, 255, 0.32); }
   .map-panel {
     position: absolute; left: 16px; bottom: 16px; z-index: 4; width: 370px; max-height: calc(100% - 32px); margin: 0; padding: 4px 17px 16px; overflow-y: auto;

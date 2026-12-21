@@ -30,7 +30,8 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
             <h3 className="block-sub">Offshore signal</h3>
             <p className="block-text">
               {shortMonth(shown[0].month)} – {shortMonth(latest.month)}. Each chart has its own scale. Values show
-              the {monthOnly(latest.month)} index.
+              the {monthOnly(latest.month)} index. Gulf values run high from October to December, and the northern
+              Atlantic can’t be checked against USF.
             </p>
             <ul className="rows rows-spark">
               {monthly.regions.map((region) => {

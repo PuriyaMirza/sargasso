@@ -62,8 +62,8 @@ export default function DataLayers({ density, coverOn, onCover, coastal, coastal
           </div>
           {density && (
             <LayerSwitch name="Relative signal" on={!coverOn} onToggle={onCover}>
-              A look at USF’s satellite data that shows each spot compared to its usual level. Brighter areas mean
-              higher relative sargassum levels.
+              USF’s satellite signal for floating algae such as sargassum. Brighter means a stronger signal;
+              Monthly compares each spot with its usual level.
             </LayerSwitch>
           )}
           {density && (

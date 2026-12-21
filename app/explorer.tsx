@@ -390,7 +390,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             index,
             onIndex: pickIndex,
             shortLabel: (i) => (onMonths ? formatMonth(months[i]).slice(0, 3) : shortDay(days[i])),
-            fullLabel: (i) => (onMonths ? formatMonth(months[i]) : formatDataDate(days[i])),
+            fullLabel: (i) => (onMonths ? formatMonth(months[i]) : days[i] ? formatDataDate(days[i]) : ""),
             playing,
             onPlay: togglePlay,
           }}
@@ -410,7 +410,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
 }
 
 /** "2026-12-14" -> "14 Dec" */
-function shortDay(date: string): string {
+function shortDay(date: string | undefined): string {
+  if (!date) return ""; // no days saved
   const [day, month] = formatDataDate(date).split(" ");
   return `${day} ${month.slice(0, 3)}`;
 }

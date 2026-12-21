@@ -229,8 +229,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         },
         // Phones open closer in, on the Caribbean and Florida (owner, 2026-12-12),
         // and wider screens on the Caribbean from the Yucatán to Puerto Rico
-        // (owner, 2026-12-17); "Whole map" in the place picker still zooms out
-        // to the whole frame.
+        // (owner, 2026-12-17).
         bounds: phone.matches ? PHONE_START : DESKTOP_START,
         fitBoundsOptions: { padding: 8 },
         maxBounds: [[-115, -12], [-21, 50]],
@@ -257,10 +256,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       // must scroll the page: zooming takes Ctrl or ⌘ with the wheel, or the
       // buttons. Phones keep one-finger panning.
       wheelRef.current = () => {
+        if (stopped) return;
         if (fullRef.current || phone.matches) map?.cooperativeGestures.disable();
         else map?.cooperativeGestures.enable();
       };
       wheelRef.current();
+      phone.addEventListener("change", wheelRef.current); // turned or resized across the two layouts
 
       // City labels: plain HTML markers, so they use the page's font and need
       // no glyph server. They ignore pointer events, so drags still pan the map.
@@ -295,6 +296,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 
       map.on("load", async () => {
         if (!map) return;
+        // Start with the full-screen credits folded; MapLibre opens them first.
+        const credits = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+        credits?.classList.remove("maplibregl-compact-show");
+        credits?.removeAttribute("open");
         for (const { m } of cityMarkers) m.addTo(map);
         showCities();
         map.on("moveend", showCities);
