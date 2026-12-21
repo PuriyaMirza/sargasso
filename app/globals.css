@@ -4,9 +4,13 @@
   /* Color tokens (docs/PLAN.md, Design) */
   --ink: #191a18;        /* ground */
   --paper: #f6f3ee;      /* main text */
-  --stone: #a39b8c;      /* secondary text, control borders */
-  --brass: #a8845a;      /* reserved for sargassum data */
+  --stone: #a39b8c;      /* control borders, quiet text */
+  --sand: #c6bfb1;       /* secondary text (owner's Figma, 2026-12-21) */
+  --link: #e4d9c8;       /* underlined links */
+  --gold: #e2c69b;       /* the timeline and the "Data layer" label */
+  --spark: #edc493;      /* the offshore signal charts */
   --frame-line: #5b5d58; /* hairlines only, never text */
+  --rule: rgba(246, 243, 238, 0.19); /* between sections and rows */
 
   /* Column field */
   --line-a: 0.04;        /* resting line opacity */
@@ -17,8 +21,14 @@
   --display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --body: var(--font-jost), "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
 
+  /* Page gutters: 16 px on a phone, 72 px on a wide screen, and never under a notch. */
+  --pad: 16px;
+  --pad-l: max(var(--pad), env(safe-area-inset-left, 0px));
+  --pad-r: max(var(--pad), env(safe-area-inset-right, 0px));
+
   color-scheme: dark;
 }
+@media (min-width: 1000px) { :root { --pad: clamp(40px, 5.3vw, 72px); } }
 @media (max-width: 999px) { :root { --lines: 9; } }
 @media (max-width: 599px) { :root { --lines: 6; } }
 
@@ -35,22 +45,22 @@ body {
   font-weight: 300;
   font-size: 16px;
   line-height: 1.6;
-  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-inline: var(--pad-l) var(--pad-r);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; } /* 2 px, paper: brass is kept for sargassum data */
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; } /* 2 px */
 
 /* Small uppercase label style */
-.cap { font-weight: 400; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.cap { font-weight: 400; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
 
 /* Content column. Sits above the column lines (z-index 1 over 0). */
 .frame {
   position: relative;
   z-index: 1;
-  max-width: 1360px;
+  max-width: 1216px;
   min-height: 100svh;
   margin-inline: auto;
   display: flex;
@@ -59,6 +69,11 @@ a { color: inherit; }
 
 /* Background column lines, built by column-field.tsx */
 .lines { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+/* Text only for screen readers, and blocks for one layout only. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 999px) { .wide-only { display: none !important; } }
+@media (min-width: 1000px) { .phone-only { display: none !important; } }
+
 .line { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(246, 243, 238, var(--line-a)); }
 .line i {
   position: absolute; left: 0; top: 0; width: 1px; height: 70vh; min-height: 420px;
@@ -73,161 +88,203 @@ a { color: inherit; }
 /* No pulse for people who ask for less motion (the script also checks this). */
 @media (prefers-reduced-motion: reduce) { .line i { display: none; } }
 
-/* "Now" view. Phone first: header, map, then legend and reading below. */
-.now { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; padding-block: 32px 56px; margin-inline: 40px; }
-.now > *, .top > *, .stage > *, .panel > * { min-width: 0; } /* no block may force its column wider (e.g. the History grid) */
-.label { margin: 0; color: var(--stone); }
+/* ---------- Page (owner's Figma, "12-21 Design Update") ---------- */
+.now { flex: 1; min-width: 0; padding-block: 24px 0; }
+.label { margin: 0; color: #c1b6a3; }
+.slash { margin-inline: 0.7em; }
+.gold { margin: 0; color: #d6bd95; font-size: 11px; }
 
-.now-head h1 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 300;
-  font-size: clamp(40px, 5vw, 64px);
-  line-height: 1;
+.now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1.1; }
+.lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.3; }
+.data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
+/* Text links in a row: 44 px tall to tap, without changing the layout. */
+.data-credit a, .data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+.link-button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.now a, .foot a { color: var(--link); }
+.latest-date { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.3; }
+.latest .cap { margin: 0; color: var(--sand); }
+
+/* Sections under the map */
+.block { padding-block: 40px; border-top: 1px solid var(--rule); }
+.block-title { margin: 8px 0 0; max-width: 12em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.12; }
+.block-sub { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.2; }
+.block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
+.block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
+.block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+
+/* Rows: a name, maybe a chart, and a value */
+.rows { list-style: none; margin: 14px 0 0; padding: 0; font-size: 16px; line-height: 1.3; }
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; border-bottom: 1px solid var(--rule); }
+.row-value { color: var(--sand); text-align: right; font-variant-numeric: tabular-nums; }
+.range-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; border: 1px solid var(--stone); }
+.range-tabs button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--paper); font: inherit; font-size: 14px; cursor: pointer; }
+.range-tabs button + button { border-left: 1px solid var(--stone); }
+.range-tabs button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+.rows-spark li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 120px) 40px; min-height: 55px; }
+.rows-spark svg { display: block; width: 100%; }
+.spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Accordions: − and + on the right */
+.archive > summary, .learn-part > summary, .fold-acc > summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
+.archive > summary::-webkit-details-marker, .learn-part > summary::-webkit-details-marker, .fold-acc > summary::-webkit-details-marker { display: none; }
+.archive > summary::after, .learn-part > summary::after, .fold-acc > summary::after { content: "+"; margin-left: auto; padding-left: 16px; font-size: 24px; line-height: 1; color: var(--link); }
+.archive[open] > summary::after, .learn-part[open] > summary::after, .fold-acc[open] > summary::after { content: "−"; }
+.fold-acc { margin-top: 20px; }
+.fold-acc > summary { min-height: 44px; font-size: 16px; }
+.fold-acc > .rows { margin-top: 0; }
+
+/* Monthly archive */
+.archive { padding-bottom: 28px; border-top: 1px solid var(--rule); }
+.archive > summary { min-height: 80px; }
+.archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 7.2vw, 28px); line-height: 1.1; }
+.archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 14px; }
+.archive .block-text { margin: 0 0 20px; max-width: none; }
+.archive-more { color: var(--stone); }
+.almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
+/* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
+@media (max-width: 359px) {
+  .almanac-grid { grid-template-columns: 24px repeat(12, minmax(0, 1fr)); margin-inline: -14px; }
+  .almanac-grid .almanac-year { font-size: 11px; }
 }
-.now-head .lede { margin: 12px 0 0; max-width: 46ch; color: var(--stone); }
-.date-block { margin-top: 16px; display: grid; gap: 2px; }
-.summary { padding-top: 14px; border-top: 1px solid var(--frame-line); }
-.summary-line { margin: 6px 0 10px; font-family: var(--display); font-size: 19px; line-height: 1.25; max-width: 60ch; }
-.summary-regions { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
-.summary-regions li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; border-bottom: 1px solid rgba(91, 93, 88, 0.5); padding-block: 4px; }
-.summary-regions li span:first-child { color: var(--stone); }
-.summary-note { margin: 10px 0 0; color: var(--stone); font-size: 13px; max-width: 80ch; }
-.summary-wide { display: none; }
-.summary-more summary { cursor: pointer; color: var(--stone); font-size: 14px; min-height: 44px; display: flex; align-items: center; }
-.summary-more summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-@media (min-width: 700px) {
-  .summary-wide { display: grid; }
-  p.summary-wide { display: block; }
-  .summary-more { display: none; }
-  .summary-line { font-size: 22px; }
-  .summary-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-}
-.place { display: grid; gap: 10px; }
-.place-answer { margin: 0; font-size: 17px; }
-.place-answer strong { font-weight: 400; }
-.place-detail { display: grid; gap: 14px; margin-top: 8px; padding-top: 16px; border-top: 1px solid rgba(91, 93, 88, 0.5); }
-.spark-ends { display: flex; justify-content: space-between; margin-top: 4px; color: var(--stone); font-size: 13px; }
-/* "LATEST DATA: 16 December 2026 (7-day composite)": one row that wraps on a phone. */
-
-/* The map sits on its own opaque ground, so the column lines never cross it. */
-.map-wrap {
-  position: relative;
-  aspect-ratio: 1; /* a square map (owner, 2026-12-18) */
-  background: var(--ink);
-  border: 1px solid var(--frame-line);
-}
-/* More specific than MapLibre's own `.maplibregl-map { position: relative }`. */
-.map-wrap.is-full { aspect-ratio: auto; width: auto; justify-self: stretch; align-self: stretch; }
-.map-wrap > .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map-badge { position: absolute; left: 10px; top: 10px; margin: 0; padding: 6px 10px; background: rgba(25, 26, 24, 0.85); border: 1px solid var(--frame-line); color: var(--paper); font-size: 12px; pointer-events: none; }
-.map-status {
-  position: absolute; inset: 0; margin: 0;
-  display: grid; place-items: center; padding: 16px; text-align: center;
-  color: var(--stone); pointer-events: none;
-}
-.map-wrap:has(.maplibregl-canvas:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
-.maplibregl-canvas:focus-visible { outline: none; }
-
-.panel { display: grid; gap: 28px; align-content: start; }
-.panel-col { display: contents; } /* phone: the columns' blocks stack in one list */
-.legend-bar { height: 12px; margin-top: 10px; border: 1px solid var(--frame-line); }
-.legend-ends { display: flex; justify-content: space-between; margin-top: 6px; color: var(--stone); font-size: 14px; }
-.legend-nodata { margin: 12px 0 0; color: var(--stone); font-size: 14px; }
-
-.swatch-nodata { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
-
-.swatch-coast { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid #3a3d3e; background: #0f1114; } /* land color with the coastline color, as on the map */
-
-
-.notes p { margin: 0 0 10px; max-width: 52ch; color: var(--stone); font-size: 14px; }
-.notes a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
-
-/* View tabs and controls: paper and stone only (brass means data). */
-.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--stone); }
-.tab { white-space: nowrap; }
-.tab, .btn {
-  min-height: 44px; padding: 0 8px; border: 0; border-radius: 0;
-  background: transparent; color: var(--paper); font-family: inherit; cursor: pointer;
-}
-.tab + .tab { border-left: 1px solid var(--stone); }
-.tab[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-.tab:disabled, .btn:disabled { color: var(--stone); cursor: default; opacity: 0.6; }
-
-.showing-date { margin: 4px 0 0; font-family: var(--display); font-weight: 300; font-size: 30px; line-height: 1.1; }
-.showing .sub { margin: 4px 0 0; color: var(--stone); font-size: 14px; }
-
-.stepper { display: grid; gap: 12px; }
-.stepper-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border: 1px solid var(--stone); }
-.btn { font-size: 22px; }
-.btn-play { font-size: 12px; border-inline: 1px solid var(--stone); }
-.btn-play[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-.slider { display: grid; gap: 4px; }
-.slider input { width: 100%; height: 44px; margin: 0; accent-color: var(--paper); }
-.stepper-note { margin: 0; color: var(--stone); font-size: 14px; max-width: 52ch; }
-
-.coastal { display: grid; gap: 10px; }
-.coastal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.coastal-toggle { min-width: 96px; white-space: nowrap; }
-.coastal-toggle[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-.coastal-legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.coastal-legend li { display: flex; align-items: center; gap: 10px; }
-.coastal-swatch { display: inline-block; width: 28px; border-radius: 2px; }
-.coastal-swatch.r1 { height: 2px; }
-.coastal-swatch.r2 { height: 4px; }
-.coastal-swatch.r3 { height: 6px; }
-.coastal-count { margin-left: auto; color: var(--stone); font-variant-numeric: tabular-nums; }
-.coastal a, .stepper-note a, .notes a { color: var(--paper); }
-
-/* Panel blocks that fold away on a phone (Fold in explorer.tsx). On desktop
-   the body always shows and the toggle button is hidden. */
-.fold { display: grid; gap: 10px; }
-.fold-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fold-head.phone-only, .fold-toggle { display: none; }
-.fold-body { display: grid; gap: 10px; }
-.notes .fold-body { display: block; }
-.legend-key .legend-nodata:first-child { margin-top: 0; }
-.btn-text { font-size: 12px; border: 1px solid var(--stone); }
-.detail-actions { display: grid; grid-template-columns: 1fr 1fr; }
-.detail-actions .btn-text + .btn-text { border-left: 0; }
-
-.almanac { display: grid; gap: 10px; }
-.almanac-grid { display: grid; grid-template-columns: 36px repeat(12, minmax(0, 1fr)); gap: 3px; }
 .almanac-row { display: contents; }
-.almanac-head, .almanac-year { color: var(--stone); font-size: 12px; text-align: center; line-height: 1.6; }
+.almanac-head, .almanac-year { font-size: 13px; line-height: 24px; text-align: center; }
 .almanac-year { text-align: left; font-variant-numeric: tabular-nums; }
-.almanac-cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--stone); border-radius: 0; cursor: pointer; }
-.almanac-cell.empty { background: transparent; border-style: dotted; cursor: default; }
+.almanac-cell { height: 24px; min-width: 0; padding: 0; border: 1px solid rgba(246, 243, 238, 0.13); border-radius: 0; cursor: pointer; }
+.almanac-cell.empty { cursor: default; background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(246, 243, 238, 0.16) 4px 5px); }
 .almanac-cell[aria-pressed="true"] { outline: 2px solid var(--paper); outline-offset: 1px; position: relative; }
 
-.sparks { display: grid; gap: 14px; }
-.spark { margin: 0; }
-.spark figcaption { display: flex; justify-content: space-between; font-size: 14px; }
-.spark-value { color: var(--stone); font-variant-numeric: tabular-nums; }
-.spark svg { display: block; width: 100%; height: 56px; margin-top: 4px; border-bottom: 1px solid var(--frame-line); }
-.spark-line { fill: none; stroke: var(--paper); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.spark-dot { fill: var(--paper); }
-.spark-tick { stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.spark-axis { position: relative; height: 18px; color: var(--stone); font-size: 12px; font-variant-numeric: tabular-nums; }
-.spark-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.spark-range { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 359px) { .spark-range .tab { padding: 0 4px; letter-spacing: 0.08em; } } /* "10 years" fits at 320 px */
+/* ---------- Map ---------- */
+/* Phone: the map edge to edge, its panel under it. */
+.map-wrap { margin: 20px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); scroll-margin-top: 12px; }
+.map-area { position: relative; height: min(100vw, max(300px, calc(100svh - 330px))); background: var(--ink); border-block: 1px solid #565650; }
+/* More specific than MapLibre's own `.maplibregl-map { position: relative }`. */
+.map-area > .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-status {
+  position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center;
+  color: var(--sand); pointer-events: none;
+}
+.map-badge { position: absolute; left: 10px; top: 10px; z-index: 2; margin: 0; padding: 6px 10px; max-width: min(320px, calc(100% - 84px)); background: rgba(25, 26, 24, 0.92); border: 1px solid var(--frame-line); font-size: 12px; pointer-events: none; }
+.map-problem { padding: 12px 14px 0; font-size: 14px; line-height: 1.4; pointer-events: auto; }
+.map-problem p { margin: 0; }
+.map-problem .link-button { min-height: 44px; }
+.map-area:has(.maplibregl-canvas:focus-visible) { outline: 2px solid var(--paper); outline-offset: -2px; }
+.maplibregl-canvas:focus-visible { outline: none; }
 
-/* MapLibre's controls in the Almanac palette, with 44 px touch targets.
+/* Buttons on the map */
+.map-buttons { position: absolute; right: 12px; top: 10px; z-index: 2; display: grid; background: rgba(24, 25, 28, 0.91); border: 1px solid var(--stone); }
+.map-buttons button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
+.map-buttons button + button { border-top: 1px solid rgba(255, 255, 255, 0.32); }
+.play-map {
+  position: absolute; left: 12px; bottom: 14px; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 8px;
+  border: 0; background: rgba(25, 26, 24, 0.72); color: var(--paper); font: inherit; cursor: pointer;
+}
+
+/* The date, color key and controls */
+.map-panel { margin: 0 8px; padding: 4px 9px 14px; background: var(--ink); }
+.map-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.map-panel-date { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
+.map-panel-toggle { display: flex; align-items: center; gap: 6px; flex: none; color: var(--sand); font-size: 11px; letter-spacing: 0.14em; }
+.map-panel-name { margin: 2px 0 4px; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.2; }
+.map-panel-text { margin: 0 0 12px; color: #c9c5bb; font-size: 14px; line-height: 20px; }
+.map-panel-layer { padding-top: 18px; border-top: 1px solid #454540; }
+.legend-row { display: flex; align-items: flex-start; gap: 8px; }
+.legend { flex: 1; min-width: 0; }
+.legend-bar { height: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background-origin: border-box; }
+.legend-ends, .legend-ticks { margin-top: 5px; color: #c9c5bb; font-size: 13px; line-height: 1.4; }
+.legend-ends { display: flex; justify-content: space-between; }
+.legend-ticks { position: relative; height: 1.4em; }
+.legend-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.legend-ticks span:first-child { transform: none; }
+.legend-ticks span:last-child { transform: translateX(-100%); }
+.info-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -8px -12px 0 0; padding: 0; border: 0; background: none; color: var(--sand); cursor: pointer; }
+.info-btn[aria-expanded="true"] { color: var(--paper); }
+.map-panel-notes p { margin: 12px 0 0; color: var(--sand); font-size: 14px; line-height: 1.45; }
+.beaching-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; color: #c9c5bb; font-size: 13px; line-height: 1.4; }
+.risk-line { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: 3px; }
+.coverage-key { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; color: var(--sand); font-size: 14px; line-height: 1.4; }
+.swatch { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); }
+.swatch-nodata { background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
+.swatch-coast { background: #0f1114; } /* the map's land color */
+.now > .coverage-key { margin: 0 0 32px 1px; }
+
+/* Timeline */
+.timeline { padding-bottom: 14px; }
+.timeline-row { display: flex; align-items: center; justify-content: space-between; }
+.range-select { position: relative; display: flex; align-items: center; }
+.range-select select { appearance: none; min-height: 44px; margin: 0; padding: 0 24px 0 6px; border: 0; border-radius: 0; background: transparent; color: var(--paper); font: inherit; font-size: 16px; cursor: pointer; }
+.range-select option { background: var(--ink); color: var(--paper); }
+.range-select svg { position: absolute; right: 4px; pointer-events: none; }
+.play-btn { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--paper); font: inherit; font-size: 15px; cursor: pointer; }
+.play-btn:disabled { opacity: 0.6; cursor: default; }
+/* The track is inset by half the handle on each side, so the handle rests on the stops. */
+.track { position: relative; height: 62px; margin-inline: 7px; }
+.track-line { position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: var(--gold); }
+.track-line i { position: absolute; top: -1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--gold); }
+.track input { appearance: none; position: absolute; left: -7px; top: 0; width: calc(100% + 14px); height: 44px; margin: 0; background: transparent; cursor: pointer; }
+.track input::-webkit-slider-runnable-track { height: 14px; background: transparent; }
+.track input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 0; border-radius: 50%; background: #f5f2e9; }
+.track input::-moz-range-track { height: 14px; background: transparent; }
+.track input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #f5f2e9; }
+.track-labels { position: absolute; left: 0; right: 0; top: 40px; color: #bab6ac; font-size: 13px; line-height: 20px; pointer-events: none; }
+.track-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+/* The end labels line up with the handle's outer edge, so a long one ("21 Nov") isn't cut off. */
+.track-labels span:first-child { transform: translateX(-7px); }
+.track-labels span:last-child:not(:first-child) { transform: translateX(calc(7px - 100%)); }
+.track-labels .on { color: #f5f2e9; }
+
+/* Data Layers: a sheet from the bottom of a phone, a panel over the map on a wide screen */
+.data-layers-btn {
+  position: absolute; right: 12px; bottom: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--stone); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
+}
+.data-layers-btn span, .data-layers-btn svg { display: block; }
+.sheet { color: var(--paper); }
+.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
+.sheet:modal {
+  position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: calc(100svh - 48px); margin: 0 auto; padding: 0; overflow-y: auto;
+  border: 1px solid var(--stone); border-bottom: 0; border-radius: 50px 50px 0 0; background: #20211e;
+}
+.data-layers-body { padding: 52px 22px max(32px, env(safe-area-inset-bottom, 0px)); }
+.sheet:modal > div::before { content: ""; position: absolute; left: 50%; top: 21px; width: 42px; height: 3px; margin-left: -21px; background: #8b857a; } /* handle */
+.data-layers-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; }
+.data-layers-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.1; }
+.data-layers-close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
+.layer-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-block: 18px 20px; border-top: 1px solid #474741; }
+.layer-name { margin: 0; font-weight: 400; font-size: 17px; line-height: 1.4; }
+.layer-note { margin: 6px 0 0; max-width: 290px; color: var(--stone); font-size: 14px; line-height: 1.43; }
+/* The controls sheet covers part of the map; what shows above it isn't dimmed, so its colors stay true while the timeline moves. */
+.controls-sheet::backdrop { background: transparent; }
+.controls-body { padding: 34px 22px max(24px, env(safe-area-inset-bottom, 0px)); }
+.controls-head { display: flex; align-items: center; justify-content: space-between; }
+.controls-head .map-panel-date { margin: 0; }
+html:has(dialog:modal) { overflow: hidden; }
+/* On/off switch: 44 px tap area around a 46x26 track */
+.toggle { position: relative; flex: none; width: 46px; height: 44px; margin-top: -4px; padding: 0; background: none; border: 0; cursor: pointer; }
+.toggle::before { content: ""; position: absolute; left: 0; top: 9px; width: 46px; height: 26px; border-radius: 13px; background: #585953; transition: background 0.15s; }
+.toggle-thumb { position: absolute; left: 4px; top: 13px; width: 18px; height: 18px; border-radius: 50%; background: #c6bdaf; transition: transform 0.15s, background 0.15s; }
+.toggle[aria-checked="true"]::before { background: var(--paper); }
+.toggle[aria-checked="true"] .toggle-thumb { transform: translateX(20px); background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .toggle::before, .toggle-thumb { transition: none; } }
+
+/* Full screen */
+.map-wrap.is-full { position: fixed; inset: 0; z-index: 100; margin: 0; display: flex; flex-direction: column; background: var(--ink); }
+.is-full .map-area { flex: 1; min-height: 0; height: auto; border: 0; }
+.is-full .map-panel { flex: none; max-height: 62svh; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+.is-full .map-badge { top: max(68px, calc(env(safe-area-inset-top, 0px) + 58px)); } /* below the credits */
+.is-full .map-buttons { top: max(10px, env(safe-area-inset-top, 0px)); }
+.map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the page's own credits are in reach */
+.map-wrap.is-full .maplibregl-ctrl-attrib { margin: max(10px, env(safe-area-inset-top, 0px)) 66px 0 10px; }
+.map-wrap .maplibregl-ctrl-attrib-inner { padding: 6px 12px 6px 30px; line-height: 16px; }
+
+/* MapLibre's credits button in the page's colors, with a 44 px target.
    Prefixed with .map-wrap so these win over MapLibre's own stylesheet,
    which loads after this one. */
-.map-wrap .maplibregl-ctrl-group:not(:empty) {
-  background: var(--ink); border: 1px solid var(--stone); border-radius: 0; box-shadow: none;
-}
-.map-wrap .maplibregl-ctrl-group button { width: 44px; height: 44px; }
-.map-wrap .maplibregl-ctrl-group button + button { border-top: 1px solid var(--frame-line); }
-.map-wrap .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
-/* Our paper focus ring replaces MapLibre's blue glow on every map button. */
-.map-wrap .maplibregl-ctrl-group button:focus,
-.map-wrap .maplibregl-ctrl-group button:focus:focus-visible,
 .map-wrap .maplibregl-ctrl-attrib-button:focus,
 .map-wrap .maplibregl-ctrl-attrib-button:focus:focus-visible { box-shadow: none; }
-.map-wrap .maplibregl-ctrl button:focus-visible,
 .map-wrap .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .map-wrap .maplibregl-ctrl.maplibregl-ctrl-attrib,
 .map-wrap .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
@@ -242,120 +299,76 @@ a { color: inherit; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
 
-/* Desktop (owner's Figma mockup, 2026-12-09; rebuilt on the mobile layout,
-   2026-12-11): two columns. The left column scrolls: header and data date,
-   the legend, the view's controls, reading, notes and the "Lately" summary.
-   The right column (.stage) holds the map, with every control inside its
-   frame (owner's mockup, 2026-12-12): "Showing" and the info button upper
-   left, zoom upper right, view tabs lower left, place picker lower right.
-   It stays in view (sticky) until the end of .top (app/page.tsx); from
-   the Learn section on, it scrolls away with the page. Under 1000 px .top
-   dissolves (display: contents) and the phone order below applies. */
-.top, .stage, .showing-row { display: contents; }
-.map-credits { display: none; margin: 0; color: var(--stone); font-size: 14px; line-height: 2.2; }
-.map-credits a { display: inline-block; padding: 12px 2px; margin: -12px -2px; color: var(--paper); line-height: 1.45; } /* 44 px tall to tap, without changing the layout */
-/* The info button and its credits pop-over (placed per width below). */
-.map-info-btn {
-  display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
-  border: 1px solid var(--stone); border-radius: 0; background: rgba(25, 26, 24, 0.8); color: var(--paper); cursor: pointer;
-}
-.map-info-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
-.map-info-pop {
-  position: absolute; left: 0; top: 52px; width: 300px; padding: 14px 16px;
-  background: var(--ink); border: 1px solid var(--frame-line); font-size: 13px; line-height: 1.55;
-}
-.map-info-pop[hidden] { display: none; }
-.map-info-pop p { margin: 0; }
-.map-info-pop p + p { margin-top: 6px; }
-.map-info-pop a { color: var(--paper); }
-@media (min-width: 1000px) {
-  .now { row-gap: 56px; }
-  .top {
-    display: grid;
-    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-    column-gap: clamp(40px, 5vw, 72px);
-    row-gap: 40px;
-    align-items: start;
-  }
-  .now-head { grid-column: 1; grid-row: 1; }
-  /* Push the legend and controls down so the month slider ends level with the map bottom (owner, 2026-12-20). 573 px = map top gap + header + legend-to-slider height, measured. */
-  .panel { margin-top: max(0px, calc(100svh - 573px)); }
-  .panel { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 32px; }
-  .panel-col { display: contents; }
-  .panel .legend, .panel .legend-key { order: -1; } /* the legend sits right under the data date, as in the mockup */
-  .legend-key { margin-top: -16px; } /* tucked under the color bar, as one legend */
-  .summary { grid-column: 1; grid-row: 3; }
+.map-wrap .maplibregl-cooperative-gesture-screen { background: rgba(25, 26, 24, 0.7); color: var(--paper); font-size: 18px; }
 
-  .stage {
-    grid-column: 2; grid-row: 1 / 4;
-    position: sticky; top: 32px;
-    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "map";
-    height: calc(100svh - 64px); min-height: 480px; /* the map fits the screen: wider than tall, its right edge at the page's own margin */
-  }
-  .map-wrap { grid-area: map; width: 100%; height: 100%; aspect-ratio: auto; }
-  /* The controls lie over the map, on 80% ink so the map shows through. */
-  .showing-row {
-    grid-area: map; align-self: start; justify-self: start; z-index: 2;
-    display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0 16px;
-    max-width: calc(100% - 96px); /* clear of the zoom buttons */
-    pointer-events: none; /* "Showing" ignores taps so the map still reads there */
-  }
-  .showing-row .showing { min-width: 0; padding: 10px 14px; background: rgba(25, 26, 24, 0.92); } /* 0.92 keeps the stone label at 4.5:1 over the brightest data */
-  .showing-row .showing p { margin: 0; }
-  .showing-row .showing-date { margin-top: 2px; font-size: 18px; line-height: 1.2; }
-  .showing-row .showing .sub { margin-top: 2px; color: var(--paper); } /* paper, not stone, so it stays readable over bright data */
-  .map-info { display: block; position: relative; flex: none; pointer-events: auto; }
-  /* The info button replaces MapLibre's own credits button here. */
-  .map-wrap .maplibregl-ctrl-attrib { display: none; }
-  .map-wrap .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
-  .map-badge { left: 50%; transform: translateX(-50%); } /* clear of "Showing" */
+/* ---------- NOAA beaching risk, under the map while its lines are on ---------- */
+.coastal { display: grid; gap: 10px; padding-block: 28px; border-top: 1px solid var(--rule); }
+.stepper-note { margin: 0; max-width: 80ch; color: var(--sand); font-size: 14px; line-height: 1.5; }
+.coastal-legend { display: grid; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.coastal-legend li { display: flex; align-items: center; gap: 10px; }
+.coastal-swatch { display: inline-block; width: 28px; height: 3px; }
+.coastal-count { margin-left: auto; color: var(--sand); font-variant-numeric: tabular-nums; }
+.link-list { list-style: none; margin: 0; padding: 0; }
+.link-list a { display: inline-flex; align-items: center; min-height: 44px; }
 
-  /* The view tabs sit inside the map, lower left, as a compact segmented control. */
-  .stage > .tabs {
-    grid-area: map; align-self: end; justify-self: start; z-index: 2;
-    width: 270px; max-width: calc(100% - 32px); margin: 0 0 16px 16px;
-    background: rgba(25, 26, 24, 0.85);
-  }
+/* ---------- Ground truth chart ---------- */
+.spark { margin: 14px 0 0; }
+.spark figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: 14px; }
+.spark-value { color: var(--sand); font-variant-numeric: tabular-nums; }
+.ground-chart svg { display: block; width: 100%; height: 80px; margin-top: 8px; border-bottom: 1px solid var(--frame-line); }
+.ground-bars { fill: none; stroke: var(--spark); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.spark-tick { stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.spark-axis { position: relative; height: 18px; color: var(--sand); font-size: 12px; font-variant-numeric: tabular-nums; }
+.spark-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 
-  .summary-regions { grid-template-columns: minmax(0, 1fr); }
-  .summary-line { font-size: 21px; }
-}
+/* ---------- Learn (app/learn.tsx) ---------- */
+.learn .block-title { max-width: none; margin-bottom: 24px; }
+.learn-part { border-top: 1px solid var(--rule); }
+.learn-part > summary { min-height: 66px; flex-wrap: wrap; padding: 12px 36px 12px 0; position: relative; }
+.learn-part > summary::after { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.learn-part > summary .cap { flex: 0 0 100%; color: #c1b6a3; font-size: 11px; }
+.learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.learn-body { padding-bottom: 28px; }
+.learn-text h4, .learn-card h4 { margin: 20px 0 6px; font-weight: 400; font-size: 17px; }
+.learn-text p, .learn-list li, .learn-card p { margin: 0 0 12px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
+.learn-text strong { color: var(--paper); font-weight: 400; }
+.learn-list { margin: 0 0 12px; padding-left: 20px; }
+.learn-figures { display: grid; gap: 20px; align-content: start; }
+.learn-figure { margin: 0; }
+.learn-svg { display: block; width: 100%; height: auto; border: 1px solid var(--frame-line); }
+.learn-figure figcaption { margin-top: 8px; color: var(--sand); font-size: 13px; line-height: 1.5; }
+.learn-cards { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.learn-card { border: 1px solid var(--frame-line); padding: 16px 18px 6px; background: var(--ink); }
+.learn-card h4 { margin-top: 0; }
+.learn-icon { display: block; }
+.learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
+.learn-ref a { text-decoration: none; padding: 0 1px; }
+.learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
+.learn-sources ol { margin: 0; padding-left: 20px; color: var(--sand); font-size: 14px; line-height: 1.6; }
+.learn-sources a { word-break: break-word; }
+.learn-sources li { scroll-margin-block: 24px; padding-block: 6px; }
+.learn-sources li:focus { outline: none; color: var(--paper); } /* the entry a reference number led to */
 
-/* Footer credit, on every page */
-.foot {
-  margin-inline: 40px;
-  padding-block: 28px 48px;
-  border-top: 1px solid rgba(246, 243, 238, 0.15);
-}
+/* ---------- Footer credit, on every page ---------- */
+.foot { padding-block: 28px 24px; border-top: 1px solid var(--rule); }
 .foot h2 { margin: 0 0 12px; }
-.foot p { margin: 0; max-width: 72ch; color: var(--stone); font-size: 14px; line-height: 1.6; }
-.credits { margin: 0 0 16px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--stone); }
+.credits { margin: 0 0 16px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--sand); }
 .credits div { display: grid; gap: 2px; }
 .credits dt { color: var(--paper); }
 .credits dd { margin: 0; max-width: 72ch; }
-.credits a, .disclaimer a, .data-credit a { color: var(--paper); }
-.data-credit { margin: 6px 0 0; color: var(--stone); font-size: 13px; }
-.data-credit a { display: inline-block; padding: 12px 2px; margin: -12px -2px; } /* 44 px tall to tap, without changing the layout */
-.data-credit .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; line-height: inherit; vertical-align: baseline; } /* 44 px tall to tap, like the links beside it */
-.link-button { font: inherit; color: var(--paper); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-.link-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.disclaimer { margin: 0; max-width: 72ch; color: var(--sand); font-size: 14px; }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); color: #a6a497; font-size: 14px; }
+.foot-row p { margin: 0; }
 @media (min-width: 700px) {
   .credits div { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 16px; }
 }
 
-@media (max-width: 999px) {
-  .now, .foot { margin-inline: 0; }
-  .now { padding-block: 24px 40px; }
-}
-
-/* Outbound links under a panel: each its own 44 px touch target. */
-.link-list { list-style: none; margin: 4px 0 0; padding: 0; }
-.link-list a { display: inline-flex; align-items: center; min-height: 44px; }
-
 /* City labels on the map (lib/cities.ts): a small dot and the name. They
-   ignore taps, so tapping still gives a reading for that spot. */
+   ignore taps, so dragging from a label still moves the map. */
 .city { display: flex; align-items: center; gap: 5px; pointer-events: none; white-space: nowrap; }
 .city-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+/* Jost, not MapLibre's own font */
+.map-wrap .maplibregl-map { font-family: var(--body); font-weight: 400; }
 .city-name {
   font-size: 11px; letter-spacing: 0.04em; color: var(--paper);
   /* A dark halo strong enough to read over the brightest (pale yellow) map. */
@@ -365,230 +378,55 @@ a { color: inherit; }
 .city-t2 .city-dot { width: 4px; height: 4px; background: var(--stone); }
 .city-left { flex-direction: row-reverse; } /* name to the left of the dot, over land */
 
-/* Learn section (app/learn.tsx): under the map panel, full width. */
-.regions { margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(246, 243, 238, 0.15); max-width: 720px; }
-.learn { display: grid; gap: 40px; margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(246, 243, 238, 0.15); }
-.learn-title { margin: 6px 0 0; font-family: var(--display); font-weight: 300; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; }
-.learn-part { display: grid; gap: 24px; }
-.learn-text h3 { margin: 4px 0 12px; font-family: var(--display); font-weight: 300; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
-.learn-text h4, .learn-card h4 { margin: 20px 0 6px; font-weight: 400; font-size: 17px; }
-.learn-text p, .learn-list li, .learn-card p { margin: 0 0 12px; max-width: 64ch; color: var(--stone); line-height: 1.6; }
-.learn-text strong { color: var(--paper); font-weight: 400; }
-.learn-step { margin: 0; color: var(--stone); }
-.learn-list { margin: 0 0 12px; padding-left: 20px; }
-.learn-figures { display: grid; gap: 20px; align-content: start; }
-.learn-figure { margin: 0; }
-.learn-svg { display: block; width: 100%; height: auto; border: 1px solid var(--frame-line); }
-.learn-figure figcaption { margin-top: 8px; color: var(--stone); font-size: 13px; line-height: 1.5; }
-.learn-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.learn-card { border: 1px solid var(--frame-line); padding: 16px 18px 6px; background: var(--ink); }
-.learn-card h4 { margin-top: 8px; color: var(--paper); }
-.learn-icon { display: block; }
-.learn-sources ol { margin: 8px 0 0; padding-left: 20px; color: var(--stone); font-size: 13px; line-height: 1.6; }
-.learn-sources a { color: var(--paper); word-break: break-word; }
+
+/* ---------- Wide screens: 1000 px and up ---------- */
 @media (min-width: 1000px) {
-  .learn-part:has(.learn-figures) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
-  .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 840px; } /* under the text, as in the mockup */
-}
-.learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
-.learn-ref a { color: var(--paper); text-decoration: none; padding: 0 1px; }
-.learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
-.learn-sources li { scroll-margin-top: 24px; padding-block: 6px; }
-.learn-sources li:target { color: var(--paper); }
+  .now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .now-head h1 { font-size: 70.7px; line-height: 74px; }
+  .lede { margin-top: 4px; color: var(--sand); font-size: 17px; }
+  .data-credit { margin-top: 4px; font-size: 15px; }
+  .latest { flex: none; text-align: right; }
 
-/* USF density legend: ticks at their true places on the square-root scale. */
-.legend-ticks { position: relative; height: 1.4em; margin-top: 6px; font-size: 14px; color: var(--stone); }
-.legend-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.legend-ticks span:first-child { transform: none; }
-.legend-ticks span:last-child { transform: translateX(-100%); }
+  .block { padding-block: 72px; }
+  .block-title { font-size: 40.8px; }
+  .block-sub { margin-top: 6px; font-size: 36px; }
+  .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
+  .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
+  .archive > summary { min-height: 98px; }
+  .archive h2 { font-size: 32px; }
+  .almanac-grid { grid-template-columns: 89px repeat(12, minmax(0, 1fr)); }
+  .almanac-head, .almanac-year { font-size: 14px; }
+  .almanac-year { text-align: center; }
 
-/* Full screen: phone only (the button shows below 1000 px). The map covers
-   the screen; the key sits on top and the place picker and timeline below. */
-.full-btn { display: none; }
-.map-wrap.is-full { position: fixed; inset: 0; z-index: 100; height: auto; min-height: 0; border: 0; }
-.fs-top, .fs-bottom {
-  position: absolute; left: 0; right: 0; z-index: 3; display: grid; gap: 10px;
-  padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
-  background: rgba(25, 26, 24, 0.92);
-}
-.fs-top { top: 0; padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: 10px; border-bottom: 1px solid var(--frame-line); }
-.fs-bottom { bottom: 0; padding-top: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--frame-line); }
-.fs-head { display: flex; align-items: center; gap: 12px; }
-.fs-showing { flex: 1; min-width: 0; text-align: right; }
-.fs-showing p { margin: 0; }
-.fs-showing .showing-date { font-size: 22px; }
-.fs-showing .sub { color: var(--stone); font-size: 12px; line-height: 1.4; }
-.fs-top .legend-bar { height: 8px; margin-top: 5px; }
-.fs-top .legend-ends, .fs-top .legend-ticks { font-size: 12px; margin-top: 2px; }
-.fs-bottom .stepper { gap: 4px; }
-.fs-bottom .slider input { height: 44px; }
-/* MapLibre's buttons and the badge move clear of the two bars. */
-.map-wrap.is-full .maplibregl-ctrl-top-right { top: var(--fs-top, 0px); }
-.map-wrap.is-full .maplibregl-ctrl-bottom-right, .map-wrap.is-full .maplibregl-ctrl-bottom-left { bottom: var(--fs-bottom, 0px); }
-.map-wrap.is-full .map-badge { top: calc(var(--fs-top, 0px) + 10px); }
-/* Data Layers sits above the bottom bar; MapLibre's credits button moves up out of its way. */
-.map-wrap.is-full .data-layers { top: calc(var(--fs-top, 0px) + 10px); bottom: calc(var(--fs-bottom, 0px) + 10px); }
-.map-wrap.is-full .maplibregl-ctrl-bottom-right { bottom: calc(var(--fs-bottom, 0px) + 54px); }
-
-/* Phone and tablet (owner's mobile design, 2026-12-10; controls moved inside
-   the map, 2026-12-12): the header, then the map at almost the window's
-   height (the color bar just above it) with Showing upper left, full screen and
-   info upper right (no zoom buttons), and the place picker over the view tabs at the bottom;
-   then the timeline, the reading, the swatches,
-   Lately, and the panel blocks as fold-out rows. The panel's columns dissolve
-   so each block can take its place in that order. */
-@media (max-width: 999px) {
-  .now { row-gap: 16px; padding-block: 14px 40px; }
-  .now-head h1 { font-size: 34px; }
-  .now-head .lede { margin-top: 8px; }
-  .panel, .panel-col { display: contents; }
-  .panel-col > * { order: 7; }
-  .top > .now-head { order: 1; }
-  .stage { order: 4; }
-  .panel-col > .legend { order: 3; padding-top: 12px; border-top: 1px solid var(--frame-line); } /* the color bar, right above the map */
-  .panel-col > .legend .legend-bar { margin-top: 6px; }
-  .panel-col > .legend-key { order: 9; }
-  .top > .summary { order: 10; }
-  .panel-col > .fold { order: 11; }
-  .panel-col > .fold-detail { order: 12; }
-  .panel-col > .fold-notes { order: 13; }
-  .now > .regions { order: 19; margin-top: 40px; }
-  .now > .learn { order: 20; margin-top: 40px; }
-
-  /* Header: the lede and the date block, as plain rows. */
-  .now-head .lede { font-size: 14px; line-height: 1.4; }
-  .date-block { margin-top: 10px; }
-
-  /* The map and every control over it, on 80% ink so the map shows through. */
-  .stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "tabs"; position: relative; }
-  .map-wrap { grid-area: map; width: min(100%, calc(100svh - 48px)); justify-self: center; } /* square; a landscape phone keeps the whole map on screen */
-  .showing-row {
-    display: block; grid-area: map; align-self: start; justify-self: start; z-index: 2;
-    margin: 10px; max-width: calc(100% - 84px); /* clear of the buttons on the right */
-    pointer-events: none; /* taps go through to the map */
+  .map-wrap { position: relative; margin: 20px 0 0; }
+  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 1px solid #565650; }
+  .map-buttons { right: 20px; top: 14px; border-color: rgba(255, 255, 255, 0.32); }
+  .map-panel {
+    position: absolute; left: 16px; bottom: 16px; z-index: 4; width: 370px; max-height: calc(100% - 32px); margin: 0; padding: 4px 17px 16px; overflow-y: auto;
+    background: rgba(25, 26, 24, 0.97); border: 1px solid #77756a; box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4);
   }
-  .showing-row > .showing { padding: 4px 8px 5px; background: rgba(25, 26, 24, 0.8); }
-  .showing-row .showing p { margin: 0; }
-  /* Only the date shows; "Showing" and the kind stay for screen readers. */
-  .showing-row .showing .label, .showing-row .showing .sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .showing-row .showing-date { font-size: 15px; line-height: 1.2; }
-  /* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12).
-     Right-hand column: full screen at 10 px, info at 64 px. */
-  .map-wrap .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; }
-  .map-info { display: none; } /* the credits sit under the legend instead */
-  .map-credits { display: block; }
-  .panel-col > .map-credits { order: 9; }
-  .map-wrap:not(.is-full) .maplibregl-ctrl-attrib { display: none; } /* the credits sit under the legend */
-  .map-wrap:not(.is-full) .maplibregl-ctrl-group:not(:empty) { background: rgba(25, 26, 24, 0.8); }
-  .map-wrap:not(.is-full) .map-badge { top: auto; bottom: 10px; left: 10px; transform: none; } /* lower left: the Data Layers button has the lower right */
-  .stage > .tabs { grid-area: tabs; margin-top: 10px; } /* below the map */
-  /* Portrait phone: shrink the square map so the tabs stay on the first screen (about 475 px of header, legend and tabs, plus room for Safari's toolbar). Never below 300 px: on the smallest phones the tabs then need a short scroll. */
-  @media (orientation: portrait) { .map-wrap { width: min(100%, max(300px, calc(100svh - 476px))); } }
-  .full-btn {
-    display: flex; align-items: center; justify-content: center;
-    position: absolute; right: 10px; top: 10px; z-index: 2;
-    width: 44px; height: 44px; padding: 0; border: 1px solid var(--stone); border-radius: 0;
-    background: rgba(25, 26, 24, 0.8); color: var(--paper); cursor: pointer;
+  .is-full .map-panel { max-height: calc(100% - 32px); }
+  .coverage-key { font-size: 14px; }
+  .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 48px 3px; }
+
+  .data-layers-btn { right: 16px; bottom: 16px; background: rgba(25, 26, 24, 0.85); color: var(--paper); font-size: 14px; }
+  .data-layers-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
+  .data-layers-panel[open] {
+    position: absolute; inset: auto 16px 68px auto; z-index: 5; width: 380px; max-height: calc(100% - 84px); margin: 0; padding: 0; overflow-y: auto;
+    border: 1px solid var(--frame-line); background: rgba(25, 26, 24, 0.95);
   }
-  .full-btn.fs-exit { position: static; flex: none; }
-  .full-btn[hidden] { display: none; }
+  .data-layers-body { padding: 8px 14px 4px; }
+  .data-layers-head { padding-bottom: 2px; }
+  .data-layers-head h2 { font-family: var(--body); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+  .data-layers-close { margin-right: -13px; }
+  .data-layers-close svg { width: 20px; height: 20px; }
+  .layer-switch { padding-block: 12px; }
+  .layer-name { font-size: 14px; }
 
-
-
-  .top > .summary { margin-top: 24px; padding-top: 28px; padding-bottom: 40px; }
-
-  /* Fold-out rows: they touch, with a hairline between them. */
-  .panel-col > .fold { margin-top: -24px; gap: 0; border-top: 1px solid var(--frame-line); }
-  .panel-col > .fold-notes { border-bottom: 1px solid var(--frame-line); }
-  .fold-head, .fold-head.phone-only { display: flex; min-height: 56px; }
-  .fold-title { display: none; }
-  .fold-toggle {
-    display: flex; flex: 1; justify-content: space-between; align-items: center; min-height: 56px;
-    padding: 0; border: 0; background: transparent; color: var(--paper); font-family: inherit; text-align: left; cursor: pointer;
-  }
-  .fold-mark { color: var(--stone); font-size: 18px; letter-spacing: 0; }
-  .fold-body { padding-bottom: 16px; }
-  .fold:not(.open) .fold-body { display: none; }
+  .learn-part > summary { flex-wrap: nowrap; padding-block: 0; }
+  .learn-part > summary .cap { flex: 0 0 193px; font-size: 12px; }
+  .learn-part h3 { font-size: 26px; }
+  .learn-body { padding: 8px 0 40px 193px; }
+  .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 840px; }
+  .city-name { font-size: 14px; letter-spacing: 0; }
 }
-
-/* Map layers (explorer.tsx LayerControls, DECISIONS.md 2026-12-18): the main
-   layer choice and the on/off switches, then USF's monthly tonnage card. */
-.layers { display: grid; gap: 16px; }
-.layer-name { margin: 0; font-size: 15px; }
-.layer-switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
-.layer-switch > div { display: grid; gap: 4px; }
-.layer-switch { align-items: center; }
-.learn-more { justify-self: start; background: none; border: 0; padding: 12px 0; margin: -10px 0 -12px; font: inherit; font-size: 13px; color: var(--stone); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } /* 44 px tall to tap */
-.learn-more:hover { color: var(--paper); }
-.layer-switch .stepper-note { margin-top: 6px; }
-/* On/off switch: 44 px tap area around a 44x24 track */
-.toggle { position: relative; width: 52px; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; align-self: start; }
-.toggle::before { content: ""; position: absolute; left: 4px; top: 10px; width: 44px; height: 24px; border-radius: 12px; border: 1px solid var(--stone); background: transparent; transition: background 0.15s; }
-.toggle-thumb { position: absolute; left: 8px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: var(--stone); transition: transform 0.15s, background 0.15s; }
-.toggle[aria-checked="true"]::before { background: var(--paper); border-color: var(--paper); }
-.toggle[aria-checked="true"] .toggle-thumb { transform: translateX(20px); background: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .toggle::before, .toggle-thumb { transition: none; } }
-.outlook { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--frame-line); }
-.outlook-total { margin: 0; font-family: var(--display); font-weight: 300; font-size: 40px; line-height: 1.05; }
-.outlook-total span { display: block; margin-top: 4px; font-family: var(--body); font-size: 14px; color: var(--stone); }
-.outlook-bars { display: grid; gap: 6px; margin: 4px 0; padding: 0; list-style: none; font-size: 13px; }
-.outlook-bars li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.6em; align-items: center; gap: 8px; }
-.outlook-region { color: var(--stone); }
-.outlook-track { display: block; height: 10px; }
-.outlook-bar { display: block; height: 100%; background: var(--brass); }
-.outlook-value { text-align: right; font-variant-numeric: tabular-nums; }
-.outlook a { color: var(--paper); }
-@media (min-width: 1000px) and (pointer: fine) {
-}
-
-/* Tablet portrait: header and legend are tall, so cap the square map to keep the tabs on screen */
-@media (min-width: 700px) and (max-width: 999px) {
-  .map-wrap:not(.is-full) { width: min(100%, calc(100svh - 500px)); }
-}
-
-/* Ground truth: CARICOOS trap measurements (app/ground-truth.tsx) */
-.ground { display: grid; gap: 16px; margin-top: 24px; padding-top: 40px; border-top: 1px solid rgba(246, 243, 238, 0.15); max-width: 720px; }
-.ground-lead { margin: 0; font-size: 18px; line-height: 1.45; }
-.ground-lead strong { font-weight: 500; }
-.ground-chart svg { height: 80px; }
-.ground-bars { fill: none; stroke: var(--paper); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.ground-stations summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--paper); }
-.ground-stations ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ground-stations li { display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid var(--frame-line); padding-bottom: 6px; }
-.ground .stepper-note a { color: inherit; }
-@media (max-width: 999px) { .now > .ground { order: 19; margin-top: 40px; } }
-
-/* Data Layers: the button over the map's lower right and the panel above it
-   (explorer.tsx DataLayers). Phone first; desktop spacing below. */
-.data-layers { position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px; z-index: 4; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; } /* top and bottom give the panel a height to fit inside the map */
-.data-layers > * { pointer-events: auto; }
-.data-layers-btn {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px;
-  border: 1px solid var(--stone); border-radius: 0; background: rgba(25, 26, 24, 0.85); color: var(--paper);
-  font-family: inherit; font-size: 14px; cursor: pointer;
-}
-.data-layers-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
-.data-layers-panel {
-  order: -1; width: 380px; max-width: 100%; min-height: 0; max-height: calc(100% - 52px); overflow-y: auto; padding: 12px 14px 14px;
-  background: rgba(25, 26, 24, 0.95); border: 1px solid var(--frame-line); outline: none;
-}
-.data-layers-panel[hidden] { display: none; }
-.data-layers-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.data-layers-close {
-  display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px -10px -8px 0; padding: 0;
-  border: 0; background: transparent; color: var(--paper); cursor: pointer;
-}
-.data-layers-panel .layers { gap: 14px; }
-.data-layers-panel .layer-name { font-size: 14px; }
-.data-layers-panel .stepper-note { font-size: 12px; line-height: 1.45; }
-@media (min-width: 1000px) {
-  .data-layers { left: auto; right: 16px; top: 16px; bottom: 16px; }
-  .data-layers-panel { max-height: calc(100% - 144px); } /* clear of the zoom buttons above */
-}
-
-/* Closed accordions: USF monthly tonnage and "About the past 4 weeks" (owner, 2026-12-20) */
-.fold-acc > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 44px; cursor: pointer; margin: 0; }
-.fold-acc > summary::-webkit-details-marker { display: none; }
-.fold-acc > summary::after { content: "+"; font-size: 18px; color: var(--stone); }
-.fold-acc[open] > summary::after { content: "−"; }
-.fold-acc:not([open]) { gap: 0; }

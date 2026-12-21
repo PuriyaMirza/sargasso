@@ -8,6 +8,8 @@
 
 import type { ReactNode } from "react";
 
+import RefLinks from "./ref-links";
+
 const PAPER = "#f6f3ee";
 const STONE = "#a39b8c";
 const LINE = "#5b5d58";
@@ -21,16 +23,14 @@ const SHOW_GRAPHICS = false;
 
 export default function Learn() {
   return (
-    <section className="learn" aria-labelledby="learn-title">
-      <header>
-        <p className="cap label">Learn</p>
-        <h2 id="learn-title" className="learn-title">Sargassum, the Sargasso Sea and the belt</h2>
-      </header>
-
-      <article className="learn-part" aria-labelledby="learn-1">
+    <section className="block learn" aria-labelledby="learn-title">
+      <p className="cap label">Learn</p>
+      <h2 id="learn-title" className="block-title">Sargassum, the Sargasso Sea and the belt</h2>
+      <RefLinks>
+      <details className="learn-part">
+        <summary><span className="cap">Part 01</span><h3>A seaweed that never touches the seafloor</h3></summary>
+        <div className="learn-body">
         <div className="learn-text">
-          <p className="learn-step cap">Part 1</p>
-          <h3 id="learn-1">A seaweed that never touches the seafloor</h3>
           <p>
             Sargassum is a brown seaweed. Most seaweeds grow anchored to rock, but the two kinds that
             drift in the open Atlantic, <i>Sargassum natans</i> and <i>Sargassum fluitans</i>, spend their
@@ -72,12 +72,13 @@ export default function Learn() {
             </figure>
           </div>
         )}
-      </article>
+        </div>
+      </details>
 
-      <article className="learn-part" aria-labelledby="learn-2">
+      <details className="learn-part">
+        <summary><span className="cap">Part 02</span><h3>Why the blooms have been getting larger</h3></summary>
+        <div className="learn-body">
         <div className="learn-text">
-          <p className="learn-step cap">Part 2</p>
-          <h3 id="learn-2">Why the blooms have been getting larger</h3>
           <p>
             Before 2011, mass strandings of sargassum in the Caribbean and West Africa were rare. Since
             then big years have become common; USF’s estimate for July 2025, about 38 million tonnes,
@@ -120,12 +121,13 @@ export default function Learn() {
             </figure>
           </div>
         )}
-      </article>
+        </div>
+      </details>
 
-      <article className="learn-part" aria-labelledby="learn-3">
+      <details className="learn-part">
+        <summary><span className="cap">Part 03</span><h3>What’s being done</h3></summary>
+        <div className="learn-body">
         <div className="learn-text">
-          <p className="learn-step cap">Part 3</p>
-          <h3 id="learn-3">What’s being done</h3>
           <p>
             Nobody can stop the belt from forming, so most work aims to see it coming, keep it off the
             busiest shores, clear it quickly and find uses for it.
@@ -176,59 +178,63 @@ export default function Learn() {
             </p>
           </li>
         </ul>
-      </article>
+        </div>
+      </details>
 
-      <div className="learn-sources">
-        <p className="cap label">Sources</p>
+      <details className="learn-part learn-sources">
+        <summary><span className="cap">References</span><h3>Sources</h3></summary>
+        <div className="learn-body">
         <ol>
-          <li id="src-1">
+          <li id="src-1" tabIndex={-1}>
             Wang, M. et al. (2019). The great Atlantic <i>Sargassum</i> belt. <i>Science</i> 365, 83–87.{" "}
             <a href="https://doi.org/10.1126/science.aaw7912" target="_blank" rel="noopener noreferrer">doi:10.1126/science.aaw7912</a>
           </li>
-          <li id="src-2">
+          <li id="src-2" tabIndex={-1}>
             Johns, E. M. et al. (2020). The establishment of a pelagic <i>Sargassum</i> population in the
             tropical Atlantic: biological consequences of a basin-scale long distance dispersal event.{" "}
             <i>Progress in Oceanography</i> 182, 102269.{" "}
             <a href="https://doi.org/10.1016/j.pocean.2020.102269" target="_blank" rel="noopener noreferrer">doi:10.1016/j.pocean.2020.102269</a>
           </li>
-          <li id="src-3">
+          <li id="src-3" tabIndex={-1}>
             Lapointe, B. E. et al. (2021). Nutrient content and stoichiometry of pelagic <i>Sargassum</i>{" "}
             reflects increasing nitrogen availability in the Atlantic Basin. <i>Nature Communications</i> 12, 3060.{" "}
             <a href="https://doi.org/10.1038/s41467-021-23135-7" target="_blank" rel="noopener noreferrer">doi:10.1038/s41467-021-23135-7</a>
           </li>
-          <li id="src-4">
+          <li id="src-4" tabIndex={-1}>
             USF Optical Oceanography Lab, <i>Outlook of 2025 Sargassum blooms</i> (monthly bulletins) and
             the Sargassum Watch System.{" "}
             <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">optics.marine.usf.edu</a>
           </li>
-          <li id="src-5">
+          <li id="src-5" tabIndex={-1}>
             NOAA AOML, Sargassum Inundation Risk.{" "}
             <a href="https://cwcgom.aoml.noaa.gov/SIR/" target="_blank" rel="noopener noreferrer">cwcgom.aoml.noaa.gov/SIR</a>
           </li>
-          <li id="src-6">
+          <li id="src-6" tabIndex={-1}>
             Sargasso Sea Commission, About the Sargasso Sea.{" "}
             <a href="https://www.sargassoseacommission.org/" target="_blank" rel="noopener noreferrer">sargassoseacommission.org</a>
           </li>
-          <li id="src-7">
+          <li id="src-7" tabIndex={-1}>
             Resiere, D. et al. (2018). <i>Sargassum</i> seaweed on Caribbean islands: an international public
             health concern. <i>The Lancet</i> 392, 2691.{" "}
             <a href="https://doi.org/10.1016/S0140-6736(18)32777-6" target="_blank" rel="noopener noreferrer">doi:10.1016/S0140-6736(18)32777-6</a>
           </li>
-          <li id="src-8">
+          <li id="src-8" tabIndex={-1}>
             US EPA, <i>Sargassum</i> Inundation Events (SIEs): Impacts on Human Health.{" "}
             <a href="https://www.epa.gov/habs/sargassum-inundation-events-sies-impacts-human-health" target="_blank" rel="noopener noreferrer">epa.gov</a>
           </li>
-          <li id="src-9">
+          <li id="src-9" tabIndex={-1}>
             Rodríguez-Martínez, R. E. et al. (2020). Element concentrations in pelagic <i>Sargassum</i> along
             the Mexican Caribbean coast in 2018–2019. <i>PeerJ</i>.{" "}
             <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7049257/" target="_blank" rel="noopener noreferrer">ncbi.nlm.nih.gov/pmc/articles/PMC7049257</a>
           </li>
-          <li id="src-10">
+          <li id="src-10" tabIndex={-1}>
             Riviera Maya News, Mexican Navy deploys 7,545 meters of sargassum barriers along Quintana Roo coast.{" "}
             <a href="https://www.rivieramayanews.mx/mexican-navy-deploys-7545-meters-of-sargassum-barriers-along-quintana-roo-coast/" target="_blank" rel="noopener noreferrer">rivieramayanews.mx</a>
           </li>
         </ol>
-      </div>
+        </div>
+      </details>
+      </RefLinks>
     </section>
   );
 }

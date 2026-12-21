@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, outlookBars, readHistory, readOutlook } from "./layers.ts";
+import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, regionFullName, formatTons, readHistory, readOutlook } from "./layers.ts";
 import type { Coastal } from "./frame.ts";
 
 const coastal: Coastal = {
@@ -52,11 +52,11 @@ test("readOutlook rejects broken files", () => {
   assert.equal(readOutlook({ ...good, source_url: "https://example.com/x.pdf" }), null);
 });
 
-test("outlook bars are shares of the largest region; millions print as USF prints them", () => {
-  const o = readOutlook(JSON.parse(readFileSync(new URL("../public/data/usf-outlook.json", import.meta.url), "utf8")))!;
-  const bars = outlookBars(o);
-  assert.equal(Math.max(...bars.map((b) => b.share)), 1);
-  assert.ok(bars.every((b) => b.share >= 0 && b.share <= 1));
+test("USF's regions are spelled out, and tonnage prints as USF prints it", () => {
+  assert.equal(regionFullName({ name: "W Caribbean" }), "Western Caribbean");
+  assert.equal(regionFullName({ name: "E Atlantic" }), "Eastern Atlantic");
+  assert.equal(regionFullName({ name: "Gulf of Mexico" }), "Gulf of Mexico");
+  assert.equal(formatTons(550_000), "550,000");
   assert.equal(formatMillions(1_100_000), "1.1");
   assert.equal(formatMillions(550_000), "0.55");
   assert.equal(formatMillions(10_000), "0.01");

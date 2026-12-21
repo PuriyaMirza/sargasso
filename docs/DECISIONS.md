@@ -679,3 +679,16 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Regional index by month: 1, 3, 5 or 10 years, default 5 (owner). Each chart's vertical scale follows the chosen span. The explanation moved into a closed "How to read this data" accordion.
 - Monthly map note and almanac note reworded to the owner's copy. science-reviewer (2026-12-21): no must-fix; recommends rewording "stay dark to minimize noise" (the map isn't filtered). Owner kept the copy as is; open question in the PR.
 - Sources: owner's messages in chat, 2026-12-21. Injection check: none found.
+
+## 2026-12-21: Redesign from the owner's Figma ("12-21 Design Update")
+- What: one column at every width. The map spans the page with zoom and full screen at the top right, a collapsible date/key/controls panel (under the map on a phone) and Data Layers at the lower right (a bottom sheet on a phone). Below it: Monthly archive, Lately, Regional statistics, Ground truth, Learn as accordions, credits.
+- Controls: Now / 30 days / Monthly are a menu instead of tabs. The Monthly timeline shows 12 months at a time; older years are reached from the archive grid, which is now always on the page. One Play button drives both timelines (monthly playback is one 12-month stretch, not the whole record). No previous/next buttons (arrow keys work on the slider).
+- Full screen now works on desktop too, with the same panel. The map's own credits button shows only there; elsewhere the page's credits are linked from the header.
+- Offshore charts keep the 1/3/5/10-year choice (default 5), which the design leaves out (owner, chat 2026-12-21).
+- On a phone, Controls opens upward as a bottom sheet like Data Layers, instead of growing downward (owner, chat 2026-12-21). It may cover the map while open (owner); the part of the map above it isn't dimmed, so its colors stay true. On wide screens the panel grows upward in place, as designed.
+- Gold (#e2c69b, #edc493) is used for the timeline and charts, as designed; brass was reserved for data until now and is no longer drawn.
+- Not in the design, kept: Ground truth, the full credits and disclaimer (project rule), the background column lines, and the reading notes (behind the panel's info button and in "How to read this data").
+- Changed from the design's text: percent cover and beaching risk had the relative signal's description as placeholder, so they have short accurate ones; "higher sargassum amount" in the archive became "a stronger signal", because the index isn't an amount; "wet weight" added to USF's tonnage. The key's ends read "Usual signal or less / Far above usual" only on Monthly, the one view compared with a usual level.
+- Added because the map now spans the page: on wide screens the mouse wheel scrolls the page, and zooming takes Ctrl/⌘ + wheel or the buttons (free in full screen). Wide screens open a little farther east, to Barbados, as in the design.
+- Reference numbers in Learn open the folded Sources list and no longer replace the #map=… view in the address.
+- Sources: owner's Figma file, section "12-21 Design Update" (read 2026-12-21). Injection check: none found.
