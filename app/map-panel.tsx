@@ -2,13 +2,15 @@
 
 // The panel on the map (under it on a phone): the date on screen and the
 // color key, and behind "Controls" the timeline, what the layer is, and notes
-// (owner's Figma, 2026-12-21).
+// (owner's Figma, 2026-12-21). On a wide screen it grows upward in place; on a
+// phone it opens upward as a sheet, like Data Layers (owner, 2026-12-21).
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { densityPosition, legendGradient, RISK_COLORS, type FrameRef } from "@/lib/frame";
 import { labelStops } from "@/lib/timeline";
-import { ChevronDownIcon, ChevronUpIcon, InfoIcon, PauseIcon, PlayIcon, RangeIcon } from "./icons";
+import { ChevronDownIcon, ChevronUpIcon, CloseIcon, InfoIcon, PauseIcon, PlayIcon, RangeIcon } from "./icons";
+import { PHONE, useDialog } from "./use-dialog";
 
 export type View = "now" | "days" | "history";
 const VIEWS: { id: View; label: string }[] = [
@@ -45,40 +47,96 @@ export default function MapPanel({ date, frame, layerName, layerText, notice, sh
   notes: ReactNode;
   timeline: TimelineProps;
 }) {
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"closed" | "panel" | "sheet">("closed");
   const [notesOpen, setNotesOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
   const bodyId = useId();
   const notesId = useId();
+  const open = mode === "panel";
+  useDialog(sheetRef, mode === "sheet");
+  // Turned or resized across the two layouts: close rather than show the wrong one.
+  useEffect(() => {
+    if (!open) return;
+    const phone = window.matchMedia(PHONE);
+    const close = () => setMode("closed");
+    phone.addEventListener("change", close);
+    return () => phone.removeEventListener("change", close);
+  }, [open]);
+
+  const toggle = () => {
+    if (mode !== "closed") return setMode("closed");
+    if (!window.matchMedia(PHONE).matches) return setMode("panel");
+    // The sheet covers the lower part of the screen, so bring the map to the
+    // top first: it stays in view while the timeline moves.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    btnRef.current?.closest(".map-wrap")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    setMode("sheet");
+  };
+
+  const key = (withInfo: boolean) => (
+    <>
+      {notice && <p className="map-panel-text">{notice}</p>}
+      <div className="legend-row">
+        <LegendBar frame={frame} />
+        {withInfo && (
+          <button type="button" className="info-btn" aria-label="How to read this map" aria-expanded={notesOpen} aria-controls={notesId} onClick={() => setNotesOpen(!notesOpen)}>
+            <InfoIcon />
+          </button>
+        )}
+      </div>
+      {beaching}
+    </>
+  );
+  const controls = (
+    <>
+      <Timeline {...timeline} />
+      <div className="map-panel-layer">
+        <p className="cap gold">Data layer</p>
+        <h2 className="map-panel-name">{layerName}</h2>
+        <p className="map-panel-text">{layerText}</p>
+        {key(true)}
+        <CoverageKey />
+        <div id={notesId} className="map-panel-notes" hidden={!notesOpen}>{notes}</div>
+      </div>
+    </>
+  );
+
   return (
-    <section className={open ? "map-panel open" : "map-panel"} aria-label="Date, color key and controls">
-      <button type="button" className="map-panel-head" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+    <section className="map-panel" aria-label="Date, color key and controls">
+      <button ref={btnRef} type="button" className="map-panel-head" aria-expanded={mode !== "closed"} aria-controls={bodyId} onClick={toggle}>
         <span className="map-panel-date">{date}</span>
         <span className="map-panel-toggle cap">Controls {open ? <ChevronDownIcon /> : <ChevronUpIcon />}</span>
       </button>
-      <div id={bodyId} hidden={!open}>
-        <Timeline {...timeline} />
-      </div>
-      <div className="map-panel-layer">
-        {open ? (
+      <div id={bodyId}>
+        {open ? controls : (
           <>
-            <p className="cap gold">Data layer</p>
-            <h2 className="map-panel-name">{layerName}</h2>
-            <p className="map-panel-text">{layerText}</p>
+            {showLayerName && <p className="map-panel-text">{layerName}</p>}
+            {key(false)}
           </>
-        ) : showLayerName && <p className="map-panel-text">{layerName}</p>}
-        {notice && <p className="map-panel-text map-panel-notice">{notice}</p>}
-        <div className="legend-row">
-          <LegendBar frame={frame} />
-          {open && (
-            <button type="button" className="info-btn" aria-label="How to read this map" aria-expanded={notesOpen} aria-controls={notesId} onClick={() => setNotesOpen(!notesOpen)}>
-              <InfoIcon />
-            </button>
-          )}
-        </div>
-        {beaching}
-        {open && <CoverageKey />}
-        <div id={notesId} className="map-panel-notes" hidden={!open || !notesOpen}>{notes}</div>
+        )}
       </div>
+      <dialog
+        ref={sheetRef}
+        className="sheet controls-sheet"
+        aria-label="Controls"
+        onKeyDown={(e) => {
+          // Escape closes the sheet first; it must not also leave full screen.
+          if (e.key === "Escape") { e.stopPropagation(); sheetRef.current?.close(); }
+        }}
+        onClose={() => { setMode("closed"); btnRef.current?.focus({ preventScroll: true }); }}
+        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} // the page above the sheet
+      >
+        {mode === "sheet" && (
+          <div className="controls-body">
+            <div className="controls-head">
+              <p className="map-panel-date">{date}</p>
+              <button type="button" className="data-layers-close" aria-label="Close controls" onClick={() => sheetRef.current?.close()}><CloseIcon /></button>
+            </div>
+            {controls}
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

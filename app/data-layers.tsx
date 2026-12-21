@@ -5,12 +5,11 @@
 // it's a sheet from the bottom of the screen (owner's Figma, 2026-12-21).
 // A <dialog>: the browser keeps focus inside the phone sheet and dims the page.
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import type { Density, Coastal } from "@/lib/frame";
 import { CloseIcon, LayersIcon, LayersPinIcon } from "./icons";
-
-const PHONE = "(max-width: 999px)";
+import { useDialog } from "./use-dialog";
 
 export default function DataLayers({ density, coverOn, onCover, coastal, coastalOn, onCoastal, open, onOpen }: {
   density: Density | null;
@@ -25,17 +24,7 @@ export default function DataLayers({ density, coverOn, onCover, coastal, coastal
   const btnRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    const box = boxRef.current;
-    if (!open || !box) return;
-    const phone = window.matchMedia(PHONE);
-    if (phone.matches) box.showModal();
-    else box.show();
-    // Turned or resized across the two layouts: close rather than show the wrong one.
-    const close = () => box.close();
-    phone.addEventListener("change", close);
-    return () => { phone.removeEventListener("change", close); box.close(); };
-  }, [open]);
+  useDialog(boxRef, open);
 
   return (
     <div
@@ -48,7 +37,7 @@ export default function DataLayers({ density, coverOn, onCover, coastal, coastal
       <dialog
         ref={boxRef}
         id="data-layers-panel"
-        className="data-layers-panel"
+        className="data-layers-panel sheet"
         aria-labelledby="data-layers-title"
         onClose={() => { onOpen(false); btnRef.current?.focus(); }}
         onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} // the dimmed page around the sheet
