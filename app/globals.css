@@ -209,7 +209,9 @@ a { color: inherit; }
 .spark-dot { fill: var(--paper); }
 .spark-tick { stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .spark-axis { position: relative; height: 18px; color: var(--stone); font-size: 12px; font-variant-numeric: tabular-nums; }
-.spark-axis span { position: absolute; top: 0; transform: translateX(-50%); }
+.spark-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.spark-range { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 359px) { .spark-range .tab { padding: 0 4px; letter-spacing: 0.08em; } } /* "10 years" fits at 320 px */
 
 /* MapLibre's controls in the Almanac palette, with 44 px touch targets.
    Prefixed with .map-wrap so these win over MapLibre's own stylesheet,
