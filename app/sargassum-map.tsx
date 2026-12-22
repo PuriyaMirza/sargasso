@@ -83,10 +83,10 @@ export type TakeSheets = {
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
 const PHONE_START: [[number, number], [number, number]] = [[-85, 12], [-69, 27]];
 
-/** Where a wider screen starts: the Yucatán and Florida to Barbados, down to
- *  Colombia and Venezuela, as in the owner's Figma (2026-12-21). The map is
- *  wide and short there, so the height (16° of latitude) sets the zoom. */
-const DESKTOP_START: [[number, number], [number, number]] = [[-93, 9], [-56, 25]];
+/** Where a wider screen starts: Cancún to just past Puerto Rico, centred on
+ *  Jamaica (owner's screenshot, 2026-12-22). Whichever side is tighter sets
+ *  the zoom, so Cancún and San Juan both stay in view on any wide window. */
+const DESKTOP_START: [[number, number], [number, number]] = [[-88.5, 13], [-63.5, 23]];
 
 const PHONE = "(max-width: 999px)";
 

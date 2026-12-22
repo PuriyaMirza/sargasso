@@ -145,8 +145,8 @@ a { color: inherit; }
 .archive { padding-bottom: 28px; border-top: 1px solid var(--rule); }
 .archive > summary { min-height: 80px; }
 .archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
-.archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 14px; }
-.archive .block-text { margin: 0 0 20px; max-width: none; }
+.archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
+.archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive-more { color: var(--stone); }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
 /* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
@@ -485,7 +485,7 @@ html:has(.is-full) { overflow: hidden; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { margin: 0; max-width: 42ch; }
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
-  .almanac-head, .almanac-year { font-size: 14px; }
+  .almanac-head, .almanac-year { font-size: 16px; font-weight: 300; }
 
   /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
   .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }
