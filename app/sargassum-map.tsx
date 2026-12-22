@@ -15,7 +15,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { CITIES, cityVisible } from "@/lib/cities";
 import { MAP_CREDITS } from "@/lib/credits";
@@ -104,6 +104,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   const focusShowRef = useRef<((f: MapFocus | null) => void) | null>(null);
   const focusRef = useRef(focus);
   const wheelRef = useRef<(() => void) | null>(null);
+  const resizeRef = useRef<(() => void) | null>(null);
   const fullRef = useRef(full);
   useEffect(() => {
     callbacks.current = { onStatus, onSettled, onView, onZoomer, onSheets };
@@ -117,6 +118,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   // The wheel zooms freely in full screen, and scrolls the page otherwise.
   useEffect(() => {
     wheelRef.current?.();
+  }, [full]);
+
+  // Into and out of full screen, the map takes its new size before the page is
+  // painted. MapLibre does it by itself too, but a moment later: a visible jump.
+  useLayoutEffect(() => {
+    resizeRef.current?.();
   }, [full]);
 
   // Move to a focus place, or remove its rings.
@@ -281,6 +288,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       // On a wide screen the map spans the page, so a plain scroll over it
       // must scroll the page: zooming takes Ctrl or ⌘ with the wheel, or the
       // buttons. Phones keep one-finger panning.
+      resizeRef.current = () => { if (!stopped) map?.resize().redraw(); };
       wheelRef.current = () => {
         if (stopped) return;
         if (fullRef.current || phone.matches) map?.cooperativeGestures.disable();
@@ -813,6 +821,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       stopped = true;
       showRef.current = null;
       wheelRef.current = null;
+      resizeRef.current = null;
       callbacks.current.onZoomer?.(null);
       callbacks.current.onSheets?.(null);
       map?.remove();

@@ -37,6 +37,7 @@ import { loadCodes } from "./load-codes";
 import MapPanel, { BeachingKey, CoverageKey, type View } from "./map-panel";
 import MapSheets from "./map-sheets";
 import type { MapStatus, SheetName, Sheets, TakeSheets } from "./sargassum-map";
+import { useFullScreen } from "./use-full-screen";
 import { useLift, usePhone, type Menu } from "./use-lift";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
@@ -107,7 +108,9 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const takeSheets = useRef<TakeSheets | null>(null);
   const phone = usePhone();
   // Full screen: the map and its controls fill the window, at every width.
-  const [full, setFull] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const { full, space, leave: leaveFull, toggle: toggleFull } = useFullScreen(wrapRef, areaRef);
 
   const days = latest.daily_frames;
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
@@ -241,7 +244,6 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
 
   // Full screen: Escape or the same button leaves; the rest of the page is inert and doesn't scroll underneath.
   // An open menu on a phone covers the screen too, and works the same way.
-  const wrapRef = useRef<HTMLDivElement>(null);
   const covering = full || (phone && menu !== null);
   useEffect(() => {
     if (!covering) return;
@@ -256,7 +258,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     }
     others.forEach((el) => { el.inert = true; });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setFull(false); return; }
+      if (e.key === "Escape") { leaveFull(); return; }
       // Keep Tab inside full screen: past the last control, back to the first.
       if (e.key !== "Tab" || !wrap) return;
       const items = Array.from(wrap.querySelectorAll<HTMLElement>("button, select, input, a[href], [tabindex]:not([tabindex='-1'])"))
@@ -272,9 +274,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       others.forEach((el) => { el.inert = false; });
       window.removeEventListener("keydown", onKey);
     };
-  }, [covering]);
+  }, [covering, leaveFull]);
 
-  const areaRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef<HTMLDivElement>(null);
   const controlsButton = useRef<HTMLButtonElement>(null);
   const layersButton = useRef<HTMLButtonElement>(null);
@@ -433,6 +434,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
 
   return (
     <>
+      {full && <div aria-hidden="true" style={space} />}
       <div
         ref={wrapRef}
         id="map-view"
@@ -474,7 +476,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             </div>
           )}
           <div className="map-buttons">
-            <button type="button" aria-label={full ? "Exit full screen" : "Full-screen map"} onClick={() => setFull(!full)}>
+            <button type="button" aria-label={full ? "Exit full screen" : "Full-screen map"} onClick={toggleFull}>
               {full ? <CollapseIcon /> : <ExpandIcon />}
             </button>
             {/* No zoom buttons on a phone: pinch and double-tap zoom (owner, 2026-12-12). */}

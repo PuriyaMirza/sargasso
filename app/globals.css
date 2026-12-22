@@ -358,6 +358,16 @@ a { color: inherit; }
 html:has(.is-full) { overflow: hidden; }
 @media (max-width: 999px) { html:has(.menu-controls, .menu-layers) { overflow: hidden; } }
 .map-wrap.is-full { position: fixed; inset: 0; z-index: 100; margin: 0; display: flex; flex-direction: column; background: var(--ink); }
+/* Opening and closing it: the map's window grows from its place on the page (use-full-screen.ts
+   measures it), with the menus' own timing. data-small is that place; without it, the full screen. */
+.map-wrap[data-moving], .map-wrap[data-moving] .map-area { clip-path: inset(0); }
+.map-wrap[data-small] { clip-path: inset(var(--in-t) var(--in-r) var(--in-b) var(--in-l)); }
+.map-wrap[data-small] .map-area { clip-path: inset(var(--in-y) var(--in-x)); transform: translate(var(--to-x), var(--to-y)); }
+.map-wrap[data-small] :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transform: translate(var(--to-x, 0px), var(--to-y, 0px)); }
+.map-wrap[data-moving="open"] { --move: var(--lift-open); }
+.map-wrap[data-moving="close"] { --move: var(--lift-close); }
+.map-wrap:is([data-moving="open"], [data-moving="close"]), .map-wrap:is([data-moving="open"], [data-moving="close"]) .map-area { transition: clip-path var(--move), transform var(--move); }
+.map-wrap:is([data-moving="open"], [data-moving="close"]) :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transition: transform var(--move); }
 .is-full .map-area { flex: 1; min-height: 0; height: auto; border: 0; }
 .is-full .map-panel { flex: none; max-height: 62svh; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .is-full .map-badge { top: max(68px, calc(env(safe-area-inset-top, 0px) + 58px)); } /* below the credits */
