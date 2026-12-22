@@ -25,7 +25,7 @@ export default function Learn() {
   return (
     <section className="block learn" aria-labelledby="learn-title">
       <p className="cap label">Learn</p>
-      <h2 id="learn-title" className="block-title">Sargassum, the Sargasso Sea and the belt</h2>
+      <h2 id="learn-title" className="block-title">Sargassum, <br />The Sargasso Sea, <br />And the Belt</h2>
       <RefLinks>
       <div className="learn-part">
         <div className="learn-head"><span className="cap">Part 01</span><h3>A seaweed that never touches the seafloor</h3></div>

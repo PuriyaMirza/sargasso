@@ -438,7 +438,7 @@ html:has(.is-full) { overflow: hidden; }
 /* ---------- Learn (app/learn.tsx) ---------- */
 /* Always open. --part is the space on both sides of the line between two parts. */
 .learn { --part: 48px; }
-.learn .block-title { max-width: none; margin-bottom: var(--part); font-size: 40px; line-height: 1.08; text-wrap: balance; }
+.learn .block-title { max-width: none; margin-bottom: var(--part); font-size: 40px; line-height: 1.08; }
 .learn-part { padding-block: var(--part); border-top: 1px solid var(--rule); }
 .learn-part:first-child { padding-top: 0; border-top: 0; } /* no line under the section's title */
 .learn-part:last-child { padding-bottom: 0; } /* the section's own space follows */
