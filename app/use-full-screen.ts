@@ -5,10 +5,10 @@ import { flushSync } from "react-dom";
 // window grows from its place on the page while the map slides under it, and
 // what sits on the map rides along. The map keeps its center and zoom when
 // its size changes, so nothing is stretched. globals.css ("Full screen") has
-// the motion, with the menus' own timing; this measures where it starts and ends.
+// the motion; this measures where it starts and ends.
 
 const RIDERS = ".map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu";
-const END_MS = 2500; // only if the browser never reports the end of the motion: past the longest one (1.73 s)
+const END_MS = 2500; // only if the browser never reports the end of the motion: past the longest one (1.3 s)
 
 type Layout = { wrap: DOMRect; area: DOMRect; riders: Map<HTMLElement, DOMRect> };
 
