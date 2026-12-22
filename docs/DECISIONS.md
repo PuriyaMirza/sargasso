@@ -729,3 +729,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - How: over more than a year, the timeline labels and dots mark where each year starts, plus the last month; every month is still a stop. A month picked in the archive keeps the chosen span: the timeline moves to the stretch that holds it. The oldest stretch is full length too (it was a short remainder).
 - Also (owner, same thread): double the space around the line above "Data layer", and more room at the bottom of Controls, which may now fill up to 72% of a phone's screen (was 66%).
 - Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: One intro line with the source links, and more space around it
+- What: the intro now reads "A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using USF satellite data via NOAA ERDDAP.", with USF and NOAA ERDDAP linked. The separate "Data Source" line (phones) and "Data from USF via NOAA ERDDAP" link (wide screens) are gone. On phones and tablets, the space above the title went from 24 to 36 px and the space above the map from 20 to 30 px. The full credits stay at the foot of the page.
+- Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
