@@ -147,6 +147,12 @@ a { color: inherit; }
 .archive > summary { min-height: 80px; }
 .archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
 .archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
+/* Phones: the years go under the title, which then fits on one line. */
+@media (max-width: 599px) {
+  .archive > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; }
+  .archive > summary::after { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .archive-years { grid-row: 2; margin-left: 0; }
+}
 .archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive-more { color: var(--stone); }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
