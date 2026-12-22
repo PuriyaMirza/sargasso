@@ -302,8 +302,9 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       setMenu(next);
     })));
   };
+  // The menu's pictures are of one date, so changing the date or playing stops it opening.
   const cancelOpening = () => { opening.current++; setPreparing(false); };
-  const closeMenu = () => { returnTo.current = menu; setMenu(null); };
+  const closeMenu = () => { cancelOpening(); returnTo.current = menu; setMenu(null); };
   useEffect(() => {
     if (!menu && !preparing) return;
     // Escape closes the menu wherever the focus is, and must not also leave
@@ -336,9 +337,10 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     if (onMonths) setMonthIndex(i);
     else { setView("days"); setDayIndex(i); }
   };
-  const pickIndex = (i: number) => { setPlaying(false); showIndex(i); };
-  const changeView = (v: View) => { setPlaying(false); setView(v); };
+  const pickIndex = (i: number) => { cancelOpening(); setPlaying(false); showIndex(i); };
+  const changeView = (v: View) => { cancelOpening(); setPlaying(false); setView(v); };
   const togglePlay = () => {
+    cancelOpening();
     if (!playing && index >= last) showIndex(first); // replay from the start
     setPlaying(!playing);
   };
@@ -358,7 +360,6 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // A month picked in the archive: show it, and bring the map back if it has
   // mostly scrolled away, so the tap visibly does something.
   const pickMonth = (month: string) => {
-    cancelOpening();
     if (menu === "layers") setMenu(null); // its sheets belong to the old month
     changeView("history");
     setMonthIndex(months.indexOf(month));
