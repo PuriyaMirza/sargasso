@@ -30,6 +30,7 @@ import {
   RISK_COLORS, SMOOTH_ANOMALY_GAIN, SMOOTH_SIGMA_DAILY, SMOOTH_SIGMA_MONTHLY,
   buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintClouds, smoothCodes, type FrameRef,
 } from "@/lib/frame";
+import { freezeProjection } from "@/lib/lift";
 
 export type MapStatus = "loading" | "ready" | "error";
 
@@ -251,6 +252,14 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         attributionControl: false, // added below, for full screen only
       });
       map.touchZoomRotate.disableRotation();
+      map.keyboard.disableRotation();
+      // Always flat, north up: takeSheets relies on it. A link can still ask for a
+      // turned or tilted view (#map=zoom/lat/lng/bearing/pitch); keep its place only.
+      const flatten = () => {
+        if (map && (map.getBearing() !== 0 || map.getPitch() !== 0)) map.jumpTo({ bearing: 0, pitch: 0 });
+      };
+      flatten();
+      map.on("moveend", flatten);
       // Credits on the map show only in full screen, where the page's own
       // credits are out of reach (globals.css).
       map.addControl(new maplibre.AttributionControl({
@@ -626,8 +635,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         }).catch(fail(name));
       }
       if (riskUrl) {
-        const project = (p: GeoJSON.Position) => m.project([p[0], p[1]]);
-        // Placed now, drawn when the file arrives; the map can't move while its sheets are out.
+        // Placed as the map is now, drawn when the file arrives: the map can change size meanwhile.
+        const west = -98, north = 38, east = -38, south = 0; // any two corners do; these are the data's
+        const project = freezeProjection({ west, north, east, south }, m.project([west, north]), m.project([east, south]));
         fetch(riskUrl).then((r) => {
           if (!r.ok) throw new Error(`${riskUrl}: HTTP ${r.status}`);
           return r.json() as Promise<GeoJSON.FeatureCollection>;
