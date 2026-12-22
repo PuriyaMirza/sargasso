@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { freeRoom, placeFlat, placeSheets, SHEETS, type Rect } from "./lift.ts";
+import { freeRoom, freezeProjection, placeFlat, placeSheets, SHEETS, type Rect } from "./lift.ts";
 
 const phone: Rect = { x: 0, y: 0, w: 390, h: 844 };
 const phoneMap: Rect = { x: 0, y: 160, w: 390, h: 390 };
@@ -44,5 +44,18 @@ test("every corner of the pulled-apart sheets stays inside the room", () => {
       assert.ok(px >= room.x && px <= room.x + room.w, `x ${px}`);
       assert.ok(py >= room.y && py <= room.y + room.h, `y ${py}`);
     }
+  }
+});
+
+test("a frozen projection matches Web Mercator between and beyond its corners", () => {
+  // Web Mercator pixels in a world 4096 px wide, moved by (-900, -1500).
+  const pixel = (lon: number, lat: number) => {
+    const s = Math.sin((lat * Math.PI) / 180);
+    return { x: ((lon + 180) / 360) * 4096 - 900, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 4096 - 1500 };
+  };
+  const project = freezeProjection({ west: -98, north: 38, east: -38, south: 0 }, pixel(-98, 38), pixel(-38, 0));
+  for (const [lon, lat] of [[-66.1, 18.5], [-81.8, 24.5], [-59.6, 13.1], [-100, 40]]) {
+    const at = project([lon, lat]), want = pixel(lon, lat);
+    assert.ok(Math.abs(at.x - want.x) < 1e-6 && Math.abs(at.y - want.y) < 1e-6, `${lon}, ${lat}`);
   }
 });

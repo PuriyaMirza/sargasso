@@ -47,3 +47,22 @@ export function placeSheets(room: Rect, map: Rect): Placement {
   const { x, y } = centerShift(room, map);
   return { x, y: y + rise / 2, s, cx: 0, cy: (map.h - h) / 2, tilt: TILT, turn: TURN, gap: step / s };
 }
+
+/** Web Mercator's vertical axis: straight in pixels on the map, unlike latitude. */
+const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+/**
+ * Where the map draws a point (lon, lat), fixed at one moment: `nw` and `se`
+ * are the pixels of the box's corners then. Exact, as the map never turns or tilts.
+ */
+export function freezeProjection(
+  box: { west: number; north: number; east: number; south: number },
+  nw: { x: number; y: number },
+  se: { x: number; y: number },
+): (p: readonly number[]) => { x: number; y: number } {
+  const top = mercatorY(box.north), height = mercatorY(box.south) - top;
+  return ([lon, lat]) => ({
+    x: nw.x + ((lon - box.west) / (box.east - box.west)) * (se.x - nw.x),
+    y: nw.y + ((mercatorY(lat) - top) / height) * (se.y - nw.y),
+  });
+}
