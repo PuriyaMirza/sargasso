@@ -770,3 +770,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The section's text is 18 px (was 16) and the years beside the title 16 px (was 14); on wide screens the month and year labels are 16 px (was 14), and the text's last line sits level with the grid's bottom edge.
 - Tried and dropped: five lighter serif fonts for the page title. Cormorant stays.
 - Why: the owner asked in chat, 2026-12-22, and approved each step on the preview. Injection check: none found.
+
+## 2026-12-22: Even section spacing, Learn always open, closer phone map
+- Sections: the line between two sections has the same space above and below it, 56 px on phones and tablets (mostly 40 before) and 96 px from 1000 px (mostly 72). One value, `--section` in app/globals.css.
+- Learn: the three parts and Sources are always open instead of accordions, with 48 px (72 px from 1000 px) on both sides of the lines between them. A reference number still goes to its source. The title is bigger (40 and 56 px), has no line beneath it, and under 1000 px reads "Sargassum, / The Sargasso Sea, / And the Belt" on three lines. This replaces "Learn as accordions" (2026-12-21). Trade-off: a longer page.
+- The other accordions' − and + sit level with the title's first line.
+- Under 1000 px, the map opens closer in: 83.6° W to 70.6° W and 14.1° N to 26.3° N (was 85° W to 69° W and 12° N to 27° N), Havana to western Hispaniola with Miami at the top. The lines above and below the map are gone, as on wide screens, and the date, color bar and keys under it have half again as much space.
+- Under 1000 px, full screen opens in 1.1 s and closes in 0.85 s (was 0.72 and 0.56 s). Wide screens keep 1.3 and 0.84 s.
+- Fix: in full screen, the folded credits button's dark background covered only half of the button. MapLibre sizes it for a 24 px icon; ours is 44 px.
+- Why: the owner asked in chat, 2026-12-22, from the preview. Injection check: none found.

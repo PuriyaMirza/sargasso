@@ -28,6 +28,9 @@
 
   color-scheme: dark;
 }
+/* The space between a section and the line above or below it: the same on both sides (owner, 2026-12-22). */
+:root { --section: 56px; }
+@media (min-width: 1000px) { :root { --section: 96px; } }
 /* Wide screens: half of what a centered 1216 px column would leave on each side (owner, 2026-12-22). */
 @media (min-width: 1000px) { :root { --pad: calc(max(clamp(40px, 5.3vw, 72px), 50vw - 608px) / 2); } }
 @media (max-width: 999px) { :root { --lines: 9; } }
@@ -112,7 +115,7 @@ a { color: inherit; }
 .latest .cap { margin: 0; color: var(--sand); }
 
 /* Sections under the map */
-.block { padding-block: 40px; border-top: 1px solid var(--rule); }
+.block { padding-block: var(--section); border-top: 1px solid var(--rule); }
 .block-title { margin: 8px 0 0; max-width: 12em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.12; }
 /* Smaller on phones and tablets, on the owner's canvas (2026-12-22) */
 @media (max-width: 999px) { .lately-title { max-width: 16em; font-size: 24px; line-height: 1.1; } }
@@ -134,24 +137,27 @@ a { color: inherit; }
 .rows-spark svg { display: block; width: 100%; }
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* Accordions: − and + on the right */
-.archive > summary, .learn-part > summary, .fold-acc > summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
-.archive > summary::-webkit-details-marker, .learn-part > summary::-webkit-details-marker, .fold-acc > summary::-webkit-details-marker { display: none; }
-.archive > summary::after, .learn-part > summary::after, .fold-acc > summary::after { content: "+"; margin-left: auto; padding-left: 16px; font-size: 24px; line-height: 1; color: var(--link); }
-.archive[open] > summary::after, .learn-part[open] > summary::after, .fold-acc[open] > summary::after { content: "−"; }
+/* Accordions: − and + on the right, level with the title's first line (owner, 2026-12-22) */
+.archive > summary, .fold-acc > summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
+.archive > summary::-webkit-details-marker, .fold-acc > summary::-webkit-details-marker { display: none; }
+.archive > summary::after, .fold-acc > summary::after { content: "+"; margin-left: auto; padding-left: 16px; font-size: 24px; line-height: 1; color: var(--link); }
+.archive[open] > summary::after, .fold-acc[open] > summary::after { content: "−"; }
 .fold-acc { margin-top: 20px; }
 .fold-acc > summary { min-height: 44px; font-size: 16px; }
 .fold-acc > .rows { margin-top: 0; }
+.fold-acc:last-child:not([open]) { margin-bottom: -11px; } /* its 44 px row is taller than its text: keeps the space under a section even */
 
 /* Monthly archive */
-.archive { padding-bottom: 28px; border-top: 1px solid var(--rule); }
-.archive > summary { min-height: 80px; }
+.archive { padding-block: var(--section); border-top: 1px solid var(--rule); }
+.archive > summary { min-height: 44px; }
+@media (min-width: 600px) and (max-width: 999px) { .archive > summary { margin-block: -8px; } } /* one line of title in a 44 px row */
+.archive[open] > summary { margin-bottom: 20px; }
 .archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
 .archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
 /* Phones: the years go under the title, which then fits on one line. */
 @media (max-width: 599px) {
   .archive > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; }
-  .archive > summary::after { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .archive > summary::after { grid-area: 1 / 2; line-height: 26.4px; } /* the title's line height */
   .archive-years { grid-row: 2; margin-left: 0; }
 }
 .archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
@@ -172,7 +178,7 @@ a { color: inherit; }
 /* ---------- Map ---------- */
 /* Phone: the map edge to edge, its panel under it. */
 .map-wrap { margin: 30px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); scroll-margin-top: 12px; }
-.map-area { position: relative; height: min(100vw, max(300px, calc(100svh - 330px))); background: var(--ink); border-block: 1px solid #565650; }
+.map-area { position: relative; height: min(100vw, max(300px, calc(100svh - 330px))); background: var(--ink); }
 .map-status {
   position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center;
   color: var(--sand); pointer-events: none;
@@ -222,7 +228,14 @@ a { color: inherit; }
 .swatch { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); }
 .swatch-nodata { background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
 .swatch-coast { background: #0f1114; } /* the map's land color */
-.now > .coverage-key { margin: 0 0 32px 1px; }
+.now > .coverage-key { margin: 0 0 var(--section) 1px; }
+/* Under the map on phones and tablets: half again as much space between the date, the color bar and the keys (owner, 2026-12-22). */
+@media (max-width: 999px) {
+  .map-panel { padding-block: 6px 21px; }
+  .map-panel-head { min-height: 68px; }
+  .map-panel :is(.legend-ends, .legend-ticks) { margin-top: 7.5px; }
+  .now > .coverage-key { gap: 9px; }
+}
 
 /* Timeline */
 .timeline { padding-bottom: 28px; }
@@ -366,17 +379,20 @@ html:has(.is-full) { overflow: hidden; }
 @media (max-width: 999px) { html:has(.menu-controls, .menu-layers) { overflow: hidden; } }
 .map-wrap.is-full { position: fixed; inset: 0; z-index: 100; margin: 0; display: flex; flex-direction: column; background: var(--ink); }
 /* Opening and closing it: the map's window grows from its place on the page (use-full-screen.ts
-   measures it), on the menus' curves but about a quarter faster (owner, 2026-12-22). data-small is that place; without it, the full screen. */
+   measures it), on the menus' curves; speeds are the owner's (2026-12-22). data-small is that place; without it, the full screen. */
 .map-wrap[data-moving], .map-wrap[data-moving] .map-area { clip-path: inset(0); }
 .map-wrap[data-small] { clip-path: inset(var(--in-t) var(--in-r) var(--in-b) var(--in-l)); }
 .map-wrap[data-small] .map-area { clip-path: inset(var(--in-y) var(--in-x)); transform: translate(var(--map-x), var(--map-y)); }
 .map-wrap[data-small] :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transform: translate(var(--to-x, 0px), var(--to-y, 0px)); }
-.map-wrap[data-moving="open"] { --move: 0.72s cubic-bezier(0.22, 0.9, 0.2, 1); }
-.map-wrap[data-moving="close"] { --move: calc(0.56s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1); }
-@media (min-width: 1000px) { .map-wrap[data-moving="open"] { --move: 1.3s cubic-bezier(0.45, 0.05, 0.1, 1); } }
+.map-wrap[data-moving="open"] { --move: 1.1s cubic-bezier(0.22, 0.9, 0.2, 1); }
+.map-wrap[data-moving="close"] { --move: 0.85s cubic-bezier(0.5, 0, 0.15, 1); }
+@media (min-width: 1000px) {
+  .map-wrap[data-moving="open"] { --move: 1.3s cubic-bezier(0.45, 0.05, 0.1, 1); }
+  .map-wrap[data-moving="close"] { --move: 0.84s cubic-bezier(0.5, 0, 0.15, 1); }
+}
 .map-wrap:is([data-moving="open"], [data-moving="close"]), .map-wrap:is([data-moving="open"], [data-moving="close"]) .map-area { transition: clip-path var(--move), transform var(--move); }
 .map-wrap:is([data-moving="open"], [data-moving="close"]) :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transition: transform var(--move); }
-.is-full .map-area { flex: 1; min-height: 0; height: auto; border: 0; }
+.is-full .map-area { flex: 1; min-height: 0; height: auto; }
 .is-full .map-panel { flex: none; max-height: 62svh; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .is-full .map-badge { top: max(68px, calc(env(safe-area-inset-top, 0px) + 58px)); } /* below the credits */
 .is-full .map-buttons { top: max(10px, env(safe-area-inset-top, 0px)); }
@@ -401,12 +417,13 @@ html:has(.is-full) { overflow: hidden; }
   border-radius: 0; /* square, like the zoom buttons */
 }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
+.map-wrap .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { width: 44px; padding: 0; } /* folded: the background fits the button */
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
 
 .map-wrap .maplibregl-cooperative-gesture-screen { background: rgba(10, 24, 26, 0.7); color: var(--paper); font-size: 18px; }
 
 /* ---------- NOAA beaching risk, under the map while its lines are on ---------- */
-.coastal { display: grid; gap: 10px; padding-block: 28px; border-top: 1px solid var(--rule); }
+.coastal { display: grid; gap: 10px; padding-block: var(--section); border-top: 1px solid var(--rule); }
 .stepper-note { margin: 0; max-width: 80ch; color: var(--sand); font-size: 14px; line-height: 1.5; }
 .coastal-legend { display: grid; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .coastal-legend li { display: flex; align-items: center; gap: 10px; }
@@ -426,42 +443,46 @@ html:has(.is-full) { overflow: hidden; }
 .spark-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 
 /* ---------- Learn (app/learn.tsx) ---------- */
-.learn .block-title { max-width: none; margin-bottom: 24px; }
-.learn-part { border-top: 1px solid var(--rule); }
-.learn-part > summary { min-height: 66px; flex-wrap: wrap; padding: 12px 36px 12px 0; position: relative; }
-.learn-part > summary::after { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
-.learn-part > summary .cap { flex: 0 0 100%; color: #c1b6a3; font-size: 11px; }
+/* Always open. --part is the space on both sides of the line between two parts. */
+.learn { --part: 48px; }
+.learn .block-title { max-width: none; margin-bottom: var(--part); font-size: 40px; line-height: 1.08; }
+.learn-part { padding-block: var(--part); border-top: 1px solid var(--rule); }
+.learn-part:first-child { padding-top: 0; border-top: 0; } /* no line under the section's title */
+.learn-part:last-child { padding-bottom: 0; } /* the section's own space follows */
+.learn-head { margin-bottom: 24px; }
+.learn-head .cap { display: block; margin-bottom: 6px; color: #c1b6a3; font-size: 11px; }
 .learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
-.learn-body { padding-bottom: 28px; }
-.learn-text h4, .learn-card h4 { margin: 20px 0 6px; font-weight: 400; font-size: 17px; }
-.learn-text p, .learn-list li, .learn-card p { margin: 0 0 12px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
+.learn-text h4, .learn-card h4 { margin: 32px 0 10px; font-weight: 400; font-size: 17px; }
+.learn-text p, .learn-list li, .learn-card p { margin: 0 0 16px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
+.learn-text > :last-child { margin-bottom: 0; } /* the line below keeps equal space on both sides */
 .learn-text strong { color: var(--paper); font-weight: 400; }
-.learn-list { margin: 0 0 12px; padding-left: 20px; }
+.learn-list { margin: 0 0 16px; padding-left: 20px; }
 .learn-figures { display: grid; gap: 20px; align-content: start; }
 .learn-figure { margin: 0; }
 .learn-svg { display: block; width: 100%; height: auto; border: 1px solid var(--frame-line); }
 .learn-figure figcaption { margin-top: 8px; color: var(--sand); font-size: 13px; line-height: 1.5; }
-.learn-cards { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
-.learn-card { border: 1px solid var(--frame-line); padding: 16px 18px 6px; background: var(--ink); }
+.learn-cards { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.learn-card { border: 1px solid var(--frame-line); padding: 20px 18px 6px; background: var(--ink); }
 .learn-card h4 { margin-top: 0; }
 .learn-icon { display: block; }
 .learn-ref { font-size: 0.7em; line-height: 0; margin-left: 2px; }
 .learn-ref a { text-decoration: none; padding: 0 1px; }
 .learn-ref a:hover, .learn-ref a:focus-visible { text-decoration: underline; }
-.learn-sources ol { margin: 0; padding-left: 20px; color: var(--sand); font-size: 14px; line-height: 1.6; }
+.learn-sources ol { margin: 0; padding-left: 24px; color: var(--sand); font-size: 14px; line-height: 1.6; }
 .learn-sources a { word-break: break-word; }
 .learn-sources li { scroll-margin-block: 24px; padding-block: 6px; }
+.learn-sources li:last-child { padding-bottom: 0; }
 .learn-sources li:focus { outline: none; color: var(--paper); } /* the entry a reference number led to */
 
 /* ---------- Footer credit, on every page ---------- */
-.foot { padding-block: 28px 24px; border-top: 1px solid var(--rule); }
+.foot { padding-block: var(--section) 24px; border-top: 1px solid var(--rule); }
 .foot h2 { margin: 0 0 12px; }
 .credits { margin: 0 0 16px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--sand); }
 .credits div { display: grid; gap: 2px; }
 .credits dt { color: var(--paper); }
 .credits dd { margin: 0; max-width: 72ch; }
 .disclaimer { margin: 0; max-width: 72ch; color: var(--sand); font-size: 14px; }
-.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); color: #a6a497; font-size: 14px; }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--rule); color: #a6a497; font-size: 14px; }
 .foot-row p { margin: 0; }
 @media (min-width: 700px) {
   .credits div { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 16px; }
@@ -493,14 +514,12 @@ html:has(.is-full) { overflow: hidden; }
   .data-credit { margin-top: 4px; font-size: 15px; }
   .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
-  .block { padding-block: 72px; }
   .block-title { font-size: 40.8px; }
   .block-sub { margin-top: 6px; font-size: 36px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
-  .archive > summary { min-height: 98px; }
+  .archive[open] > summary { margin-bottom: 32px; }
   .archive h2 { font-size: 32px; }
-  .archive { padding-bottom: 56px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
@@ -509,7 +528,7 @@ html:has(.is-full) { overflow: hidden; }
   /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
   .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }
   .map-wrap.is-full { --side-l: 16px; --side-r: 16px; margin-top: 0; }
-  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 0; }
+  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); }
   .map-badge { left: var(--side-l); }
   .map-buttons { right: var(--side-r); top: 14px; border-color: rgba(255, 255, 255, 0.32); }
   .map-panel {
@@ -518,7 +537,7 @@ html:has(.is-full) { overflow: hidden; }
   }
   .is-full .map-panel { max-height: calc(100% - 32px); }
   .coverage-key { font-size: 14px; }
-  .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 48px 3px; }
+  .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 var(--section) 3px; }
 
   .data-layers-btn { right: var(--side-r); bottom: 16px; background: rgba(10, 24, 26, 0.85); color: var(--paper); font-size: 14px; }
   .lift-menu { position: absolute; right: auto; bottom: 12px; width: calc(min(378px, 40%) + var(--side-l)); max-height: calc(100% - 24px); padding: 0 22px 0 var(--side-l); }
@@ -539,10 +558,12 @@ html:has(.is-full) { overflow: hidden; }
   .layer-switch { padding-block: 14px; }
   .layer-name { font-size: 14px; }
 
-  .learn-part > summary { flex-wrap: nowrap; padding-block: 0; }
-  .learn-part > summary .cap { flex: 0 0 193px; font-size: 12px; }
+  .learn { --part: 72px; }
+  .learn .block-title { font-size: 56px; }
+  .learn-head { display: flex; align-items: baseline; margin-bottom: 28px; }
+  .learn-head .cap { flex: 0 0 193px; margin: 0; font-size: 12px; }
   .learn-part h3 { font-size: 26px; }
-  .learn-body { padding: 8px 0 40px 193px; }
+  .learn-body { padding-left: 193px; }
   .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 840px; }
   .city-name { font-size: 14px; letter-spacing: 0; }
 }
