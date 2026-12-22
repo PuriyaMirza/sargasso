@@ -7,7 +7,8 @@ test("the window holds the chosen frame and counts back from the newest", () => 
   assert.deepEqual(frameWindow(120, 119, 12), [108, 119]);
   assert.deepEqual(frameWindow(120, 108, 12), [108, 119]);
   assert.deepEqual(frameWindow(120, 107, 12), [96, 107]);
-  assert.deepEqual(frameWindow(14, 1, 12), [0, 1]); // the oldest stretch is shorter
+  assert.deepEqual(frameWindow(14, 1, 12), [0, 11]); // the oldest stretch is full length too
+  assert.deepEqual(frameWindow(118, 4, 36), [0, 35]); // June 2017 with 3 years chosen
   assert.deepEqual(frameWindow(5, 4, 12), [0, 4]);
   assert.deepEqual(frameWindow(0, 0, 12), [0, 0]);
 });

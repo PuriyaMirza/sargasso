@@ -112,6 +112,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const [dayIndex, setDayIndex] = useState(days.length - 1);
   const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
   const [span, setSpan] = useState<Span>(1); // years on the Monthly timeline (owner, 2026-12-22)
+  const [spanAt, setSpanAt] = useState(monthIndex); // the month its stretch was opened on, so dragging and playing don't move it
 
   const monthlyShown = view === "history" && monthly !== null && months.length > 0;
   const moment: Moment = view === "days" && days.length > 0
@@ -343,7 +344,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const onMonths = monthlyShown;
   const count = onMonths ? months.length : days.length;
   const index = onMonths ? monthIndex : view === "days" ? dayIndex : days.length - 1;
-  const [first, last] = frameWindow(count, index, onMonths ? spanMonths(span, months.length) : Math.max(1, days.length));
+  const [first, last] = frameWindow(count, onMonths ? spanAt : index, onMonths ? spanMonths(span, months.length) : Math.max(1, days.length));
   const manyYears = onMonths && last - first >= 12; // label years, not months
   const stops = manyYears ? yearStops(months.slice(first, last + 1)) : labelStops(last - first + 1);
   const yearLabel = (month: string) => (last - first >= 72 ? `’${month.slice(2, 4)}` : month.slice(0, 4));
@@ -352,7 +353,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     else { setView("days"); setDayIndex(i); }
   };
   const pickIndex = (i: number) => { cancelOpening(); setPlaying(false); showIndex(i); };
-  const changeSpan = (s: Span) => { cancelOpening(); setPlaying(false); setSpan(s); };
+  const changeSpan = (s: Span) => { cancelOpening(); setPlaying(false); setSpan(s); setSpanAt(monthIndex); };
   const changeView = (v: View) => { cancelOpening(); setPlaying(false); setView(v); };
   const togglePlay = () => {
     cancelOpening();
@@ -377,7 +378,9 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const pickMonth = (month: string) => {
     if (menu === "layers") setMenu(null); // its sheets belong to the old month
     changeView("history");
-    setMonthIndex(months.indexOf(month));
+    const i = months.indexOf(month);
+    setMonthIndex(i);
+    if (!onMonths || i < first || i > last) setSpanAt(i); // outside the stretch on the timeline
     const box = wrapRef.current?.getBoundingClientRect();
     if (box && box.bottom < box.height / 2) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

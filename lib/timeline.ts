@@ -10,14 +10,17 @@ export const spanMonths = (span: Span, count: number) => (span === "all" ? Math.
 
 /**
  * The stretch of `size` frames that holds `index`, counted back in whole
- * stretches from the newest frame, as [first, last]. The oldest may be shorter.
+ * stretches from the newest frame, as [first, last]. The oldest starts at the
+ * first frame and is full length too, so it can overlap the one after it: pass
+ * the frame the stretch was opened on, not the one playing, or it could jump.
  */
 export function frameWindow(count: number, index: number, size: number): [number, number] {
   if (count <= 0) return [0, 0];
   const newest = count - 1;
   const back = Math.floor((newest - Math.min(Math.max(index, 0), newest)) / size);
   const last = newest - back * size;
-  return [Math.max(0, last - size + 1), last];
+  const first = Math.max(0, last - size + 1);
+  return [first, Math.min(newest, first + size - 1)];
 }
 
 /** Which stops get a label: every third month or every seventh day, and always the last. */

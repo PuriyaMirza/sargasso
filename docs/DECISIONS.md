@@ -726,6 +726,6 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-12-22: Choose how many years the Monthly timeline shows
 - What: 1 year, 3 years, 5 years or All, under the Monthly menu in Controls; it opens on 1 year (owner, canvas comments, 2026-12-22, picked from three designs). Play runs through the chosen span. This replaces "12 months at a time" (2026-12-21).
-- How: over more than a year, the timeline labels and dots mark where each year starts, plus the last month; every month is still a stop. A month picked in the archive keeps the chosen span: the timeline moves to the stretch that holds it, as before.
+- How: over more than a year, the timeline labels and dots mark where each year starts, plus the last month; every month is still a stop. A month picked in the archive keeps the chosen span: the timeline moves to the stretch that holds it. The oldest stretch is full length too (it was a short remainder).
 - Also (owner, same thread): double the space around the line above "Data layer", and more room at the bottom of Controls, which may now fill up to 72% of a phone's screen (was 66%).
 - Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.
