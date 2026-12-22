@@ -171,7 +171,7 @@ a { color: inherit; }
 .map-problem { padding: 12px 14px 0; font-size: 14px; line-height: 1.4; pointer-events: auto; }
 .map-problem p { margin: 0; }
 .map-problem .link-button { min-height: 44px; }
-.map-area:has(.maplibregl-canvas:focus-visible) { outline: 2px solid var(--paper); outline-offset: -2px; }
+.map-area:has(.maplibregl-canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 2px solid var(--paper); pointer-events: none; } /* over the map, which would cover an outline */
 .maplibregl-canvas:focus-visible { outline: none; }
 
 /* Buttons on the map */
@@ -513,6 +513,7 @@ html:has(.is-full) { overflow: hidden; }
   .lifted :is(.map-buttons, .data-layers-btn) { transition: opacity 0.25s calc(0.5s * var(--slow)), translate var(--lift-close); }
   :is(.menu-controls, .menu-layers) :is(.map-buttons, .data-layers-btn) { transition: opacity 0.2s, visibility 0s 0.2s, translate var(--lift-open); }
   .menu-controls .map-buttons { translate: -14px 14px; }
+  .menu-controls .map-badge { left: auto; right: calc(var(--side-r) + 72px); top: 28px; } /* on the map, not on the menu */
   .menu-controls .data-layers-btn { translate: -14px -14px; }
   .layer-switch { padding-block: 14px; }
   .layer-name { font-size: 14px; }
