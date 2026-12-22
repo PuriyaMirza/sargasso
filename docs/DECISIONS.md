@@ -742,3 +742,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-22: Desktop intro on two lines
 - What: at 1000 px and wider, the intro breaks after "Gulf of Mexico,", has 10 px above it (was 4) and is 16 px (was 17). Phones and tablets are unchanged.
 - Why: the owner asked in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Fast lane for small styling and copy changes
+- What: small styling and wording changes skip the pipeline tests and the reviewers, get lint, web tests, a build and screenshots, and are pushed for a preview first. Notes and the PR are written once, after the owner approves the look. Logic, map layers, data, on-screen claims about the data and larger layout changes keep the full check. Rules: .claude/skills/phase-check/SKILL.md.
+- Why: the owner asked why small design changes take so long. The pipeline tests took 105 to 146 seconds per change and can't be affected by styling; lint, web tests and build took under 10.
+- Trade-off: a small visual slip is more likely to reach the preview, where the owner checks it before merging.
+- Approved by the owner in chat, 2026-12-22. Injection check: none found.
