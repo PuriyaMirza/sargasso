@@ -64,6 +64,23 @@ def test_cities_come_from_the_maps_list():
     assert ("Cancún", -86.85, 21.16) in cities
 
 
+def test_covered_now_forgets_places_the_source_dropped():
+    stack = np.full((20, 1, 4), np.nan)
+    stack[:, 0, 0] = 1.0  # always covered
+    stack[:5, 0, 1] = 1.0  # covered until 15 months ago
+    stack[10, 0, 2] = 1.0  # cloudy lately, but seen within the year
+    assert summary.covered_now(stack).tolist() == [[True, False, True, False]]
+
+
+def test_uncovered_sea_is_not_counted_as_cloud():
+    stack = np.full((12, 1, 4), np.nan)
+    stack[:, 0, 0] = 1.0
+    region = np.ones((1, 4), dtype=bool)
+    newest, zero, area = stack[-1], np.zeros((1, 4)), np.ones((1, 4))
+    assert summary.index_in(newest, zero, area, region)[1] == 0.25  # would read as cloudy
+    assert summary.index_in(newest, zero, area, region & summary.covered_now(stack))[1] == 1.0
+
+
 def test_ring_leaves_out_the_coastal_strip():
     lat = np.linspace(20, 22, 41)
     lon = np.linspace(-88, -86, 41)

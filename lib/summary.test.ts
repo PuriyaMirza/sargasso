@@ -29,7 +29,8 @@ test("the headline says \"in\" once, and only where it fits", () => {
   assert.equal(headline(summary([region("caribbean", "quiet"), region("cwa", "quiet")])), "Little signal in the Caribbean and east of the islands.");
   assert.equal(headline(summary([region("cwa", "busy"), region("wa", "busy")])), "High signal east of the islands and in the Atlantic off the US.");
   assert.equal(headline(all("quiet")), "Little signal in the Gulf, the Caribbean, east of the islands and the Atlantic off the US.");
-  assert.equal(headlineGaps(all("quiet")), "");
+  assert.equal(headlineGaps(all("quiet")), "The reading off the US can’t be checked against USF’s figures.");
+  assert.equal(headlineGaps(summary([region("caribbean", "quiet")])), "");
   assert.equal(headline(all("cloudy")), "No clear reading lately.");
 });
 

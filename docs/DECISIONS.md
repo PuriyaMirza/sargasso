@@ -716,3 +716,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Effect: recomputed from the saved monthly PNGs. The regional index changes by 0.001 (median) and at most 0.043 (Gulf, July 2026). The top of the map's color scale is unchanged (0.00098). On the November 2026 map, 99% of pixels move by 2.4% of the color scale or less; the largest move is 12%. In summary.json, one word changes: Montego Bay's level.
 - USF check, 2025: rank correlations unchanged (Caribbean 0.93, W Atlantic 0.94, Gulf 0.49), so the gate is still met (docs/validation/usf-2025-comparison.md).
 - Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: "Lately" no longer calls uncovered sea cloudy
+- What: a region's or place's share of data is now measured only against sea the source covers (pixels with data in any of the newest 12 months; summary.py `covered_now`). The amounts and same-month comparisons use those pixels too. The on-screen note says which sea counts.
+- Why: the owner noticed that "Clouds obscured much of the Gulf and the Atlantic off the US" didn't match the map. The gap was fixed: the source has covered about 26% of our north Atlantic box since 2017, and the Gulf box fell from 72% to 44% in August 2024, when the western Gulf dropped out. Both read "too cloudy" for good.
+- Effect on 21 December 2026: Gulf "Not reliable this time of year" (the existing October to December rule); Northern West Atlantic "High signal, higher than usual for December", with a line saying USF has no figure to check it against. The Caribbean and Central West Atlantic read the same. Galveston and Veracruz lie wholly outside coverage, so they are left out of summary.json instead of reading "too cloudy".
+- Not changed: monthly.json's Gulf index still averages whatever was covered each month, so Gulf months before and after August 2024 aren't quite like for like.
+- Sources: owner's comments on the design canvas, 2026-12-22; coverage measured from the saved monthly PNGs. Injection check: none found.
