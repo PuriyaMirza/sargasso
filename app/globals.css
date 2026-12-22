@@ -229,6 +229,13 @@ a { color: inherit; }
 .swatch-nodata { background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
 .swatch-coast { background: #0f1114; } /* the map's land color */
 .now > .coverage-key { margin: 0 0 var(--section) 1px; }
+/* Under the map on phones and tablets: half again as much space between the date, the color bar and the keys (owner, 2026-12-22). */
+@media (max-width: 999px) {
+  .map-panel { padding-block: 6px 21px; }
+  .map-panel-head { min-height: 68px; }
+  .map-panel :is(.legend-ends, .legend-ticks) { margin-top: 7.5px; }
+  .now > .coverage-key { gap: 9px; }
+}
 
 /* Timeline */
 .timeline { padding-bottom: 28px; }
