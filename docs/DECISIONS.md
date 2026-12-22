@@ -733,3 +733,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-22: One intro line with the source links, and more space around it
 - What: the intro now reads "A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using USF satellite data via NOAA ERDDAP.", with USF and NOAA ERDDAP linked. The separate "Data Source" line (phones) and "Data from USF via NOAA ERDDAP" link (wide screens) are gone. On phones and tablets, the space above the title went from 24 to 36 px and the space above the map from 20 to 30 px. The full credits stay at the foot of the page.
 - Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Phone map 10% taller
+- What: below 700 px wide, the map is 10% taller (390 × 844 screen: 390 to 429 px). Tablets, wide screens and full screen are unchanged. The map is no longer square on phones.
+- Why: the owner asked in chat for a preview of it, 2026-12-22. On a 390 × 664 screen the date and color key under the map still fit without scrolling. Injection check: none found.
