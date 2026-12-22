@@ -33,8 +33,8 @@ test("the headline says \"in\" once, and only where it fits", () => {
   assert.equal(headline(all("cloudy")), "No clear reading lately.");
 });
 
-test("the Atlantic off the US stays out of the heading, and the line under it says so", () => {
-  const why = "The Atlantic off the US is left out here, as USF has no figures to check it against.";
+test("the Northern West Atlantic stays out of the heading, and the line under it says so", () => {
+  const why = "The headline leaves out the Northern West Atlantic: USF’s monthly bulletins give no total to check it against.";
   const s = summary([region("caribbean", "quiet"), region("wa", "busy")]);
   assert.equal(headline(s), "Little signal in the Caribbean.");
   assert.equal(headlineGaps(s), why);

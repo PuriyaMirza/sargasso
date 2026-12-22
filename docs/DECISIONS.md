@@ -720,7 +720,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-22: "Lately" no longer calls uncovered sea cloudy
 - What: a region's or place's share of data is now measured only against sea the source covers (pixels with data in any of the newest 12 months; summary.py `covered_now`). The amounts and same-month comparisons use those pixels too. The on-screen note says the Gulf and the Atlantic off the US are only partly included. Approved by the owner (option 1 in the canvas comment thread). The 12-month window is this project's heuristic, not a USF or NOAA value.
 - Why: the owner noticed that "Clouds obscured much of the Gulf and the Atlantic off the US" didn't match the map. The gap was fixed: the source has covered about 26% of our north Atlantic box since 2017, and the Gulf box fell from 72% to 44% in August 2024, when the western Gulf dropped out. Both read "too cloudy" for good.
-- Effect on 21 December 2026: Gulf "Not reliable this time of year" (the existing October to December rule); Northern West Atlantic "High signal, higher than usual for December", with a line saying USF has no figure to check it against. The Caribbean and Central West Atlantic read the same. Galveston and Veracruz lie wholly outside coverage, so they are left out of summary.json instead of reading "too cloudy".
+- Effect on 21 December 2026: Gulf "Not reliable this time of year" (the existing October to December rule); Northern West Atlantic "High signal, higher than usual for December", with a line saying it can't be checked against USF (its monthly bulletins give no total for this region). The Caribbean and Central West Atlantic read the same. Galveston and Veracruz lie wholly outside coverage, so they are left out of summary.json instead of reading "too cloudy".
 - Not changed: monthly.json's Gulf index still averages whatever was covered each month, so Gulf months before and after August 2024 aren't quite like for like.
 - Sources: owner's comments on the design canvas, 2026-12-22; coverage measured from the saved monthly PNGs. Injection check: none found.
 
@@ -735,7 +735,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
 
 ## 2026-12-22: "Lately" heading leaves out the Atlantic off the US; faster long plays; smaller phone headings
-- "Lately": the heading no longer names the Atlantic off the US, because USF publishes no figures to check it against (validation finding 5). The line under it says so, and the region keeps its own row in the list.
+- "Lately": the heading no longer names the Atlantic off the US, because USF's monthly bulletins give no total to check it against (validation finding 5). USF's weekly density images do cover part of it. The line under it says so, and the region keeps its own row in the list.
 - Play: over 3 years, 5 years or All, each month shows for 1 second instead of 1.8. All takes about 2 minutes instead of 3.5. Not faster, because the map's crossfade takes 0.75 s and months would be skipped. 1 year and 30 days are unchanged.
 - Headings: "Monthly archive" and the "Lately" heading are 24 px on phones and tablets, as the owner set them on the canvas. Wide screens keep their sizes.
 - Approved by the owner in chat, 2026-12-22. Injection check: none found.

@@ -43,7 +43,7 @@ const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
 // Over more than a year (owner, 2026-12-22). Longer than the map's 750 ms
-// crossfade (FADE_MS), so no month is skipped.
+// crossfade (FADE_MS); any faster and months would be skipped.
 const PLAY_LONG_MS = 1000;
 
 /** Ask the site's detail route for every grid cell in one snapped box. */

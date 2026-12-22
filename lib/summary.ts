@@ -94,7 +94,7 @@ function placesPhrase(regions: RegionSummary[]): string {
 }
 
 /**
- * The one region USF publishes no figure for (docs/validation/usf-2025-comparison.md,
+ * The one region USF's monthly bulletins give no total for (docs/validation/usf-2025-comparison.md,
  * finding 5). It keeps its row, but the heading leaves it out (owner, 2026-12-22).
  */
 const UNCHECKED = "wa";
@@ -118,7 +118,7 @@ export function headlineGaps(s: Summary): string {
   return [
     cloudy && `Clouds obscured much of ${cloudy}.`,
     off && `No call for ${off}: readings there aren’t reliable this time of year.`,
-    unchecked && "The Atlantic off the US is left out here, as USF has no figures to check it against.",
+    unchecked && "The headline leaves out the Northern West Atlantic: USF’s monthly bulletins give no total to check it against.",
   ].filter(Boolean).join(" ");
 }
 
