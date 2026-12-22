@@ -96,6 +96,7 @@ a { color: inherit; }
 .gold { margin: 0; color: #d6bd95; font-size: 11px; }
 
 .now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1.1; }
+@media (max-width: 699px) { .now-head h1 { font-size: 44px; } } /* phones: a bigger title */
 .lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.3; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
 /* Inline links in the intro: 44 px to tap, without moving the text. */

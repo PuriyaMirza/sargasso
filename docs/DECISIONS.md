@@ -733,3 +733,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-22: One intro line with the source links, and more space around it
 - What: the intro now reads "A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using USF satellite data via NOAA ERDDAP.", with USF and NOAA ERDDAP linked. The separate "Data Source" line (phones) and "Data from USF via NOAA ERDDAP" link (wide screens) are gone. On phones and tablets, the space above the title went from 24 to 36 px and the space above the map from 20 to 30 px. The full credits stay at the foot of the page.
 - Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Bigger page title on phones
+- What: below 700 px wide, the page title is 44 px (was 34). Tablets and wide screens are unchanged.
+- Tried and undone: a phone map 10%, then 20% taller. The owner previewed both and chose to keep the map as it was. The title's weight also stays: 300 is the lightest its font (Cormorant) has.
+- Why: the owner asked in chat, 2026-12-22. Injection check: none found.
