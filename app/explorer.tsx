@@ -273,36 +273,59 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const controlsButton = useRef<HTMLButtonElement>(null);
   const layersButton = useRef<HTMLButtonElement>(null);
   const returnTo = useRef<Menu | null>(null); // the menu just closed: its button gets the focus back
+  const [preparing, setPreparing] = useState(false);
+  const opening = useRef(0); // counts openings, so an old one can't act on a newer one
   const openMenu = (next: Menu) => {
-    if (next === "layers") {
-      setPlaying(false); // the sheets are still pictures of one date
-      setPointed(null);
-      setFailedSheets([]);
-      setSheets(takeSheets.current?.({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl, onFail: (name) => setFailedSheets((names) => (names.includes(name) ? names : [...names, name])) }) ?? null);
-    }
-    setMenu(next);
+    if (preparing) return;
+    if (next === "controls") { setMenu(next); return; }
+    const mine = ++opening.current;
+    const current = () => opening.current === mine;
+    setPlaying(false); // the sheets are still pictures of one date
+    setPointed(null);
+    setFailedSheets([]);
+    const taken = takeSheets.current?.({
+      signal: signalFrame,
+      cover: coverSheet,
+      riskUrl: beachUrl,
+      on: [frame.density ? "cover" : "signal", ...(coastalOn ? ["risk" as const] : [])],
+      onFail: (name) => { if (current()) setFailedSheets((names) => (names.includes(name) ? names : [...names, name])); },
+    });
+    setSheets(taken?.sheets ?? null);
+    // First the sheets lie flat, unseen, behind the map: until the layers that
+    // are on are drawn (not waiting long for a slow file), then two frames for
+    // the browser to pass them to the graphics card before anything moves.
+    setPreparing(true);
+    const soon = new Promise((done) => setTimeout(done, 400));
+    Promise.race([taken?.ready, soon]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!current()) return;
+      setPreparing(false);
+      setMenu(next);
+    })));
   };
-  const closeMenu = () => { returnTo.current = menu; setMenu(null); };
+  // The menu's pictures are of one date, so changing the date or playing stops it opening.
+  const cancelOpening = () => { opening.current++; setPreparing(false); };
+  const closeMenu = () => { cancelOpening(); returnTo.current = menu; setMenu(null); };
   useEffect(() => {
-    if (!menu) return;
+    if (!menu && !preparing) return;
     // Escape closes the menu wherever the focus is, and must not also leave
     // full screen, so this listener runs before the one above (capture).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopImmediatePropagation();
+      cancelOpening();
       returnTo.current = menu;
       setMenu(null);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [menu]);
+  }, [menu, preparing]);
   const lifted = useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose: closeMenu });
   useEffect(() => {
     if (menu !== null || returnTo.current === null) return;
     (returnTo.current === "layers" ? layersButton : controlsButton).current?.focus({ preventScroll: true });
     returnTo.current = null;
   }, [menu]);
-  const sheetsOut = sheets !== null && lifted && menu !== "controls";
+  const sheetsOut = sheets !== null && (preparing || (lifted && menu !== "controls"));
 
   // The timeline: a year of months, or the saved days. Now has the days too,
   // resting on the newest; moving or playing it switches to 30 days.
@@ -314,9 +337,10 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     if (onMonths) setMonthIndex(i);
     else { setView("days"); setDayIndex(i); }
   };
-  const pickIndex = (i: number) => { setPlaying(false); showIndex(i); };
-  const changeView = (v: View) => { setPlaying(false); setView(v); };
+  const pickIndex = (i: number) => { cancelOpening(); setPlaying(false); showIndex(i); };
+  const changeView = (v: View) => { cancelOpening(); setPlaying(false); setView(v); };
   const togglePlay = () => {
+    cancelOpening();
     if (!playing && index >= last) showIndex(first); // replay from the start
     setPlaying(!playing);
   };
@@ -359,6 +383,12 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     : moment.kind === "now" ? densityFrame(density)
       : savedCover && layerHistory ? coverFrame(density, savedCover, layerHistory.cover.encoding) : null;
 
+  // NOAA's lines are kept ready while they're on, so their sheet never opens empty.
+  useEffect(() => {
+    if (coastalOn && beachUrl) takeSheets.current?.warm({ signal: null, cover: null, riskUrl: beachUrl });
+  }, [coastalOn, beachUrl]);
+  const warmSheets = () => takeSheets.current?.warm({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl });
+
   const coverMissing = coverOn && !frame.density;
   const notice = coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null;
   const layerName = frame.density ? "Percent Cover (USF estimate)" : "Relative Sargassum Signal";
@@ -373,7 +403,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       <div
         ref={wrapRef}
         id="map-view"
-        className={`map-wrap${full ? " is-full" : ""}${lifted ? " lifted" : ""}${menu ? ` menu-${menu}` : ""}`}
+        className={`map-wrap${full ? " is-full" : ""}${lifted ? " lifted" : ""}${preparing ? " preparing" : ""}${menu ? ` menu-${menu}` : ""}`}
         role={full ? "dialog" : "region"}
         aria-modal={full || undefined}
         aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
@@ -423,7 +453,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             </button>
           )}
           {(density || coastal) && (
-            <button ref={layersButton} type="button" className="data-layers-btn" aria-haspopup="dialog" aria-expanded={menu === "layers"} aria-controls="data-layers-menu" onClick={() => openMenu("layers")}>
+            <button ref={layersButton} type="button" className="data-layers-btn" aria-haspopup="dialog" aria-expanded={menu === "layers"} aria-controls="data-layers-menu" onPointerEnter={(e) => { if (e.pointerType === "mouse") warmSheets(); }} onClick={() => openMenu("layers")}>
               <span className="wide-only"><LayersIcon /></span>
               <span className="phone-only"><LayersPinIcon /></span>
               Data Layers
