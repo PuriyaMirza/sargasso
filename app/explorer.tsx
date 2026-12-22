@@ -275,9 +275,11 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const returnTo = useRef<Menu | null>(null); // the menu just closed: its button gets the focus back
   const [preparing, setPreparing] = useState(false);
   const opening = useRef(0); // counts openings, so an old one can't act on a newer one
+  const waiting = useRef(false); // as `preparing`, for cancelOpening
   const openMenu = (next: Menu) => {
     if (preparing) return;
-    if (next === "controls") { setMenu(next); return; }
+    // Without setSheets(null), closing Controls would bring back pictures from an earlier Data Layers.
+    if (next === "controls") { setSheets(null); setMenu(next); return; }
     const mine = ++opening.current;
     const current = () => opening.current === mine;
     setPlaying(false); // the sheets are still pictures of one date
@@ -295,15 +297,23 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     // are on are drawn (not waiting long for a slow file), then two frames for
     // the browser to pass them to the graphics card before anything moves.
     setPreparing(true);
+    waiting.current = true;
     const soon = new Promise((done) => setTimeout(done, 400));
     Promise.race([taken?.ready, soon]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!current()) return;
+      waiting.current = false;
       setPreparing(false);
       setMenu(next);
     })));
   };
   // The menu's pictures are of one date, so changing the date or playing stops it opening.
-  const cancelOpening = () => { opening.current++; setPreparing(false); };
+  const cancelOpening = () => {
+    opening.current++;
+    if (!waiting.current) return; // open or closing: its pictures are still in use
+    waiting.current = false;
+    setPreparing(false);
+    setSheets(null);
+  };
   const closeMenu = () => { cancelOpening(); returnTo.current = menu; setMenu(null); };
   useEffect(() => {
     if (!menu && !preparing) return;
