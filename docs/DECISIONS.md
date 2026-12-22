@@ -738,3 +738,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - What: below 700 px wide, the page title is 44 px (was 34). Tablets and wide screens are unchanged.
 - Tried and undone: a phone map 10%, then 20% taller. The owner previewed both and chose to keep the map as it was. The title's weight also stays: 300 is the lightest its font (Cormorant) has.
 - Why: the owner asked in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Desktop intro on two lines
+- What: at 1000 px and wider, the intro breaks after "Gulf of Mexico,", has 10 px above it (was 4) and is 16 px (was 17). Phones and tablets are unchanged.
+- Why: the owner asked in chat, 2026-12-22. Injection check: none found.
