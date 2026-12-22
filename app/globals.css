@@ -102,6 +102,8 @@ a { color: inherit; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
 /* Inline links in the intro: 44 px to tap, without moving the text. */
 .lede a { padding: 12px 10px; margin-inline: -10px; }
+.data-credit a { padding: 12px; margin-inline: -12px; }
+.data-credit a:focus-visible { outline-offset: -9px; } /* the ring hugs the text, not the taller tap area */
 /* Text links in a row: 44 px tall to tap, without changing the layout. */
 .data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 .link-button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
@@ -145,8 +147,14 @@ a { color: inherit; }
 .archive { padding-bottom: 28px; border-top: 1px solid var(--rule); }
 .archive > summary { min-height: 80px; }
 .archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
-.archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 14px; }
-.archive .block-text { margin: 0 0 20px; max-width: none; }
+.archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
+/* Phones: the years go under the title, which then fits on one line. */
+@media (max-width: 599px) {
+  .archive > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; }
+  .archive > summary::after { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .archive-years { grid-row: 2; margin-left: 0; }
+}
+.archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive-more { color: var(--stone); }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
 /* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
@@ -357,6 +365,17 @@ a { color: inherit; }
 html:has(.is-full) { overflow: hidden; }
 @media (max-width: 999px) { html:has(.menu-controls, .menu-layers) { overflow: hidden; } }
 .map-wrap.is-full { position: fixed; inset: 0; z-index: 100; margin: 0; display: flex; flex-direction: column; background: var(--ink); }
+/* Opening and closing it: the map's window grows from its place on the page (use-full-screen.ts
+   measures it), on the menus' curves but about a quarter faster (owner, 2026-12-22). data-small is that place; without it, the full screen. */
+.map-wrap[data-moving], .map-wrap[data-moving] .map-area { clip-path: inset(0); }
+.map-wrap[data-small] { clip-path: inset(var(--in-t) var(--in-r) var(--in-b) var(--in-l)); }
+.map-wrap[data-small] .map-area { clip-path: inset(var(--in-y) var(--in-x)); transform: translate(var(--map-x), var(--map-y)); }
+.map-wrap[data-small] :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transform: translate(var(--to-x, 0px), var(--to-y, 0px)); }
+.map-wrap[data-moving="open"] { --move: 0.72s cubic-bezier(0.22, 0.9, 0.2, 1); }
+.map-wrap[data-moving="close"] { --move: calc(0.56s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1); }
+@media (min-width: 1000px) { .map-wrap[data-moving="open"] { --move: 1.3s cubic-bezier(0.45, 0.05, 0.1, 1); } }
+.map-wrap:is([data-moving="open"], [data-moving="close"]), .map-wrap:is([data-moving="open"], [data-moving="close"]) .map-area { transition: clip-path var(--move), transform var(--move); }
+.map-wrap:is([data-moving="open"], [data-moving="close"]) :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transition: transform var(--move); }
 .is-full .map-area { flex: 1; min-height: 0; height: auto; border: 0; }
 .is-full .map-panel { flex: none; max-height: 62svh; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .is-full .map-badge { top: max(68px, calc(env(safe-area-inset-top, 0px) + 58px)); } /* below the credits */
@@ -468,11 +487,11 @@ html:has(.is-full) { overflow: hidden; }
 @media (min-width: 1000px) {
   .frame { max-width: none; } /* --pad sets the width */
   .now { padding-top: 24px; }
-  .now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .now-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; }
   .now-head h1 { font-size: 70.7px; line-height: 74px; }
   .lede { margin-top: 10px; color: var(--sand); font-size: 16px; text-wrap: balance; }
   .data-credit { margin-top: 4px; font-size: 15px; }
-  .latest { flex: none; text-align: right; }
+  .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
   .block { padding-block: 72px; }
   .block-title { font-size: 40.8px; }
@@ -483,9 +502,9 @@ html:has(.is-full) { overflow: hidden; }
   .archive h2 { font-size: 32px; }
   .archive { padding-bottom: 56px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
-  .archive .block-text { margin: 0; max-width: 42ch; }
+  .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
-  .almanac-head, .almanac-year { font-size: 14px; }
+  .almanac-head, .almanac-year { font-size: 16px; font-weight: 300; }
 
   /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
   .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }

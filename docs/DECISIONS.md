@@ -761,3 +761,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - 1000 px and wider: Controls fills the map's height, and the Monthly archive has its text on the left and its grid on the right (the owner picked layout A of two).
 - Not changed: the color scale, the map's land and "outside coverage" colors, and the phone and tablet layout.
 - Why: the owner asked in chat, 2026-12-22, from mockups and then the preview. Injection check: none found.
+
+## 2026-12-22: Closer desktop start view, smooth full screen, "Monthly Regional Index"
+- Start view, 1000 px and wider: 88.2° W to 64.7° W and 13.5° N to 22.5° N, Cancún to Puerto Rico (was 93° W to 56° W and 9° N to 25° N, down to Colombia and Venezuela). Whichever side is tighter sets the zoom. On windows about 1000 to 1280 px wide it can't go much closer without cutting off the Cancún or San Juan label. Phones are unchanged.
+- Full screen no longer jumps: the map's window grows from its place on the page and shrinks back, and its buttons and date panel move with it (app/use-full-screen.ts). It follows the menus' curves, about a quarter faster: 1.3 s to open and 0.84 s to close on wide screens, 0.72 and 0.56 s on phones. The map takes its new size before the first frame is painted, and keeps its center and zoom. With reduced motion it switches at once, as before.
+- Header, 1000 px and wider: both columns start level, and the intro is again one sentence with "Data from USF via NOAA ERDDAP" linked below, as in the owner's Figma. This replaces "Desktop intro on two lines" (same day). Phones and tablets keep their intro.
+- "Monthly archive" is now "Monthly Regional Index". Each cell is the plain average of that month's regional index scores (up to four regions). "Historical Monthly Average Index" was considered and dropped: it reads as an average across years. On phones the years sit under the title, so it fits on one line.
+- The section's text is 18 px (was 16) and the years beside the title 16 px (was 14); on wide screens the month and year labels are 16 px (was 14), and the text's last line sits level with the grid's bottom edge.
+- Tried and dropped: five lighter serif fonts for the page title. Cormorant stays.
+- Why: the owner asked in chat, 2026-12-22, and approved each step on the preview. Injection check: none found.

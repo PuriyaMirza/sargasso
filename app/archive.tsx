@@ -1,4 +1,4 @@
-// "Monthly archive" under the map: every month since 2017 as a colored cell;
+// "Monthly Regional Index" (the archive) under the map: every month since 2017 as a colored cell;
 // choosing one shows it on the map (owner's Figma, 2026-12-21).
 import { colorAt, formatMonth, monthScore, type Monthly } from "@/lib/frame";
 
@@ -13,7 +13,7 @@ export default function Archive({ monthly, selected, onSelect }: {
   return (
     <details className="archive" open>
       <summary>
-        <h2>Monthly archive</h2>
+        <h2>Monthly Regional Index</h2>
         <span className="archive-years">{years[0]} – {years[1]}</span>
       </summary>
       <div className="archive-body">

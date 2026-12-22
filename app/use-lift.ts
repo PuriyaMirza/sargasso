@@ -63,7 +63,9 @@ export function useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose }: {
         if (side === "right") { stage.x = gutter.x - MARGIN; stage.w = right - stage.x; }
       }
       const room = freeRoom(stage, { w: box.offsetWidth, h: box.offsetHeight }, side);
-      const p = (menu === "controls" ? placeFlat : placeSheets)(room, rectOf(area));
+      // Where the map will rest, if it's still moving into or out of full screen (use-full-screen.ts).
+      const at = rectOf(area), moved = new DOMMatrix(getComputedStyle(area).transform);
+      const p = (menu === "controls" ? placeFlat : placeSheets)(room, { ...at, x: at.x - moved.m41, y: at.y - moved.m42 });
       lift.style.setProperty("--go", `translate3d(${p.x}px, ${p.y}px, 0) rotateX(${p.tilt}deg) rotateZ(${p.turn}deg) scale3d(${p.s}, ${p.s}, ${p.s})`);
       lift.style.setProperty("--cx", `${p.cx}px`);
       lift.style.setProperty("--cy", `${p.cy}px`);

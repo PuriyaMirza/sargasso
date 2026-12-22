@@ -106,9 +106,15 @@ export default function Home() {
       <header className="now-head">
         <div>
           <h1>Sargassum Map</h1>
-          <p className="lede">
-            A quicklook of floating sargassum across the Caribbean, Gulf of Mexico,<br className="wide-only" />{" "}
-            and Western Atlantic using{" "}
+          {/* Wide screens: one sentence, then the source link, as in the owner's Figma. Phones: one sentence with both links. */}
+          <p className="lede wide-only">
+            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic.
+          </p>
+          <p className="data-credit wide-only">
+            <a href={ERDDAP} target="_blank" rel="noopener noreferrer">Data from USF via NOAA ERDDAP</a>
+          </p>
+          <p className="lede phone-only">
+            A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using{" "}
             <a href={USF} target="_blank" rel="noopener noreferrer">USF</a> satellite data via{" "}
             <a href={ERDDAP} target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>.
           </p>
