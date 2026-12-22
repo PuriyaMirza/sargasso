@@ -42,6 +42,9 @@ import { useLift, usePhone, type Menu } from "./use-lift";
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
+// Over more than a year (owner, 2026-12-22). Longer than the map's 750 ms
+// crossfade (FADE_MS), so no month is skipped.
+const PLAY_LONG_MS = 1000;
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
 async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {
@@ -367,11 +370,11 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       const next = Math.min(index + 1, last);
       showIndex(next);
       if (next >= last) setPlaying(false);
-    }, PLAY_MS);
+    }, manyYears ? PLAY_LONG_MS : PLAY_MS);
     return () => clearTimeout(timer);
     // showIndex only depends on the view, and changing the view stops playing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, index, last]);
+  }, [playing, index, last, manyYears]);
 
   // A month picked in the archive: show it, and bring the map back if it has
   // mostly scrolled away, so the tap visibly does something.

@@ -110,6 +110,8 @@ a { color: inherit; }
 /* Sections under the map */
 .block { padding-block: 40px; border-top: 1px solid var(--rule); }
 .block-title { margin: 8px 0 0; max-width: 12em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.12; }
+/* Smaller on phones and tablets, on the owner's canvas (2026-12-22) */
+@media (max-width: 999px) { .lately-title { max-width: 16em; font-size: 24px; line-height: 1.1; } }
 .block-sub { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.2; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
@@ -140,7 +142,7 @@ a { color: inherit; }
 /* Monthly archive */
 .archive { padding-bottom: 28px; border-top: 1px solid var(--rule); }
 .archive > summary { min-height: 80px; }
-.archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(24px, 7.2vw, 28px); line-height: 1.1; }
+.archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
 .archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 14px; }
 .archive .block-text { margin: 0 0 20px; max-width: none; }
 .archive-more { color: var(--stone); }

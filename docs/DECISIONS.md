@@ -733,3 +733,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-22: One intro line with the source links, and more space around it
 - What: the intro now reads "A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using USF satellite data via NOAA ERDDAP.", with USF and NOAA ERDDAP linked. The separate "Data Source" line (phones) and "Data from USF via NOAA ERDDAP" link (wide screens) are gone. On phones and tablets, the space above the title went from 24 to 36 px and the space above the map from 20 to 30 px. The full credits stay at the foot of the page.
 - Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: "Lately" heading leaves out the Atlantic off the US; faster long plays; smaller phone headings
+- "Lately": the heading no longer names the Atlantic off the US, because USF publishes no figures to check it against (validation finding 5). The line under it says so, and the region keeps its own row in the list.
+- Play: over 3 years, 5 years or All, each month shows for 1 second instead of 1.8. All takes about 2 minutes instead of 3.5. Not faster, because the map's crossfade takes 0.75 s and months would be skipped. 1 year and 30 days are unchanged.
+- Headings: "Monthly archive" and the "Lately" heading are 24 px on phones and tablets, as the owner set them on the canvas. Wide screens keep their sizes.
+- Approved by the owner in chat, 2026-12-22. Injection check: none found.
