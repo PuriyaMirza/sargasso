@@ -8,7 +8,7 @@ export type Rect = { x: number; y: number; w: number; h: number };
  *  cx, cy (px at full size, each side), and turned (degrees). */
 export type Placement = { x: number; y: number; s: number; cx: number; cy: number; tilt: number; turn: number; gap: number };
 
-const MARGIN = 14; // px kept free around the map
+export const MARGIN = 14; // px kept free around the map
 export const SHEETS = 4; // land, percent cover, relative signal, beaching risk
 const TILT = 58;
 const TURN = -34;

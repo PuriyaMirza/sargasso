@@ -748,3 +748,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: the owner asked why small design changes take so long. The pipeline tests took 105 to 146 seconds per change and can't be affected by styling; lint, web tests and build took under 10.
 - Trade-off: a small visual slip is more likely to reach the preview, where the owner checks it before merging.
 - Approved by the owner in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Dark teal page, full-width desktop map, half side margins
+- Every screen: the page is #0a181a (was #191a18), and so are the menus and the map's buttons. The resting column lines are half as strong (2%, was 4%); their moving glow is unchanged. The intro's line height is 1.45 (was 1.3).
+- 1000 px and wider: the map runs edge to edge with no border. The page's side margins are half of what they were (1440 px: 112 to 56 px; 1920 px: 352 to 176 px), so the content is no longer capped at 1216 px. The date panel, the map's buttons and both menus line up with those margins, and so does the map when Controls moves it aside.
+- 1000 px and wider: Controls fills the map's height, and the Monthly archive has its text on the left and its grid on the right (the owner picked layout A of two).
+- Not changed: the color scale, the map's land and "outside coverage" colors, and the phone and tablet layout.
+- Why: the owner asked in chat, 2026-12-22, from mockups and then the preview. Injection check: none found.
