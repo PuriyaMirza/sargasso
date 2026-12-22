@@ -60,7 +60,7 @@ MapLibre map with the land layer, latest frame, legend, data date, tap readout a
 Done when: the preview works on a phone at 390 px; the frame lines up with coastlines at Puerto Rico, Barbados and the Yucatan (reviewer's geo check, with screenshots); ui-reviewer passes; first load is under 1 MB excluding map frames.
 
 ### Phase 3: time and history (target Jan 4)
-30-day slider with play; one-off monthly backfill from Jun 2016 to now with polite pacing; history view with play; almanac grid; regional sparklines.
+30-day slider with play; one-off monthly backfill (run from Jul 2016; the record now starts in 2017) with polite pacing; history view with play; almanac grid; regional sparklines.
 Done when: the validation gate passes and is written up in DECISIONS.md with screenshots.
 
 ### Phase 4: coastal risk (target Jan 18, v1 live)

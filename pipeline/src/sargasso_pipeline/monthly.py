@@ -29,8 +29,8 @@ from . import coast, encode, grid, regions, sources
 from .fetch import TIME_FORMAT, FetchError, griddap_url, http_get
 
 MONTHLY_STRIDE = 4  # about 6.7 km per pixel (was 6, 10 km; docs/DECISIONS.md, 2026-11-30)
-# The record starts 2016-06-18, but 2016 has only July and August (one frame),
-# then a five-month gap, so it's left out (docs/DECISIONS.md, 2026-12-22).
+# The record starts 2016-06-18, but 2016 has only July and August (August from one
+# frame), then a five-month gap, so it's left out (docs/DECISIONS.md, 2026-12-22).
 FIRST_MONTH = (2017, 1)
 PAUSE_SECONDS = 5  # wait between months, to be gentle with the server
 

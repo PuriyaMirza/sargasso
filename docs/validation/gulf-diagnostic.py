@@ -47,7 +47,7 @@ for k in ['2025-10','2025-11','2025-12']:
         m=v&(dist>=lo)&(dist<=hi); tot[name][0]+=e[m].sum(); tot[name][1]+=area[m].sum()
 allE=sum(t[0] for t in tot.values()); allA=sum(t[1] for t in tot.values())
 for name,(e,a) in tot.items(): print(f"  {name:9s} area {a/allA*100:5.1f}%  contribution {e/allE*100:5.1f}%  index there {e/a*1e4:5.2f}")
-print("\n3) Gulf index by calendar month, mean over 2016-2025 (all water / >60 km offshore)")
+print("\n3) Gulf index by calendar month, mean over all months (all water / >60 km offshore)")
 off=G&(dist>=9)
 for mo in range(1,13):
     ks=[k for k in keys if int(k[5:])==mo]; al=[];of=[]
