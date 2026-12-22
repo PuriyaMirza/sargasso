@@ -275,7 +275,7 @@ a { color: inherit; }
 @media (min-width: 1000px) { .map-wrap { --slow: 1.5; --lift-open: calc(1.15s * var(--slow)) cubic-bezier(0.45, 0.05, 0.1, 1); --menu-after: calc(0.55s * var(--slow)); /* once the map is off the menu */ } }
 
 /* The sheets */
-.sheet { position: absolute; inset: 0; clip-path: inset(0); transition: transform calc(0.6s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1), clip-path var(--lift-close), opacity 0.35s, background 0.4s; }
+.sheet { position: absolute; inset: 0; clip-path: inset(0); transition: transform calc(0.6s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1), translate calc(0.6s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1), clip-path var(--lift-close), opacity 0.35s, background 0.4s; }
 .sheet canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; } /* its own size, centered like the map */
 .sheet::after { content: ""; position: absolute; inset: var(--cy, 0px) var(--cx, 0px); border: var(--edge, 1px) solid #77756a; opacity: 0; transition: opacity 0.3s; }
 .sheet.off { opacity: 0; }
@@ -285,15 +285,16 @@ a { color: inherit; }
 .sheet-risk { --level: 3; }
 .sheet:has(~ .map) { will-change: transform; }
 .menu-layers .sheet {
-  clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transform: translateZ(calc(var(--level) * var(--gap, 0px) + var(--up, 0px)));
-  transition: transform calc(0.9s * var(--slow)) cubic-bezier(0.2, 1.1, 0.3, 1) calc((0.1s + var(--level) * 0.06s) * var(--slow)), clip-path var(--lift-open), opacity 0.35s, background 0.4s;
+  clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transform: translateZ(calc(var(--level) * var(--gap, 0px)));
+  translate: 0 0 0; /* the lift when pointed at: apart from transform, so it keeps its own speed both ways */
+  transition: transform calc(0.9s * var(--slow)) cubic-bezier(0.2, 1.1, 0.3, 1) calc((0.1s + var(--level) * 0.06s) * var(--slow)), translate 0.9s cubic-bezier(0.2, 1.1, 0.3, 1), clip-path var(--lift-open), opacity 0.35s, background 0.4s;
 }
 .menu-layers .sheet::after { opacity: 1; }
 /* They start flat, then come apart. */
 @starting-style { .menu-layers .sheet { clip-path: inset(0); transform: none; } .menu-layers .sheet::after { opacity: 0; } }
 .menu-layers .sheet-land { background: #1b1d3a; } /* sea, so the bottom sheet reads as a map */
 .menu-layers .sheet.off { opacity: 0.28; }
-.menu-layers .sheet.pointed { --up: calc(var(--gap) * 0.22); opacity: 1; transition-delay: 0s; transition-duration: 0.9s, 0.9s, 0.35s, 0.4s; } /* answers the pointer at the usual speed */
+.menu-layers .sheet.pointed { translate: 0 0 calc(var(--gap) * 0.22); opacity: 1; }
 .menu-layers .sheet.pointed::after { border-color: var(--paper); border-width: calc(var(--edge) * 2); }
 .menu-layers .sheet ~ .map { opacity: 0; pointer-events: none; }
 
