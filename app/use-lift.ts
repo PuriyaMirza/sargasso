@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
 
-import { freeRoom, placeFlat, placeSheets, type Rect } from "@/lib/lift";
+import { freeRoom, MARGIN, placeFlat, placeSheets, type Rect } from "@/lib/lift";
 
 /** Below this the page has its phone layout (globals.css uses the same width). */
 export const PHONE = "(max-width: 999px)";
@@ -55,6 +55,13 @@ export function useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose }: {
       const stage = phone ? { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight } : rectOf(wrap);
       // Below the map if the menu is as wide as the stage; otherwise beside it.
       const side = box.offsetWidth >= stage.w ? "below" : menu === "controls" && !phone ? "left" : "right";
+      // The map runs edge to edge, but moved aside it stays within the page's gutters.
+      const page = document.querySelector(".frame");
+      if (!phone && page && !wrap.classList.contains("is-full")) {
+        const gutter = rectOf(page), right = stage.x + stage.w;
+        if (side === "left") stage.w = gutter.x + gutter.w + MARGIN - stage.x;
+        if (side === "right") { stage.x = gutter.x - MARGIN; stage.w = right - stage.x; }
+      }
       const room = freeRoom(stage, { w: box.offsetWidth, h: box.offsetHeight }, side);
       const p = (menu === "controls" ? placeFlat : placeSheets)(room, rectOf(area));
       lift.style.setProperty("--go", `translate3d(${p.x}px, ${p.y}px, 0) rotateX(${p.tilt}deg) rotateZ(${p.turn}deg) scale3d(${p.s}, ${p.s}, ${p.s})`);

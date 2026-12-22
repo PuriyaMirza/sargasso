@@ -21,14 +21,15 @@
   --display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --body: var(--font-jost), "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
 
-  /* Page gutters: 16 px on a phone, 72 px on a wide screen, and never under a notch. */
+  /* Page gutters: 16 px on a phone, wider on a wide screen (below), and never under a notch. */
   --pad: 16px;
   --pad-l: max(var(--pad), env(safe-area-inset-left, 0px));
   --pad-r: max(var(--pad), env(safe-area-inset-right, 0px));
 
   color-scheme: dark;
 }
-@media (min-width: 1000px) { :root { --pad: clamp(40px, 5.3vw, 72px); } }
+/* Wide screens: half of what a centered 1216 px column would leave on each side (owner, 2026-12-22). */
+@media (min-width: 1000px) { :root { --pad: calc(max(clamp(40px, 5.3vw, 72px), 50vw - 608px) / 2); } }
 @media (max-width: 999px) { :root { --lines: 9; } }
 @media (max-width: 599px) { :root { --lines: 6; } }
 
@@ -463,6 +464,7 @@ html:has(.is-full) { overflow: hidden; }
 
 /* ---------- Wide screens: 1000 px and up ---------- */
 @media (min-width: 1000px) {
+  .frame { max-width: none; } /* --pad sets the width */
   .now { padding-top: 24px; }
   .now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
   .now-head h1 { font-size: 70.7px; line-height: 74px; }
@@ -477,24 +479,29 @@ html:has(.is-full) { overflow: hidden; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
   .archive > summary { min-height: 98px; }
   .archive h2 { font-size: 32px; }
-  .almanac-grid { grid-template-columns: 89px repeat(12, minmax(0, 1fr)); }
+  .archive { padding-bottom: 56px; }
+  .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
+  .archive .block-text { margin: 0; max-width: 42ch; }
+  .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
   .almanac-head, .almanac-year { font-size: 14px; }
-  .almanac-year { text-align: center; }
 
-  .map-wrap { position: relative; margin: 20px 0 0; }
-  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 1px solid #565650; }
-  .map-buttons { right: 20px; top: 14px; border-color: rgba(255, 255, 255, 0.32); }
+  /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
+  .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }
+  .map-wrap.is-full { --side-l: 16px; --side-r: 16px; margin-top: 0; }
+  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 0; }
+  .map-badge { left: var(--side-l); }
+  .map-buttons { right: var(--side-r); top: 14px; border-color: rgba(255, 255, 255, 0.32); }
   .map-panel {
-    position: absolute; left: 16px; bottom: 16px; z-index: 4; width: 370px; max-height: calc(100% - 32px); margin: 0; padding: 4px 17px 16px; overflow-y: auto;
+    position: absolute; left: var(--side-l); bottom: 16px; z-index: 4; width: 370px; max-height: calc(100% - 32px); margin: 0; padding: 4px 17px 16px; overflow-y: auto;
     background: rgba(10, 24, 26, 0.97); border: 1px solid #77756a; box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4);
   }
   .is-full .map-panel { max-height: calc(100% - 32px); }
   .coverage-key { font-size: 14px; }
   .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 48px 3px; }
 
-  .data-layers-btn { right: 16px; bottom: 16px; background: rgba(10, 24, 26, 0.85); color: var(--paper); font-size: 14px; }
-  .lift-menu { position: absolute; right: auto; bottom: 12px; width: min(400px, 44%); max-height: calc(100% - 24px); padding: 0 22px; }
-  .lift-menu[data-menu-box="layers"] { left: auto; right: 0; }
+  .data-layers-btn { right: var(--side-r); bottom: 16px; background: rgba(10, 24, 26, 0.85); color: var(--paper); font-size: 14px; }
+  .lift-menu { position: absolute; right: auto; bottom: 12px; width: calc(min(378px, 40%) + var(--side-l)); max-height: calc(100% - 24px); padding: 0 22px 0 var(--side-l); }
+  .lift-menu[data-menu-box="layers"] { left: auto; right: 0; width: calc(min(378px, 40%) + var(--side-r)); padding: 0 var(--side-r) 0 22px; }
   /* Controls fills the frame's height, level with the map beside it: the timeline
      spreads out over the spare room, and the data layer rests at the bottom. */
   .lift-menu[data-menu-box="controls"] { top: 14px; bottom: 14px; max-height: none; display: flex; flex-direction: column; }
