@@ -6,7 +6,7 @@ import { freeRoom, placeFlat, placeSheets, type Rect } from "@/lib/lift";
 export const PHONE = "(max-width: 999px)";
 export type Menu = "controls" | "layers";
 
-const CLOSE_MS = 1100; // past the closing transitions in globals.css (0.77 s), with slack for a slow machine: ending early would flash an empty frame
+const CLOSE_MS = { phone: 1100, wide: 1600 }; // past the closing transitions in globals.css (0.77 s and 1.16 s), with slack for a slow machine: ending early would flash an empty frame
 const rectOf = (el: Element): Rect => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 
 /** True below the phone breakpoint; false on the server and until the page is live. */
@@ -42,9 +42,9 @@ export function useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose }: {
   useEffect(() => {
     if (!settling) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = setTimeout(() => setSettling(false), still ? 0 : CLOSE_MS);
+    const timer = setTimeout(() => setSettling(false), still ? 0 : phone ? CLOSE_MS.phone : CLOSE_MS.wide);
     return () => clearTimeout(timer);
-  }, [settling]);
+  }, [settling, phone]);
 
   useLayoutEffect(() => {
     const wrap = wrapRef.current, area = areaRef.current, lift = liftRef.current;

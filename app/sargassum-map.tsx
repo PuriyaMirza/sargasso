@@ -655,11 +655,12 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       }
 
       const waits: Promise<unknown>[] = [];
-      // Loads and draws one sheet; 1300 ms is past the motion (globals.css, --lift-open).
+      const FAINT_AFTER = window.matchMedia(PHONE).matches ? 1300 : 1900; // ms, past the opening motion in globals.css
+      // Loads and draws one sheet.
       const drawLater = <T,>(name: SheetName, get: () => Promise<T>, draw: (file: T) => void) => {
         const begin = async () => { if (!stopped) draw(await get()); };
         if (on.includes(name)) waits.push(begin().catch(fail(name)));
-        else setTimeout(() => begin().catch(fail(name)), 1300);
+        else setTimeout(() => begin().catch(fail(name)), FAINT_AFTER);
       };
       const fail = (name: SheetName) => (err: unknown) => {
         console.error(`Couldn't draw the ${name} sheet:`, err);

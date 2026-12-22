@@ -261,20 +261,21 @@ a { color: inherit; }
 /* From Controls straight to Data Layers: the sheets start as trimmed as the map is. */
 .preparing.menu-controls .sheet { clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transition: none; }
 .preparing .map-lift > .map { opacity: 0.999; } /* see-through to the browser, so it draws the sheets behind */
-.lifted .map-lift { transition: transform 0.75s cubic-bezier(0.5, 0, 0.15, 1); }
-.lifted .map-lift > .map { transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.15s 0.62s; }
+.lifted .map-lift { transition: transform var(--lift-close); }
+.lifted .map-lift > .map { transition: clip-path var(--lift-close), opacity calc(0.15s * var(--slow)) calc(0.62s * var(--slow)); }
 .menu-controls .map-lift, .menu-layers .map-lift { transform: var(--go, translate3d(0, 0, 0)); transition: transform var(--lift-open); }
 .menu-controls .map-lift > .map, .menu-layers .map-lift > .map { clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transition: clip-path var(--lift-open), opacity 0.2s; }
 .lifted .map-area { z-index: 2; background: none; pointer-events: none; }
 /* With Data Layers open, a tap on the sheets falls through to the floor, which closes the menu. */
 .lifted:not(.menu-layers) :is(.map-area > :not(.map-lift), .map-lift > .map) { pointer-events: auto; }
 
-/* How the map leaves. A wide screen's map has much farther to go, so it starts gently and takes longer. */
-.map-wrap { --lift-open: 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); --menu-after: 0.2s; }
-@media (min-width: 1000px) { .map-wrap { --lift-open: 1.15s cubic-bezier(0.45, 0.05, 0.1, 1); --menu-after: 0.55s; /* once the map is off the menu */ } }
+/* How the map leaves and returns. A wide screen's map has much farther to go, so it starts gently and takes
+   longer. --slow stretches the whole motion; the two waits in JS (CLOSE_MS, FAINT_AFTER) must outlast it. */
+.map-wrap { --slow: 1; --lift-close: calc(0.75s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1); --lift-open: 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); --menu-after: 0.2s; }
+@media (min-width: 1000px) { .map-wrap { --slow: 1.5; --lift-open: calc(1.15s * var(--slow)) cubic-bezier(0.45, 0.05, 0.1, 1); --menu-after: calc(0.55s * var(--slow)); /* once the map is off the menu */ } }
 
 /* The sheets */
-.sheet { position: absolute; inset: 0; clip-path: inset(0); transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1), clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.35s, background 0.4s; }
+.sheet { position: absolute; inset: 0; clip-path: inset(0); transition: transform calc(0.6s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1), clip-path var(--lift-close), opacity 0.35s, background 0.4s; }
 .sheet canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; } /* its own size, centered like the map */
 .sheet::after { content: ""; position: absolute; inset: var(--cy, 0px) var(--cx, 0px); border: var(--edge, 1px) solid #77756a; opacity: 0; transition: opacity 0.3s; }
 .sheet.off { opacity: 0; }
@@ -285,21 +286,21 @@ a { color: inherit; }
 .sheet:has(~ .map) { will-change: transform; }
 .menu-layers .sheet {
   clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transform: translateZ(calc(var(--level) * var(--gap, 0px) + var(--up, 0px)));
-  transition: transform 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) calc(0.1s + var(--level) * 0.06s), clip-path var(--lift-open), opacity 0.35s, background 0.4s;
+  transition: transform calc(0.9s * var(--slow)) cubic-bezier(0.2, 1.1, 0.3, 1) calc((0.1s + var(--level) * 0.06s) * var(--slow)), clip-path var(--lift-open), opacity 0.35s, background 0.4s;
 }
 .menu-layers .sheet::after { opacity: 1; }
 /* They start flat, then come apart. */
 @starting-style { .menu-layers .sheet { clip-path: inset(0); transform: none; } .menu-layers .sheet::after { opacity: 0; } }
 .menu-layers .sheet-land { background: #1b1d3a; } /* sea, so the bottom sheet reads as a map */
 .menu-layers .sheet.off { opacity: 0.28; }
-.menu-layers .sheet.pointed { --up: calc(var(--gap) * 0.22); opacity: 1; transition-delay: 0s; }
+.menu-layers .sheet.pointed { --up: calc(var(--gap) * 0.22); opacity: 1; transition-delay: 0s; transition-duration: 0.9s, 0.9s, 0.35s, 0.4s; } /* answers the pointer at the usual speed */
 .menu-layers .sheet.pointed::after { border-color: var(--paper); border-width: calc(var(--edge) * 2); }
 .menu-layers .sheet ~ .map { opacity: 0; pointer-events: none; }
 
 /* The menus themselves: still, at the bottom of a phone's screen */
 .lift-menu {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; max-height: 66svh; padding: 0 max(22px, var(--pad-r)) max(18px, env(safe-area-inset-bottom, 0px)) max(22px, var(--pad-l)); overflow-y: auto;
-  color: var(--paper); visibility: hidden; transition: visibility 0s 0.4s;
+  color: var(--paper); visibility: hidden; transition: visibility 0s calc(0.4s * var(--slow));
 }
 .lift-menu.open { visibility: visible; transition: none; }
 .lift-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
@@ -308,7 +309,7 @@ a { color: inherit; }
 .lift-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
 /* Each part slides up from behind its own edge, one after another. The negative insets leave room for focus rings. */
 /* Closing, they fade in place as the map comes back over them. */
-.lift-line { opacity: 0; clip-path: inset(0 -30px 100%); transform: translateY(26px); transition: opacity 0.25s 0.1s, clip-path 0s 0.4s, transform 0s 0.4s; }
+.lift-line { opacity: 0; clip-path: inset(0 -30px 100%); transform: translateY(26px); transition: opacity calc(0.25s * var(--slow)) calc(0.1s * var(--slow)), clip-path 0s calc(0.4s * var(--slow)), transform 0s calc(0.4s * var(--slow)); }
 .open > .lift-line { opacity: 1; clip-path: inset(-20px -30px); transform: none; transition: opacity 0s, clip-path 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--menu-after) + var(--wait, 0s)), transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--menu-after) + var(--wait, 0s)); }
 .lift-line:nth-child(2) { --wait: 0.07s; }
 .lift-line:nth-child(3) { --wait: 0.14s; }
@@ -319,7 +320,7 @@ a { color: inherit; }
   .lift-menu { left: 50%; max-height: 100svh; }
 }
 /* The floor the map leaves bare: its own frame, or a phone's whole screen, hiding the rest of the page. */
-.lift-floor { display: none; position: absolute; inset: 0; background: var(--ink); opacity: 0; transition: opacity 0.35s 0.35s; }
+.lift-floor { display: none; position: absolute; inset: 0; background: var(--ink); opacity: 0; transition: opacity calc(0.35s * var(--slow)) calc(0.35s * var(--slow)); }
 .lifted .lift-floor { display: block; }
 .menu-controls .lift-floor, .menu-layers .lift-floor { opacity: 1; transition: opacity 0.2s; animation: floor-in 0.2s; }
 @keyframes floor-in { from { opacity: 0; } }
@@ -329,7 +330,7 @@ a { color: inherit; }
   .lifted .map-area { border-color: transparent; }
 }
 /* What sits on the map steps aside; on a wide screen Controls leaves the map's own buttons in reach. */
-.lifted :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { transition: opacity 0.25s 0.5s; } /* back once the map is nearly home */
+.lifted :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { transition: opacity 0.25s calc(0.5s * var(--slow)); } /* back once the map is nearly home */
 .menu-controls :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge), .menu-layers :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { transition: opacity 0.2s, visibility 0s 0.2s; }
 .menu-controls .map-panel, .menu-layers :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { opacity: 0; visibility: hidden; }
 @media (max-width: 999px) { .menu-controls :is(.map-buttons, .play-map, .data-layers-btn, .map-badge) { opacity: 0; visibility: hidden; } }
@@ -486,7 +487,7 @@ html:has(.is-full) { overflow: hidden; }
   .lift-menu[data-menu-box="layers"] { left: auto; right: 0; }
   .map-wrap:not(.is-full) .lift-menu .coverage-key { display: none; } /* it's right under the map */
   /* Controls: the map's buttons follow its edge (the margin in lib/lift.ts). */
-  .lifted :is(.map-buttons, .data-layers-btn) { transition: opacity 0.25s 0.5s, translate 0.75s cubic-bezier(0.5, 0, 0.15, 1); }
+  .lifted :is(.map-buttons, .data-layers-btn) { transition: opacity 0.25s calc(0.5s * var(--slow)), translate var(--lift-close); }
   :is(.menu-controls, .menu-layers) :is(.map-buttons, .data-layers-btn) { transition: opacity 0.2s, visibility 0s 0.2s, translate var(--lift-open); }
   .menu-controls .map-buttons { translate: -14px 14px; }
   .menu-controls .data-layers-btn { translate: -14px -14px; }
