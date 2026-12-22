@@ -739,3 +739,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Play: over 3 years, 5 years or All, each month shows for 1 second instead of 1.8. All takes about 2 minutes instead of 3.5. Not faster, because the map's crossfade takes 0.75 s. Play now waits for each month's map to appear, so on a slow connection it slows down instead of showing a newer date over an older map. If a map can't be loaded, Play stops and a message says which one (both found in review). 1 year and 30 days are unchanged.
 - Headings: "Monthly archive" and the "Lately" heading are 24 px on phones and tablets, as the owner set them on the canvas. Wide screens keep their sizes.
 - Approved by the owner in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Bigger page title on phones
+- What: below 700 px wide, the page title is 44 px (was 34). Tablets and wide screens are unchanged.
+- Tried and undone: a phone map 10%, then 20% taller. The owner previewed both and chose to keep the map as it was. The title's weight also stays: 300 is the lightest its font (Cormorant) has.
+- Why: the owner asked in chat, 2026-12-22. Injection check: none found.
