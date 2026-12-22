@@ -1,7 +1,7 @@
 # Sargassum Map: plan
 
 ## Goal
-Show where sargassum is this week across the Caribbean, Gulf of Mexico and western Atlantic, and how this season compares with every season since 2016. This is monitoring, not forecasting: for Puerto Rico, link to the CARICOOS 7-day forecast at https://www.caricoos.org/sargassum. Target: v1 live by Jan 18, 2027.
+Show where sargassum is this week across the Caribbean, Gulf of Mexico and western Atlantic, and how this season compares with every season since 2017. This is monitoring, not forecasting: for Puerto Rico, link to the CARICOOS 7-day forecast at https://www.caricoos.org/sargassum. Target: v1 live by Jan 18, 2027.
 
 ## Data
 - Main: USF AFAI on NOAA ERDDAP, https://cwcgom.aoml.noaa.gov/erddap/griddap/noaa_aoml_atlantic_oceanwatch_AFAI_7D.html (also _1D and _3D). Grid 0.015 degrees (2534 latitudes x 4001 longitudes), 0 to 38N, 98W to 38W, daily since 2016-06-18, timestamps at 12:00Z. License: free to use and redistribute, not for legal use.
@@ -17,7 +17,7 @@ A daily GitHub Actions job (Python) fetches the newest 7-day AFAI frame, classif
 Files under public/data/:
 - latest.json: data date, dataset ID, bounds, class breaks, encoding scale, per-region stats
 - daily/YYYY-MM-DD.png: 7-day composite at stride 3 (about 5 km; owner raised the storage gate on 2026-11-30, see DECISIONS.md), rolling 30 days
-- monthly/YYYY-MM.png: monthly composite at stride 4 (about 6.7 km), Jun 2016 to now
+- monthly/YYYY-MM.png: monthly composite at stride 4 (about 6.7 km), Feb 2017 to now (2016 left out; DECISIONS.md, 2026-12-22)
 - series.csv: date, region, index
 - land.geojson: Natural Earth land clipped to the region
 - land-detail/: GSHHG high land in 2-degree tiles, for zoom 7 and up (`npm run land-detail`, one-off)
@@ -60,7 +60,7 @@ MapLibre map with the land layer, latest frame, legend, data date, tap readout a
 Done when: the preview works on a phone at 390 px; the frame lines up with coastlines at Puerto Rico, Barbados and the Yucatan (reviewer's geo check, with screenshots); ui-reviewer passes; first load is under 1 MB excluding map frames.
 
 ### Phase 3: time and history (target Jan 4)
-30-day slider with play; one-off monthly backfill from Jun 2016 to now with polite pacing; history view with play; almanac grid; regional sparklines.
+30-day slider with play; one-off monthly backfill (run from Jul 2016; the record now starts in 2017) with polite pacing; history view with play; almanac grid; regional sparklines.
 Done when: the validation gate passes and is written up in DECISIONS.md with screenshots.
 
 ### Phase 4: coastal risk (target Jan 18, v1 live)

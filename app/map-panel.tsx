@@ -8,7 +8,7 @@
 import { useId, useState, type ReactNode, type Ref } from "react";
 
 import { densityPosition, legendGradient, RISK_COLORS, type FrameRef } from "@/lib/frame";
-import { labelStops } from "@/lib/timeline";
+import { SPANS, type Span } from "@/lib/timeline";
 import { ChevronUpIcon, InfoIcon, PauseIcon, PlayIcon, RangeIcon } from "./icons";
 import LiftMenu from "./lift-menu";
 
@@ -28,8 +28,14 @@ export type TimelineProps = {
   first: number;
   last: number;
   index: number;
+  /** Labeled stops, counted from `first`. Over many years, only these get a dot. */
+  stops: number[];
+  manyYears: boolean;
+  /** Years shown on Monthly; null on the other views. */
+  span: Span | null;
+  onSpan: (s: Span) => void;
   onIndex: (i: number) => void;
-  /** Short label under a stop ("Nov", "14 Dec") and the full date for screen readers. */
+  /** Short label under a stop ("Nov", "2024", "14 Dec") and the full date for screen readers. */
   shortLabel: (i: number) => string;
   fullLabel: (i: number) => string;
   playing: boolean;
@@ -119,8 +125,8 @@ export function BeachingKey({ levels, missing }: { levels: { risk: 2 | 3; name: 
   );
 }
 
-/** The view menu, Play, and a slider with a stop for each frame. */
-function Timeline({ view, onView, hasMonths, hasDays, first, last, index, onIndex, shortLabel, fullLabel, playing, onPlay }: TimelineProps) {
+/** The view menu, Play, how many years to show, and a slider with a stop for each frame. */
+function Timeline({ view, onView, hasMonths, hasDays, first, last, index, stops, manyYears, span, onSpan, onIndex, shortLabel, fullLabel, playing, onPlay }: TimelineProps) {
   const count = last - first + 1;
   const at = (i: number) => (count < 2 ? 100 : (i / (count - 1)) * 100);
   return (
@@ -138,9 +144,18 @@ function Timeline({ view, onView, hasMonths, hasDays, first, last, index, onInde
           {playing ? <PauseIcon /> : <PlayIcon />} {playing ? "Pause" : "Play"}
         </button>
       </div>
+      {span !== null && (
+        <div className="range-tabs" role="group" aria-label="Time span">
+          {SPANS.map((s) => (
+            <button key={s} type="button" aria-pressed={span === s} onClick={() => onSpan(s)}>
+              {s === "all" ? "All" : s === 1 ? "1 year" : `${s} years`}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="track">
         <div className="track-line" aria-hidden="true">
-          {Array.from({ length: count }, (_, i) => <i key={i} style={{ left: `${at(i)}%` }} />)}
+          {(manyYears ? stops : Array.from({ length: count }, (_, i) => i)).map((i) => <i key={i} style={{ left: `${at(i)}%` }} />)}
         </div>
         <input
           type="range"
@@ -153,7 +168,7 @@ function Timeline({ view, onView, hasMonths, hasDays, first, last, index, onInde
           aria-valuetext={fullLabel(index)}
         />
         <div className="track-labels" aria-hidden="true">
-          {labelStops(count).map((i) => (
+          {stops.map((i) => (
             <span key={i} className={first + i === index ? "on" : undefined} style={{ left: `${at(i)}%` }}>{shortLabel(first + i)}</span>
           ))}
         </div>

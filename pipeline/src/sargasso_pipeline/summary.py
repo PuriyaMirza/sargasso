@@ -1,6 +1,6 @@
 """Data for the site's plain-language summary (docs/DECISIONS.md, 2026-12-03).
 
-How do the past four weeks compare with the same time of year since 2016, for
+How do the past four weeks compare with the same time of year since 2017, for
 each region and for the sea just off each city? Answers are relative words
 (quieter than usual, about usual, busier than usual), never amounts: the index
 is a quicklook signal (Hu et al. 2025), not tons, percent cover or a forecast.
@@ -15,12 +15,16 @@ Method, chosen so the comparison is like for like:
   twice their normal wobble), leaving out the 10 km coastal strip (coast.py).
 - It's compared with the same calendar month in every past year, as a
   percentile. Too little data (clouds) says so instead of guessing.
+- Only sea the source covers now counts (covered_now()): it has never covered
+  most of the Atlantic off the US, and dropped the western Gulf in August 2024.
+  Counting that as cloud made both read "too cloudy" for good
+  (docs/DECISIONS.md, 2026-12-22).
 - Trend (regions only): the newest two weeks against the two before. Single
   weekly composites near one city swing too much to read a trend from.
 - Focus places (`focus: true` in lib/cities.ts) also get a breakdown: the
   index in their ring for each of the daily frames on the site (each a 7-day
   composite, so neighbouring days overlap), a smoothed 30-day trend, and the
-  index for every month since 2016 (docs/DECISIONS.md, 2026-12-03).
+  index for every month since 2017 (docs/DECISIONS.md, 2026-12-03).
 
 One small download per run (about 2.5 MB, main server, with retries and the
 project's User-Agent, like the monthly job); everything else is already in
@@ -41,8 +45,9 @@ from .fetch import TIME_FORMAT, griddap_url, http_get
 
 WEEKS = 4
 RING_KM = 50  # the sea within this distance of a city (beyond the 10 km strip)
-MIN_RING_CELLS = 20  # cities with less sea than this nearby are left out
-MIN_DATA = 0.5  # below this share of pixels with data, say "too cloudy"
+MIN_RING_CELLS = 20  # cities with less covered sea than this nearby are left out
+COVERAGE_MONTHS = 12  # a pixel with no data in this many newest months is outside coverage
+MIN_DATA = 0.5  # below this share of covered pixels with data, say "too cloudy"
 QUIET = 0.02  # index below this always counts as quiet
 # How much, next to the place's big-month level (busy_level): under QUIET_SHARE of it is
 # "quiet", over BUSY_SHARE is "busy", in between is "some".
@@ -113,7 +118,7 @@ def compare_month(dates):
 
 def busy_level(history_by_month):
     """The place's level in a big month: the BUSY_PERCENTILE of all its
-    monthly values since 2016 (a median of the busiest calendar month is
+    monthly values since 2017 (a median of the busiest calendar month is
     near zero for many places, which made small blips read as "busy")."""
     values = [v for vs in history_by_month.values() for v in vs]
     return float(np.percentile(values, BUSY_PERCENTILE)) if values else 0.0
@@ -243,6 +248,13 @@ def daily_on_grid(data_dir, latest, lat, lon):
     return out
 
 
+def covered_now(stack):
+    """Pixels the source covers today: those with data in any of the newest
+    COVERAGE_MONTHS months. No sea stays cloudy that long; a pixel that does
+    is land, coastal strip or outside the product's coverage."""
+    return np.isfinite(stack[-COVERAGE_MONTHS:]).any(axis=0)
+
+
 def ring(lat, lon, city_lon, city_lat, near_coast):
     """Cells within RING_KM of a city, outside the coastal strip."""
     dy = (lat[:, None] - city_lat) * 111.32
@@ -290,6 +302,7 @@ def build(data_dir, cache_dir=None, get=http_get):
         raise FileNotFoundError(f"{land_path} is needed for the coastal mask")
     near_coast = coast.mask_for(land_path, first["bounds"], first["width"], first["height"])[::-1]
     stack[:, near_coast] = np.nan
+    covered = covered_now(stack)
 
     weeks = [on_monthly_grid(f) for _, f in got]
     if weeks[0].shape != stack.shape[1:]:
@@ -342,11 +355,11 @@ def build(data_dir, cache_dir=None, get=http_get):
 
     masks = regions.region_masks(lat, lon)
     gulf_off = month in GULF_UNRELIABLE_MONTHS
-    out_regions = [{"id": r.id, "name": r.name, **describe(masks[r.id], True, gulf_off and r.id == "gulf")}
+    out_regions = [{"id": r.id, "name": r.name, **describe(masks[r.id] & covered, True, gulf_off and r.id == "gulf")}
                    for r in regions.REGIONS]
     out_places = []
     for name, city_lon, city_lat in read_cities():
-        cells = ring(lat, lon, city_lon, city_lat, near_coast)
+        cells = ring(lat, lon, city_lon, city_lat, near_coast) & covered
         if cells.sum() < MIN_RING_CELLS:
             continue
         in_gulf = bool((cells & masks["gulf"]).sum() > cells.sum() / 2)
@@ -355,7 +368,7 @@ def build(data_dir, cache_dir=None, get=http_get):
             entry["focus"] = {"in_gulf": in_gulf, **breakdown(cells, gulf_off and in_gulf)}
         out_places.append(entry)
     return {
-        "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
+        "note": "Relative words only: a quicklook signal compared with the same time of year since 2017, not tons, percent cover or a forecast (summary.py).",
         "window": dates,
         "compare_month": month,
         "history_from": present[0]["month"],

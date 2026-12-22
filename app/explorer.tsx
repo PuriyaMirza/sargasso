@@ -28,7 +28,7 @@ import { COAST_KM } from "@/lib/coast";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { beachingLevels, beachingUrl, coverUrl, type History, type Moment } from "@/lib/layers";
-import { frameWindow, MONTHS_SHOWN } from "@/lib/timeline";
+import { frameWindow, labelStops, spanMonths, yearStops, type Span } from "@/lib/timeline";
 import Archive from "./archive";
 import DataLayers from "./data-layers";
 import { CollapseIcon, ExpandIcon, LayersIcon, LayersPinIcon, PauseOutlineIcon, PlayOutlineIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
@@ -111,6 +111,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
   const [dayIndex, setDayIndex] = useState(days.length - 1);
   const [monthIndex, setMonthIndex] = useState(Math.max(0, months.length - 1));
+  const [span, setSpan] = useState<Span>(1); // years on the Monthly timeline (owner, 2026-12-22)
+  const [spanAt, setSpanAt] = useState(monthIndex); // the month its stretch was opened on, so dragging and playing don't move it
 
   const monthlyShown = view === "history" && monthly !== null && months.length > 0;
   const moment: Moment = view === "days" && days.length > 0
@@ -337,17 +339,21 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   }, [menu]);
   const sheetsOut = sheets !== null && (preparing || (lifted && menu !== "controls"));
 
-  // The timeline: a year of months, or the saved days. Now has the days too,
+  // The timeline: the chosen span of months, or the saved days. Now has the days too,
   // resting on the newest; moving or playing it switches to 30 days.
   const onMonths = monthlyShown;
   const count = onMonths ? months.length : days.length;
   const index = onMonths ? monthIndex : view === "days" ? dayIndex : days.length - 1;
-  const [first, last] = frameWindow(count, index, onMonths ? MONTHS_SHOWN : Math.max(1, days.length));
+  const [first, last] = frameWindow(count, onMonths ? spanAt : index, onMonths ? spanMonths(span, months.length) : Math.max(1, days.length));
+  const manyYears = onMonths && last - first >= 12; // label years, not months
+  const stops = manyYears ? yearStops(months.slice(first, last + 1)) : labelStops(last - first + 1);
+  const yearLabel = (month: string) => (last - first >= 72 ? `’${month.slice(2, 4)}` : month.slice(0, 4));
   const showIndex = (i: number) => {
     if (onMonths) setMonthIndex(i);
     else { setView("days"); setDayIndex(i); }
   };
   const pickIndex = (i: number) => { cancelOpening(); setPlaying(false); showIndex(i); };
+  const changeSpan = (s: Span) => { cancelOpening(); setPlaying(false); setSpan(s); setSpanAt(monthIndex); };
   const changeView = (v: View) => { cancelOpening(); setPlaying(false); setView(v); };
   const togglePlay = () => {
     cancelOpening();
@@ -372,7 +378,9 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const pickMonth = (month: string) => {
     if (menu === "layers") setMenu(null); // its sheets belong to the old month
     changeView("history");
-    setMonthIndex(months.indexOf(month));
+    const i = months.indexOf(month);
+    setMonthIndex(i);
+    if (!onMonths || i < first || i > last) setSpanAt(i); // outside the stretch on the timeline
     const box = wrapRef.current?.getBoundingClientRect();
     if (box && box.bottom < box.height / 2) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -501,8 +509,12 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             first,
             last,
             index,
+            stops,
+            manyYears,
+            span: onMonths ? span : null,
+            onSpan: changeSpan,
             onIndex: pickIndex,
-            shortLabel: (i) => (onMonths ? formatMonth(months[i]).slice(0, 3) : shortDay(days[i])),
+            shortLabel: (i) => (!onMonths ? shortDay(days[i]) : manyYears && i !== last ? yearLabel(months[i]) : formatMonth(months[i]).slice(0, 3)),
             fullLabel: (i) => (onMonths ? formatMonth(months[i]) : days[i] ? formatDataDate(days[i]) : ""),
             playing,
             onPlay: togglePlay,
@@ -576,7 +588,7 @@ function MapNotes({ kind, frame, density, onMonths, dataFraction, canSharpen }: 
           </p>
           {frame.baseline ? (
             <p>
-              Each spot is compared with its own median levels every month since 2016. Brighter means
+              Each spot is compared with its own median levels every month since 2017. Brighter means
               more than usual. Places that always show brightly, such as shallow banks and some coasts,
               stay dark to minimize noise in the data. Each month averages 7-day composites.
             </p>

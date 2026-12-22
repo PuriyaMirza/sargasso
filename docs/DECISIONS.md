@@ -709,3 +709,23 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - What: the trim now animates with the slide. The layers lie flat behind the map for two frames before it moves, at no more than about 1.5 million pixels each. Layers that are on are drawn before anything moves, waiting at most 0.4 s for a slow file; the faint ones load when the mouse reaches the Data Layers button, or are drawn after the motion. The menu text appears once the map is off it, and fades in place on closing. From 1000 px the map starts gently and takes 1.7 s to open and 1.1 s to close (owner, same day: slower than the first 1.15 s and 0.75 s; `--slow` in app/globals.css sets the pace). A phone keeps 0.95 s and 0.75 s.
 - With "Reduce motion" on, the menus open and close at once, by design. The owner's Mac had it on, which is why no motion showed there at first.
 - Sources: owner's message in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: 2016 left out of the monthly record
+- Decision (owner, comment on the design canvas, 2026-12-22): the monthly record starts in 2017. July and August 2016 are removed from the archive, the "usual signal" baseline, the regional index and the "Lately" comparison, and the text says "since 2017". January 2017 stays as a missing month.
+- Why: 2016 had only two months with data, then a five-month gap. August 2016 was built from a single 7-day frame (most months use 4 or 5), yet ranked as the third brightest month on record.
+- Effect: recomputed from the saved monthly PNGs. The regional index changes by 0.001 (median) and at most 0.043 (Gulf, July 2026). The top of the map's color scale is unchanged (0.00098). On the November 2026 map, 99% of pixels move by 2.4% of the color scale or less; the largest move is 12%. In summary.json, one word changes: Montego Bay's level.
+- USF check, 2025: rank correlations unchanged (Caribbean 0.93, W Atlantic 0.94, Gulf 0.49), so the gate is still met (docs/validation/usf-2025-comparison.md).
+- Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: "Lately" no longer calls uncovered sea cloudy
+- What: a region's or place's share of data is now measured only against sea the source covers (pixels with data in any of the newest 12 months; summary.py `covered_now`). The amounts and same-month comparisons use those pixels too. The on-screen note says the Gulf and the Atlantic off the US are only partly included. Approved by the owner (option 1 in the canvas comment thread). The 12-month window is this project's heuristic, not a USF or NOAA value.
+- Why: the owner noticed that "Clouds obscured much of the Gulf and the Atlantic off the US" didn't match the map. The gap was fixed: the source has covered about 26% of our north Atlantic box since 2017, and the Gulf box fell from 72% to 44% in August 2024, when the western Gulf dropped out. Both read "too cloudy" for good.
+- Effect on 21 December 2026: Gulf "Not reliable this time of year" (the existing October to December rule); Northern West Atlantic "High signal, higher than usual for December", with a line saying USF has no figure to check it against. The Caribbean and Central West Atlantic read the same. Galveston and Veracruz lie wholly outside coverage, so they are left out of summary.json instead of reading "too cloudy".
+- Not changed: monthly.json's Gulf index still averages whatever was covered each month, so Gulf months before and after August 2024 aren't quite like for like.
+- Sources: owner's comments on the design canvas, 2026-12-22; coverage measured from the saved monthly PNGs. Injection check: none found.
+
+## 2026-12-22: Choose how many years the Monthly timeline shows
+- What: 1 year, 3 years, 5 years or All, under the Monthly menu in Controls; it opens on 1 year (owner, canvas comments, 2026-12-22, picked from three designs). Play runs through the chosen span. This replaces "12 months at a time" (2026-12-21).
+- How: over more than a year, the timeline labels and dots mark where each year starts, plus the last month; every month is still a stop. A month picked in the archive keeps the chosen span: the timeline moves to the stretch that holds it. The oldest stretch is full length too (it was a short remainder).
+- Also (owner, same thread): double the space around the line above "Data layer", and more room at the bottom of Controls, which may now fill up to 72% of a phone's screen (was 66%).
+- Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.

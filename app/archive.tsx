@@ -1,4 +1,4 @@
-// "Monthly archive" under the map: every month since 2016 as a colored cell;
+// "Monthly archive" under the map: every month since 2017 as a colored cell;
 // choosing one shows it on the map (owner's Figma, 2026-12-21).
 import { colorAt, formatMonth, monthScore, type Monthly } from "@/lib/frame";
 

@@ -104,14 +104,17 @@ export function headline(s: Summary): string {
   return parts.join(" ") || "No clear reading lately.";
 }
 
-/** What the heading leaves out: regions too cloudy or not reliable enough to call. "" if none. */
+/** The heading's caveats: regions too cloudy or not reliable enough to call, and one that can't be checked. "" if none. */
 export function headlineGaps(s: Summary): string {
   const nouns = (amount: Amount) => joinList(s.regions.filter((r) => r.amount === amount).map((r) => REGION_NOUN[r.id] ?? r.name));
   const cloudy = nouns("cloudy");
   const off = nouns("unreliable");
+  // USF publishes no figure for this region (docs/validation/usf-2025-comparison.md, finding 5).
+  const unchecked = s.regions.some((r) => r.id === "wa" && r.amount !== "cloudy" && r.amount !== "unreliable");
   return [
     cloudy && `Clouds obscured much of ${cloudy}.`,
     off && `No call for ${off}: readings there aren’t reliable this time of year.`,
+    unchecked && "The reading off the US can’t be checked against USF’s figures.",
   ].filter(Boolean).join(" ");
 }
 
