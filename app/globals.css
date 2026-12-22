@@ -438,8 +438,9 @@ html:has(.is-full) { overflow: hidden; }
 /* ---------- Learn (app/learn.tsx) ---------- */
 /* Always open. --part is the space on both sides of the line between two parts. */
 .learn { --part: 48px; }
-.learn .block-title { max-width: none; margin-bottom: var(--part); }
+.learn .block-title { max-width: none; margin-bottom: var(--part); font-size: 40px; line-height: 1.08; text-wrap: balance; }
 .learn-part { padding-block: var(--part); border-top: 1px solid var(--rule); }
+.learn-part:first-child { padding-top: 0; border-top: 0; } /* no line under the section's title */
 .learn-part:last-child { padding-bottom: 0; } /* the section's own space follows */
 .learn-head { margin-bottom: 24px; }
 .learn-head .cap { display: block; margin-bottom: 6px; color: #c1b6a3; font-size: 11px; }
@@ -550,6 +551,7 @@ html:has(.is-full) { overflow: hidden; }
   .layer-name { font-size: 14px; }
 
   .learn { --part: 72px; }
+  .learn .block-title { font-size: 56px; }
   .learn-head { display: flex; align-items: baseline; margin-bottom: 28px; }
   .learn-head .cap { flex: 0 0 193px; margin: 0; font-size: 12px; }
   .learn-part h3 { font-size: 26px; }
