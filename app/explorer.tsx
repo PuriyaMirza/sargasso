@@ -31,10 +31,13 @@ import { beachingLevels, beachingUrl, coverUrl, type History, type Moment } from
 import { frameWindow, MONTHS_SHOWN } from "@/lib/timeline";
 import Archive from "./archive";
 import DataLayers from "./data-layers";
-import { CollapseIcon, ExpandIcon, PauseOutlineIcon, PlayOutlineIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
+import { CollapseIcon, ExpandIcon, LayersIcon, LayersPinIcon, PauseOutlineIcon, PlayOutlineIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
+import LiftMenu from "./lift-menu";
 import { loadCodes } from "./load-codes";
 import MapPanel, { BeachingKey, CoverageKey, type View } from "./map-panel";
-import type { MapStatus } from "./sargassum-map";
+import MapSheets from "./map-sheets";
+import type { MapStatus, SheetName, Sheets, TakeSheets } from "./sargassum-map";
+import { useLift, usePhone, type Menu } from "./use-lift";
 
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
@@ -72,6 +75,8 @@ async function fetchDensityDetail(density: Density, key: string, box: Box, signa
   return assembleFine(key, box, fine, tiles);
 }
 
+const SHEET_NAMES: Record<SheetName, string> = { land: "land", signal: "relative signal", cover: "percent cover", risk: "beaching risk" };
+
 export default function Explorer({ latest, monthly, coastal, density, layerHistory }: {
   latest: Latest;
   monthly: Monthly | null;
@@ -91,7 +96,14 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const [status, setStatus] = useState<MapStatus>("loading");
   // NOAA beaching risk (Medium and High only), off by default.
   const [coastalOn, setCoastalOn] = useState(false);
-  const [layersOpen, setLayersOpen] = useState(false);
+  // The open menu. The map moves out of its way (use-lift.ts), and for Data
+  // Layers it's pulled apart into `sheets`, one picture per layer.
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const [sheets, setSheets] = useState<Sheets | null>(null);
+  const [pointed, setPointed] = useState<SheetName | null>(null);
+  const [failedSheets, setFailedSheets] = useState<SheetName[]>([]); // sheets whose files couldn't be loaded
+  const takeSheets = useRef<TakeSheets | null>(null);
+  const phone = usePhone();
   // Full screen: the map and its controls fill the window, at every width.
   const [full, setFull] = useState(false);
 
@@ -105,7 +117,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     ? { kind: "day", date: days[dayIndex] }
     : monthlyShown ? { kind: "month", month: months[monthIndex] } : { kind: "now" };
   // Percent cover for this day or month, if USF has it (null on Now: density.png).
-  const pastCover = coverOn && density && layerHistory ? coverUrl(moment, layerHistory) : null;
+  const savedCover = density && layerHistory ? coverUrl(moment, layerHistory) : null;
+  const pastCover = coverOn ? savedCover : null;
   const firstCoverMonth = layerHistory?.cover_months[0]?.month ?? null;
 
   let frame: FrameRef;
@@ -220,11 +233,12 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     setFailed((old) => { const next = new Map(old); next.delete(key); return next; });
   };
 
-
   // Full screen: Escape or the same button leaves; the rest of the page is inert and doesn't scroll underneath.
+  // An open menu on a phone covers the screen too, and works the same way.
   const wrapRef = useRef<HTMLDivElement>(null);
+  const covering = full || (phone && menu !== null);
   useEffect(() => {
-    if (!full) return;
+    if (!covering) return;
     const wrap = wrapRef.current;
     // Everything but the map goes inert: the siblings of the map and of each
     // of its ancestors up to <body>, so no nesting of the page can catch it.
@@ -235,15 +249,12 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       }
     }
     others.forEach((el) => { el.inert = true; });
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setFull(false); return; }
       // Keep Tab inside full screen: past the last control, back to the first.
-      // The Data Layers sheet keeps Tab inside itself.
-      if (e.key !== "Tab" || !wrap || document.querySelector("dialog:modal")) return;
+      if (e.key !== "Tab" || !wrap) return;
       const items = Array.from(wrap.querySelectorAll<HTMLElement>("button, select, input, a[href], [tabindex]:not([tabindex='-1'])"))
-        .filter((el) => !el.hasAttribute("disabled") && !el.hidden && el.offsetParent !== null);
+        .filter((el) => !el.hasAttribute("disabled") && !el.hidden && el.offsetParent !== null && !el.closest("[inert]"));
       if (items.length === 0) return;
       const first = items[0], last = items[items.length - 1];
       const at = document.activeElement;
@@ -253,10 +264,45 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     window.addEventListener("keydown", onKey);
     return () => {
       others.forEach((el) => { el.inert = false; });
-      document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [full]);
+  }, [covering]);
+
+  const areaRef = useRef<HTMLDivElement>(null);
+  const liftRef = useRef<HTMLDivElement>(null);
+  const controlsButton = useRef<HTMLButtonElement>(null);
+  const layersButton = useRef<HTMLButtonElement>(null);
+  const returnTo = useRef<Menu | null>(null); // the menu just closed: its button gets the focus back
+  const openMenu = (next: Menu) => {
+    if (next === "layers") {
+      setPlaying(false); // the sheets are still pictures of one date
+      setPointed(null);
+      setFailedSheets([]);
+      setSheets(takeSheets.current?.({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl, onFail: (name) => setFailedSheets((names) => (names.includes(name) ? names : [...names, name])) }) ?? null);
+    }
+    setMenu(next);
+  };
+  const closeMenu = () => { returnTo.current = menu; setMenu(null); };
+  useEffect(() => {
+    if (!menu) return;
+    // Escape closes the menu wherever the focus is, and must not also leave
+    // full screen, so this listener runs before the one above (capture).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      returnTo.current = menu;
+      setMenu(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [menu]);
+  const lifted = useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose: closeMenu });
+  useEffect(() => {
+    if (menu !== null || returnTo.current === null) return;
+    (returnTo.current === "layers" ? layersButton : controlsButton).current?.focus({ preventScroll: true });
+    returnTo.current = null;
+  }, [menu]);
+  const sheetsOut = sheets !== null && lifted && menu !== "controls";
 
   // The timeline: a year of months, or the saved days. Now has the days too,
   // resting on the newest; moving or playing it switches to 30 days.
@@ -290,6 +336,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // A month picked in the archive: show it, and bring the map back if it has
   // mostly scrolled away, so the tap visibly does something.
   const pickMonth = (month: string) => {
+    if (menu === "layers") setMenu(null); // its sheets belong to the old month
     changeView("history");
     setMonthIndex(months.indexOf(month));
     const box = wrapRef.current?.getBoundingClientRect();
@@ -303,7 +350,17 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // NOAA's beaching lines for this moment (null: no report for it).
   const beachUrl = coastal ? beachingUrl(moment, coastal.image, layerHistory) : null;
 
+  // Both kinds of data for this moment, whichever is on the map, for the sheets.
+  const signalFrame = view === "days" && days.length > 0
+    ? dailyFrame(latest, days[dayIndex])
+    : monthlyShown && monthly ? monthlyFrame(monthly, months[monthIndex]) : latestFrame(latest);
+  const coverSheet = !density
+    ? null
+    : moment.kind === "now" ? densityFrame(density)
+      : savedCover && layerHistory ? coverFrame(density, savedCover, layerHistory.cover.encoding) : null;
+
   const coverMissing = coverOn && !frame.density;
+  const notice = coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null;
   const layerName = frame.density ? "Percent Cover (USF estimate)" : "Relative Sargassum Signal";
   const layerText = frame.density
     ? "USF’s estimate of the share of sea surface covered by sargassum. It replaces the relative signal."
@@ -316,23 +373,30 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       <div
         ref={wrapRef}
         id="map-view"
-        className={full ? "map-wrap is-full" : "map-wrap"}
+        className={`map-wrap${full ? " is-full" : ""}${lifted ? " lifted" : ""}${menu ? ` menu-${menu}` : ""}`}
         role={full ? "dialog" : "region"}
         aria-modal={full || undefined}
         aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
       >
         <p className="sr-only" aria-live={playing ? "off" : "polite"}>Showing {shownDate}. {shownKind}.</p>
-        <div className="map-area">
-          <SargassumMap
-            frame={stableFrame}
-            detail={detail}
-            coastalUrl={beachUrl}
-            showCoastal={coastalOn && beachUrl !== null}
-            onStatus={setStatus}
-            onView={setMapView}
-            onZoomer={(zoom) => { zoomBy.current = zoom; }}
-            full={full}
-          />
+        <div className="lift-floor" aria-hidden="true" onClick={phone || menu === "layers" ? closeMenu : undefined} />
+        <div ref={areaRef} className="map-area" inert={menu === "layers" || (phone && menu !== null)}>
+          <div ref={liftRef} className="map-lift">
+            {sheetsOut && (
+              <MapSheets sheets={sheets} pointed={pointed} on={{ land: true, signal: !frame.density, cover: frame.density === true, risk: coastalOn && beachUrl !== null }} />
+            )}
+            <SargassumMap
+              frame={stableFrame}
+              detail={detail}
+              coastalUrl={beachUrl}
+              showCoastal={coastalOn && beachUrl !== null}
+              onStatus={setStatus}
+              onView={setMapView}
+              onZoomer={(zoom) => { zoomBy.current = zoom; }}
+              onSheets={(take) => { takeSheets.current = take; }}
+              full={full}
+            />
+          </div>
           {status !== "ready" ? (
             <p className="map-status" role="status">
               {status === "loading" ? "Loading the map…" : "The map couldn’t load. Please try again later."}
@@ -359,6 +423,16 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             </button>
           )}
           {(density || coastal) && (
+            <button ref={layersButton} type="button" className="data-layers-btn" aria-haspopup="dialog" aria-expanded={menu === "layers"} aria-controls="data-layers-menu" onClick={() => openMenu("layers")}>
+              <span className="wide-only"><LayersIcon /></span>
+              <span className="phone-only"><LayersPinIcon /></span>
+              Data Layers
+            </button>
+          )}
+        </div>
+        {(density || coastal) && (
+          <LiftMenu id="data-layers-menu" menu="layers" open={menu === "layers"} modal={covering} title="Data layers" onClose={closeMenu}>
+            <p className="lift-line lift-date map-panel-text" role="status">{shownDate}{notice && `. ${notice}`}{failedSheets.length > 0 && `. Couldn’t load ${failedSheets.map((name) => SHEET_NAMES[name]).join(" or ")}. Close and open this menu to try again.`}</p>
             <DataLayers
               density={density}
               coverOn={coverOn}
@@ -366,18 +440,17 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
               coastal={coastal}
               coastalOn={coastalOn}
               onCoastal={() => setCoastalOn(!coastalOn)}
-              open={layersOpen}
-              onOpen={setLayersOpen}
+              onPoint={setPointed}
             />
-          )}
-        </div>
+          </LiftMenu>
+        )}
         <MapPanel
           date={shownDate}
           frame={frame}
           layerName={layerName}
           layerText={layerText}
-          notice={coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null}
-          showLayerName={layersOpen || coverOn}
+          notice={notice}
+          showLayerName={coverOn}
           beaching={coastal && coastalOn && <BeachingKey levels={beachingLevels(coastal)} missing={beachUrl === null} />}
           notes={<MapNotes kind={shownKind} frame={frame} density={density} onMonths={onMonths} dataFraction={view === "now" ? latest.data_fraction : null} canSharpen={detailSource !== null} />}
           timeline={{
@@ -394,6 +467,12 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             playing,
             onPlay: togglePlay,
           }}
+          open={menu === "controls"}
+          modal={covering}
+          covered={menu !== null}
+          onOpen={() => openMenu("controls")}
+          onClose={closeMenu}
+          buttonRef={controlsButton}
         />
       </div>
       <CoverageKey />

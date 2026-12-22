@@ -21,7 +21,6 @@ export const CollapseIcon = () => <Icon w={21} stroke={1.35625}><path d="M7.875 
 export const ZoomInIcon = () => <Icon w={21} stroke={1.35625}><path d="M4.375 10.5H16.625M10.5 4.375V16.625" /></Icon>;
 export const ZoomOutIcon = () => <Icon w={21} stroke={1.35625}><path d="M4.375 10.5H16.625" /></Icon>;
 export const ChevronUpIcon = () => <Icon w={16} stroke={1.03333}><path d="M3.33301 10.0002L7.99967 5.3335L12.6663 10.0002" /></Icon>;
-export const ChevronDownIcon = () => <Icon w={16} stroke={1.03333}><path d="M3.33301 6L7.99967 10.6667L12.6663 6" /></Icon>;
 export const CloseIcon = () => <Icon w={24} stroke={1.4}><path d="M6 6L18 18M6 18L18 6" /></Icon>;
 export const InfoIcon = () => (
   <Icon w={21} h={19} stroke={1.22708}>

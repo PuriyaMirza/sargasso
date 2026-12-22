@@ -57,11 +57,19 @@ type Props = {
   onView?: (view: Box) => void; // the visible area, after each move
   onStatus: (status: MapStatus) => void;
   onZoomer?: (zoom: ((step: 1 | -1) => void) | null) => void; // hands over the zoom for the page's own buttons
+  onSheets?: (take: TakeSheets | null) => void; // hands over a function that pictures each layer
   full?: boolean; // full screen: the wheel zooms without a modifier key
   focus?: MapFocus | null;
 };
 
 type Loaded = { rects: Rect[]; url: string };
+
+/** The map's layers as separate pictures, for the Data Layers menu (map-sheets.tsx). */
+export type SheetName = "land" | "cover" | "signal" | "risk";
+export type Sheets = Record<SheetName, HTMLCanvasElement>;
+/** What to picture: the frame for each kind of data (null: none for this date) and NOAA's lines; onFail names a sheet whose file couldn't be read. */
+export type SheetSources = { signal: FrameRef; cover: FrameRef | null; riskUrl: string | null; onFail: (sheet: SheetName) => void };
+export type TakeSheets = (sources: SheetSources) => Sheets | null;
 
 /** Where a phone starts: the Yucatán to Hispaniola, centred on Cuba and Jamaica.
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
@@ -74,13 +82,13 @@ const DESKTOP_START: [[number, number], [number, number]] = [[-93, 9], [-56, 25]
 
 const PHONE = "(max-width: 999px)";
 
-export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, onZoomer, full = false, focus = null }: Props) {
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, onZoomer, onSheets, full = false, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
   const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
-  const callbacks = useRef({ onStatus, onView, onZoomer });
+  const callbacks = useRef({ onStatus, onView, onZoomer, onSheets });
   const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
   const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
   const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
@@ -90,7 +98,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   const wheelRef = useRef<(() => void) | null>(null);
   const fullRef = useRef(full);
   useEffect(() => {
-    callbacks.current = { onStatus, onView, onZoomer };
+    callbacks.current = { onStatus, onView, onZoomer, onSheets };
     fullRef.current = full;
     detailRef.current = detail;
     coastalRef.current = { url: coastalUrl, on: showCoastal };
@@ -356,6 +364,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         frameReady = true;
         callbacks.current.onStatus("ready");
         showRef.current = show;
+        callbacks.current.onSheets?.(takeSheets);
         detailShowRef.current = showDetail;
         coastalShowRef.current = showCoastalLines;
         showCoastalLines(coastalRef.current.on);
@@ -548,6 +557,105 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       for (const id of ["coastal-casing", "coastal"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     }
 
+    // Picture each layer on its own, at the size and place now on screen.
+    // Land and the data on screen are drawn by the map itself, by hiding the
+    // other layers for one redraw each; it all happens before the browser
+    // paints, so nothing flickers. The rest fills in as its files arrive.
+    function takeSheets({ signal, cover, riskUrl, onFail }: SheetSources): Sheets | null {
+      if (!map || !frameReady || !shown) return null;
+      const m = map;
+      const gl = m.getCanvas();
+      const ratio = gl.width / gl.clientWidth;
+      const blank = () => {
+        const c = document.createElement("canvas");
+        c.width = gl.width;
+        c.height = gl.height;
+        c.style.width = `${gl.clientWidth}px`;
+        c.style.height = `${gl.clientHeight}px`;
+        return c;
+      };
+      const sheets: Sheets = { land: blank(), cover: blank(), signal: blank(), risk: blank() };
+      // Land shows through the data sheets, as it covers the data on the map.
+      const cutLand = (c: HTMLCanvasElement) => {
+        const g = c.getContext("2d")!;
+        g.globalCompositeOperation = "destination-out";
+        g.drawImage(sheets.land, 0, 0);
+        g.globalCompositeOperation = "source-over";
+      };
+      // The data on screen can be pictured only if it's the frame asked for,
+      // and not mid-crossfade; otherwise its sheet is drawn from its file.
+      const onScreen = shown.frame;
+      const settled = performance.now() >= fadeUntil;
+      const pictured = !settled ? null : onScreen.url === signal.url ? "signal" : onScreen.url === cover?.url ? "cover" : null;
+
+      const visible = m.getStyle().layers.map((l) => l.id).filter((id) => m.getLayoutProperty(id, "visibility") !== "none");
+      const picture = (ids: string[], onto: HTMLCanvasElement) => {
+        for (const id of visible) m.setLayoutProperty(id, "visibility", ids.includes(id) ? "visible" : "none");
+        m.redraw();
+        onto.getContext("2d")!.drawImage(gl, 0, 0);
+      };
+      try {
+        picture(["land", "coast", "land-detail", "coast-detail"], sheets.land);
+        if (pictured) {
+          picture(["frame", "frame-b", "detail", "detail-outline"], sheets[pictured]);
+          cutLand(sheets[pictured]);
+        }
+      } catch (err) {
+        // The menu still opens; the whole map tilts in place of its sheets.
+        console.error("Couldn't picture the map's layers:", err);
+        return null;
+      } finally {
+        for (const id of visible) m.setLayoutProperty(id, "visibility", "visible");
+        m.redraw();
+      }
+
+      const fail = (name: SheetName) => (err: unknown) => {
+        console.error(`Couldn't draw the ${name} sheet:`, err);
+        if (!stopped) onFail(name);
+      };
+      for (const [name, f] of [["signal", signal], ["cover", cover]] as const) {
+        if (!f || name === pictured) continue;
+        const b = f.bounds;
+        const a = m.project([b.west, b.north]), z = m.project([b.east, b.south]);
+        load(f).then(async ({ url }) => {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          sheets[name].getContext("2d")!.drawImage(image, a.x * ratio, a.y * ratio, (z.x - a.x) * ratio, (z.y - a.y) * ratio);
+          cutLand(sheets[name]);
+        }).catch(fail(name));
+      }
+      if (riskUrl) {
+        const project = (p: GeoJSON.Position) => m.project([p[0], p[1]]);
+        // Placed now, drawn when the file arrives; the map can't move while its sheets are out.
+        fetch(riskUrl).then((r) => {
+          if (!r.ok) throw new Error(`${riskUrl}: HTTP ${r.status}`);
+          return r.json() as Promise<GeoJSON.FeatureCollection>;
+        }).then(({ features }) => {
+          if (stopped) return;
+          const g = sheets.risk.getContext("2d")!;
+          g.lineCap = g.lineJoin = "round";
+          for (const [width, casing] of [[3, true], [1, false]] as const) {
+            for (const risk of [2, 3] as const) {
+              g.beginPath();
+              for (const f of features) {
+                if (f.properties?.risk !== risk) continue;
+                const lines = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : f.geometry.type === "LineString" ? [f.geometry.coordinates] : [];
+                for (const line of lines) line.forEach((p, i) => {
+                  const { x, y } = project(p);
+                  if (i === 0) g.moveTo(x * ratio, y * ratio); else g.lineTo(x * ratio, y * ratio);
+                });
+              }
+              g.strokeStyle = casing ? LAND : RISK_COLORS[risk];
+              g.lineWidth = width * ratio;
+              g.stroke();
+            }
+          }
+        }).catch(fail("risk"));
+      }
+      return sheets;
+    }
+
     // A focus place: a thin ring at the outer edge of the area its numbers
     // cover, and the map fitted to it. At that size the
     // full-detail image loads by itself (explorer.tsx).
@@ -645,6 +753,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       showRef.current = null;
       wheelRef.current = null;
       callbacks.current.onZoomer?.(null);
+      callbacks.current.onSheets?.(null);
       map?.remove();
       detailShowRef.current = null;
       if (detailUrl) URL.revokeObjectURL(detailUrl);
