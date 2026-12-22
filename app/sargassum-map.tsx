@@ -31,6 +31,7 @@ import {
   buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintClouds, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 import { freezeProjection } from "@/lib/lift";
+import { FADE_MS } from "@/lib/timeline";
 
 export type MapStatus = "loading" | "ready" | "error";
 
@@ -48,7 +49,6 @@ export type MapFocus =
 const LAND = "#0f1114";
 const OUTSIDE = LAND;
 const COASTLINE = "#3a3d3e"; // dark charcoal: the coast reads mostly from water meeting land (owner, 2026-12-17)
-const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
 
 type Props = {
   frame: FrameRef;
@@ -57,6 +57,7 @@ type Props = {
   showCoastal?: boolean;
   onView?: (view: Box) => void; // the visible area, after each move
   onStatus: (status: MapStatus) => void;
+  onSettled?: (url: string, ok: boolean) => void; // the frame asked for is on the map (ok), or couldn't be shown
   onZoomer?: (zoom: ((step: 1 | -1) => void) | null) => void; // hands over the zoom for the page's own buttons
   onSheets?: (take: TakeSheets | null) => void; // hands over a function that pictures each layer
   full?: boolean; // full screen: the wheel zooms without a modifier key
@@ -89,13 +90,13 @@ const DESKTOP_START: [[number, number], [number, number]] = [[-93, 9], [-56, 25]
 
 const PHONE = "(max-width: 999px)";
 
-export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, onZoomer, onSheets, full = false, focus = null }: Props) {
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onSettled, onView, onZoomer, onSheets, full = false, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
-  const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
+  const showRef = useRef<((frame: FrameRef) => Promise<boolean>) | null>(null);
   const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
-  const callbacks = useRef({ onStatus, onView, onZoomer, onSheets });
+  const callbacks = useRef({ onStatus, onSettled, onView, onZoomer, onSheets });
   const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
   const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
   const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
@@ -105,7 +106,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   const wheelRef = useRef<(() => void) | null>(null);
   const fullRef = useRef(full);
   useEffect(() => {
-    callbacks.current = { onStatus, onView, onZoomer, onSheets };
+    callbacks.current = { onStatus, onSettled, onView, onZoomer, onSheets };
     fullRef.current = full;
     detailRef.current = detail;
     coastalRef.current = { url: coastalUrl, on: showCoastal };
@@ -135,7 +136,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 
   // Swap the image when the frame changes (after the map has started).
   useEffect(() => {
-    showRef.current?.(frame).catch((err) => console.error("Couldn't show the frame:", err));
+    showRef.current?.(frame)
+      .catch((err) => { console.error("Couldn't show the frame:", err); return false; })
+      .then((ok) => { if (frameRef.current === frame) callbacks.current.onSettled?.(frame.url, ok); }); // not if a newer one was asked for
   }, [frame]);
 
   useEffect(() => {
@@ -387,7 +390,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         if (focusRef.current) showFocus(focusRef.current);
         if (detailRef.current) showDetail(detailRef.current);
         reportView();
-        if (wanted !== first) await show(wanted);
+        // The date may have changed while the map was starting.
+        const latest = frameRef.current;
+        const ok = latest === first || await show(latest).catch((err) => { console.error("Couldn't show the frame:", err); return false; });
+        if (!stopped && frameRef.current === latest) callbacks.current.onSettled?.(latest.url, ok);
       });
 
       // Log every map error. Only show the "couldn't load" message if the
@@ -434,19 +440,19 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     }
 
     // Show another frame. If several are asked for quickly (play), only the
-    // newest one is drawn once it has loaded.
-    async function show(f: FrameRef) {
+    // newest one is drawn once it has loaded. False if this one wasn't drawn.
+    async function show(f: FrameRef): Promise<boolean> {
       wanted = f;
-      if (!frameReady) return; // the load handler will show it
+      if (!frameReady) return false; // the load handler will show it
       const loaded = await load(f);
-      if (stopped || !map || wanted !== f) return;
+      if (stopped || !map || wanted !== f) return false;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce && performance.now() < fadeUntil) {
         // A fade is still running: let it finish, then fade to the newest
         // frame asked for (frames skipped meanwhile, as when dragging the
         // slider, are dropped), so fades never stack or cut.
         await new Promise((r) => setTimeout(r, fadeUntil - performance.now()));
-        if (stopped || !map || wanted !== f) return;
+        if (stopped || !map || wanted !== f) return false;
       }
       if (reduce) {
         // Cut: reduced motion.
@@ -458,11 +464,11 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       } else {
         const back = front === "frame" ? "frame-b" : "frame";
         const ok = await updateAndWait(back, loaded.url, corners(f));
-        if (stopped || !map || wanted !== f) return;
+        if (stopped || !map || wanted !== f) return false;
         if (!ok) {
           // Keep the last good frame; say so in the console.
           console.error("Couldn't draw the frame:", f.url);
-          return;
+          return false;
         }
         map.moveLayer(front, back); // old frame just under the new one
         setOpacity(back, 1, FADE_MS);
@@ -475,6 +481,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       }
       shown = { frame: f, rects: loaded.rects };
       callbacks.current.onStatus("ready");
+      return true;
     }
 
     // The full-detail image: colored with the same scale, drawn above the

@@ -1,6 +1,9 @@
 // The controls panel's timeline (app/explorer.tsx). Pure helpers, tested in
 // lib/timeline.test.ts.
 
+/** The map's crossfade between frames, in ms: eased in and out, instant with reduced motion. */
+export const FADE_MS = 750;
+
 /** The Monthly timeline's lengths, in years ("all": the whole record). It opens on 1. */
 export const SPANS = [1, 3, 5, "all"] as const;
 export type Span = (typeof SPANS)[number];

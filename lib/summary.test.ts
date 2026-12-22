@@ -27,11 +27,19 @@ test("the headline groups regions by amount, highest first; clouds and no-calls 
 test("the headline says \"in\" once, and only where it fits", () => {
   const all = (amount: RegionSummary["amount"]) => summary(["gulf", "caribbean", "cwa", "wa"].map((id) => region(id, amount)));
   assert.equal(headline(summary([region("caribbean", "quiet"), region("cwa", "quiet")])), "Little signal in the Caribbean and east of the islands.");
-  assert.equal(headline(summary([region("cwa", "busy"), region("wa", "busy")])), "High signal east of the islands and in the Atlantic off the US.");
-  assert.equal(headline(all("quiet")), "Little signal in the Gulf, the Caribbean, east of the islands and the Atlantic off the US.");
-  assert.equal(headlineGaps(all("quiet")), "The reading off the US can’t be checked against USF’s figures.");
+  assert.equal(headline(summary([region("cwa", "busy"), region("gulf", "busy")])), "High signal east of the islands and in the Gulf.");
+  assert.equal(headline(all("quiet")), "Little signal in the Gulf, the Caribbean and east of the islands.");
   assert.equal(headlineGaps(summary([region("caribbean", "quiet")])), "");
   assert.equal(headline(all("cloudy")), "No clear reading lately.");
+});
+
+test("the Northern West Atlantic stays out of the heading, and the line under it says so", () => {
+  const why = "The headline leaves out the Northern West Atlantic: USF’s monthly bulletins give no total to check it against.";
+  const s = summary([region("caribbean", "quiet"), region("wa", "busy")]);
+  assert.equal(headline(s), "Little signal in the Caribbean.");
+  assert.equal(headlineGaps(s), why);
+  assert.equal(regionStatus(s.regions[1], s), "High signal"); // its own row stays
+  assert.equal(headline(summary([region("wa", "busy")])), "No clear reading lately.");
 });
 
 test("region names on the page", () => {

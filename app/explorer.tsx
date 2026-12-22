@@ -28,7 +28,7 @@ import { COAST_KM } from "@/lib/coast";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { beachingLevels, beachingUrl, coverUrl, type History, type Moment } from "@/lib/layers";
-import { frameWindow, labelStops, spanMonths, yearStops, type Span } from "@/lib/timeline";
+import { FADE_MS, frameWindow, labelStops, spanMonths, yearStops, type Span } from "@/lib/timeline";
 import Archive from "./archive";
 import DataLayers from "./data-layers";
 import { CollapseIcon, ExpandIcon, LayersIcon, LayersPinIcon, PauseOutlineIcon, PlayOutlineIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
@@ -42,6 +42,8 @@ import { useLift, usePhone, type Menu } from "./use-lift";
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
+// Over more than a year (owner, 2026-12-22). Longer than the map's crossfade (FADE_MS).
+const PLAY_LONG_MS = 1000;
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
 async function fetchDetail(date: string, box: Box, signal: AbortSignal): Promise<DetailFrame> {
@@ -176,6 +178,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // date, so it's only drawn while that frame is on screen.
   const [mapView, setMapView] = useState<Box | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [settled, setSettled] = useState<{ url: string; ok: boolean } | null>(null); // the last frame the map finished with, and whether it's shown
+  const steppedAt = useRef(0); // when Play last moved on (performance.now())
   // Recent replies by detailKey (oldest first), so panning back is instant.
   const [detailCache, setDetailCache] = useState<Map<string, DetailFrame>>(() => new Map());
   // The newest reply: it stays on screen while the next area loads.
@@ -356,22 +360,31 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const changeSpan = (s: Span) => { cancelOpening(); setPlaying(false); setSpan(s); setSpanAt(monthIndex); };
   const changeView = (v: View) => { cancelOpening(); setPlaying(false); setView(v); };
   const togglePlay = () => {
+    if (status === "error") return; // no map to play
     cancelOpening();
     if (!playing && index >= last) showIndex(first); // replay from the start
+    else if (!playing && frameFailed) showIndex(index + 1); // carry on past a frame that didn't load
+    steppedAt.current = performance.now();
     setPlaying(!playing);
   };
-  // While playing, step forward one frame at a time; stop on the last one.
+  // While playing, step forward one frame at a time; stop on the last one. Each
+  // step waits until the map shows its frame and has faded it in, so on a slow
+  // connection Play slows down and the date never runs ahead of the map. It
+  // stops, with a message, on a frame that can't be loaded.
+  const drawn = settled !== null && settled.url === frame.url && settled.ok;
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !drawn) return;
+    const left = steppedAt.current + (manyYears ? PLAY_LONG_MS : PLAY_MS) - performance.now();
     const timer = setTimeout(() => {
+      steppedAt.current = performance.now();
       const next = Math.min(index + 1, last);
       showIndex(next);
       if (next >= last) setPlaying(false);
-    }, PLAY_MS);
+    }, Math.max(FADE_MS, left));
     return () => clearTimeout(timer);
     // showIndex only depends on the view, and changing the view stops playing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, index, last]);
+  }, [playing, drawn, index, last, manyYears]);
 
   // A month picked in the archive: show it, and bring the map back if it has
   // mostly scrolled away, so the tap visibly does something.
@@ -408,7 +421,9 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const warmSheets = () => takeSheets.current?.warm({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl });
 
   const coverMissing = coverOn && !frame.density;
-  const notice = coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null;
+  // This date's map couldn't be loaded, so the one shown before is still up.
+  const frameFailed = settled !== null && settled.url === frame.url && !settled.ok;
+  const notice = frameFailed ? `Couldn’t load the map for ${shownDate}, so the map hasn’t changed.` : coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null;
   const layerName = frame.density ? "Percent Cover (USF estimate)" : "Relative Sargassum Signal";
   const layerText = frame.density
     ? "USF’s estimate of the share of sea surface covered by sargassum. It replaces the relative signal."
@@ -426,7 +441,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
         aria-modal={full || undefined}
         aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
       >
-        <p className="sr-only" aria-live={playing ? "off" : "polite"}>Showing {shownDate}. {shownKind}.</p>
+        <p className="sr-only" aria-live={playing ? "off" : "polite"}>{frameFailed ? notice : `Showing ${shownDate}. ${shownKind}.`}</p>
         <div className="lift-floor" aria-hidden="true" onClick={phone || menu === "layers" ? closeMenu : undefined} />
         <div ref={areaRef} className="map-area" inert={menu === "layers" || (phone && menu !== null)}>
           <div ref={liftRef} className="map-lift">
@@ -438,7 +453,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
               detail={detail}
               coastalUrl={beachUrl}
               showCoastal={coastalOn && beachUrl !== null}
-              onStatus={setStatus}
+              onStatus={(s) => { setStatus(s); if (s === "error") setPlaying(false); }}
+              onSettled={(url, ok) => { setSettled({ url, ok }); if (!ok) setPlaying(false); }}
               onView={setMapView}
               onZoomer={(zoom) => { zoomBy.current = zoom; }}
               onSheets={(take) => { takeSheets.current = take; }}

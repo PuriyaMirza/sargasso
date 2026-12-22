@@ -44,7 +44,6 @@ const REGION_PHRASE: Record<string, { text: string; needsIn: boolean }> = {
   gulf: { text: "the Gulf", needsIn: true },
   caribbean: { text: "the Caribbean", needsIn: true },
   cwa: { text: "east of the islands", needsIn: false },
-  wa: { text: "the Atlantic off the US", needsIn: true },
 };
 // The same regions as things, not places: "Clouds obscured much of the Gulf".
 const REGION_NOUN: Record<string, string> = {
@@ -94,27 +93,32 @@ function placesPhrase(regions: RegionSummary[]): string {
   }));
 }
 
+/**
+ * The one region USF's monthly bulletins give no total for (docs/validation/usf-2025-comparison.md,
+ * finding 5). It keeps its row, but the heading leaves it out (owner, 2026-12-22).
+ */
+const UNCHECKED = "wa";
+
 /** The "Lately" heading, e.g. "Little signal in the Caribbean and east of the islands." */
 export function headline(s: Summary): string {
   const parts: string[] = [];
   for (const amount of ["busy", "some", "quiet"] as const) {
-    const regions = s.regions.filter((r) => r.amount === amount);
+    const regions = s.regions.filter((r) => r.amount === amount && r.id !== UNCHECKED);
     if (regions.length) parts.push(`${AMOUNT_WORD[amount]} ${placesPhrase(regions)}.`);
   }
   return parts.join(" ") || "No clear reading lately.";
 }
 
-/** The heading's caveats: regions too cloudy or not reliable enough to call, and one that can't be checked. "" if none. */
+/** The heading's caveats: regions too cloudy or not reliable enough to call, and the one the heading leaves out. "" if none. */
 export function headlineGaps(s: Summary): string {
   const nouns = (amount: Amount) => joinList(s.regions.filter((r) => r.amount === amount).map((r) => REGION_NOUN[r.id] ?? r.name));
   const cloudy = nouns("cloudy");
   const off = nouns("unreliable");
-  // USF publishes no figure for this region (docs/validation/usf-2025-comparison.md, finding 5).
-  const unchecked = s.regions.some((r) => r.id === "wa" && r.amount !== "cloudy" && r.amount !== "unreliable");
+  const unchecked = s.regions.some((r) => r.id === UNCHECKED && r.amount !== "cloudy" && r.amount !== "unreliable");
   return [
     cloudy && `Clouds obscured much of ${cloudy}.`,
     off && `No call for ${off}: readings there aren’t reliable this time of year.`,
-    unchecked && "The reading off the US can’t be checked against USF’s figures.",
+    unchecked && "The headline leaves out the Northern West Atlantic: USF’s monthly bulletins give no total to check it against.",
   ].filter(Boolean).join(" ");
 }
 
