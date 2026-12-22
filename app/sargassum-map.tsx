@@ -79,8 +79,8 @@ export type TakeSheets = {
   warm: (sources: SheetFiles) => void;
 };
 
-/** Where a phone starts: Havana to Hispaniola, centred on Cuba and Jamaica, with Miami at the top.
- *  A phone map is taller than wide, so the width (13° of longitude) sets the zoom. */
+/** Where a phone starts: Havana to western Hispaniola, with Miami at the top.
+ *  The map is square, or wider than tall on a short screen; the tighter side sets the zoom. */
 const PHONE_START: [[number, number], [number, number]] = [[-83.6, 14.1], [-70.6, 26.3]];
 
 /** Where a wider screen starts: Cancún to just past Puerto Rico, centred on

@@ -471,6 +471,7 @@ html:has(.is-full) { overflow: hidden; }
 .learn-sources ol { margin: 0; padding-left: 24px; color: var(--sand); font-size: 14px; line-height: 1.6; }
 .learn-sources a { word-break: break-word; }
 .learn-sources li { scroll-margin-block: 24px; padding-block: 6px; }
+.learn-sources li:last-child { padding-bottom: 0; }
 .learn-sources li:focus { outline: none; color: var(--paper); } /* the entry a reference number led to */
 
 /* ---------- Footer credit, on every page ---------- */
