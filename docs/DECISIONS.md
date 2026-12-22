@@ -744,3 +744,20 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - What: below 700 px wide, the page title is 44 px (was 34). Tablets and wide screens are unchanged.
 - Tried and undone: a phone map 10%, then 20% taller. The owner previewed both and chose to keep the map as it was. The title's weight also stays: 300 is the lightest its font (Cormorant) has.
 - Why: the owner asked in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Desktop intro on two lines
+- What: at 1000 px and wider, the intro breaks after "Gulf of Mexico,", has 10 px above it (was 4) and is 16 px (was 17). Phones and tablets are unchanged.
+- Why: the owner asked in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Fast lane for small styling and copy changes
+- What: small styling and wording changes skip the pipeline tests and the reviewers, get lint, web tests, a build and screenshots, and are pushed for a preview first. Notes and the PR are written once, after the owner approves the look. Logic, map layers, data, on-screen claims about the data and larger layout changes keep the full check. Rules: .claude/skills/phase-check/SKILL.md.
+- Why: the owner asked why small design changes take so long. The pipeline tests took 105 to 146 seconds per change and can't be affected by styling; lint, web tests and build took under 10.
+- Trade-off: a small visual slip is more likely to reach the preview, where the owner checks it before merging.
+- Approved by the owner in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: Dark teal page, full-width desktop map, half side margins
+- Every screen: the page is #0a181a (was #191a18), and so are the menus and the map's buttons. The resting column lines are half as strong (2%, was 4%); their moving glow is unchanged. The intro's line height is 1.45 (was 1.3).
+- 1000 px and wider: the map runs edge to edge with no border. The page's side margins are half of what they were (1440 px: 112 to 56 px; 1920 px: 352 to 176 px), so the content is no longer capped at 1216 px. The date panel, the map's buttons and both menus line up with those margins, and so does the map when Controls moves it aside.
+- 1000 px and wider: Controls fills the map's height, and the Monthly archive has its text on the left and its grid on the right (the owner picked layout A of two).
+- Not changed: the color scale, the map's land and "outside coverage" colors, and the phone and tablet layout.
+- Why: the owner asked in chat, 2026-12-22, from mockups and then the preview. Injection check: none found.

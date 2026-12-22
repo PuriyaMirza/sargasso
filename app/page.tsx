@@ -107,7 +107,8 @@ export default function Home() {
         <div>
           <h1>Sargassum Map</h1>
           <p className="lede">
-            A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using{" "}
+            A quicklook of floating sargassum across the Caribbean, Gulf of Mexico,<br className="wide-only" />{" "}
+            and Western Atlantic using{" "}
             <a href={USF} target="_blank" rel="noopener noreferrer">USF</a> satellite data via{" "}
             <a href={ERDDAP} target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>.
           </p>

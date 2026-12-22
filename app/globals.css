@@ -2,7 +2,7 @@
    Every color, size and font lives in a variable here so later phases reuse them. */
 :root {
   /* Color tokens (docs/PLAN.md, Design) */
-  --ink: #191a18;        /* ground */
+  --ink: #0a181a;        /* ground */
   --paper: #f6f3ee;      /* main text */
   --stone: #a39b8c;      /* control borders, quiet text */
   --sand: #c6bfb1;       /* secondary text (owner's Figma, 2026-12-21) */
@@ -13,7 +13,7 @@
   --rule: rgba(246, 243, 238, 0.19); /* between sections and rows */
 
   /* Column field */
-  --line-a: 0.04;        /* resting line opacity */
+  --line-a: 0.02;        /* resting line opacity */
   --hi: 0.28;            /* pulse peak opacity */
   --lines: 18;           /* number of columns; read by column-field.tsx */
 
@@ -21,14 +21,15 @@
   --display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --body: var(--font-jost), "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
 
-  /* Page gutters: 16 px on a phone, 72 px on a wide screen, and never under a notch. */
+  /* Page gutters: 16 px on a phone, wider on a wide screen (below), and never under a notch. */
   --pad: 16px;
   --pad-l: max(var(--pad), env(safe-area-inset-left, 0px));
   --pad-r: max(var(--pad), env(safe-area-inset-right, 0px));
 
   color-scheme: dark;
 }
-@media (min-width: 1000px) { :root { --pad: clamp(40px, 5.3vw, 72px); } }
+/* Wide screens: half of what a centered 1216 px column would leave on each side (owner, 2026-12-22). */
+@media (min-width: 1000px) { :root { --pad: calc(max(clamp(40px, 5.3vw, 72px), 50vw - 608px) / 2); } }
 @media (max-width: 999px) { :root { --lines: 9; } }
 @media (max-width: 599px) { :root { --lines: 6; } }
 
@@ -97,7 +98,7 @@ a { color: inherit; }
 
 .now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1.1; }
 @media (max-width: 699px) { .now-head h1 { font-size: 44px; } } /* phones: a bigger title */
-.lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.3; }
+.lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.45; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
 /* Inline links in the intro: 44 px to tap, without moving the text. */
 .lede a { padding: 12px 10px; margin-inline: -10px; }
@@ -168,20 +169,20 @@ a { color: inherit; }
   position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center;
   color: var(--sand); pointer-events: none;
 }
-.map-badge { position: absolute; left: 10px; top: 10px; z-index: 2; margin: 0; padding: 6px 10px; max-width: min(320px, calc(100% - 84px)); background: rgba(25, 26, 24, 0.92); border: 1px solid var(--frame-line); font-size: 12px; pointer-events: none; }
+.map-badge { position: absolute; left: 10px; top: 10px; z-index: 2; margin: 0; padding: 6px 10px; max-width: min(320px, calc(100% - 84px)); background: rgba(10, 24, 26, 0.92); border: 1px solid var(--frame-line); font-size: 12px; pointer-events: none; }
 .map-problem { padding: 12px 14px 0; font-size: 14px; line-height: 1.4; pointer-events: auto; }
 .map-problem p { margin: 0; }
 .map-problem .link-button { min-height: 44px; }
-.map-area:has(.maplibregl-canvas:focus-visible) { outline: 2px solid var(--paper); outline-offset: -2px; }
+.map-area:has(.maplibregl-canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 2px solid var(--paper); pointer-events: none; } /* over the map, which would cover an outline */
 .maplibregl-canvas:focus-visible { outline: none; }
 
 /* Buttons on the map */
-.map-buttons { position: absolute; right: 12px; top: 10px; z-index: 2; display: grid; background: rgba(24, 25, 28, 0.91); border: 1px solid var(--stone); }
+.map-buttons { position: absolute; right: 12px; top: 10px; z-index: 2; display: grid; background: rgba(10, 24, 26, 0.91); border: 1px solid var(--stone); }
 .map-buttons button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
 .map-buttons button + button { border-top: 1px solid rgba(255, 255, 255, 0.32); }
 .play-map {
   position: absolute; left: 12px; bottom: 14px; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 8px;
-  border: 0; background: rgba(25, 26, 24, 0.72); color: var(--paper); font: inherit; cursor: pointer;
+  border: 0; background: rgba(10, 24, 26, 0.72); color: var(--paper); font: inherit; cursor: pointer;
 }
 
 /* The date, color key and controls */
@@ -372,7 +373,7 @@ html:has(.is-full) { overflow: hidden; }
 .map-wrap .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .map-wrap .maplibregl-ctrl.maplibregl-ctrl-attrib,
 .map-wrap .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
-  background: rgba(25, 26, 24, 0.9); color: var(--stone); font-size: 11px; border-radius: 0;
+  background: rgba(10, 24, 26, 0.9); color: var(--stone); font-size: 11px; border-radius: 0;
 }
 .map-wrap .maplibregl-ctrl-attrib a { color: var(--stone); }
 .map-wrap .maplibregl-ctrl-attrib-button {
@@ -383,7 +384,7 @@ html:has(.is-full) { overflow: hidden; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact { min-height: 44px; }
 .map-wrap .maplibregl-ctrl-attrib.maplibregl-compact-show { padding-right: 48px; }
 
-.map-wrap .maplibregl-cooperative-gesture-screen { background: rgba(25, 26, 24, 0.7); color: var(--paper); font-size: 18px; }
+.map-wrap .maplibregl-cooperative-gesture-screen { background: rgba(10, 24, 26, 0.7); color: var(--paper); font-size: 18px; }
 
 /* ---------- NOAA beaching risk, under the map while its lines are on ---------- */
 .coastal { display: grid; gap: 10px; padding-block: 28px; border-top: 1px solid var(--rule); }
@@ -465,10 +466,11 @@ html:has(.is-full) { overflow: hidden; }
 
 /* ---------- Wide screens: 1000 px and up ---------- */
 @media (min-width: 1000px) {
+  .frame { max-width: none; } /* --pad sets the width */
   .now { padding-top: 24px; }
   .now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
   .now-head h1 { font-size: 70.7px; line-height: 74px; }
-  .lede { margin-top: 4px; color: var(--sand); font-size: 17px; text-wrap: balance; }
+  .lede { margin-top: 10px; color: var(--sand); font-size: 16px; text-wrap: balance; }
   .data-credit { margin-top: 4px; font-size: 15px; }
   .latest { flex: none; text-align: right; }
 
@@ -479,29 +481,41 @@ html:has(.is-full) { overflow: hidden; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
   .archive > summary { min-height: 98px; }
   .archive h2 { font-size: 32px; }
-  .almanac-grid { grid-template-columns: 89px repeat(12, minmax(0, 1fr)); }
+  .archive { padding-bottom: 56px; }
+  .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
+  .archive .block-text { margin: 0; max-width: 42ch; }
+  .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
   .almanac-head, .almanac-year { font-size: 14px; }
-  .almanac-year { text-align: center; }
 
-  .map-wrap { position: relative; margin: 20px 0 0; }
-  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 1px solid #565650; }
-  .map-buttons { right: 20px; top: 14px; border-color: rgba(255, 255, 255, 0.32); }
+  /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
+  .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }
+  .map-wrap.is-full { --side-l: 16px; --side-r: 16px; margin-top: 0; }
+  .map-area { height: clamp(480px, calc(100svh - 230px), 800px); border: 0; }
+  .map-badge { left: var(--side-l); }
+  .map-buttons { right: var(--side-r); top: 14px; border-color: rgba(255, 255, 255, 0.32); }
   .map-panel {
-    position: absolute; left: 16px; bottom: 16px; z-index: 4; width: 370px; max-height: calc(100% - 32px); margin: 0; padding: 4px 17px 16px; overflow-y: auto;
-    background: rgba(25, 26, 24, 0.97); border: 1px solid #77756a; box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4);
+    position: absolute; left: var(--side-l); bottom: 16px; z-index: 4; width: 370px; max-height: calc(100% - 32px); margin: 0; padding: 4px 17px 16px; overflow-y: auto;
+    background: rgba(10, 24, 26, 0.97); border: 1px solid #77756a; box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4);
   }
   .is-full .map-panel { max-height: calc(100% - 32px); }
   .coverage-key { font-size: 14px; }
   .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 48px 3px; }
 
-  .data-layers-btn { right: 16px; bottom: 16px; background: rgba(25, 26, 24, 0.85); color: var(--paper); font-size: 14px; }
-  .lift-menu { position: absolute; right: auto; bottom: 12px; width: min(400px, 44%); max-height: calc(100% - 24px); padding: 0 22px; }
-  .lift-menu[data-menu-box="layers"] { left: auto; right: 0; }
+  .data-layers-btn { right: var(--side-r); bottom: 16px; background: rgba(10, 24, 26, 0.85); color: var(--paper); font-size: 14px; }
+  .lift-menu { position: absolute; right: auto; bottom: 12px; width: calc(min(378px, 40%) + var(--side-l)); max-height: calc(100% - 24px); padding: 0 22px 0 var(--side-l); }
+  .lift-menu[data-menu-box="layers"] { left: auto; right: 0; width: calc(min(378px, 40%) + var(--side-r)); padding: 0 var(--side-r) 0 22px; }
+  /* Controls fills the frame's height, level with the map beside it: the timeline
+     spreads out over the spare room, and the data layer rests at the bottom. */
+  .lift-menu[data-menu-box="controls"] { top: 14px; bottom: 14px; max-height: none; display: flex; flex-direction: column; }
+  .lift-menu[data-menu-box="controls"] > .lift-line { flex: none; }
+  .lift-menu[data-menu-box="controls"] > .lift-line:nth-child(2) { flex: 1 0 auto; display: flex; }
+  .lift-menu .timeline { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 12px; }
   .map-wrap:not(.is-full) .lift-menu .coverage-key { display: none; } /* it's right under the map */
   /* Controls: the map's buttons follow its edge (the margin in lib/lift.ts). */
   .lifted :is(.map-buttons, .data-layers-btn) { transition: opacity 0.25s calc(0.5s * var(--slow)), translate var(--lift-close); }
   :is(.menu-controls, .menu-layers) :is(.map-buttons, .data-layers-btn) { transition: opacity 0.2s, visibility 0s 0.2s, translate var(--lift-open); }
   .menu-controls .map-buttons { translate: -14px 14px; }
+  .menu-controls .map-badge { left: auto; right: calc(var(--side-r) + 72px); top: 28px; } /* on the map, not on the menu */
   .menu-controls .data-layers-btn { translate: -14px -14px; }
   .layer-switch { padding-block: 14px; }
   .layer-name { font-size: 14px; }
