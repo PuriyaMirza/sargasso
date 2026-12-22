@@ -735,5 +735,5 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
 
 ## 2026-12-22: Phone map 10% taller
-- What: below 700 px wide, the map is 10% taller (390 × 844 screen: 390 to 429 px). Tablets, wide screens and full screen are unchanged. The map is no longer square on phones.
+- What: below 700 px wide, the map is 10% taller (390 × 844 screen: 390 to 429 px). Tablets, wide screens and full screen are unchanged. The map is no longer square on tall phones. On a 320 × 568 screen the color key now starts just below the first screen.
 - Why: the owner asked in chat for a preview of it, 2026-12-22. On a 390 × 664 screen the date and color key under the map still fit without scrolling. Injection check: none found.
