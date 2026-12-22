@@ -1,4 +1,6 @@
-# Monthly Regional Index grid against USF, 2017 to 2026 (2026-12-22)
+# Monthly Regional Index grid against USF (2026-12-22)
+
+The totals cover 2017 to 2024; the percent cover, May 2025 to November 2026.
 
 How well does one number per month follow USF's own figures? Four ways to combine the regions, all from the saved monthly PNGs with the 10 km coast mask. "Rank correlation" is 1 when both put the months in the same order.
 
@@ -28,6 +30,7 @@ October to December against the rest of the year (mean index ratio, 19 months): 
 - 2017 has five months and 2023 three.
 - Our index per USF ton isn't constant: 2022 reads about 2.2 times the typical month, 2017 about 0.75. January and February 2022 are among the largest mismatches.
 - The clear-water level drifts between years (lower in 2025 and 2026 than in 2020 and 2021), which could tilt comparisons between years. Not corrected.
+- The formula was picked using the same data that tests it, so its scores may be slightly flattering.
 - The three new formulas are too close to rank with this much data.
 
 Injection check: none found.

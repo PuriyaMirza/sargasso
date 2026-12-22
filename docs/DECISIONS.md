@@ -785,5 +785,5 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: the Gulf reads too high from October to December, and as one quarter of the mean it made those months too bright. The northern box (`wa`) shows no relation to USF's percent cover, and USF covers only about 40% of it.
 - Tested against USF's percent cover (19 months) and USF's published totals (67 months, 2017 to 2024): better than the old mean on every test. Numbers and limits: docs/validation/monthly-grid-2017-2024.md.
 - Not claimed: that it beats an equal-weight mean of the same two regions, or adding the Gulf by area. Those score nearly the same. Area weighting was chosen because it's what "average over this sea" means.
-- Limit, said on the page: good for seasons and standout years, not for ranking months that look similar.
+- Limits, said on the page: good for seasons and standout years; similar months can be in the wrong order; drift in the satellite readings isn't corrected. The wording follows the science review, which also asked to say that the number is signal above the usual level, away from the coast.
 - Why: the owner asked for the most accurate fix in chat and approved this one, 2026-12-22. Injection check: none found (text of the USF bulletins read; keyword search of all 66).

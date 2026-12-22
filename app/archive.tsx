@@ -18,9 +18,10 @@ export default function Archive({ monthly, selected, onSelect }: {
       </summary>
       <div className="archive-body">
         <p className="block-text">
-          Average signal across the Caribbean and Central West Atlantic, weighted by sea area. Brighter means stronger;
-          stripes mark missing data. Good for comparing seasons and standout years, not months that look
-          similar. <span className="archive-more">Colors are scaled to this grid, not the map; the top and bottom 5% share the end colors.</span>
+          How far the satellite signal rises above its usual level, averaged by sea area over the Caribbean and Central
+          West Atlantic, away from the coast. Brighter means stronger; stripes mark missing data. Good for comparing
+          seasons and standout years. Similar months can be in the wrong order, and slow drift in the satellite readings
+          isn’t corrected. <span className="archive-more">Colors are scaled to this grid, not the map; the top and bottom 5% share the end colors.</span>
         </p>
         <Grid monthly={monthly} selected={selected} onSelect={onSelect} />
       </div>
