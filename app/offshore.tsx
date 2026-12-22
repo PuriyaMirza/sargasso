@@ -23,7 +23,7 @@ export default function Offshore({ monthly, latestMonth }: { monthly: Monthly; l
   const shown = months.slice(Math.max(0, first, end - years * 12), end);
   return (
     <div>
-      <h3 className="block-sub">Offshore signal</h3>
+      <h3 className="block-title">Offshore signal</h3>
       <p className="block-text">
         {shortMonth(shown[0].month)} – {shortMonth(latestMonth)}. Each chart has its own scale. Values show
         the {formatMonth(latestMonth).split(" ")[0]} index. Gulf values run high from October to December, and the northern

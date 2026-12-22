@@ -20,7 +20,7 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
         {monthly && latest && <Offshore monthly={monthly} latestMonth={latest.month} />}
         {outlook && (
           <div>
-            <h3 className="block-sub">{formatMillions(outlook.total.tons)} million metric tons</h3>
+            <h3 className="block-title">{formatMillions(outlook.total.tons)} million metric tons</h3>
             <p className="block-text">
               USF’s {monthOnly(outlook.month)} estimate (wet weight) across {COUNT[outlook.regions.length] ?? outlook.regions.length} regions,
               including the eastern Atlantic.{" "}
