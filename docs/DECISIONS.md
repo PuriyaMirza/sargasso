@@ -793,3 +793,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Monthly Regional Index, "How to read this data" and "Each station, latest week" are always open, with plain headings instead of accordions. Learn already was. No text was removed.
 - Under 1000 px, the grid's text and note run to the page margins (Safari's `text-wrap: pretty` ended them early). Wide screens keep the text in its column.
 - Why: the owner asked in chat, 2026-12-22, and approved it on the preview. Injection check: none found.
+
+## 2026-12-22: One style for every section title
+- Each section has a 12 px small-caps label, 8 px of space, then its title: 32 px under 1000 px (was 24 or 30) and 42 px from 1000 px (was 32, 36 or 41). One rule, `.block-title` in app/globals.css. Titles break into even lines (`text-wrap: balance`).
+- Space under the titles is 18 px (was 10 or 12). Under "Monthly Regional Index" it's 30 px, and 48 px from 1000 px (was 20 and 32).
+- "2017 – 2026" is now the label above "Monthly Regional Index"; it was beside or under the title.
+- Learn: the part titles are 32 px under 1000 px (was 24) and stay 26 px on wide screens. The section's own title stays larger (40 and 56 px), as the owner asked earlier.
+- Why: the owner asked in chat, 2026-12-22, chose the sizes from pictures and approved the preview. Injection check: none found.
