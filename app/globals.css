@@ -117,7 +117,7 @@ a { color: inherit; }
 /* Sections under the map */
 .block { padding-block: var(--section); border-top: 1px solid var(--rule); }
 /* Every section: a small-caps label, then its title, in one size across the page (owner, 2026-12-22). Only Learn's title is larger. */
-.block-title { margin: 8px 0 0; max-width: 16em; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.block-title { margin: 8px 0 24px; max-width: 16em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; text-wrap: balance; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
 .block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
@@ -142,7 +142,7 @@ a { color: inherit; }
 
 /* Monthly archive */
 .archive { padding-block: var(--section); border-top: 1px solid var(--rule); }
-.archive .block-title { margin-bottom: 20px; }
+.archive .block-title { margin-bottom: 40px; }
 .archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive .block-note { max-width: none; }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
@@ -434,7 +434,7 @@ html:has(.is-full) { overflow: hidden; }
 .learn-part:last-child { padding-bottom: 0; } /* the section's own space follows */
 .learn-head { margin-bottom: 24px; }
 .learn-head .cap { display: block; margin-bottom: 8px; color: #c1b6a3; }
-.learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; }
 .learn-text h4, .learn-card h4 { margin: 32px 0 10px; font-weight: 400; font-size: 17px; }
 .learn-text p, .learn-list li, .learn-card p { margin: 0 0 16px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
 .learn-text > :last-child { margin-bottom: 0; } /* the line below keeps equal space on both sides */
@@ -497,10 +497,10 @@ html:has(.is-full) { overflow: hidden; }
   .data-credit { margin-top: 4px; font-size: 15px; }
   .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
-  .block-title { font-size: 36px; }
+  .block-title { font-size: 42px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
-  .archive .block-title { margin-bottom: 32px; }
+  .archive .block-title { margin-bottom: 64px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
   .archive .block-note { grid-column: 2; padding-left: 56px; } /* starts level with the cells: the year column and its gap */
