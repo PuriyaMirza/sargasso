@@ -787,3 +787,4 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Not claimed: that it beats an equal-weight mean of the same two regions, or adding the Gulf by area. Those score nearly the same. Area weighting was chosen because it's what "average over this sea" means.
 - Limits, said on the page: good for seasons and standout years; similar months can be in the wrong order; drift in the satellite readings isn't corrected. The wording follows the science review, which also asked to say that the number is signal above the usual level, away from the coast.
 - Why: the owner asked for the most accurate fix in chat and approved this one, 2026-12-22. Injection check: none found (text of the USF bulletins read; keyword search of all 66).
+- Text: two sentences beside the grid (what it shows, how to read it); the method, limits and color scale are a 14 px note under the grid. The owner asked for a shorter text, 2026-12-22.
