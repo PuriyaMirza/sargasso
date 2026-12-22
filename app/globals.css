@@ -28,6 +28,9 @@
 
   color-scheme: dark;
 }
+/* The space between a section and the line above or below it: the same on both sides (owner, 2026-12-22). */
+:root { --section: 56px; }
+@media (min-width: 1000px) { :root { --section: 96px; } }
 /* Wide screens: half of what a centered 1216 px column would leave on each side (owner, 2026-12-22). */
 @media (min-width: 1000px) { :root { --pad: calc(max(clamp(40px, 5.3vw, 72px), 50vw - 608px) / 2); } }
 @media (max-width: 999px) { :root { --lines: 9; } }
@@ -112,7 +115,7 @@ a { color: inherit; }
 .latest .cap { margin: 0; color: var(--sand); }
 
 /* Sections under the map */
-.block { padding-block: 40px; border-top: 1px solid var(--rule); }
+.block { padding-block: var(--section); border-top: 1px solid var(--rule); }
 .block-title { margin: 8px 0 0; max-width: 12em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.12; }
 /* Smaller on phones and tablets, on the owner's canvas (2026-12-22) */
 @media (max-width: 999px) { .lately-title { max-width: 16em; font-size: 24px; line-height: 1.1; } }
@@ -142,10 +145,13 @@ a { color: inherit; }
 .fold-acc { margin-top: 20px; }
 .fold-acc > summary { min-height: 44px; font-size: 16px; }
 .fold-acc > .rows { margin-top: 0; }
+.fold-acc:last-child:not([open]) { margin-bottom: -11px; } /* its 44 px row is taller than its text: keeps the space under a section even */
 
 /* Monthly archive */
-.archive { padding-bottom: 28px; border-top: 1px solid var(--rule); }
-.archive > summary { min-height: 80px; }
+.archive { padding-block: var(--section); border-top: 1px solid var(--rule); }
+.archive > summary { min-height: 44px; }
+@media (min-width: 600px) and (max-width: 999px) { .archive > summary { margin-block: -8px; } } /* one line of title in a 44 px row */
+.archive[open] > summary { margin-bottom: 20px; }
 .archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
 .archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
 /* Phones: the years go under the title, which then fits on one line. */
@@ -222,7 +228,7 @@ a { color: inherit; }
 .swatch { display: inline-block; width: 22px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 1px solid var(--stone); }
 .swatch-nodata { background: radial-gradient(ellipse at 40% 45%, #e8eef3 0 35%, #b8c4cc 60%, #5a6e7a 100%); } /* a soft cloud, as on the map (lib/frame.ts paintClouds) */
 .swatch-coast { background: #0f1114; } /* the map's land color */
-.now > .coverage-key { margin: 0 0 32px 1px; }
+.now > .coverage-key { margin: 0 0 var(--section) 1px; }
 
 /* Timeline */
 .timeline { padding-bottom: 28px; }
@@ -409,7 +415,7 @@ html:has(.is-full) { overflow: hidden; }
 .map-wrap .maplibregl-cooperative-gesture-screen { background: rgba(10, 24, 26, 0.7); color: var(--paper); font-size: 18px; }
 
 /* ---------- NOAA beaching risk, under the map while its lines are on ---------- */
-.coastal { display: grid; gap: 10px; padding-block: 28px; border-top: 1px solid var(--rule); }
+.coastal { display: grid; gap: 10px; padding-block: var(--section); border-top: 1px solid var(--rule); }
 .stepper-note { margin: 0; max-width: 80ch; color: var(--sand); font-size: 14px; line-height: 1.5; }
 .coastal-legend { display: grid; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .coastal-legend li { display: flex; align-items: center; gap: 10px; }
@@ -436,6 +442,9 @@ html:has(.is-full) { overflow: hidden; }
 .learn-part > summary .cap { flex: 0 0 100%; color: #c1b6a3; font-size: 11px; }
 .learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
 .learn-body { padding-bottom: 28px; }
+/* The last part's own padding counts toward the space above the footer's line. */
+.learn { --row-pad: 12px; padding-bottom: calc(var(--section) - var(--row-pad)); }
+.learn-part:last-child > .learn-body { padding-bottom: var(--row-pad); }
 .learn-text h4, .learn-card h4 { margin: 20px 0 6px; font-weight: 400; font-size: 17px; }
 .learn-text p, .learn-list li, .learn-card p { margin: 0 0 12px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
 .learn-text strong { color: var(--paper); font-weight: 400; }
@@ -457,14 +466,14 @@ html:has(.is-full) { overflow: hidden; }
 .learn-sources li:focus { outline: none; color: var(--paper); } /* the entry a reference number led to */
 
 /* ---------- Footer credit, on every page ---------- */
-.foot { padding-block: 28px 24px; border-top: 1px solid var(--rule); }
+.foot { padding-block: var(--section) 24px; border-top: 1px solid var(--rule); }
 .foot h2 { margin: 0 0 12px; }
 .credits { margin: 0 0 16px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--sand); }
 .credits div { display: grid; gap: 2px; }
 .credits dt { color: var(--paper); }
 .credits dd { margin: 0; max-width: 72ch; }
 .disclaimer { margin: 0; max-width: 72ch; color: var(--sand); font-size: 14px; }
-.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); color: #a6a497; font-size: 14px; }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--rule); color: #a6a497; font-size: 14px; }
 .foot-row p { margin: 0; }
 @media (min-width: 700px) {
   .credits div { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 16px; }
@@ -496,14 +505,12 @@ html:has(.is-full) { overflow: hidden; }
   .data-credit { margin-top: 4px; font-size: 15px; }
   .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
-  .block { padding-block: 72px; }
   .block-title { font-size: 40.8px; }
   .block-sub { margin-top: 6px; font-size: 36px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
-  .archive > summary { min-height: 98px; }
+  .archive[open] > summary { margin-bottom: 32px; }
   .archive h2 { font-size: 32px; }
-  .archive { padding-bottom: 56px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
@@ -521,7 +528,7 @@ html:has(.is-full) { overflow: hidden; }
   }
   .is-full .map-panel { max-height: calc(100% - 32px); }
   .coverage-key { font-size: 14px; }
-  .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 48px 3px; }
+  .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 var(--section) 3px; }
 
   .data-layers-btn { right: var(--side-r); bottom: 16px; background: rgba(10, 24, 26, 0.85); color: var(--paper); font-size: 14px; }
   .lift-menu { position: absolute; right: auto; bottom: 12px; width: calc(min(378px, 40%) + var(--side-l)); max-height: calc(100% - 24px); padding: 0 22px 0 var(--side-l); }
@@ -545,6 +552,7 @@ html:has(.is-full) { overflow: hidden; }
   .learn-part > summary { flex-wrap: nowrap; padding-block: 0; }
   .learn-part > summary .cap { flex: 0 0 193px; font-size: 12px; }
   .learn-part h3 { font-size: 26px; }
+  .learn { --row-pad: 18px; }
   .learn-body { padding: 8px 0 40px 193px; }
   .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 840px; }
   .city-name { font-size: 14px; letter-spacing: 0; }
