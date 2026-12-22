@@ -93,6 +93,7 @@ function readLayerHistory(): History | null {
 const SUMMARY_NOTE =
   "The past four weeks against about the same time of year in earlier years, with data since 2017 (sensor changes not corrected), for the signal more than 10 km from shore. Only sea the satellite data covers counts, so the Gulf and the Atlantic off the US are only partly included. A quicklook, not amounts or a forecast.";
 
+const USF = "https://optics.marine.usf.edu/projects/saws.html";
 const ERDDAP = "https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html";
 
 export default function Home() {
@@ -106,14 +107,9 @@ export default function Home() {
         <div>
           <h1>Sargassum Map</h1>
           <p className="lede">
-            A satellite quicklook of floating sargassum across the Caribbean, Gulf of Mexico and western Atlantic.
-          </p>
-          <p className="data-credit wide-only">
-            <a href={ERDDAP} target="_blank" rel="noopener noreferrer">Data from USF via NOAA ERDDAP</a>
-          </p>
-          <p className="data-credit phone-only">
-            Data Source: <a href="https://optics.marine.usf.edu/projects/saws.html" target="_blank" rel="noopener noreferrer">USF</a>, via{" "}
-            <a href={ERDDAP} target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a> · <ScrollLink to="credits-title">All credits</ScrollLink>
+            A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using{" "}
+            <a href={USF} target="_blank" rel="noopener noreferrer">USF</a> satellite data via{" "}
+            <a href={ERDDAP} target="_blank" rel="noopener noreferrer">NOAA ERDDAP</a>.
           </p>
         </div>
         {/* Wide screens only, as in the design; on a phone the panel under the map gives the date. */}

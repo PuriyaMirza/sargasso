@@ -90,7 +90,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .line i { display: none; } }
 
 /* ---------- Page (owner's Figma, "12-21 Design Update") ---------- */
-.now { flex: 1; min-width: 0; padding-block: 24px 0; }
+.now { flex: 1; min-width: 0; padding-block: 36px 0; }
 .label { margin: 0; color: #c1b6a3; }
 .slash { margin-inline: 0.7em; }
 .gold { margin: 0; color: #d6bd95; font-size: 11px; }
@@ -98,8 +98,10 @@ a { color: inherit; }
 .now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1.1; }
 .lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.3; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
+/* Inline links in the intro: 44 px to tap, without moving the text. */
+.lede a { padding: 12px 10px; margin-inline: -10px; }
 /* Text links in a row: 44 px tall to tap, without changing the layout. */
-.data-credit a, .data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+.data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 .link-button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .now a, .foot a { color: var(--link); }
 .latest-date { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.3; }
@@ -157,7 +159,7 @@ a { color: inherit; }
 
 /* ---------- Map ---------- */
 /* Phone: the map edge to edge, its panel under it. */
-.map-wrap { margin: 20px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); scroll-margin-top: 12px; }
+.map-wrap { margin: 30px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); scroll-margin-top: 12px; }
 .map-area { position: relative; height: min(100vw, max(300px, calc(100svh - 330px))); background: var(--ink); border-block: 1px solid #565650; }
 .map-status {
   position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center;
@@ -460,9 +462,10 @@ html:has(.is-full) { overflow: hidden; }
 
 /* ---------- Wide screens: 1000 px and up ---------- */
 @media (min-width: 1000px) {
+  .now { padding-top: 24px; }
   .now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
   .now-head h1 { font-size: 70.7px; line-height: 74px; }
-  .lede { margin-top: 4px; color: var(--sand); font-size: 17px; }
+  .lede { margin-top: 4px; color: var(--sand); font-size: 17px; text-wrap: balance; }
   .data-credit { margin-top: 4px; font-size: 15px; }
   .latest { flex: none; text-align: right; }
 
