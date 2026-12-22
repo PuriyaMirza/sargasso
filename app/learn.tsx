@@ -27,8 +27,8 @@ export default function Learn() {
       <p className="cap label">Learn</p>
       <h2 id="learn-title" className="block-title">Sargassum, the Sargasso Sea and the belt</h2>
       <RefLinks>
-      <details className="learn-part">
-        <summary><span className="cap">Part 01</span><h3>A seaweed that never touches the seafloor</h3></summary>
+      <div className="learn-part">
+        <div className="learn-head"><span className="cap">Part 01</span><h3>A seaweed that never touches the seafloor</h3></div>
         <div className="learn-body">
         <div className="learn-text">
           <p>
@@ -73,10 +73,10 @@ export default function Learn() {
           </div>
         )}
         </div>
-      </details>
+      </div>
 
-      <details className="learn-part">
-        <summary><span className="cap">Part 02</span><h3>Why the blooms have been getting larger</h3></summary>
+      <div className="learn-part">
+        <div className="learn-head"><span className="cap">Part 02</span><h3>Why the blooms have been getting larger</h3></div>
         <div className="learn-body">
         <div className="learn-text">
           <p>
@@ -122,10 +122,10 @@ export default function Learn() {
           </div>
         )}
         </div>
-      </details>
+      </div>
 
-      <details className="learn-part">
-        <summary><span className="cap">Part 03</span><h3>What’s being done</h3></summary>
+      <div className="learn-part">
+        <div className="learn-head"><span className="cap">Part 03</span><h3>What’s being done</h3></div>
         <div className="learn-body">
         <div className="learn-text">
           <p>
@@ -179,10 +179,10 @@ export default function Learn() {
           </li>
         </ul>
         </div>
-      </details>
+      </div>
 
-      <details className="learn-part learn-sources">
-        <summary><span className="cap">References</span><h3>Sources</h3></summary>
+      <div className="learn-part learn-sources">
+        <div className="learn-head"><span className="cap">References</span><h3>Sources</h3></div>
         <div className="learn-body">
         <ol>
           <li id="src-1" tabIndex={-1}>
@@ -233,7 +233,7 @@ export default function Learn() {
           </li>
         </ol>
         </div>
-      </details>
+      </div>
       </RefLinks>
     </section>
   );
