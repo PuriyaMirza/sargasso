@@ -1,7 +1,7 @@
 "use client";
 
 // The map with everything on it (zoom and full screen, the controls panel,
-// Data Layers), its key and the monthly archive. One map is shared by all
+// Data Layers), its key and the Monthly Regional Index. One map is shared by all
 // views; switching views or moving the timeline only swaps its image.
 // MapLibre is large, so the map code loads after the page has appeared.
 
@@ -110,7 +110,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // Full screen: the map and its controls fill the window, at every width.
   const wrapRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
-  const { full, space, leave: leaveFull, toggle: toggleFull } = useFullScreen(wrapRef, areaRef);
+  const { full, space, leave: leaveFull, toggle: toggleFull, finish: finishFull } = useFullScreen(wrapRef, areaRef);
 
   const days = latest.daily_frames;
   const months = useMemo(() => (monthly ? monthly.months.filter((m) => !m.missing).map((m) => m.month) : []), [monthly]);
@@ -285,6 +285,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const waiting = useRef<{ from: Menu | null } | null>(null); // set while `preparing`: the menu it started from
   const openMenu = (next: Menu) => {
     if (preparing) return;
+    finishFull();
     // Without setSheets(null), closing Controls would bring back pictures from an earlier Data Layers.
     if (next === "controls") { setSheets(null); setMenu(next); return; }
     const mine = ++opening.current;

@@ -102,7 +102,8 @@ a { color: inherit; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
 /* Inline links in the intro: 44 px to tap, without moving the text. */
 .lede a { padding: 12px 10px; margin-inline: -10px; }
-.data-credit a { padding-block: 12px; }
+.data-credit a { padding: 12px; margin-inline: -12px; }
+.data-credit a:focus-visible { outline-offset: -9px; } /* the ring hugs the text, not the taller tap area */
 /* Text links in a row: 44 px tall to tap, without changing the layout. */
 .data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 .link-button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
@@ -368,7 +369,7 @@ html:has(.is-full) { overflow: hidden; }
    measures it), on the menus' curves but about a quarter faster (owner, 2026-12-22). data-small is that place; without it, the full screen. */
 .map-wrap[data-moving], .map-wrap[data-moving] .map-area { clip-path: inset(0); }
 .map-wrap[data-small] { clip-path: inset(var(--in-t) var(--in-r) var(--in-b) var(--in-l)); }
-.map-wrap[data-small] .map-area { clip-path: inset(var(--in-y) var(--in-x)); transform: translate(var(--to-x), var(--to-y)); }
+.map-wrap[data-small] .map-area { clip-path: inset(var(--in-y) var(--in-x)); transform: translate(var(--map-x), var(--map-y)); }
 .map-wrap[data-small] :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge, .lift-menu) { transform: translate(var(--to-x, 0px), var(--to-y, 0px)); }
 .map-wrap[data-moving="open"] { --move: 0.72s cubic-bezier(0.22, 0.9, 0.2, 1); }
 .map-wrap[data-moving="close"] { --move: calc(0.56s * var(--slow)) cubic-bezier(0.5, 0, 0.15, 1); }

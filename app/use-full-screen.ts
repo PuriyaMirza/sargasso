@@ -32,12 +32,23 @@ function aim(wrap: HTMLElement, area: HTMLElement, big: Layout, small: Layout) {
   // Center on center, as that's the point the map keeps.
   const x = small.area.x + small.area.width / 2 - big.area.x - big.area.width / 2;
   const y = small.area.y + small.area.height / 2 - big.area.y - big.area.height / 2;
-  set(area, { "--to-x": x, "--to-y": y, "--in-x": (big.area.width - small.area.width) / 2, "--in-y": (big.area.height - small.area.height) / 2 });
+  set(area, { "--map-x": x, "--map-y": y, "--in-x": (big.area.width - small.area.width) / 2, "--in-y": (big.area.height - small.area.height) / 2 });
   for (const [el, to] of small.riders) {
     const from = big.riders.get(el);
     if (!from) continue;
     const carried = area.contains(el); // it already moves with the map
     set(el, { "--to-x": to.x - from.x - (carried ? x : 0), "--to-y": to.y - from.y - (carried ? y : 0) });
+  }
+}
+
+/** The end of a motion. Ended early, the browser would let the glides run on, so they are finished too. */
+function settle(wrap: HTMLElement) {
+  delete wrap.dataset.moving;
+  wrap.removeAttribute("data-small");
+  for (const el of wrap.querySelectorAll(`.map-area, ${RIDERS}`)) {
+    for (const glide of el.getAnimations()) {
+      if (glide instanceof CSSTransition && glide.transitionProperty === "transform") glide.finish();
+    }
   }
 }
 
@@ -47,20 +58,21 @@ export function useFullScreen(wrapRef: RefObject<HTMLElement | null>, areaRef: R
   const [space, setSpace] = useState({ height: 0, marginTop: 0 });
   const start = useRef<Layout | null>(null); // the page's layout, from the click until the first full-screen paint
   const stop = useRef<(() => void) | null>(null); // set while moving: forgets the current motion's end
+  const ending = useRef<(() => void) | null>(null); // set while moving: ends it at once
 
   /** Starts the motion, and calls `done` when it's over. */
   const run = useCallback((wrap: HTMLElement, way: "open" | "close", done: () => void) => {
     stop.current?.();
     wrap.dataset.moving = way;
     wrap.toggleAttribute("data-small", way === "close");
-    const end = () => { stop.current?.(); stop.current = null; done(); };
+    const end = () => { stop.current?.(); done(); };
+    ending.current = end;
     const onEnd = (e: TransitionEvent) => { if (e.target === wrap && e.propertyName === "clip-path") end(); };
     wrap.addEventListener("transitionend", onEnd);
     const timer = setTimeout(end, END_MS);
-    stop.current = () => { wrap.removeEventListener("transitionend", onEnd); clearTimeout(timer); };
+    stop.current = () => { wrap.removeEventListener("transitionend", onEnd); clearTimeout(timer); stop.current = null; ending.current = null; };
   }, []);
 
-  const settle = (wrap: HTMLElement) => { delete wrap.dataset.moving; wrap.removeAttribute("data-small"); };
 
   // Before full screen is first painted: put everything back where it was on the page, then let go.
   useLayoutEffect(() => {
@@ -97,6 +109,8 @@ export function useFullScreen(wrapRef: RefObject<HTMLElement | null>, areaRef: R
       holder.hidden = true;
       wrap.classList.remove("is-full");
       const small = measure(wrap, area);
+      holder.style.height = `${wrap.offsetHeight}px`; // the map's place, if the window changed meanwhile
+      holder.style.marginTop = getComputedStyle(wrap).marginTop;
       wrap.classList.add("is-full");
       holder.hidden = false;
       aim(wrap, area, big, small);
@@ -110,5 +124,8 @@ export function useFullScreen(wrapRef: RefObject<HTMLElement | null>, areaRef: R
   /** The button's action: also right in the middle of the motion. */
   const toggle = () => { if (full && wrapRef.current?.dataset.moving !== "close") leave(); else enter(); };
 
-  return { full, space, leave, toggle };
+  /** Ends a motion under way at once, so a menu can measure a map at rest. */
+  const finish = () => ending.current?.();
+
+  return { full, space, leave, toggle, finish };
 }
