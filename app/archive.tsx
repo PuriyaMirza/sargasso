@@ -18,9 +18,9 @@ export default function Archive({ monthly, selected, onSelect }: {
       </summary>
       <div className="archive-body">
         <p className="block-text">
-          Average across all of the regional indices. Brighter months had a stronger signal across the region.
-          Stripes indicate missing data. Late-year months can look brighter than they should, because Gulf values run high then. <span className="archive-more">Colors span this grid’s own range (the top and bottom 5% share the end
-          colors), so they aren’t on the map’s scale.</span>
+          Average signal across the Caribbean and Central West Atlantic, weighted by sea area. Brighter means stronger;
+          stripes mark missing data. Good for comparing seasons and standout years, not months that look
+          similar. <span className="archive-more">Colors are scaled to this grid, not the map; the top and bottom 5% share the end colors.</span>
         </p>
         <Grid monthly={monthly} selected={selected} onSelect={onSelect} />
       </div>

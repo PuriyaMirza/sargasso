@@ -12,6 +12,12 @@ NOISE_SIGMAS), and the index is how far pixels sit above their background,
 averaged over the region's pixels with data (pixels below count as 0) and
 weighted by area. It's a relative number for comparing months with each
 other, not tons and not percent cover.
+
+Combined index: one number per month for the site's Monthly Regional Index
+grid. It scores the COMBINED regions as one area, so each counts by its sea
+area. The other two are left out (docs/DECISIONS.md, 2026-12-22): the Gulf
+reads too high from October to December, and the north Atlantic box shows no
+relation to USF's percent cover.
 """
 
 from dataclasses import dataclass
@@ -43,6 +49,9 @@ REGIONS = (
 )
 
 
+COMBINED = ("caribbean", "cwa")
+
+
 def region_masks(lat, lon):
     """Boolean mask per region on a lat x lon grid."""
     lat2, lon2 = np.meshgrid(lat, lon, indexing="ij")
@@ -60,23 +69,26 @@ def region_masks(lat, lon):
     return masks
 
 
+def _index_in(mask, afai, baseline, area):
+    """{"index": float or None, "data_fraction": float} over the mask's pixels."""
+    valid = mask & np.isfinite(afai) & np.isfinite(baseline)
+    if not valid.any():
+        return {"index": None, "data_fraction": 0.0}
+    excess = np.maximum(afai[valid] - baseline[valid], 0)
+    w = area[valid]
+    index = float((excess * w).sum() / w.sum()) * SCALE
+    return {"index": round(index, 3), "data_fraction": round(float(valid.sum() / mask.sum()), 4)}
+
+
 def regional_index(afai, lat, lon, baseline, area):
     """{region_id: {"index": float, "data_fraction": float}} for one month.
 
     afai, baseline and area are lat x lon arrays; NaN means no data.
     """
+    return {region_id: _index_in(mask, afai, baseline, area) for region_id, mask in region_masks(lat, lon).items()}
+
+
+def combined_index(afai, lat, lon, baseline, area):
+    """The same numbers for the COMBINED regions scored as one area."""
     masks = region_masks(lat, lon)
-    out = {}
-    for region_id, mask in masks.items():
-        valid = mask & np.isfinite(afai) & np.isfinite(baseline)
-        if not valid.any():
-            out[region_id] = {"index": None, "data_fraction": 0.0}
-            continue
-        excess = np.maximum(afai[valid] - baseline[valid], 0)
-        w = area[valid]
-        index = float((excess * w).sum() / w.sum()) * SCALE
-        out[region_id] = {
-            "index": round(index, 3),
-            "data_fraction": round(float(valid.sum() / mask.sum()), 4),
-        }
-    return out
+    return _index_in(np.logical_or.reduce([masks[r] for r in COMBINED]), afai, baseline, area)

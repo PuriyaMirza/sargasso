@@ -779,3 +779,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Under 1000 px, full screen opens in 1.1 s and closes in 0.85 s (was 0.72 and 0.56 s). Wide screens keep 1.3 and 0.84 s.
 - Fix: in full screen, the folded credits button's dark background covered only half of the button. MapLibre sizes it for a 24 px icon; ours is 44 px.
 - Why: the owner asked in chat, 2026-12-22, from the preview. Injection check: none found.
+
+## 2026-12-22: Monthly Regional Index scores the Caribbean and Central West Atlantic as one area
+- The grid's number was the plain mean of the four regions' indexes. It's now the regional index over the Caribbean and Central West Atlantic together, so each counts by its sea area (`combined` in monthly.json; `combined_index` in regions.py). Same background, same 10 km coast mask. The four regions' own indexes, "Lately" and the map don't change.
+- Why: the Gulf reads too high from October to December, and as one quarter of the mean it made those months too bright. The northern box (`wa`) shows no relation to USF's percent cover, and USF covers only about 40% of it.
+- Tested against USF's percent cover (19 months) and USF's published totals (67 months, 2017 to 2024): better than the old mean on every test. Numbers and limits: docs/validation/monthly-grid-2017-2024.md.
+- Not claimed: that it beats an equal-weight mean of the same two regions, or adding the Gulf by area. Those score nearly the same. Area weighting was chosen because it's what "average over this sea" means.
+- Limit, said on the page: good for seasons and standout years, not for ranking months that look similar.
+- Why: the owner asked for the most accurate fix in chat and approved this one, 2026-12-22. Injection check: none found (text of the USF bulletins read; keyword search of all 66).

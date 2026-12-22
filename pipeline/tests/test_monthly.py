@@ -106,10 +106,12 @@ def test_run_writes_pngs_index_and_series_and_resumes(tmp_path):
     # If an earlier run stopped before the regional index, the next run repairs it.
     index = json.loads((data_dir / "monthly.json").read_text())
     del index["months"][-1]["regions"]
+    del index["months"][0]["combined"]  # as in files from before the combined index
     (data_dir / "monthly.json").write_text(json.dumps(index))
     assert monthly.run(data_dir, first=(2025, 11), last=(2026, 1), get=get) == 0
     assert len(calls) == 3
     assert "regions" in monthly.load_index(data_dir)["2026-01"]
+    assert "combined" in monthly.load_index(data_dir)["2025-11"]
 
 
 def test_regions_do_not_overlap():
@@ -145,6 +147,24 @@ def test_regional_index_counts_only_what_rises_above_each_pixels_background():
     stats = regions.regional_index(month, lat, lon, baseline, area)
     assert stats["caribbean"]["index"] > 0
     assert stats["gulf"]["index"] == 0
+
+
+def test_combined_index_weights_by_area_and_leaves_out_the_gulf_and_north_atlantic():
+    lat, lon = SMALL_LAT, SMALL_LON
+    masks = regions.region_masks(lat, lon)
+    baseline = np.zeros((lat.size, lon.size))
+    area = np.ones_like(baseline)
+    area[masks["cwa"]] = 3.0
+    month = baseline.copy()
+    month[masks["caribbean"]], month[masks["cwa"]] = 0.0001, 0.0003  # 1 and 3 index units
+    month[masks["gulf"] | masks["wa"]] = 0.004  # must not count
+    a, b = area[masks["caribbean"]].sum(), area[masks["cwa"]].sum()
+    got = regions.combined_index(month, lat, lon, baseline, area)
+    assert got["index"] == pytest.approx((1 * a + 3 * b) / (a + b), abs=1e-3)
+    assert got["data_fraction"] == 1
+
+    month[masks["caribbean"] | masks["cwa"]] = np.nan
+    assert regions.combined_index(month, lat, lon, baseline, area) == {"index": None, "data_fraction": 0.0}
 
 
 def test_png_grid_matches_the_mercator_rows():

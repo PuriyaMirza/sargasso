@@ -17,6 +17,7 @@ import {
   formatDataDate,
   formatDateRange,
   luminance,
+  monthScore,
   paintClouds,
   CLOUD_BASE_RGB,
   cloudDensity,
@@ -229,4 +230,19 @@ test("paintClouds handles a cloud touching the image corner", () => {
   paintClouds(rgba, new Uint8Array(n).fill(1), grid);
   for (let i = 0; i < n; i++) assert.equal(rgba[i * 4 + 3], 255); // every gap painted, no out-of-range reads
   assert.ok(rgba[(n - 1) * 4] > 100); // the corner is cloud-white, not base gray
+});
+
+test("the month grid scores the two combined regions, not the mean of all four", () => {
+  const month = { month: "2026-10", frames: 31, data_fraction: 1 };
+  const regions = { gulf: { index: 9, data_fraction: 1 }, caribbean: { index: 1, data_fraction: 1 } };
+  assert.equal(monthScore({ ...month, regions, combined: { index: 0.5, data_fraction: 1 } }), 0.5);
+  assert.equal(monthScore({ ...month, regions, combined: { index: 0, data_fraction: 1 } }), 0);
+  assert.equal(monthScore({ ...month, regions, combined: { index: null, data_fraction: 0 } }), null);
+  assert.equal(monthScore({ ...month, regions }), null); // no combined index yet: a striped cell, not a wrong one
+  assert.equal(monthScore({ month: "2017-01", missing: true }), null);
+});
+
+test("every month in the published index has a score, except the missing ones", () => {
+  const monthly = JSON.parse(readFileSync(new URL("../public/data/monthly.json", import.meta.url), "utf8"));
+  for (const m of monthly.months) assert.equal(monthScore(m) === null, Boolean(m.missing), m.month);
 });
