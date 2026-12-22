@@ -273,14 +273,20 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const controlsButton = useRef<HTMLButtonElement>(null);
   const layersButton = useRef<HTMLButtonElement>(null);
   const returnTo = useRef<Menu | null>(null); // the menu just closed: its button gets the focus back
+  const [preparing, setPreparing] = useState(false);
   const openMenu = (next: Menu) => {
+    if (preparing) return;
     if (next === "layers") {
       setPlaying(false); // the sheets are still pictures of one date
       setPointed(null);
       setFailedSheets([]);
       setSheets(takeSheets.current?.({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl, onFail: (name) => setFailedSheets((names) => (names.includes(name) ? names : [...names, name])) }) ?? null);
     }
-    setMenu(next);
+    if (next === "controls") { setMenu(next); return; }
+    // Two frames with the sheets lying flat, unseen, behind the map: the browser
+    // passes them to the graphics card now rather than during the motion.
+    setPreparing(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { setPreparing(false); setMenu(next); }));
   };
   const closeMenu = () => { returnTo.current = menu; setMenu(null); };
   useEffect(() => {
@@ -302,7 +308,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     (returnTo.current === "layers" ? layersButton : controlsButton).current?.focus({ preventScroll: true });
     returnTo.current = null;
   }, [menu]);
-  const sheetsOut = sheets !== null && lifted && menu !== "controls";
+  const sheetsOut = sheets !== null && (preparing || (lifted && menu !== "controls"));
 
   // The timeline: a year of months, or the saved days. Now has the days too,
   // resting on the newest; moving or playing it switches to 30 days.
@@ -359,6 +365,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     : moment.kind === "now" ? densityFrame(density)
       : savedCover && layerHistory ? coverFrame(density, savedCover, layerHistory.cover.encoding) : null;
 
+  const warmSheets = () => takeSheets.current?.warm({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl });
+
   const coverMissing = coverOn && !frame.density;
   const notice = coverMissing ? `USF has no percent cover for this ${onMonths ? "month" : "day"}, so the map shows the relative signal.` : null;
   const layerName = frame.density ? "Percent Cover (USF estimate)" : "Relative Sargassum Signal";
@@ -373,7 +381,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
       <div
         ref={wrapRef}
         id="map-view"
-        className={`map-wrap${full ? " is-full" : ""}${lifted ? " lifted" : ""}${menu ? ` menu-${menu}` : ""}`}
+        className={`map-wrap${full ? " is-full" : ""}${lifted ? " lifted" : ""}${preparing ? " preparing" : ""}${menu ? ` menu-${menu}` : ""}`}
         role={full ? "dialog" : "region"}
         aria-modal={full || undefined}
         aria-label={full ? "Full-screen map" : "Quicklook map of the sargassum signal"}
@@ -423,7 +431,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
             </button>
           )}
           {(density || coastal) && (
-            <button ref={layersButton} type="button" className="data-layers-btn" aria-haspopup="dialog" aria-expanded={menu === "layers"} aria-controls="data-layers-menu" onClick={() => openMenu("layers")}>
+            <button ref={layersButton} type="button" className="data-layers-btn" aria-haspopup="dialog" aria-expanded={menu === "layers"} aria-controls="data-layers-menu" onPointerEnter={(e) => { if (e.pointerType === "mouse") warmSheets(); }} onClick={() => openMenu("layers")}>
               <span className="wide-only"><LayersIcon /></span>
               <span className="phone-only"><LayersPinIcon /></span>
               Data Layers

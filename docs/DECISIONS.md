@@ -703,3 +703,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Native dialogs (app/use-dialog.ts) are gone: a modal one always sits above the page, and here the map has to slide over the menu. Keyboard focus is kept inside by the code full screen already used.
 - Sources: owner's messages in chat, 2026-12-21 and 2026-12-22. Injection check: none found.
 - The map is always flat, north up (same day): Shift + arrow keys no longer turn or tilt it, and a link that asks for a turned view opens at the same place, flat. Turning by hand was already off; the separated layers and NOAA's lines are placed on the assumption that it never happens.
+
+## 2026-12-22: Smoother menu motion on wide screens
+- Why: the owner found the desktop motion poor. Causes: the map's edges snapped to their trimmed size in the first frame; the layer pictures were passed to the graphics card, and two more files read, during the motion; and the speed curve, made for a phone, covered most of a wide screen's distance in the first 0.2 s.
+- What: the trim now animates with the slide. The layers lie flat behind the map for two frames before it moves, at no more than about 1.5 million pixels each. Files for the layers not on screen load when the mouse reaches the Data Layers button; if they aren't ready, they're drawn after the motion. From 1000 px the map starts gently and takes 1.15 s (0.95 s on a phone, as before).
+- Sources: owner's message in chat, 2026-12-22. Injection check: none found.

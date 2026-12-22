@@ -257,14 +257,19 @@ a { color: inherit; }
    goes (--go, --cx, --cy, --gap) comes from use-lift.ts. */
 .map-lift { position: absolute; inset: 0; transform-style: preserve-3d; transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) scale3d(1, 1, 1); }
 /* More specific than MapLibre's own `.maplibregl-map { position: relative }`. */
-.map-lift > .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-lift > .map { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0); } /* a clip from the start, so trimming it can animate */
+.preparing .map-lift > .map { opacity: 0.999; } /* see-through to the browser, so it draws the sheets behind */
 .lifted .map-lift { transition: transform 0.75s cubic-bezier(0.5, 0, 0.15, 1); }
-.lifted .map-lift > .map { clip-path: inset(0); transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.15s 0.62s; }
-.menu-controls .map-lift, .menu-layers .map-lift { transform: var(--go); transition: transform 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); }
-.menu-controls .map-lift > .map, .menu-layers .map-lift > .map { clip-path: inset(var(--cy) var(--cx)); transition: clip-path 0.95s cubic-bezier(0.22, 0.9, 0.2, 1), opacity 0.2s; }
+.lifted .map-lift > .map { transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.15s 0.62s; }
+.menu-controls .map-lift, .menu-layers .map-lift { transform: var(--go, translate3d(0, 0, 0)); transition: transform var(--lift-open); }
+.menu-controls .map-lift > .map, .menu-layers .map-lift > .map { clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transition: clip-path var(--lift-open), opacity 0.2s; }
 .lifted .map-area { z-index: 2; background: none; pointer-events: none; }
 /* With Data Layers open, a tap on the sheets falls through to the floor, which closes the menu. */
 .lifted:not(.menu-layers) :is(.map-area > :not(.map-lift), .map-lift > .map) { pointer-events: auto; }
+
+/* How the map leaves. A wide screen's map has much farther to go, so it starts gently and takes longer. */
+.map-wrap { --lift-open: 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); --menu-after: 0.2s; }
+@media (min-width: 1000px) { .map-wrap { --lift-open: 1.15s cubic-bezier(0.45, 0.05, 0.1, 1); --menu-after: 0.38s; } }
 
 /* The sheets */
 .sheet { position: absolute; inset: 0; clip-path: inset(0); transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1), clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.35s, background 0.4s; }
@@ -277,8 +282,8 @@ a { color: inherit; }
 .sheet-risk { --level: 3; }
 .sheet:has(~ .map) { will-change: transform; }
 .menu-layers .sheet {
-  clip-path: inset(var(--cy) var(--cx)); transform: translateZ(calc(var(--level) * var(--gap) + var(--up, 0px)));
-  transition: transform 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) calc(0.1s + var(--level) * 0.06s), clip-path 0.95s cubic-bezier(0.22, 0.9, 0.2, 1), opacity 0.35s, background 0.4s;
+  clip-path: inset(var(--cy, 0px) var(--cx, 0px)); transform: translateZ(calc(var(--level) * var(--gap, 0px) + var(--up, 0px)));
+  transition: transform 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) calc(0.1s + var(--level) * 0.06s), clip-path var(--lift-open), opacity 0.35s, background 0.4s;
 }
 .menu-layers .sheet::after { opacity: 1; }
 /* They start flat, then come apart. */
@@ -301,11 +306,11 @@ a { color: inherit; }
 .lift-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
 /* Each part slides up from behind its own edge, one after another. The negative insets leave room for focus rings. */
 .lift-line { clip-path: inset(0 -30px 100%); transform: translateY(26px); transition: clip-path 0.25s, transform 0.25s; }
-.open > .lift-line { clip-path: inset(-20px -30px); transform: none; transition: clip-path 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0.2s), transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0.2s); }
-.lift-line:nth-child(2) { --wait: 0.27s; }
-.lift-line:nth-child(3) { --wait: 0.34s; }
-.lift-line:nth-child(4) { --wait: 0.41s; }
-.lift-line:nth-child(5) { --wait: 0.48s; }
+.open > .lift-line { clip-path: inset(-20px -30px); transform: none; transition: clip-path 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--menu-after) + var(--wait, 0s)), transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--menu-after) + var(--wait, 0s)); }
+.lift-line:nth-child(2) { --wait: 0.07s; }
+.lift-line:nth-child(3) { --wait: 0.14s; }
+.lift-line:nth-child(4) { --wait: 0.21s; }
+.lift-line:nth-child(5) { --wait: 0.28s; }
 /* A phone on its side: too short for the map above the menu, so they sit side by side. */
 @media (max-width: 999px) and (max-height: 500px) and (orientation: landscape) {
   .lift-menu { left: 50%; max-height: 100svh; }
@@ -479,7 +484,7 @@ html:has(.is-full) { overflow: hidden; }
   .map-wrap:not(.is-full) .lift-menu .coverage-key { display: none; } /* it's right under the map */
   /* Controls: the map's buttons follow its edge (the margin in lib/lift.ts). */
   .lifted :is(.map-buttons, .data-layers-btn) { transition: opacity 0.25s 0.5s, translate 0.75s cubic-bezier(0.5, 0, 0.15, 1); }
-  .menu-controls :is(.map-buttons, .data-layers-btn) { transition: opacity 0.2s, translate 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); }
+  .menu-controls :is(.map-buttons, .data-layers-btn) { transition: opacity 0.2s, translate var(--lift-open); }
   .menu-controls .map-buttons { translate: -14px 14px; }
   .menu-controls .data-layers-btn { translate: -14px -14px; }
   .layer-switch { padding-block: 14px; }

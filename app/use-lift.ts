@@ -6,7 +6,7 @@ import { freeRoom, placeFlat, placeSheets, type Rect } from "@/lib/lift";
 export const PHONE = "(max-width: 999px)";
 export type Menu = "controls" | "layers";
 
-const CLOSE_MS = 800; // the longest closing transition in globals.css (--lift-close)
+const CLOSE_MS = 1100; // past the closing transitions in globals.css (0.77 s), with slack for a slow machine: ending early would flash an empty frame
 const rectOf = (el: Element): Rect => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 
 /** True below the phone breakpoint; false on the server and until the page is live. */

@@ -70,7 +70,11 @@ export type SheetName = "land" | "cover" | "signal" | "risk";
 export type Sheets = Record<SheetName, HTMLCanvasElement>;
 /** What to picture: the frame for each kind of data (null: none for this date) and NOAA's lines; onFail names a sheet whose file couldn't be read. */
 export type SheetSources = { signal: FrameRef; cover: FrameRef | null; riskUrl: string | null; onFail: (sheet: SheetName) => void };
-export type TakeSheets = (sources: SheetSources) => Sheets | null;
+export type TakeSheets = {
+  (sources: SheetSources): Sheets | null;
+  /** Load the sheets that aren't on screen ahead of time (the pointer is on the button). */
+  warm: (sources: Pick<SheetSources, "signal" | "cover" | "riskUrl">) => void;
+};
 
 /** Where a phone starts: the Yucatán to Hispaniola, centred on Cuba and Jamaica.
  *  A phone map is taller than wide, so the width (16° of longitude) sets the zoom. */
@@ -373,7 +377,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         frameReady = true;
         callbacks.current.onStatus("ready");
         showRef.current = show;
-        callbacks.current.onSheets?.(takeSheets);
+        callbacks.current.onSheets?.(Object.assign(takeSheets, { warm: warmSheets }));
         detailShowRef.current = showDetail;
         coastalShowRef.current = showCoastalLines;
         showCoastalLines(coastalRef.current.on);
@@ -566,19 +570,48 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       for (const id of ["coastal-casing", "coastal"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     }
 
+    // The sheets that aren't on screen need files. Kept once loaded, so a menu
+    // opened after warmSheets has them from its first frame.
+    const sheetImages = new Map<string, HTMLImageElement>();
+    const sheetRisks = new Map<string, GeoJSON.FeatureCollection>();
+    async function sheetImage(f: FrameRef) {
+      const { url } = await load(f);
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (sheetImages.size > 5) sheetImages.clear();
+      sheetImages.set(f.url, image);
+      return image;
+    }
+    async function sheetRisk(url: string) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+      const lines = await r.json() as GeoJSON.FeatureCollection;
+      sheetRisks.set(url, lines);
+      return lines;
+    }
+    function warmSheets({ signal, cover, riskUrl }: Pick<SheetSources, "signal" | "cover" | "riskUrl">) {
+      const ignore = () => {}; // opening the menu tries again, and says so if it fails
+      for (const f of [signal, cover]) if (f && !sheetImages.has(f.url)) sheetImage(f).catch(ignore);
+      if (riskUrl && !sheetRisks.has(riskUrl)) sheetRisk(riskUrl).catch(ignore);
+    }
+
     // Picture each layer on its own, at the size and place now on screen.
     // Land and the data on screen are drawn by the map itself, by hiding the
     // other layers for one redraw each; it all happens before the browser
-    // paints, so nothing flickers. The rest fills in as its files arrive.
+    // paints, so nothing flickers. The rest is drawn from its files: at once if
+    // they're loaded, otherwise after the motion, so the work can't make it stutter.
     function takeSheets({ signal, cover, riskUrl, onFail }: SheetSources): Sheets | null {
       if (!map || !frameReady || !shown) return null;
       const m = map;
       const gl = m.getCanvas();
-      const ratio = gl.width / gl.clientWidth;
+      // At most about 1.5 million pixels a sheet: big ones take the browser long
+      // to pass to the graphics card, and the tilted sheets are drawn smaller anyway.
+      const ratio = Math.min(gl.width / gl.clientWidth, Math.sqrt(1.5e6 / (gl.clientWidth * gl.clientHeight)));
       const blank = () => {
         const c = document.createElement("canvas");
-        c.width = gl.width;
-        c.height = gl.height;
+        c.width = Math.round(gl.clientWidth * ratio);
+        c.height = Math.round(gl.clientHeight * ratio);
         c.style.width = `${gl.clientWidth}px`;
         c.style.height = `${gl.clientHeight}px`;
         return c;
@@ -601,7 +634,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       const picture = (ids: string[], onto: HTMLCanvasElement) => {
         for (const id of visible) m.setLayoutProperty(id, "visibility", ids.includes(id) ? "visible" : "none");
         m.redraw();
-        onto.getContext("2d")!.drawImage(gl, 0, 0);
+        onto.getContext("2d")!.drawImage(gl, 0, 0, onto.width, onto.height);
       };
       try {
         picture(["land", "coast", "land-detail", "coast-detail"], sheets.land);
@@ -618,6 +651,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         m.redraw();
       }
 
+      const afterMotion = () => new Promise((done) => setTimeout(done, 1300)); // globals.css, --lift-open
       const fail = (name: SheetName) => (err: unknown) => {
         console.error(`Couldn't draw the ${name} sheet:`, err);
         if (!stopped) onFail(name);
@@ -626,22 +660,19 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         if (!f || name === pictured) continue;
         const b = f.bounds;
         const a = m.project([b.west, b.north]), z = m.project([b.east, b.south]);
-        load(f).then(async ({ url }) => {
-          const image = new Image();
-          image.src = url;
-          await image.decode();
+        const draw = (image: HTMLImageElement) => {
           sheets[name].getContext("2d")!.drawImage(image, a.x * ratio, a.y * ratio, (z.x - a.x) * ratio, (z.y - a.y) * ratio);
           cutLand(sheets[name]);
-        }).catch(fail(name));
+        };
+        const ready = sheetImages.get(f.url);
+        if (ready) draw(ready);
+        else afterMotion().then(() => sheetImage(f)).then(draw).catch(fail(name));
       }
       if (riskUrl) {
         // Placed as the map is now, drawn when the file arrives: the map can change size meanwhile.
         const west = -98, north = 38, east = -38, south = 0; // any two corners do; these are the data's
         const project = freezeProjection({ west, north, east, south }, m.project([west, north]), m.project([east, south]));
-        fetch(riskUrl).then((r) => {
-          if (!r.ok) throw new Error(`${riskUrl}: HTTP ${r.status}`);
-          return r.json() as Promise<GeoJSON.FeatureCollection>;
-        }).then(({ features }) => {
+        const draw = ({ features }: GeoJSON.FeatureCollection) => {
           if (stopped) return;
           const g = sheets.risk.getContext("2d")!;
           g.lineCap = g.lineJoin = "round";
@@ -661,7 +692,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
               g.stroke();
             }
           }
-        }).catch(fail("risk"));
+        };
+        const ready = sheetRisks.get(riskUrl);
+        if (ready) draw(ready);
+        else afterMotion().then(() => sheetRisk(riskUrl)).then(draw).catch(fail("risk"));
       }
       return sheets;
     }
