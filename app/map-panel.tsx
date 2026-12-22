@@ -1,16 +1,16 @@
 "use client";
 
 // The panel on the map (under it on a phone): the date on screen and the
-// color key, and behind "Controls" the timeline, what the layer is, and notes
-// (owner's Figma, 2026-12-21). On a wide screen it grows upward in place; on a
-// phone it opens upward as a sheet, like Data Layers (owner, 2026-12-21).
+// color key; and behind "Controls", the timeline, what the layer is, and
+// notes (owner's Figma, 2026-12-21). The menu lies behind the map, which
+// moves out of its way (use-lift.ts; owner, 2026-12-22).
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type Ref } from "react";
 
 import { densityPosition, legendGradient, RISK_COLORS, type FrameRef } from "@/lib/frame";
 import { labelStops } from "@/lib/timeline";
-import { ChevronDownIcon, ChevronUpIcon, CloseIcon, InfoIcon, PauseIcon, PlayIcon, RangeIcon } from "./icons";
-import { PHONE, useDialog } from "./use-dialog";
+import { ChevronUpIcon, InfoIcon, PauseIcon, PlayIcon, RangeIcon } from "./icons";
+import LiftMenu from "./lift-menu";
 
 export type View = "now" | "days" | "history";
 const VIEWS: { id: View; label: string }[] = [
@@ -36,7 +36,7 @@ export type TimelineProps = {
   onPlay: () => void;
 };
 
-export default function MapPanel({ date, frame, layerName, layerText, notice, showLayerName, beaching, notes, timeline }: {
+export default function MapPanel({ date, frame, layerName, layerText, notice, showLayerName, beaching, notes, timeline, open, modal, covered, onOpen, onClose, buttonRef }: {
   date: string;
   frame: FrameRef;
   layerName: string;
@@ -46,93 +46,52 @@ export default function MapPanel({ date, frame, layerName, layerText, notice, sh
   beaching: ReactNode; // the key for NOAA's lines, when they're on
   notes: ReactNode;
   timeline: TimelineProps;
+  open: boolean;
+  modal: boolean; // the menu covers the page
+  covered: boolean; // hidden behind an open menu
+  onOpen: () => void;
+  onClose: () => void;
+  buttonRef: Ref<HTMLButtonElement>;
 }) {
-  const [mode, setMode] = useState<"closed" | "panel" | "sheet">("closed");
   const [notesOpen, setNotesOpen] = useState(false);
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const sheetRef = useRef<HTMLDialogElement>(null);
-  const bodyId = useId();
+  const menuId = useId();
   const notesId = useId();
-  const open = mode === "panel";
-  useDialog(sheetRef, mode === "sheet");
-  // Turned or resized across the two layouts: close rather than show the wrong one.
-  useEffect(() => {
-    if (!open) return;
-    const phone = window.matchMedia(PHONE);
-    const close = () => setMode("closed");
-    phone.addEventListener("change", close);
-    return () => phone.removeEventListener("change", close);
-  }, [open]);
-
-  const toggle = () => {
-    if (mode !== "closed") return setMode("closed");
-    setMode(window.matchMedia(PHONE).matches ? "sheet" : "panel");
-  };
-
-  const key = (withInfo: boolean) => (
-    <>
-      {notice && <p className="map-panel-text">{notice}</p>}
-      <div className="legend-row">
-        <LegendBar frame={frame} />
-        {withInfo && (
-          <button type="button" className="info-btn" aria-label="How to read this map" aria-expanded={notesOpen} aria-controls={notesId} onClick={() => setNotesOpen(!notesOpen)}>
-            <InfoIcon />
-          </button>
-        )}
-      </div>
-      {beaching}
-    </>
-  );
-  const controls = (
-    <>
-      <Timeline {...timeline} />
-      <div className="map-panel-layer">
-        <p className="cap gold">Data layer</p>
-        <h2 className="map-panel-name">{layerName}</h2>
-        <p className="map-panel-text">{layerText}</p>
-        {key(true)}
-        <CoverageKey />
-        <div id={notesId} className="map-panel-notes" hidden={!notesOpen}>{notes}</div>
-      </div>
-    </>
-  );
 
   return (
-    <section className="map-panel" aria-label="Date, color key and controls">
-      <button ref={btnRef} type="button" className="map-panel-head" aria-expanded={mode !== "closed"} aria-controls={bodyId} onClick={toggle}>
-        <span className="map-panel-date">{date}</span>
-        <span className="map-panel-toggle cap">Controls {open ? <ChevronDownIcon /> : <ChevronUpIcon />}</span>
-      </button>
-      <div id={bodyId}>
-        {open ? controls : (
-          <>
-            {showLayerName && <p className="map-panel-text">{layerName}</p>}
-            {key(false)}
-          </>
-        )}
-      </div>
-      <dialog
-        ref={sheetRef}
-        className="sheet controls-sheet"
-        aria-label="Controls"
-        onKeyDown={(e) => {
-          // Escape closes the sheet first; it must not also leave full screen.
-          if (e.key === "Escape") { e.stopPropagation(); sheetRef.current?.close(); }
-        }}
-        onClose={() => { setMode("closed"); btnRef.current?.focus({ preventScroll: true }); }}
-        onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} // the page above the sheet
-      >
-        {mode === "sheet" && (
-          <div className="controls-body">
-            <div className="controls-head">
-              <p className="map-panel-date">{date}</p>
-              <button type="button" className="data-layers-close" aria-label="Close controls" onClick={() => sheetRef.current?.close()}><CloseIcon /></button>
-            </div>
-            {controls}
+    <>
+      <section className="map-panel" aria-label="Date and color key" inert={covered}>
+        <button ref={buttonRef} type="button" className="map-panel-head" aria-haspopup="dialog" aria-expanded={open} aria-controls={menuId} onClick={onOpen}>
+          <span className="map-panel-date">{date}</span>
+          <span className="map-panel-toggle cap">Controls <ChevronUpIcon /></span>
+        </button>
+        {showLayerName && <p className="map-panel-text">{layerName}</p>}
+        {notice && <p className="map-panel-text">{notice}</p>}
+        <LegendBar frame={frame} />
+        {beaching}
+      </section>
+      <LiftMenu id={menuId} menu="controls" open={open} modal={modal} title={date} onClose={onClose}>
+        <div className="lift-line"><Timeline {...timeline} /></div>
+        <div className="lift-line map-panel-layer">
+          <p className="cap gold">Data layer</p>
+          <h3 className="map-panel-name">{layerName}</h3>
+          <p className="map-panel-text">{layerText}</p>
+        </div>
+        <div className="lift-line">
+          {notice && <p className="map-panel-text">{notice}</p>}
+          <div className="legend-row">
+            <LegendBar frame={frame} />
+            <button type="button" className="info-btn" aria-label="How to read this map" aria-expanded={notesOpen} aria-controls={notesId} onClick={() => setNotesOpen(!notesOpen)}>
+              <InfoIcon />
+            </button>
           </div>
-        )}
-      </dialog>
-    </section>
+          {beaching}
+        </div>
+        <div className="lift-line">
+          <CoverageKey />
+          <div id={notesId} className="map-panel-notes" hidden={!notesOpen}>{notes}</div>
+        </div>
+      </LiftMenu>
+    </>
   );
 }
 

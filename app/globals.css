@@ -36,6 +36,7 @@
 
 html { background: var(--ink); }
 
+html { overflow-x: clip; } /* with body's, nothing moved off the side can widen the page */
 body {
   margin: 0;
   min-height: 100svh;
@@ -46,7 +47,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   padding-inline: var(--pad-l) var(--pad-r);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -158,8 +159,6 @@ a { color: inherit; }
 /* Phone: the map edge to edge, its panel under it. */
 .map-wrap { margin: 20px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); scroll-margin-top: 12px; }
 .map-area { position: relative; height: min(100vw, max(300px, calc(100svh - 330px))); background: var(--ink); border-block: 1px solid #565650; }
-/* More specific than MapLibre's own `.maplibregl-map { position: relative }`. */
-.map-area > .map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-status {
   position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center;
   color: var(--sand); pointer-events: none;
@@ -236,32 +235,15 @@ a { color: inherit; }
 .track-labels span:last-child:not(:first-child) { transform: translateX(calc(7px - 100%)); }
 .track-labels .on { color: #f5f2e9; }
 
-/* Data Layers: a sheet from the bottom of a phone, a panel over the map on a wide screen */
+/* Data Layers */
 .data-layers-btn {
   position: absolute; right: 12px; bottom: 14px; z-index: 3; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
   border: 1px solid var(--stone); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
 }
 .data-layers-btn span, .data-layers-btn svg { display: block; }
-.sheet { color: var(--paper); }
-.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
-.sheet:modal {
-  position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: calc(100svh - 48px); margin: 0 auto; padding: 0; overflow-y: auto;
-  border: 1px solid var(--stone); border-bottom: 0; border-radius: 50px 50px 0 0; background: #20211e;
-}
-.data-layers-body { padding: 52px 22px max(32px, env(safe-area-inset-bottom, 0px)); }
-.sheet:modal > div::before { content: ""; position: absolute; left: 50%; top: 21px; width: 42px; height: 3px; margin-left: -21px; background: #8b857a; } /* handle */
-.data-layers-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; }
-.data-layers-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.1; }
-.data-layers-close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
 .layer-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-block: 18px 20px; border-top: 1px solid #474741; }
 .layer-name { margin: 0; font-weight: 400; font-size: 17px; line-height: 1.4; }
 .layer-note { margin: 6px 0 0; max-width: 290px; color: var(--stone); font-size: 14px; line-height: 1.43; }
-/* The controls sheet covers part of the map; what shows above it isn't dimmed, so its colors stay true while the timeline moves. */
-.controls-sheet::backdrop { background: transparent; }
-.controls-body { padding: 34px 22px max(24px, env(safe-area-inset-bottom, 0px)); }
-.controls-head { display: flex; align-items: center; justify-content: space-between; }
-.controls-head .map-panel-date { margin: 0; }
-html:has(dialog:modal) { overflow: hidden; }
 /* On/off switch: 44 px tap area around a 46x26 track */
 .toggle { position: relative; flex: none; width: 46px; height: 44px; margin-top: -4px; padding: 0; background: none; border: 0; cursor: pointer; }
 .toggle::before { content: ""; position: absolute; left: 0; top: 9px; width: 46px; height: 26px; border-radius: 13px; background: #585953; transition: background 0.15s; }
@@ -270,7 +252,89 @@ html:has(dialog:modal) { overflow: hidden; }
 .toggle[aria-checked="true"] .toggle-thumb { transform: translateX(20px); background: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .toggle::before, .toggle-thumb { transition: none; } }
 
+/* Menus behind the map ("Lift", owner, 2026-12-22): the map moves aside, and
+   for Data Layers tilts and comes apart into one sheet per layer. Where it
+   goes (--go, --cx, --cy, --gap) comes from use-lift.ts. */
+.map-lift { position: absolute; inset: 0; transform-style: preserve-3d; transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) scale3d(1, 1, 1); }
+/* More specific than MapLibre's own `.maplibregl-map { position: relative }`. */
+.map-lift > .map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lifted .map-lift { transition: transform 0.75s cubic-bezier(0.5, 0, 0.15, 1); }
+.lifted .map-lift > .map { clip-path: inset(0); transition: clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.15s 0.62s; }
+.menu-controls .map-lift, .menu-layers .map-lift { transform: var(--go); transition: transform 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); }
+.menu-controls .map-lift > .map, .menu-layers .map-lift > .map { clip-path: inset(var(--cy) var(--cx)); transition: clip-path 0.95s cubic-bezier(0.22, 0.9, 0.2, 1), opacity 0.2s; }
+.lifted .map-area { z-index: 2; background: none; pointer-events: none; }
+/* With Data Layers open, a tap on the sheets falls through to the floor, which closes the menu. */
+.lifted:not(.menu-layers) :is(.map-area > :not(.map-lift), .map-lift > .map) { pointer-events: auto; }
+
+/* The sheets */
+.sheet { position: absolute; inset: 0; clip-path: inset(0); transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1), clip-path 0.75s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.35s, background 0.4s; }
+.sheet canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; } /* its own size, centered like the map */
+.sheet::after { content: ""; position: absolute; inset: var(--cy, 0px) var(--cx, 0px); border: var(--edge, 1px) solid #77756a; opacity: 0; transition: opacity 0.3s; }
+.sheet.off { opacity: 0; }
+.sheet-land { --level: 0; background: #0f1114; }
+.sheet-cover { --level: 1; }
+.sheet-signal { --level: 2; }
+.sheet-risk { --level: 3; }
+.sheet:has(~ .map) { will-change: transform; }
+.menu-layers .sheet {
+  clip-path: inset(var(--cy) var(--cx)); transform: translateZ(calc(var(--level) * var(--gap) + var(--up, 0px)));
+  transition: transform 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) calc(0.1s + var(--level) * 0.06s), clip-path 0.95s cubic-bezier(0.22, 0.9, 0.2, 1), opacity 0.35s, background 0.4s;
+}
+.menu-layers .sheet::after { opacity: 1; }
+/* They start flat, then come apart. */
+@starting-style { .menu-layers .sheet { clip-path: inset(0); transform: none; } .menu-layers .sheet::after { opacity: 0; } }
+.menu-layers .sheet-land { background: #1b1d3a; } /* sea, so the bottom sheet reads as a map */
+.menu-layers .sheet.off { opacity: 0.28; }
+.menu-layers .sheet.pointed { --up: calc(var(--gap) * 0.22); opacity: 1; transition-delay: 0s; }
+.menu-layers .sheet.pointed::after { border-color: var(--paper); border-width: calc(var(--edge) * 2); }
+.menu-layers .sheet ~ .map { opacity: 0; pointer-events: none; }
+
+/* The menus themselves: still, at the bottom of a phone's screen */
+.lift-menu {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1; max-height: 66svh; padding: 0 max(22px, var(--pad-r)) max(18px, env(safe-area-inset-bottom, 0px)) max(22px, var(--pad-l)); overflow-y: auto;
+  color: var(--paper); visibility: hidden; transition: visibility 0s 0.3s;
+}
+.lift-menu.open { visibility: visible; transition: none; }
+.lift-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.lift-date { margin: 0 0 12px; }
+.lift-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+.lift-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
+/* Each part slides up from behind its own edge, one after another. The negative insets leave room for focus rings. */
+.lift-line { clip-path: inset(0 -30px 100%); transform: translateY(26px); transition: clip-path 0.25s, transform 0.25s; }
+.open > .lift-line { clip-path: inset(-20px -30px); transform: none; transition: clip-path 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0.2s), transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0.2s); }
+.lift-line:nth-child(2) { --wait: 0.27s; }
+.lift-line:nth-child(3) { --wait: 0.34s; }
+.lift-line:nth-child(4) { --wait: 0.41s; }
+.lift-line:nth-child(5) { --wait: 0.48s; }
+/* A phone on its side: too short for the map above the menu, so they sit side by side. */
+@media (max-width: 999px) and (max-height: 500px) and (orientation: landscape) {
+  .lift-menu { left: 50%; max-height: 100svh; }
+}
+/* The floor the map leaves bare: its own frame, or a phone's whole screen, hiding the rest of the page. */
+.lift-floor { display: none; position: absolute; inset: 0; background: var(--ink); opacity: 0; transition: opacity 0.35s 0.35s; }
+.lifted .lift-floor { display: block; }
+.menu-controls .lift-floor, .menu-layers .lift-floor { opacity: 1; transition: opacity 0.2s; animation: floor-in 0.2s; }
+@keyframes floor-in { from { opacity: 0; } }
+@media (max-width: 999px) {
+  .map-wrap.lifted:not(.is-full) { position: relative; z-index: 60; }
+  .lift-floor { position: fixed; }
+  .lifted .map-area { border-color: transparent; }
+}
+/* What sits on the map steps aside; on a wide screen Controls leaves the map's own buttons in reach. */
+.lifted :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { transition: opacity 0.25s 0.5s; } /* back once the map is nearly home */
+.menu-controls :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge), .menu-layers :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { transition: opacity 0.2s; }
+.menu-controls .map-panel, .menu-layers :is(.map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge) { opacity: 0; visibility: hidden; }
+@media (max-width: 999px) { .menu-controls :is(.map-buttons, .play-map, .data-layers-btn, .map-badge) { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .lift-floor { animation: none !important; }
+  .map-lift, .map-lift > .map, .sheet, .sheet::after, .lift-floor, .lift-line, .lift-menu, .map-panel, .map-buttons, .play-map, .data-layers-btn, .map-badge { transition: none !important; }
+}
+
 /* Full screen */
+/* The page behind a full-screen map or a phone's open menu doesn't scroll. In CSS, so the
+   scrollbar is already gone when use-lift.ts measures the map. */
+html:has(.is-full) { overflow: hidden; }
+@media (max-width: 999px) { html:has(.menu-controls, .menu-layers) { overflow: hidden; } }
 .map-wrap.is-full { position: fixed; inset: 0; z-index: 100; margin: 0; display: flex; flex-direction: column; background: var(--ink); }
 .is-full .map-area { flex: 1; min-height: 0; height: auto; border: 0; }
 .is-full .map-panel { flex: none; max-height: 62svh; overflow-y: auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
@@ -410,17 +474,15 @@ html:has(dialog:modal) { overflow: hidden; }
   .now > .coverage-key { display: flex; gap: 32px; margin: 16px 0 48px 3px; }
 
   .data-layers-btn { right: 16px; bottom: 16px; background: rgba(25, 26, 24, 0.85); color: var(--paper); font-size: 14px; }
-  .data-layers-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
-  .data-layers-panel[open] {
-    position: absolute; inset: auto 16px 68px auto; z-index: 5; width: 380px; max-height: calc(100% - 84px); margin: 0; padding: 0; overflow-y: auto;
-    border: 1px solid var(--frame-line); background: rgba(25, 26, 24, 0.95);
-  }
-  .data-layers-body { padding: 8px 14px 4px; }
-  .data-layers-head { padding-bottom: 2px; }
-  .data-layers-head h2 { font-family: var(--body); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
-  .data-layers-close { margin-right: -13px; }
-  .data-layers-close svg { width: 20px; height: 20px; }
-  .layer-switch { padding-block: 12px; }
+  .lift-menu { position: absolute; right: auto; bottom: 12px; width: min(400px, 44%); max-height: calc(100% - 24px); padding: 0 22px; }
+  .lift-menu[data-menu-box="layers"] { left: auto; right: 0; }
+  .map-wrap:not(.is-full) .lift-menu .coverage-key { display: none; } /* it's right under the map */
+  /* Controls: the map's buttons follow its edge (the margin in lib/lift.ts). */
+  .lifted :is(.map-buttons, .data-layers-btn) { transition: opacity 0.25s 0.5s, translate 0.75s cubic-bezier(0.5, 0, 0.15, 1); }
+  .menu-controls :is(.map-buttons, .data-layers-btn) { transition: opacity 0.2s, translate 0.95s cubic-bezier(0.22, 0.9, 0.2, 1); }
+  .menu-controls .map-buttons { translate: -14px 14px; }
+  .menu-controls .data-layers-btn { translate: -14px -14px; }
+  .layer-switch { padding-block: 14px; }
   .layer-name { font-size: 14px; }
 
   .learn-part > summary { flex-wrap: nowrap; padding-block: 0; }

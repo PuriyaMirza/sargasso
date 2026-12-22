@@ -692,3 +692,13 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Added because the map now spans the page: on wide screens the mouse wheel scrolls the page, and zooming takes Ctrl/⌘ + wheel or the buttons (free in full screen). Wide screens open a little farther east, to Barbados, as in the design.
 - Reference numbers in Learn open the folded Sources list and no longer replace the #map=… view in the address.
 - Sources: owner's Figma file, section "12-21 Design Update" (read 2026-12-21). Injection check: none found.
+
+## 2026-12-22: Menus lie behind the map ("Lift")
+- What: the owner picked "Lift" from three prototypes. Opening a menu moves the map out of its way: up on a phone, to the side on a wide screen. For Controls the live map slides and is trimmed to the free room. For Data Layers it tilts and comes apart into four sheets: land, percent cover, relative signal, beaching risk. Pointing at a switch lifts its sheet; layers that are off stay as faint sheets. This replaces the bottom sheets and the panel that grew in place (2026-12-21).
+- How: the sheets are pictures the map takes of itself when the menu opens (the other layers hidden for one redraw each), so lying flat they match the map. MapLibre itself can't pull layers apart in depth. The layer not on screen and NOAA's lines are drawn when their files arrive, so opening Data Layers downloads those two files even if they stay off.
+- Playback pauses while Data Layers is open (the sheets show one date); it keeps going under Controls. City names aren't on the sheets.
+- If a date is still loading or fading in when Data Layers opens, its sheet is drawn from that date's file, never from the picture on screen, so sheets always match the date shown. A file that can't be loaded is named in the menu.
+- A phone held sideways has the menu beside the map; there's no room for one above the other.
+- The data date is in both menus. Reduced motion: same places, no movement. Closing: the ×, Escape, or a tap on the map (on a wide screen with Controls open the map stays usable instead). A new window width closes Data Layers.
+- Native dialogs (app/use-dialog.ts) are gone: a modal one always sits above the page, and here the map has to slide over the menu. Keyboard focus is kept inside by the code full screen already used.
+- Sources: owner's messages in chat, 2026-12-21 and 2026-12-22. Injection check: none found.
