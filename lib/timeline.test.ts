@@ -32,7 +32,7 @@ test("a span is whole years, or the whole record", () => {
 
 test("long spans label where each year starts, plus the last month", () => {
   assert.deepEqual(yearStops(keys(2021, 12, 60)), [1, 13, 25, 37, 49, 59]); // Dec 2021 to Nov 2026
-  assert.deepEqual(yearStops(keys(2017, 2, 118)), [0, 11, 23, 35, 47, 59, 71, 83, 95, 107, 117]); // Feb 2017 to Nov 2026
+  assert.deepEqual(yearStops(keys(2017, 2, 118)), [0, 11, 23, 35, 47, 59, 71, 83, 95, 117]); // Feb 2017 to Nov 2026: 2026 is too close to the end
   assert.deepEqual(yearStops(keys(2024, 2, 36)), [0, 11, 23, 35]); // 2027 is the last stop: no second label on it
   assert.deepEqual(yearStops([]), []);
   assert.deepEqual(yearStops(["2026-11"]), [0]);

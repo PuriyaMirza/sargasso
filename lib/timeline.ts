@@ -38,13 +38,13 @@ export function labelStops(count: number): number[] {
 export function yearStops(months: string[]): number[] {
   if (months.length === 0) return [];
   const end = months.length - 1;
-  const room = end * 0.07;
+  const room = end * 0.1; // the last label is right-aligned, so it needs more room (320 px phones)
   const stops: number[] = [];
   months.forEach((m, i) => {
     const starts = i === 0 ? false : m.slice(0, 4) !== months[i - 1].slice(0, 4);
     if (starts && end - i >= room) stops.push(i);
   });
   // The record's first year may start mid-year: label it if the next one leaves room.
-  if (end > 0 && (stops[0] ?? end) >= Math.max(room, 6)) stops.unshift(0);
+  if (end > 0 && (stops[0] ?? end) >= Math.max(end * 0.07, 6)) stops.unshift(0);
   return [...stops, end];
 }
