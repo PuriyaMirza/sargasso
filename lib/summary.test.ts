@@ -9,7 +9,7 @@ const region = (id: string, amount: RegionSummary["amount"], extra: Partial<Regi
 const place = (amount: PlaceSummary["amount"], extra: Partial<PlaceSummary> = {}): PlaceSummary =>
   ({ name: "Cancún", lon: -86.85, lat: 21.16, value: 0.1, data_fraction: 1, amount, level: "usual", trend: null, usually_quiet: true, ...extra });
 const summary = (regions: RegionSummary[], month = 11): Summary =>
-  ({ window: ["2026-11-10", "2026-11-17", "2026-11-24", "2026-12-01"], compare_month: month, history_from: "2016-07", ring_km: [10, 50], regions, places: [] });
+  ({ window: ["2026-11-10", "2026-11-17", "2026-11-24", "2026-12-01"], compare_month: month, history_from: "2017-02", ring_km: [10, 50], regions, places: [] });
 const S = summary([]);
 
 test("lists read naturally", () => {
@@ -47,7 +47,7 @@ test("a region's status adds the season only when it says something", () => {
 });
 
 test("'among the highest' only for a high signal", () => {
-  assert.equal(regionStatus(region("x", "busy", { level: "well_above" }), S), "High signal, among the highest for November since 2016");
+  assert.equal(regionStatus(region("x", "busy", { level: "well_above" }), S), "High signal, among the highest for November since 2017");
   assert.equal(regionStatus(region("x", "some", { level: "well_above" }), S), "Some signal, higher than usual for November");
 });
 

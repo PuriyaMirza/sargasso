@@ -105,3 +105,7 @@ The owner approved leaving out pixels within 10 km of land, on the map and in th
 | Dec | <0.01 | 0.10 | 0.45 | 0.01 | 4.1 | 0.05 |
 
 Rank correlation (tied ranks averaged, from unrounded values): Caribbean 0.93 (was 0.91), W Atlantic vs `cwa` 0.94 (unchanged), Gulf 0.49 (was 0.31). With 12 monthly points these changes are small and not statistically meaningful; they show the mask doesn't hurt the comparison, not that it proves the mask right. The Gulf's October–December floor roughly halves (0.24–0.28 to 0.10–0.12) but still sits above spring, and Oct → Nov still rises slightly, so the Gulf stays exempt. The revised gate (Caribbean and W Atlantic at 0.8 or more; set on 2026-12-02 after the earlier results were known, replacing the original "index falls from October to November 2025 as the bulletin totals did") is still met.
+
+## After leaving out 2016 (2026-12-22)
+
+July and August 2016 no longer count toward each pixel's usual level (DECISIONS.md, 2026-12-22). Recomputed from the saved monthly PNGs. Rank correlations over 2025, before and after, from the index as stored (3 decimals): Caribbean 0.93 and 0.93, W Atlantic vs `cwa` 0.94 and 0.94, Gulf 0.49 and 0.49. The gate is still met, and the Gulf stays exempt.

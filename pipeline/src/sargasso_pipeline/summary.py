@@ -1,6 +1,6 @@
 """Data for the site's plain-language summary (docs/DECISIONS.md, 2026-12-03).
 
-How do the past four weeks compare with the same time of year since 2016, for
+How do the past four weeks compare with the same time of year since 2017, for
 each region and for the sea just off each city? Answers are relative words
 (quieter than usual, about usual, busier than usual), never amounts: the index
 is a quicklook signal (Hu et al. 2025), not tons, percent cover or a forecast.
@@ -20,7 +20,7 @@ Method, chosen so the comparison is like for like:
 - Focus places (`focus: true` in lib/cities.ts) also get a breakdown: the
   index in their ring for each of the daily frames on the site (each a 7-day
   composite, so neighbouring days overlap), a smoothed 30-day trend, and the
-  index for every month since 2016 (docs/DECISIONS.md, 2026-12-03).
+  index for every month since 2017 (docs/DECISIONS.md, 2026-12-03).
 
 One small download per run (about 2.5 MB, main server, with retries and the
 project's User-Agent, like the monthly job); everything else is already in
@@ -113,7 +113,7 @@ def compare_month(dates):
 
 def busy_level(history_by_month):
     """The place's level in a big month: the BUSY_PERCENTILE of all its
-    monthly values since 2016 (a median of the busiest calendar month is
+    monthly values since 2017 (a median of the busiest calendar month is
     near zero for many places, which made small blips read as "busy")."""
     values = [v for vs in history_by_month.values() for v in vs]
     return float(np.percentile(values, BUSY_PERCENTILE)) if values else 0.0
@@ -355,7 +355,7 @@ def build(data_dir, cache_dir=None, get=http_get):
             entry["focus"] = {"in_gulf": in_gulf, **breakdown(cells, gulf_off and in_gulf)}
         out_places.append(entry)
     return {
-        "note": "Relative words only: a quicklook signal compared with the same time of year since 2016, not tons, percent cover or a forecast (summary.py).",
+        "note": "Relative words only: a quicklook signal compared with the same time of year since 2017, not tons, percent cover or a forecast (summary.py).",
         "window": dates,
         "compare_month": month,
         "history_from": present[0]["month"],

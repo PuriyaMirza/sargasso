@@ -709,3 +709,10 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - What: the trim now animates with the slide. The layers lie flat behind the map for two frames before it moves, at no more than about 1.5 million pixels each. Layers that are on are drawn before anything moves, waiting at most 0.4 s for a slow file; the faint ones load when the mouse reaches the Data Layers button, or are drawn after the motion. The menu text appears once the map is off it, and fades in place on closing. From 1000 px the map starts gently and takes 1.7 s to open and 1.1 s to close (owner, same day: slower than the first 1.15 s and 0.75 s; `--slow` in app/globals.css sets the pace). A phone keeps 0.95 s and 0.75 s.
 - With "Reduce motion" on, the menus open and close at once, by design. The owner's Mac had it on, which is why no motion showed there at first.
 - Sources: owner's message in chat, 2026-12-22. Injection check: none found.
+
+## 2026-12-22: 2016 left out of the monthly record
+- Decision (owner, comment on the design canvas, 2026-12-22): the monthly record starts in 2017. July and August 2016 are removed from the archive, the "usual signal" baseline, the regional index and the "Lately" comparison, and the text says "since 2017". January 2017 stays as a missing month.
+- Why: 2016 had only two months with data, then a five-month gap. August 2016 was built from a single 7-day frame (most months use 4 or 5), yet ranked as the third brightest month on record.
+- Effect: recomputed from the saved monthly PNGs. The regional index changes by 0.001 (median) and at most 0.043 (Gulf, July 2026). The top of the map's color scale is unchanged (0.00098). On the November 2026 map, 99% of pixels move by 2.4% of the color scale or less; the largest move is 12%. In summary.json, one word changes: Montego Bay's level.
+- USF check, 2025: rank correlations unchanged (Caribbean 0.93, W Atlantic 0.94, Gulf 0.49), so the gate is still met (docs/validation/usf-2025-comparison.md).
+- Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.
