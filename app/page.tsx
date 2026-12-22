@@ -133,7 +133,7 @@ export default function Home() {
         <section className="block two-col" aria-labelledby="lately-title">
           <div>
             <p className="cap label">Lately <span className="slash">/</span> {windowLabel(summary)}</p>
-            <h2 id="lately-title" className="block-title lately-title">{headline(summary)}</h2>
+            <h2 id="lately-title" className="block-title">{headline(summary)}</h2>
             {headlineGaps(summary) && <p className="block-lead">{headlineGaps(summary)}</p>}
             <p className="block-note">{SUMMARY_NOTE}</p>
           </div>

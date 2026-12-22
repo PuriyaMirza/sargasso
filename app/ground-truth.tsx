@@ -39,7 +39,7 @@ export default function GroundTruth({ data }: { data: Caricoos }) {
       <h2 className="cap label" id="ground-title">Ground truth <span className="slash">/</span> La Parguera, Puerto Rico</h2>
       <div className="two-col">
         <div>
-          <p className="block-sub">Median {kg(last.median)} kg per metre</p>
+          <p className="block-title">Median {kg(last.median)} kg per metre</p>
           <p className="block-lead">
             Week of <time dateTime={last.date}>{formatDataDate(last.date)}</time>: the median (in CARICOOS’s unit) across
             the {last.n} stations with a good reading.

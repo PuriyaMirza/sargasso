@@ -116,10 +116,8 @@ a { color: inherit; }
 
 /* Sections under the map */
 .block { padding-block: var(--section); border-top: 1px solid var(--rule); }
-.block-title { margin: 8px 0 0; max-width: 12em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.12; }
-/* Smaller on phones and tablets, on the owner's canvas (2026-12-22) */
-@media (max-width: 999px) { .lately-title { max-width: 16em; font-size: 24px; line-height: 1.1; } }
-.block-sub { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.2; }
+/* Every section: a small-caps label, then its title, in one size across the page (owner, 2026-12-22). Only Learn's title is larger. */
+.block-title { margin: 8px 0 0; max-width: 16em; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
 .block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
@@ -144,14 +142,7 @@ a { color: inherit; }
 
 /* Monthly archive */
 .archive { padding-block: var(--section); border-top: 1px solid var(--rule); }
-.archive-head { display: flex; align-items: center; margin-bottom: 20px; }
-.archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
-.archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
-/* Phones: the years go under the title, which then fits on one line. */
-@media (max-width: 599px) {
-  .archive-head { display: block; }
-  .archive-years { display: block; margin-left: 0; }
-}
+.archive .block-title { margin-bottom: 20px; }
 .archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive .block-note { max-width: none; }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
@@ -442,7 +433,7 @@ html:has(.is-full) { overflow: hidden; }
 .learn-part:first-child { padding-top: 0; border-top: 0; } /* no line under the section's title */
 .learn-part:last-child { padding-bottom: 0; } /* the section's own space follows */
 .learn-head { margin-bottom: 24px; }
-.learn-head .cap { display: block; margin-bottom: 6px; color: #c1b6a3; font-size: 11px; }
+.learn-head .cap { display: block; margin-bottom: 8px; color: #c1b6a3; }
 .learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
 .learn-text h4, .learn-card h4 { margin: 32px 0 10px; font-weight: 400; font-size: 17px; }
 .learn-text p, .learn-list li, .learn-card p { margin: 0 0 16px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
@@ -506,12 +497,10 @@ html:has(.is-full) { overflow: hidden; }
   .data-credit { margin-top: 4px; font-size: 15px; }
   .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
-  .block-title { font-size: 40.8px; }
-  .block-sub { margin-top: 6px; font-size: 36px; }
+  .block-title { font-size: 36px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
-  .archive-head { margin-bottom: 32px; }
-  .archive h2 { font-size: 32px; }
+  .archive .block-title { margin-bottom: 32px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
   .archive .block-note { grid-column: 2; padding-left: 56px; } /* starts level with the cells: the year column and its gap */
@@ -554,7 +543,7 @@ html:has(.is-full) { overflow: hidden; }
   .learn { --part: 72px; }
   .learn .block-title { font-size: 56px; }
   .learn-head { display: flex; align-items: baseline; margin-bottom: 28px; }
-  .learn-head .cap { flex: 0 0 193px; margin: 0; font-size: 12px; }
+  .learn-head .cap { flex: 0 0 193px; margin: 0; }
   .learn-part h3 { font-size: 26px; }
   .learn-body { padding-left: 193px; }
   .learn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 840px; }
