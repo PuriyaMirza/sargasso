@@ -122,7 +122,7 @@ a { color: inherit; }
 .block-sub { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.2; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
-.block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
+.block-note { margin: 14px 0 0; text-wrap: pretty; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 
 /* Rows: a name, maybe a chart, and a value */
@@ -160,8 +160,7 @@ a { color: inherit; }
   .archive > summary::after { grid-area: 1 / 2; line-height: 26.4px; } /* the title's line height */
   .archive-years { grid-row: 2; margin-left: 0; }
 }
-.archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
-.archive-more { color: var(--stone); }
+.archive .block-text { margin: 0 0 20px; text-wrap: pretty; max-width: none; font-size: 18px; font-weight: 300; }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
 /* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
 @media (max-width: 359px) {
@@ -522,6 +521,7 @@ html:has(.is-full) { overflow: hidden; }
   .archive h2 { font-size: 32px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
+  .archive .block-note { grid-column: 2; padding-left: 56px; max-width: none; } /* starts level with the cells: the year column and its gap */
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
   .almanac-head, .almanac-year { font-size: 16px; font-weight: 300; }
 

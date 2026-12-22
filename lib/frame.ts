@@ -155,6 +155,7 @@ export type MonthRecord =
       frames: number;
       data_fraction: number;
       regions?: Record<string, { index: number | null; data_fraction: number }>; // filled once the backfill finishes
+      combined?: { index: number | null; data_fraction: number }; // Caribbean + Central West Atlantic as one area
     };
 
 /** The frame shown by the "Now" view. */
@@ -590,11 +591,10 @@ export function formatDataDate(isoDate: string): string {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-/** One number per month for the almanac grid: the mean of its regions' indexes, or null. */
+/** One number per month for the almanac grid: the Caribbean and Central West Atlantic
+ *  scored as one area (pipeline regions.py, combined_index), or null. */
 export function monthScore(record: MonthRecord): number | null {
-  if (record.missing) return null;
-  const values = Object.values(record.regions ?? {}).map((r) => r.index).filter((v): v is number => v !== null);
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  return record.missing ? null : record.combined?.index ?? null;
 }
 
 /** The shape of public/data/coastal.json (written by pipeline/coastal.py). */

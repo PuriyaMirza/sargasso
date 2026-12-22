@@ -210,7 +210,7 @@ def background(stack):
 
 
 def add_regional_index(data_dir, present):
-    """Fill in each month's `regions` from the saved PNGs (see regions.py).
+    """Fill in each month's `regions` and `combined` from the saved PNGs (see regions.py).
 
     The index counts what rises above each pixel's background (median over
     all months plus twice its normal wobble); the History map compares with
@@ -233,7 +233,9 @@ def add_regional_index(data_dir, present):
         raise FileNotFoundError(f"{land_path} is needed for the coastal mask")
     near_coast = coast.mask_for(land_path, first["bounds"], first["width"], first["height"])[::-1]  # south to north, like the stack
     for m, afai in zip(present, stack):
-        m["regions"] = regions.regional_index(np.where(near_coast, np.nan, afai), lat, lon, filtered, area)
+        offshore = np.where(near_coast, np.nan, afai)
+        m["regions"] = regions.regional_index(offshore, lat, lon, filtered, area)
+        m["combined"] = regions.combined_index(offshore, lat, lon, filtered, area)
 
     # Save the plain median as a PNG (north at the top, same encoding as the
     # months), so the History map can show each month relative to it. The map
@@ -265,6 +267,7 @@ def write_index(data_dir, records, with_regions=True):
         "index": "relative sargassum index derived from AFAI (not tons, not a forecast)",
         "composite": "mean of the 7-day composites sampled every 7th day of each month",
         "regional_index": "area-weighted mean of AFAI above each pixel's background (its median over all months plus 2x its normal month-to-month wobble), x 10000; pixels within 10 km of land are left out; regions are approximate boxes",
+        "combined_index": f"the regional index over {' and '.join(regions.COMBINED)} as one area, so each counts by its sea area (the Monthly Regional Index grid)",
         "stride": MONTHLY_STRIDE,
         "width": first["width"],
         "height": first["height"],
@@ -343,7 +346,7 @@ def needs_regions(data_dir, records):
     present = [m for m in records.values() if not m.get("missing")]
     if not present:
         return False
-    if any("regions" not in m for m in present):
+    if any("regions" not in m or "combined" not in m for m in present):
         return True
     index = load_json(Path(data_dir) / "monthly.json") or {}
     return "baseline" not in index or not (Path(data_dir) / BASELINE_PNG).exists()
