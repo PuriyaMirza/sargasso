@@ -723,3 +723,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Effect on 21 December 2026: Gulf "Not reliable this time of year" (the existing October to December rule); Northern West Atlantic "High signal, higher than usual for December", with a line saying USF has no figure to check it against. The Caribbean and Central West Atlantic read the same. Galveston and Veracruz lie wholly outside coverage, so they are left out of summary.json instead of reading "too cloudy".
 - Not changed: monthly.json's Gulf index still averages whatever was covered each month, so Gulf months before and after August 2024 aren't quite like for like.
 - Sources: owner's comments on the design canvas, 2026-12-22; coverage measured from the saved monthly PNGs. Injection check: none found.
+
+## 2026-12-22: Choose how many years the Monthly timeline shows
+- What: 1 year, 3 years, 5 years or All, under the Monthly menu in Controls; it opens on 1 year (owner, canvas comments, 2026-12-22, picked from three designs). Play runs through the chosen span. This replaces "12 months at a time" (2026-12-21).
+- How: over more than a year, the timeline labels and dots mark where each year starts, plus the last month; every month is still a stop. A month picked in the archive keeps the chosen span: the timeline moves to the stretch that holds it, as before.
+- Also (owner, same thread): double the space around the line above "Data layer", and more room at the bottom of Controls, which may now fill up to 72% of a phone's screen (was 66%).
+- Sources: owner's comments on the design canvas, 2026-12-22. Injection check: none found.

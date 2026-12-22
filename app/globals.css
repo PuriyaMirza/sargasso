@@ -189,7 +189,7 @@ a { color: inherit; }
 .map-panel-toggle { display: flex; align-items: center; gap: 6px; flex: none; color: var(--sand); font-size: 11px; letter-spacing: 0.14em; }
 .map-panel-name { margin: 2px 0 4px; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.2; }
 .map-panel-text { margin: 0 0 12px; color: #c9c5bb; font-size: 14px; line-height: 20px; }
-.map-panel-layer { padding-top: 18px; border-top: 1px solid #454540; }
+.map-panel-layer { padding-top: 36px; border-top: 1px solid #454540; }
 .legend-row { display: flex; align-items: flex-start; gap: 8px; }
 .legend { flex: 1; min-width: 0; }
 .legend-bar { height: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background-origin: border-box; }
@@ -211,7 +211,8 @@ a { color: inherit; }
 .now > .coverage-key { margin: 0 0 32px 1px; }
 
 /* Timeline */
-.timeline { padding-bottom: 14px; }
+.timeline { padding-bottom: 28px; }
+.timeline .range-tabs { margin: 4px 0 12px; }
 .timeline-row { display: flex; align-items: center; justify-content: space-between; }
 .range-select { position: relative; display: flex; align-items: center; }
 .range-select select { appearance: none; min-height: 44px; margin: 0; padding: 0 24px 0 6px; border: 0; border-radius: 0; background: transparent; color: var(--paper); font: inherit; font-size: 16px; cursor: pointer; }
@@ -316,6 +317,10 @@ a { color: inherit; }
 .lift-line:nth-child(3) { --wait: 0.14s; }
 .lift-line:nth-child(4) { --wait: 0.21s; }
 .lift-line:nth-child(5) { --wait: 0.28s; }
+/* Controls may take more of a phone's screen, with more room at the bottom (owner, 2026-12-22). */
+@media (max-width: 999px) and (min-height: 501px) {
+  .lift-menu[data-menu-box="controls"] { max-height: 72svh; padding-bottom: max(36px, env(safe-area-inset-bottom, 0px)); }
+}
 /* A phone on its side: too short for the map above the menu, so they sit side by side. */
 @media (max-width: 999px) and (max-height: 500px) and (orientation: landscape) {
   .lift-menu { left: 50%; max-height: 100svh; }

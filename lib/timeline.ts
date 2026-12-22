@@ -1,8 +1,12 @@
 // The controls panel's timeline (app/explorer.tsx). Pure helpers, tested in
 // lib/timeline.test.ts.
 
-/** Months the Monthly timeline shows at once; older ones come from the archive grid. */
-export const MONTHS_SHOWN = 12;
+/** The Monthly timeline's lengths, in years ("all": the whole record). It opens on 1. */
+export const SPANS = [1, 3, 5, "all"] as const;
+export type Span = (typeof SPANS)[number];
+
+/** How many months a span shows, out of `count`. */
+export const spanMonths = (span: Span, count: number) => (span === "all" ? Math.max(1, count) : span * 12);
 
 /**
  * The stretch of `size` frames that holds `index`, counted back in whole
@@ -19,9 +23,28 @@ export function frameWindow(count: number, index: number, size: number): [number
 /** Which stops get a label: every third month or every seventh day, and always the last. */
 export function labelStops(count: number): number[] {
   if (count <= 0) return [];
-  const step = count <= MONTHS_SHOWN ? 3 : 7;
+  const step = count <= 12 ? 3 : 7;
   const stops: number[] = [];
   // Skip one that would run into the last label.
   for (let i = 0; i < count - 1; i += step) if (count - 1 - i >= step / 2) stops.push(i);
   return [...stops, count - 1];
+}
+
+/**
+ * Stops for a stretch longer than a year ("YYYY-MM" keys): where each year
+ * starts, and the last month. Years too close to the end or to each other to
+ * fit a label are skipped.
+ */
+export function yearStops(months: string[]): number[] {
+  if (months.length === 0) return [];
+  const end = months.length - 1;
+  const room = end * 0.07;
+  const stops: number[] = [];
+  months.forEach((m, i) => {
+    const starts = i === 0 ? false : m.slice(0, 4) !== months[i - 1].slice(0, 4);
+    if (starts && end - i >= room) stops.push(i);
+  });
+  // The record's first year may start mid-year: label it if the next one leaves room.
+  if (end > 0 && (stops[0] ?? end) >= Math.max(room, 6)) stops.unshift(0);
+  return [...stops, end];
 }
