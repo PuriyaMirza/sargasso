@@ -483,7 +483,7 @@ html:has(.is-full) { overflow: hidden; }
   .archive h2 { font-size: 32px; }
   .archive { padding-bottom: 56px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
-  .archive .block-text { margin: 0; max-width: 42ch; }
+  .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
   .almanac-head, .almanac-year { font-size: 16px; font-weight: 300; }
 

@@ -86,7 +86,7 @@ const PHONE_START: [[number, number], [number, number]] = [[-85, 12], [-69, 27]]
 /** Where a wider screen starts: Cancún to just past Puerto Rico, centred on
  *  Jamaica (owner's screenshot, 2026-12-22). Whichever side is tighter sets
  *  the zoom, so Cancún and San Juan both stay in view on any wide window. */
-const DESKTOP_START: [[number, number], [number, number]] = [[-88.5, 13], [-63.5, 23]];
+const DESKTOP_START: [[number, number], [number, number]] = [[-88.2, 13.5], [-64.7, 22.5]];
 
 const PHONE = "(max-width: 999px)";
 
