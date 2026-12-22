@@ -788,3 +788,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Limits, said on the page: good for seasons and standout years; similar months can be in the wrong order; drift in the satellite readings isn't corrected. The wording follows the science review, which also asked to say that the number is signal above the usual level, away from the coast.
 - Why: the owner asked for the most accurate fix in chat and approved this one, 2026-12-22. Injection check: none found (text of the USF bulletins read; keyword search of all 66).
 - Text: two sentences beside the grid (what it shows, how to read it); the method, limits and color scale are a 14 px note under the grid. The owner asked for a shorter text, 2026-12-22.
+
+## 2026-12-22: No accordions, full-width text by the month grid
+- Monthly Regional Index, "How to read this data" and "Each station, latest week" are always open, with plain headings instead of accordions. Learn already was. No text was removed.
+- Under 1000 px, the grid's text and note run to the page margins (Safari's `text-wrap: pretty` ended them early). Wide screens keep the text in its column.
+- Why: the owner asked in chat, 2026-12-22, and approved it on the preview. Injection check: none found.

@@ -37,8 +37,8 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
           </div>
         )}
       </div>
-      <details className="fold-acc">
-        <summary>How to read this data</summary>
+      <div className="sub-block">
+        <h3>How to read this data</h3>
         <p className="block-text">
           The offshore signal and USF’s tonnage are separate measures and don’t match in size. The offshore
           index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a
@@ -54,7 +54,7 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
             for a specific beach. USF: “{outlook.summary}”
           </p>
         )}
-      </details>
+      </div>
     </section>
   );
 }
