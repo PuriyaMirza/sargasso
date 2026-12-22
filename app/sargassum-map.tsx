@@ -31,6 +31,7 @@ import {
   buildDensityLut, buildLut, colorize, colorizeAnomaly, fillSmallGaps, paintClouds, smoothCodes, type FrameRef,
 } from "@/lib/frame";
 import { freezeProjection } from "@/lib/lift";
+import { FADE_MS } from "@/lib/timeline";
 
 export type MapStatus = "loading" | "ready" | "error";
 
@@ -48,7 +49,6 @@ export type MapFocus =
 const LAND = "#0f1114";
 const OUTSIDE = LAND;
 const COASTLINE = "#3a3d3e"; // dark charcoal: the coast reads mostly from water meeting land (owner, 2026-12-17)
-const FADE_MS = 750; // crossfade between frames, eased in and out (instant with reduced motion)
 
 type Props = {
   frame: FrameRef;
@@ -57,6 +57,7 @@ type Props = {
   showCoastal?: boolean;
   onView?: (view: Box) => void; // the visible area, after each move
   onStatus: (status: MapStatus) => void;
+  onSettled?: (url: string) => void; // the frame asked for is on the map, or couldn't be loaded
   onZoomer?: (zoom: ((step: 1 | -1) => void) | null) => void; // hands over the zoom for the page's own buttons
   onSheets?: (take: TakeSheets | null) => void; // hands over a function that pictures each layer
   full?: boolean; // full screen: the wheel zooms without a modifier key
@@ -89,13 +90,13 @@ const DESKTOP_START: [[number, number], [number, number]] = [[-93, 9], [-56, 25]
 
 const PHONE = "(max-width: 999px)";
 
-export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onView, onZoomer, onSheets, full = false, focus = null }: Props) {
+export default function SargassumMap({ frame, detail = null, coastalUrl = null, showCoastal = false, onStatus, onSettled, onView, onZoomer, onSheets, full = false, focus = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Set once the map and its frame layer exist; used by the frame-swap effect.
   const showRef = useRef<((frame: FrameRef) => Promise<void>) | null>(null);
   const frameRef = useRef(frame);
   // Keep the newest callbacks without re-creating the map when they change.
-  const callbacks = useRef({ onStatus, onView, onZoomer, onSheets });
+  const callbacks = useRef({ onStatus, onSettled, onView, onZoomer, onSheets });
   const detailShowRef = useRef<((d: DetailFrame | null) => void) | null>(null);
   const coastalShowRef = useRef<((on: boolean) => void) | null>(null);
   const coastalRef = useRef({ url: coastalUrl, on: showCoastal });
@@ -105,7 +106,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
   const wheelRef = useRef<(() => void) | null>(null);
   const fullRef = useRef(full);
   useEffect(() => {
-    callbacks.current = { onStatus, onView, onZoomer, onSheets };
+    callbacks.current = { onStatus, onSettled, onView, onZoomer, onSheets };
     fullRef.current = full;
     detailRef.current = detail;
     coastalRef.current = { url: coastalUrl, on: showCoastal };
@@ -135,7 +136,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
 
   // Swap the image when the frame changes (after the map has started).
   useEffect(() => {
-    showRef.current?.(frame).catch((err) => console.error("Couldn't show the frame:", err));
+    showRef.current?.(frame)
+      .catch((err) => console.error("Couldn't show the frame:", err))
+      .then(() => { if (frameRef.current === frame) callbacks.current.onSettled?.(frame.url); }); // not if a newer one was asked for
   }, [frame]);
 
   useEffect(() => {
@@ -387,7 +390,10 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         if (focusRef.current) showFocus(focusRef.current);
         if (detailRef.current) showDetail(detailRef.current);
         reportView();
-        if (wanted !== first) await show(wanted);
+        // The date may have changed while the map was starting.
+        const latest = frameRef.current;
+        if (latest !== first) await show(latest).catch((err) => console.error("Couldn't show the frame:", err));
+        if (!stopped && frameRef.current === latest) callbacks.current.onSettled?.(latest.url);
       });
 
       // Log every map error. Only show the "couldn't load" message if the

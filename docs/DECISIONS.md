@@ -736,6 +736,6 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-12-22: "Lately" heading leaves out the Atlantic off the US; faster long plays; smaller phone headings
 - "Lately": the heading no longer names the Atlantic off the US, because USF's monthly bulletins give no total to check it against (validation finding 5). USF's weekly density images do cover part of it. The line under it says so, and the region keeps its own row in the list.
-- Play: over 3 years, 5 years or All, each month shows for 1 second instead of 1.8. All takes about 2 minutes instead of 3.5. Not faster, because the map's crossfade takes 0.75 s and months would be skipped. 1 year and 30 days are unchanged.
+- Play: over 3 years, 5 years or All, each month shows for 1 second instead of 1.8. All takes about 2 minutes instead of 3.5. Not faster, because the map's crossfade takes 0.75 s. Play now waits for each month's map to appear, so on a slow connection it slows down instead of showing a newer date over an older map (found in review). 1 year and 30 days are unchanged.
 - Headings: "Monthly archive" and the "Lately" heading are 24 px on phones and tablets, as the owner set them on the canvas. Wide screens keep their sizes.
 - Approved by the owner in chat, 2026-12-22. Injection check: none found.

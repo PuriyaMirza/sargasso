@@ -28,7 +28,7 @@ import { COAST_KM } from "@/lib/coast";
 import { AUTO_DETAIL_DELAY_MS, DETAIL_CACHE_SIZE, detailKey, snapBox, unpackFrame, type Box, type DetailFrame } from "@/lib/detail";
 import { assembleFine, tilesFor } from "@/lib/density";
 import { beachingLevels, beachingUrl, coverUrl, type History, type Moment } from "@/lib/layers";
-import { frameWindow, labelStops, spanMonths, yearStops, type Span } from "@/lib/timeline";
+import { FADE_MS, frameWindow, labelStops, spanMonths, yearStops, type Span } from "@/lib/timeline";
 import Archive from "./archive";
 import DataLayers from "./data-layers";
 import { CollapseIcon, ExpandIcon, LayersIcon, LayersPinIcon, PauseOutlineIcon, PlayOutlineIcon, ZoomInIcon, ZoomOutIcon } from "./icons";
@@ -42,8 +42,7 @@ import { useLift, usePhone, type Menu } from "./use-lift";
 const SargassumMap = dynamic(() => import("./sargassum-map"), { ssr: false });
 
 const PLAY_MS = 1800; // time per frame when playing (halved speed on the owner's ask, 2026-12-17)
-// Over more than a year (owner, 2026-12-22). Longer than the map's 750 ms
-// crossfade (FADE_MS); any faster and months would be skipped.
+// Over more than a year (owner, 2026-12-22). Longer than the map's crossfade (FADE_MS).
 const PLAY_LONG_MS = 1000;
 
 /** Ask the site's detail route for every grid cell in one snapped box. */
@@ -179,6 +178,8 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // date, so it's only drawn while that frame is on screen.
   const [mapView, setMapView] = useState<Box | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [settledUrl, setSettledUrl] = useState<string | null>(null); // the last frame the map finished with
+  const steppedAt = useRef(0); // when Play last moved on (performance.now())
   // Recent replies by detailKey (oldest first), so panning back is instant.
   const [detailCache, setDetailCache] = useState<Map<string, DetailFrame>>(() => new Map());
   // The newest reply: it stays on screen while the next area loads.
@@ -361,20 +362,26 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const togglePlay = () => {
     cancelOpening();
     if (!playing && index >= last) showIndex(first); // replay from the start
+    steppedAt.current = performance.now();
     setPlaying(!playing);
   };
-  // While playing, step forward one frame at a time; stop on the last one.
+  // While playing, step forward one frame at a time; stop on the last one. Each
+  // step waits until the map shows its frame and has faded it in, so on a slow
+  // connection Play slows down and the date never runs ahead of the map.
+  const settled = settledUrl === frame.url;
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !settled) return;
+    const left = steppedAt.current + (manyYears ? PLAY_LONG_MS : PLAY_MS) - performance.now();
     const timer = setTimeout(() => {
+      steppedAt.current = performance.now();
       const next = Math.min(index + 1, last);
       showIndex(next);
       if (next >= last) setPlaying(false);
-    }, manyYears ? PLAY_LONG_MS : PLAY_MS);
+    }, Math.max(FADE_MS, left));
     return () => clearTimeout(timer);
     // showIndex only depends on the view, and changing the view stops playing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, index, last, manyYears]);
+  }, [playing, settled, index, last, manyYears]);
 
   // A month picked in the archive: show it, and bring the map back if it has
   // mostly scrolled away, so the tap visibly does something.
@@ -442,6 +449,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
               coastalUrl={beachUrl}
               showCoastal={coastalOn && beachUrl !== null}
               onStatus={setStatus}
+              onSettled={setSettledUrl}
               onView={setMapView}
               onZoomer={(zoom) => { zoomBy.current = zoom; }}
               onSheets={(take) => { takeSheets.current = take; }}
