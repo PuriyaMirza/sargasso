@@ -102,6 +102,7 @@ a { color: inherit; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
 /* Inline links in the intro: 44 px to tap, without moving the text. */
 .lede a { padding: 12px 10px; margin-inline: -10px; }
+.data-credit a { padding-block: 12px; }
 /* Text links in a row: 44 px tall to tap, without changing the layout. */
 .data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 .link-button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
@@ -468,11 +469,11 @@ html:has(.is-full) { overflow: hidden; }
 @media (min-width: 1000px) {
   .frame { max-width: none; } /* --pad sets the width */
   .now { padding-top: 24px; }
-  .now-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .now-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; }
   .now-head h1 { font-size: 70.7px; line-height: 74px; }
   .lede { margin-top: 10px; color: var(--sand); font-size: 16px; text-wrap: balance; }
   .data-credit { margin-top: 4px; font-size: 15px; }
-  .latest { flex: none; text-align: right; }
+  .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
   .block { padding-block: 72px; }
   .block-title { font-size: 40.8px; }
