@@ -68,12 +68,14 @@ type Loaded = { rects: Rect[]; url: string };
 /** The map's layers as separate pictures, for the Data Layers menu (map-sheets.tsx). */
 export type SheetName = "land" | "cover" | "signal" | "risk";
 export type Sheets = Record<SheetName, HTMLCanvasElement>;
-/** What to picture: the frame for each kind of data (null: none for this date) and NOAA's lines; onFail names a sheet whose file couldn't be read. */
-export type SheetSources = { signal: FrameRef; cover: FrameRef | null; riskUrl: string | null; onFail: (sheet: SheetName) => void };
+/** What to picture: the frame for each kind of data (null: none for this date) and NOAA's lines; `on`: the layers switched on; onFail names a sheet whose file couldn't be read. */
+export type SheetSources = { signal: FrameRef; cover: FrameRef | null; riskUrl: string | null; on: SheetName[]; onFail: (sheet: SheetName) => void };
+export type SheetFiles = { signal: FrameRef | null; cover: FrameRef | null; riskUrl: string | null };
 export type TakeSheets = {
-  (sources: SheetSources): Sheets | null;
+  /** `ready` settles once the layers that are on are drawn; faint ones may come after the motion. */
+  (sources: SheetSources): { sheets: Sheets; ready: Promise<unknown> } | null;
   /** Load the sheets that aren't on screen ahead of time (the pointer is on the button). */
-  warm: (sources: Pick<SheetSources, "signal" | "cover" | "riskUrl">) => void;
+  warm: (sources: SheetFiles) => void;
 };
 
 /** Where a phone starts: the Yucatán to Hispaniola, centred on Cuba and Jamaica.
@@ -590,7 +592,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
       sheetRisks.set(url, lines);
       return lines;
     }
-    function warmSheets({ signal, cover, riskUrl }: Pick<SheetSources, "signal" | "cover" | "riskUrl">) {
+    function warmSheets({ signal, cover, riskUrl }: SheetFiles) {
       const ignore = () => {}; // opening the menu tries again, and says so if it fails
       for (const f of [signal, cover]) if (f && !sheetImages.has(f.url)) sheetImage(f).catch(ignore);
       if (riskUrl && !sheetRisks.has(riskUrl)) sheetRisk(riskUrl).catch(ignore);
@@ -600,8 +602,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
     // Land and the data on screen are drawn by the map itself, by hiding the
     // other layers for one redraw each; it all happens before the browser
     // paints, so nothing flickers. The rest is drawn from its files: at once if
-    // they're loaded, otherwise after the motion, so the work can't make it stutter.
-    function takeSheets({ signal, cover, riskUrl, onFail }: SheetSources): Sheets | null {
+    // they're loaded or the layer is on, otherwise after the motion, so the work
+    // can't make it stutter.
+    function takeSheets({ signal, cover, riskUrl, on, onFail }: SheetSources): ReturnType<TakeSheets> {
       if (!map || !frameReady || !shown) return null;
       const m = map;
       const gl = m.getCanvas();
@@ -651,7 +654,13 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         m.redraw();
       }
 
-      const afterMotion = () => new Promise((done) => setTimeout(done, 1300)); // globals.css, --lift-open
+      const waits: Promise<unknown>[] = [];
+      // Loads and draws one sheet; 1300 ms is past the motion (globals.css, --lift-open).
+      const drawLater = <T,>(name: SheetName, get: () => Promise<T>, draw: (file: T) => void) => {
+        const begin = async () => { if (!stopped) draw(await get()); };
+        if (on.includes(name)) waits.push(begin().catch(fail(name)));
+        else setTimeout(() => begin().catch(fail(name)), 1300);
+      };
       const fail = (name: SheetName) => (err: unknown) => {
         console.error(`Couldn't draw the ${name} sheet:`, err);
         if (!stopped) onFail(name);
@@ -666,7 +675,7 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         };
         const ready = sheetImages.get(f.url);
         if (ready) draw(ready);
-        else afterMotion().then(() => sheetImage(f)).then(draw).catch(fail(name));
+        else drawLater(name, () => sheetImage(f), draw);
       }
       if (riskUrl) {
         // Placed as the map is now, drawn when the file arrives: the map can change size meanwhile.
@@ -695,9 +704,9 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         };
         const ready = sheetRisks.get(riskUrl);
         if (ready) draw(ready);
-        else afterMotion().then(() => sheetRisk(riskUrl)).then(draw).catch(fail("risk"));
+        else drawLater("risk", () => sheetRisk(riskUrl), draw);
       }
-      return sheets;
+      return { sheets, ready: Promise.all(waits) };
     }
 
     // A focus place: a thin ring at the outer edge of the area its numbers

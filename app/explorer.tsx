@@ -274,34 +274,50 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   const layersButton = useRef<HTMLButtonElement>(null);
   const returnTo = useRef<Menu | null>(null); // the menu just closed: its button gets the focus back
   const [preparing, setPreparing] = useState(false);
+  const opening = useRef(0); // counts openings, so an old one can't act on a newer one
   const openMenu = (next: Menu) => {
     if (preparing) return;
-    if (next === "layers") {
-      setPlaying(false); // the sheets are still pictures of one date
-      setPointed(null);
-      setFailedSheets([]);
-      setSheets(takeSheets.current?.({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl, onFail: (name) => setFailedSheets((names) => (names.includes(name) ? names : [...names, name])) }) ?? null);
-    }
     if (next === "controls") { setMenu(next); return; }
-    // Two frames with the sheets lying flat, unseen, behind the map: the browser
-    // passes them to the graphics card now rather than during the motion.
+    const mine = ++opening.current;
+    const current = () => opening.current === mine;
+    setPlaying(false); // the sheets are still pictures of one date
+    setPointed(null);
+    setFailedSheets([]);
+    const taken = takeSheets.current?.({
+      signal: signalFrame,
+      cover: coverSheet,
+      riskUrl: beachUrl,
+      on: [frame.density ? "cover" : "signal", ...(coastalOn ? ["risk" as const] : [])],
+      onFail: (name) => { if (current()) setFailedSheets((names) => (names.includes(name) ? names : [...names, name])); },
+    });
+    setSheets(taken?.sheets ?? null);
+    // First the sheets lie flat, unseen, behind the map: until the layers that
+    // are on are drawn (not waiting long for a slow file), then two frames for
+    // the browser to pass them to the graphics card before anything moves.
     setPreparing(true);
-    requestAnimationFrame(() => requestAnimationFrame(() => { setPreparing(false); setMenu(next); }));
+    const soon = new Promise((done) => setTimeout(done, 400));
+    Promise.race([taken?.ready, soon]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!current()) return;
+      setPreparing(false);
+      setMenu(next);
+    })));
   };
+  const cancelOpening = () => { opening.current++; setPreparing(false); };
   const closeMenu = () => { returnTo.current = menu; setMenu(null); };
   useEffect(() => {
-    if (!menu) return;
+    if (!menu && !preparing) return;
     // Escape closes the menu wherever the focus is, and must not also leave
     // full screen, so this listener runs before the one above (capture).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopImmediatePropagation();
+      cancelOpening();
       returnTo.current = menu;
       setMenu(null);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [menu]);
+  }, [menu, preparing]);
   const lifted = useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose: closeMenu });
   useEffect(() => {
     if (menu !== null || returnTo.current === null) return;
@@ -342,6 +358,7 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
   // A month picked in the archive: show it, and bring the map back if it has
   // mostly scrolled away, so the tap visibly does something.
   const pickMonth = (month: string) => {
+    cancelOpening();
     if (menu === "layers") setMenu(null); // its sheets belong to the old month
     changeView("history");
     setMonthIndex(months.indexOf(month));
@@ -365,6 +382,10 @@ export default function Explorer({ latest, monthly, coastal, density, layerHisto
     : moment.kind === "now" ? densityFrame(density)
       : savedCover && layerHistory ? coverFrame(density, savedCover, layerHistory.cover.encoding) : null;
 
+  // NOAA's lines are kept ready while they're on, so their sheet never opens empty.
+  useEffect(() => {
+    if (coastalOn && beachUrl) takeSheets.current?.warm({ signal: null, cover: null, riskUrl: beachUrl });
+  }, [coastalOn, beachUrl]);
   const warmSheets = () => takeSheets.current?.warm({ signal: signalFrame, cover: coverSheet, riskUrl: beachUrl });
 
   const coverMissing = coverOn && !frame.density;
