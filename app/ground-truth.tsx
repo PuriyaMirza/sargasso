@@ -72,8 +72,8 @@ export default function GroundTruth({ data }: { data: Caricoos }) {
               ))}
             </div>
           </figure>
-          <details className="fold-acc">
-            <summary>Each station, latest week</summary>
+          <div className="sub-block">
+            <h3>Each station, latest week</h3>
             <ul className="rows">
               {active.map((s) => (
                 <li key={s.id}>
@@ -82,7 +82,7 @@ export default function GroundTruth({ data }: { data: Caricoos }) {
                 </li>
               ))}
             </ul>
-          </details>
+          </div>
         </div>
       </div>
     </section>

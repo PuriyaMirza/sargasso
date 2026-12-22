@@ -11,11 +11,11 @@ export default function Archive({ monthly, selected, onSelect }: {
 }) {
   const years = [monthly.months[0], monthly.months[monthly.months.length - 1]].map((m) => m.month.slice(0, 4));
   return (
-    <details className="archive" open>
-      <summary>
-        <h2>Monthly Regional Index</h2>
+    <section className="archive" aria-labelledby="archive-title">
+      <div className="archive-head">
+        <h2 id="archive-title">Monthly Regional Index</h2>
         <span className="archive-years">{years[0]} – {years[1]}</span>
-      </summary>
+      </div>
       <div className="archive-body">
         <p className="block-text">
           How far the satellite signal rises above its usual level in the Caribbean and Central West Atlantic. Brighter
@@ -28,7 +28,7 @@ export default function Archive({ monthly, selected, onSelect }: {
           not the map; the top and bottom 5% share the end colors.
         </p>
       </div>
-    </details>
+    </section>
   );
 }
 

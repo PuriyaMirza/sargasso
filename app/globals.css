@@ -122,7 +122,7 @@ a { color: inherit; }
 .block-sub { margin: 10px 0 0; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.2; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
-.block-note { margin: 14px 0 0; text-wrap: pretty; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
+.block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 
 /* Rows: a name, maybe a chart, and a value */
@@ -137,30 +137,23 @@ a { color: inherit; }
 .rows-spark svg { display: block; width: 100%; }
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* Accordions: − and + on the right, level with the title's first line (owner, 2026-12-22) */
-.archive > summary, .fold-acc > summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
-.archive > summary::-webkit-details-marker, .fold-acc > summary::-webkit-details-marker { display: none; }
-.archive > summary::after, .fold-acc > summary::after { content: "+"; margin-left: auto; padding-left: 16px; font-size: 24px; line-height: 1; color: var(--link); }
-.archive[open] > summary::after, .fold-acc[open] > summary::after { content: "−"; }
-.fold-acc { margin-top: 20px; }
-.fold-acc > summary { min-height: 44px; font-size: 16px; }
-.fold-acc > .rows { margin-top: 0; }
-.fold-acc:last-child:not([open]) { margin-bottom: -11px; } /* its 44 px row is taller than its text: keeps the space under a section even */
+/* A titled part inside a section (the accordions until 2026-12-22) */
+.sub-block { margin-top: 32px; }
+.sub-block h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.sub-block > .rows { margin-top: 0; }
 
 /* Monthly archive */
 .archive { padding-block: var(--section); border-top: 1px solid var(--rule); }
-.archive > summary { min-height: 44px; }
-@media (min-width: 600px) and (max-width: 999px) { .archive > summary { margin-block: -8px; } } /* one line of title in a 44 px row */
-.archive[open] > summary { margin-bottom: 20px; }
+.archive-head { display: flex; align-items: center; margin-bottom: 20px; }
 .archive h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; }
 .archive-years { margin-left: 16px; white-space: nowrap; color: var(--sand); font-size: 16px; font-weight: 300; }
 /* Phones: the years go under the title, which then fits on one line. */
 @media (max-width: 599px) {
-  .archive > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; }
-  .archive > summary::after { grid-area: 1 / 2; line-height: 26.4px; } /* the title's line height */
-  .archive-years { grid-row: 2; margin-left: 0; }
+  .archive-head { display: block; }
+  .archive-years { display: block; margin-left: 0; }
 }
-.archive .block-text { margin: 0 0 20px; text-wrap: pretty; max-width: none; font-size: 18px; font-weight: 300; }
+.archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
+.archive .block-note { max-width: none; }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
 /* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
 @media (max-width: 359px) {
@@ -517,11 +510,11 @@ html:has(.is-full) { overflow: hidden; }
   .block-sub { margin-top: 6px; font-size: 36px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
   .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
-  .archive[open] > summary { margin-bottom: 32px; }
+  .archive-head { margin-bottom: 32px; }
   .archive h2 { font-size: 32px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
-  .archive .block-note { grid-column: 2; padding-left: 56px; max-width: none; } /* starts level with the cells: the year column and its gap */
+  .archive .block-note { grid-column: 2; padding-left: 56px; } /* starts level with the cells: the year column and its gap */
   .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
   .almanac-head, .almanac-year { font-size: 16px; font-weight: 300; }
 
