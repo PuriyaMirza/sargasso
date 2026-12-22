@@ -734,8 +734,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - What: the intro now reads "A quicklook of floating sargassum across the Caribbean, Gulf of Mexico, and Western Atlantic using USF satellite data via NOAA ERDDAP.", with USF and NOAA ERDDAP linked. The separate "Data Source" line (phones) and "Data from USF via NOAA ERDDAP" link (wide screens) are gone. On phones and tablets, the space above the title went from 24 to 36 px and the space above the map from 20 to 30 px. The full credits stay at the foot of the page.
 - Why: the owner's wording and spacing from the design canvas, asked for in the app in chat, 2026-12-22. Injection check: none found.
 
-## 2026-12-22: Phone map 20% taller, bigger phone title
-- What: below 700 px wide, the map is 20% taller than before (390 × 844 screen: 390 to 468 px) and the page title is 40 px (was 34). Tablets, wide screens and full screen are unchanged.
-- Effect: the date and color key still fit on a 390 × 844 screen. At 390 × 664 the date and color bar fit, but the bar's labels are cut at the screen edge and the two missing-data lines need a short scroll. At 320 × 568 the date and color key need a scroll.
-- Title weight: the owner asked for slightly lighter, but the title already uses 300, Cormorant's lightest. Trimming the letters with a hairline in the page color was tried and dropped, because it cut visible nicks into them.
-- Why: the owner asked in chat, 2026-12-22, after previewing 10%. Injection check: none found.
+## 2026-12-22: Bigger page title on phones
+- What: below 700 px wide, the page title is 44 px (was 34). Tablets and wide screens are unchanged.
+- Tried and undone: a phone map 10%, then 20% taller. The owner previewed both and chose to keep the map as it was. The title's weight also stays: 300 is the lightest its font (Cormorant) has.
+- Why: the owner asked in chat, 2026-12-22. Injection check: none found.

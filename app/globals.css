@@ -96,7 +96,7 @@ a { color: inherit; }
 .gold { margin: 0; color: #d6bd95; font-size: 11px; }
 
 .now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1.1; }
-@media (max-width: 699px) { .now-head h1 { font-size: 40px; } } /* phones: a bigger title */
+@media (max-width: 699px) { .now-head h1 { font-size: 44px; } } /* phones: a bigger title */
 .lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.3; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
 /* Inline links in the intro: 44 px to tap, without moving the text. */
@@ -161,8 +161,7 @@ a { color: inherit; }
 /* ---------- Map ---------- */
 /* Phone: the map edge to edge, its panel under it. */
 .map-wrap { margin: 30px calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l)); scroll-margin-top: 12px; }
-.map-area { --map-h: min(100vw, max(300px, calc(100svh - 330px))); position: relative; height: var(--map-h); background: var(--ink); border-block: 1px solid #565650; }
-@media (max-width: 699px) { .map-area { height: calc(1.2 * var(--map-h)); } } /* phones only: 20% taller */
+.map-area { position: relative; height: min(100vw, max(300px, calc(100svh - 330px))); background: var(--ink); border-block: 1px solid #565650; }
 .map-status {
   position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center;
   color: var(--sand); pointer-events: none;
