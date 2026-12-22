@@ -137,7 +137,7 @@ a { color: inherit; }
 .rows-spark svg { display: block; width: 100%; }
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* Accordions: − and + on the right */
+/* Accordions: − and + on the right, level with the title's first line (owner, 2026-12-22) */
 .archive > summary, .learn-part > summary, .fold-acc > summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
 .archive > summary::-webkit-details-marker, .learn-part > summary::-webkit-details-marker, .fold-acc > summary::-webkit-details-marker { display: none; }
 .archive > summary::after, .learn-part > summary::after, .fold-acc > summary::after { content: "+"; margin-left: auto; padding-left: 16px; font-size: 24px; line-height: 1; color: var(--link); }
@@ -157,7 +157,7 @@ a { color: inherit; }
 /* Phones: the years go under the title, which then fits on one line. */
 @media (max-width: 599px) {
   .archive > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; }
-  .archive > summary::after { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .archive > summary::after { grid-area: 1 / 2; line-height: 26.4px; } /* the title's line height */
   .archive-years { grid-row: 2; margin-left: 0; }
 }
 .archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
@@ -437,9 +437,9 @@ html:has(.is-full) { overflow: hidden; }
 /* ---------- Learn (app/learn.tsx) ---------- */
 .learn .block-title { max-width: none; margin-bottom: 24px; }
 .learn-part { border-top: 1px solid var(--rule); }
-.learn-part > summary { min-height: 66px; flex-wrap: wrap; padding: 12px 36px 12px 0; position: relative; }
-.learn-part > summary::after { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
-.learn-part > summary .cap { flex: 0 0 100%; color: #c1b6a3; font-size: 11px; }
+.learn-part > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: start; min-height: 66px; padding-block: 12px; }
+.learn-part > summary::after { line-height: 27.6px; } /* the title's line height */
+.learn-part > summary .cap { grid-column: 1 / -1; color: #c1b6a3; font-size: 11px; }
 .learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
 .learn-body { padding-bottom: 28px; }
 /* The last part's own padding counts toward the space above the footer's line. */
@@ -549,7 +549,7 @@ html:has(.is-full) { overflow: hidden; }
   .layer-switch { padding-block: 14px; }
   .layer-name { font-size: 14px; }
 
-  .learn-part > summary { flex-wrap: nowrap; padding-block: 0; }
+  .learn-part > summary { display: flex; align-items: center; padding-block: 0; }
   .learn-part > summary .cap { flex: 0 0 193px; font-size: 12px; }
   .learn-part h3 { font-size: 26px; }
   .learn { --row-pad: 18px; }
