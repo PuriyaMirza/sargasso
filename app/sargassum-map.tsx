@@ -252,6 +252,14 @@ export default function SargassumMap({ frame, detail = null, coastalUrl = null, 
         attributionControl: false, // added below, for full screen only
       });
       map.touchZoomRotate.disableRotation();
+      map.keyboard.disableRotation();
+      // Always flat, north up: takeSheets relies on it. A link can still ask for a
+      // turned or tilted view (#map=zoom/lat/lng/bearing/pitch); keep its place only.
+      const flatten = () => {
+        if (map && (map.getBearing() !== 0 || map.getPitch() !== 0)) map.jumpTo({ bearing: 0, pitch: 0 });
+      };
+      flatten();
+      map.on("moveend", flatten);
       // Credits on the map show only in full screen, where the page's own
       // credits are out of reach (globals.css).
       map.addControl(new maplibre.AttributionControl({

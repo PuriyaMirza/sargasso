@@ -702,3 +702,4 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The data date is in both menus. Reduced motion: same places, no movement. Closing: the ×, Escape, or a tap on the map (on a wide screen with Controls open the map stays usable instead). A new window width closes Data Layers.
 - Native dialogs (app/use-dialog.ts) are gone: a modal one always sits above the page, and here the map has to slide over the menu. Keyboard focus is kept inside by the code full screen already used.
 - Sources: owner's messages in chat, 2026-12-21 and 2026-12-22. Injection check: none found.
+- The map is always flat, north up (same day): Shift + arrow keys no longer turn or tilt it, and a link that asks for a turned view opens at the same place, flat. Turning by hand was already off; the separated layers and NOAA's lines are placed on the assumption that it never happens.
