@@ -16,8 +16,8 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.066,
-   "data_fraction": 0.993,
+   "value": 0.064,
+   "data_fraction": 0.9939,
    "amount": "unreliable",
    "level": null,
    "trend": null,
