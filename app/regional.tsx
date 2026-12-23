@@ -6,7 +6,7 @@ import { formatMillions, formatTons, regionFullName, type Outlook } from "@/lib/
 import Offshore from "./offshore";
 
 // The offshore signal graph is hidden for now (owner, 2026-12-23). Set to true
-// to bring back the graph and its part of "How to read this data".
+// to bring back the graph and its part of "How to Read This Data".
 const SHOW_OFFSHORE: boolean = false;
 
 const COUNT = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"];
@@ -25,7 +25,7 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
       {outlook && (
         <div className="tonnage two-col">
           <div>
-            <h3 className="block-title">{formatMillions(outlook.total.tons)} million metric tons</h3>
+            <h3 className="block-title">{formatMillions(outlook.total.tons)} Million Metric Tons</h3>
             <p className="block-text">
               USF’s {monthOnly(outlook.month)} estimate (wet weight) across {COUNT[outlook.regions.length] ?? outlook.regions.length} regions,
               including the eastern Atlantic.{before && ` ${monthOnly(before.month)}’s was ${formatMillions(before.total)} million.`}{" "}
@@ -53,7 +53,7 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
         </div>
       )}
       <div className="sub-block">
-        <h3>How to read this data</h3>
+        <h3>How to Read This Data</h3>
         {latest && <p className="block-text">
           The offshore signal and USF’s tonnage are separate measures and don’t match in size. The offshore
           index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a

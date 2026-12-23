@@ -26,12 +26,12 @@ export default function Learn() {
     <section className="block learn" aria-labelledby="learn-title">
       <p className="cap label">Learn</p>
       <h2 id="learn-title" className="block-title">
-        <span className="wide-only">Sargassum, the Sargasso Sea and the belt</span>
+        <span className="wide-only">Sargassum, the Sargasso Sea and the Belt</span>
         <span className="phone-only">Sargassum, <br />The Sargasso Sea, <br />And the Belt</span>
       </h2>
       <RefLinks>
       <div className="learn-part">
-        <div className="learn-head"><span className="cap">Part 01</span><h3>A seaweed that never touches the seafloor</h3></div>
+        <div className="learn-head"><span className="cap">Part 01</span><h3>A Seaweed That Never Touches the Seafloor</h3></div>
         <div className="learn-body">
         <div className="learn-text">
           <p>
@@ -79,7 +79,7 @@ export default function Learn() {
       </div>
 
       <div className="learn-part">
-        <div className="learn-head"><span className="cap">Part 02</span><h3>Why the blooms have been getting larger</h3></div>
+        <div className="learn-head"><span className="cap">Part 02</span><h3>Why the Blooms Have Been Getting Larger</h3></div>
         <div className="learn-body">
         <div className="learn-text">
           <p>
@@ -128,7 +128,7 @@ export default function Learn() {
       </div>
 
       <div className="learn-part">
-        <div className="learn-head"><span className="cap">Part 03</span><h3>What’s being done</h3></div>
+        <div className="learn-head"><span className="cap">Part 03</span><h3>What’s Being Done</h3></div>
         <div className="learn-body">
         <div className="learn-text">
           <p>
@@ -143,7 +143,7 @@ export default function Learn() {
         <ul className="learn-cards">
           <li className="learn-card">
             {SHOW_GRAPHICS && <SatelliteIcon />}
-            <h4>Watch and warn</h4>
+            <h4>Watch and Warn</h4>
             <p>
               Satellites track the belt. USF’s Sargassum Watch System publishes monthly outlooks, and NOAA
               rates the risk for each stretch of coast daily.<sup className="learn-ref"><a href="#src-4">4</a></sup><sup className="learn-ref"><a href="#src-5">5</a></sup> Warnings help
@@ -152,7 +152,7 @@ export default function Learn() {
           </li>
           <li className="learn-card">
             {SHOW_GRAPHICS && <BarrierIcon />}
-            <h4>Barriers at sea</h4>
+            <h4>Barriers at Sea</h4>
             <p>
               Floating booms anchored offshore steer or hold sargassum so boats can collect it before it
               reaches the beach; Mexico’s navy runs collection boats and kilometres of barriers off
@@ -163,7 +163,7 @@ export default function Learn() {
           </li>
           <li className="learn-card">
             {SHOW_GRAPHICS && <RakeIcon />}
-            <h4>Fast cleanup</h4>
+            <h4>Fast Cleanup</h4>
             <p>
               Once ashore, sargassum starts to rot within a couple of days (about 48 hours), releasing
               hydrogen sulfide (the rotten-egg smell) and ammonia, which can irritate eyes and lungs and
@@ -173,7 +173,7 @@ export default function Learn() {
           </li>
           <li className="learn-card">
             {SHOW_GRAPHICS && <ReuseIcon />}
-            <h4>Turn it into something</h4>
+            <h4>Turn It Into Something</h4>
             <p>
               Researchers and start-ups are testing sargassum as building blocks, biogas, compost, paper and
               bioplastic. One hurdle: sargassum often holds arsenic above the limits for animal feed, so any

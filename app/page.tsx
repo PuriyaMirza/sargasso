@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
-import { headline, headlineGaps, regionName, regionStatus, windowLabel, type Summary } from "@/lib/summary";
+import { titleCase, headline, headlineGaps, regionName, regionStatus, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import Explorer from "./explorer";
 import GroundTruth, { type Caricoos } from "./ground-truth";
@@ -133,7 +133,7 @@ export default function Home() {
         <section className="block two-col" aria-labelledby="lately-title">
           <div>
             <p className="cap label">Lately <span className="slash">/</span> {windowLabel(summary)}</p>
-            <h2 id="lately-title" className="block-title">{headline(summary)}</h2>
+            <h2 id="lately-title" className="block-title">{titleCase(headline(summary))}</h2>
             {headlineGaps(summary) && <p className="block-lead">{headlineGaps(summary)}</p>}
             <p className="block-note">{SUMMARY_NOTE}</p>
           </div>

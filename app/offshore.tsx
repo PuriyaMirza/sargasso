@@ -42,7 +42,7 @@ export default function Offshore({ monthly, latestMonth }: { monthly: Monthly; l
     + (latest != null ? `, latest ${latest.toFixed(2)}` : "");
   return (
     <div className="offshore">
-      <h3 className="block-title">Offshore signal</h3>
+      <h3 className="block-title">Offshore Signal</h3>
       <p className="block-text">Monthly satellite signal above its usual level, away from the coast.</p>
       <div className="offshore-menus">
         <span className="range-select">

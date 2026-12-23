@@ -109,6 +109,16 @@ export function headline(s: Summary): string {
   return parts.join(" ") || "No clear reading lately.";
 }
 
+const SMALL_WORDS = new Set(["a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to"]);
+
+/** Title case for a heading: small words stay lowercase, except at the start of a sentence. */
+export function titleCase(text: string): string {
+  return text.split(" ").map((word, i, words) => {
+    const starts = i === 0 || words[i - 1].endsWith(".");
+    return !starts && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1);
+  }).join(" ");
+}
+
 /** The heading's caveats: regions too cloudy or not reliable enough to call, and the one the heading leaves out. "" if none. */
 export function headlineGaps(s: Summary): string {
   const nouns = (amount: Amount) => joinList(s.regions.filter((r) => r.amount === amount).map((r) => REGION_NOUN[r.id] ?? r.name));
