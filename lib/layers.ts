@@ -40,7 +40,7 @@ export type Outlook = {
   summary: string; // USF's own words, short
   total: { name: string; tons: number };
   regions: { id: string; name: string; tons: number }[];
-  // The month before, from its own bulletin, for the change. Optional.
+  // The month before, from its own bulletin, to compare. Optional.
   previous?: { month: string; source_url: string; total: number; regions: Record<string, number> };
 };
 
@@ -75,7 +75,7 @@ export function readOutlook(raw: unknown): Outlook | null {
     if (!r || typeof r.id !== "string" || typeof r.name !== "string" || !isTons(r.tons)) return null;
   }
   // A bad or stale "previous" (say, only the current month was updated) hides
-  // the change, not the whole estimate.
+  // that column, not the whole estimate.
   const { previous, ...rest } = o;
   return (isPrevious(previous, o.month as string) ? { ...rest, previous } : rest) as Outlook;
 }
@@ -141,12 +141,4 @@ export function coverUrl(m: Moment, history: History | null): string | null {
   if (!history || m.kind === "now") return null;
   if (m.kind === "day") return history.cover_days.some((d) => d.date === m.date) ? `/data/cover-days/${m.date}.png` : null;
   return history.cover_months.some((d) => d.month === m.month) ? `/data/cover-months/${m.month}.png` : null;
-}
-
-/** Change from one amount to another in tons: "−330,000 t", "+20,000 t", "0 t".
- * Null when the earlier amount is missing. */
-export function tonsChange(now: number, before: number | undefined): string | null {
-  if (before === undefined) return null;
-  const diff = now - before;
-  return `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${formatTons(Math.abs(diff))} t`;
 }
