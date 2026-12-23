@@ -453,11 +453,19 @@ html:has(.is-full) { overflow: hidden; }
 .link-list a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- Ground truth: the text, the trap map and the list ---------- */
-.ground-text .block-text { margin-top: 24px; }
-.ground-about { margin-top: 24px; }
-.ground-about h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
-.ground-text .ground-about .block-text { margin-top: 6px; }
-.ground-about a, .ground-text > .block-text a { position: relative; padding: 12px 4px; margin-inline: -4px; } /* 44 px to tap, above the next line, without moving the text */
+.fold h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.fold .block-text { margin-top: 6px; }
+.fold a { position: relative; padding: 12px 4px; margin-inline: -4px; } /* 44 px to tap, above the next line, without moving the text */
+@media (max-width: 999px) { /* accordions, closed until tapped (fold.tsx) */
+  .fold { border-bottom: 1px solid var(--rule); }
+  .block-lead + .fold { margin-top: 24px; border-top: 1px solid var(--rule); }
+  .fold-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .fold-btn svg { flex: none; margin-right: -4px; } /* the lines of the + end at the page's edge */
+  .fold-body { padding-bottom: 20px; }
+  .fold-body[data-open="false"] { display: none; }
+  .fold .block-text { margin-top: 0; }
+  .fold a { padding-block: 6px 16px; } /* clear of the title's own tap area */
+}
 
 .traps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
 .traps-head .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
@@ -650,7 +658,8 @@ html:has(.is-full) { overflow: hidden; }
   .tonnage .sub-block { grid-area: about; align-self: end; margin: 0 0 -4px; }
   .offshore-chart { height: 240px; }
   .ground-text { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 60px 96px; align-items: baseline; margin-top: 8px; }
-  .ground-text > *, .ground-text > .block-text { margin: 0; }
+  .ground-text > * { margin: 0; }
+  .fold:last-child .block-text { margin-top: 0; } /* no title above it here */
   @media (min-width: 1340px) { .ground-text .block-title { white-space: nowrap; } } /* a little wider than its column; the gap has room */
   .traps { grid-template: "head ." auto "map list" 1fr / minmax(0, 1fr) clamp(310px, 24.8vw, 330px); gap: 18px clamp(36px, 5vw, 72px); margin-top: 56px; }
   .traps-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
