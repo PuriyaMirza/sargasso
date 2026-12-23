@@ -44,7 +44,9 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
           index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a
           forecast. Its regions are simple boxes that approximate USF’s. The strip within 10 km of land is left
           out, as on the map; coastal water just beyond it, sun glint and cloud edges can still raise Gulf and
-          northern Atlantic values when sargassum is scarce. Zero doesn’t mean no sargassum.
+          northern Atlantic values when sargassum is scarce. Gulf values read too high from October to December, and
+          cover less sea since August 2024. USF’s data doesn’t confirm the northern Atlantic values. Zero doesn’t mean
+          no sargassum.
         </p>
         {outlook && (
           <p className="block-text">
