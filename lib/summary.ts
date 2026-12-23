@@ -63,6 +63,10 @@ export function regionName(r: { id: string; name: string }): string {
 // and banks a high signal can be the sea floor (science review, 2026-12-03).
 const AMOUNT_WORD: Record<Exclude<Amount, "cloudy" | "unreliable">, string> = { busy: "High signal", some: "Some signal", quiet: "Little signal" };
 
+// The "Lately" section's own words, which name sargassum so "little" can't be read as
+// "little data" (owner, 2026-12-23). A high reading stays a "signal": it can be the sea floor.
+const FOUND: typeof AMOUNT_WORD = { busy: "High sargassum signal", some: "Some sargassum detected", quiet: "Little sargassum detected" };
+
 /** "a", "a and b", "a, b and c" */
 export function joinList(items: string[]): string {
   if (items.length <= 1) return items.join("");
@@ -99,12 +103,12 @@ function placesPhrase(regions: RegionSummary[]): string {
  */
 const UNCHECKED = "wa";
 
-/** The "Lately" heading, e.g. "Little signal in the Caribbean and east of the islands." */
+/** The "Lately" heading, e.g. "Little sargassum detected in the Caribbean and east of the islands." */
 export function headline(s: Summary): string {
   const parts: string[] = [];
   for (const amount of ["busy", "some", "quiet"] as const) {
     const regions = s.regions.filter((r) => r.amount === amount && r.id !== UNCHECKED);
-    if (regions.length) parts.push(`${AMOUNT_WORD[amount]} ${placesPhrase(regions)}.`);
+    if (regions.length) parts.push(`${FOUND[amount]} ${placesPhrase(regions)}.`);
   }
   return parts.join(" ") || "No clear reading lately.";
 }
@@ -125,19 +129,29 @@ export function headlineGaps(s: Summary): string {
   const cloudy = nouns("cloudy");
   const off = nouns("unreliable");
   const unchecked = s.regions.some((r) => r.id === UNCHECKED && r.amount !== "cloudy" && r.amount !== "unreliable");
+  const left = [
+    off && `${off}, where readings run too high at this time of year to trust`,
+    unchecked && "the Northern West Atlantic, where USF gives no monthly total to check against",
+  ].filter(Boolean).join(", and ");
+  return [cloudy && `Clouds obscured much of ${cloudy}.`, left && `The heading leaves out ${left}.`].filter(Boolean).join(" ");
+}
+
+/** The section's small print: what "little" means, how much of the sea was read, and the limits. */
+export function summaryNote(s: Summary): string {
+  const read = Math.floor(Math.min(...s.regions.map((r) => r.data_fraction)) * 100);
   return [
-    cloudy && `Clouds obscured much of ${cloudy}.`,
-    off && `No call for ${off}: readings there aren’t reliable this time of year.`,
-    unchecked && "The headline leaves out the Northern West Atlantic: USF’s monthly bulletins give no total to check it against.",
+    s.regions.some((r) => r.amount === "quiet") && `“Little” means little next to a region’s busy months since ${s.history_from.slice(0, 4)}, not none.`,
+    s.regions.length > 0 && `Over this period the satellite had usable readings for at least ${read}% of the sea it covers in each region.`,
+    "It covers only part of the Gulf and the Atlantic off the US, and water within 10 km of land is left out.",
+    "Comparisons with earlier years don’t correct for sensor changes. A quicklook, not amounts or a forecast.",
   ].filter(Boolean).join(" ");
 }
 
-/** A short status for one region, e.g. "Low and falling" or "High signal, higher than usual for November". */
+/** A short status for one region, e.g. "Little sargassum detected, falling" or "High sargassum signal, higher than usual for November". */
 export function regionStatus(r: RegionSummary, s: Summary): string {
   if (r.amount === "cloudy") return "Too cloudy";
-  if (r.amount === "unreliable") return "Not reliable this time of year";
-  if (r.amount === "quiet" && (r.trend === "rising" || r.trend === "falling")) return `Low and ${r.trend}`;
-  const bits = [AMOUNT_WORD[r.amount]];
+  if (r.amount === "unreliable") return `Too high to trust in ${monthName(s.compare_month)}`;
+  const bits = [(r.id === UNCHECKED ? AMOUNT_WORD : FOUND)[r.amount]]; // unchecked: only ever a "signal" (science review, 2026-12-23)
   const level = levelPhrase(r, s);
   if (level) bits.push(level);
   if (r.trend && r.trend !== "steady") bits.push(r.trend);

@@ -842,3 +842,15 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
   - Both come from `sargasso-parguera`. No new host.
 - A trap with no good reading in the last 60 days before the latest visit counts as no longer used and is left out of the map and the list.
 - Names stay true when data is late: if the latest visit isn't in the reader's month, "This month" becomes "Latest month"; if it is more than 14 days old, "This week" becomes "Latest week". CARICOOS once had a gap of two months (December 2023 to February 2024).
+
+## 2026-12-23: Data sections in two columns, and plainer words for "Lately"
+- Layout (owner, after seeing 40/60, 50/50 and 60/40): on desktop, Monthly Regional Index, Lately and Regional statistics put the text in the left 60% of the row and the grid, list or table in the right 40%. Their text is 16 px on desktop; phones keep their sizes. Between 1000 and 1279 px the grid shows one letter a month, because the names no longer fit, and its squares are 28 px tall instead of 24. The squares are about 40% narrower than before (36 px instead of 60 at 1440 px), which comes with the 40% column.
+- Titles of these three sections are 32 px at 1000 px wide and grow to the usual 42 px at 1440 px. This departs from "one size across the page" (2026-12-22) so that long titles fit their column.
+- Monthly Regional Index (owner's mockup): one sentence under the title, then "How to read this data" as a list. The line that months with similar colors may rank the other way around is replaced by "Best for comparing seasons and spotting standout years", because the owner found that it made readers doubt the data. The list still says that the readings drift over the years.
+- Regional statistics: the column headings carry the year, amounts say "tons" instead of "t", and "About This Data" ends level with the table.
+- Ground truth: the text on the traps is about half as long. It no longer gives the wind direction (the map's arrow does) or the unit (the map's key and the list do). It still says that the traps and the satellite map can't be compared.
+- Lately: "Little signal" read as "little data" to the owner. It now says "Little sargassum detected". This replaces the lead words of 2026-12-03 in this section only.
+  - A high reading stays a "High sargassum signal": near reefs and banks it can be the sea floor. The Northern West Atlantic keeps the old words ("High signal"), because its readings show no relation to USF's (science review).
+  - The Gulf's row says "Too high to trust in December" from October to December, which is the reason for the existing rule.
+  - The note says that "little" is next to a region's busy months (the 90th percentile of its months) and not none, and gives the share of covered sea with usable readings, from summary.json.
+  - The method and the thresholds don't change. On 22 December 2026: Caribbean 0.012 (its 2026 peak was 0.593, in July) and Central West Atlantic 0.020 (0.781, in June).

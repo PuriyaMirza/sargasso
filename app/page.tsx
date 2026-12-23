@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
-import { headline, headlineGaps, regionName, regionStatus, titleCase, windowLabel, type Summary } from "@/lib/summary";
+import { headline, headlineGaps, regionName, regionStatus, summaryNote, titleCase, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import Explorer from "./explorer";
 import type { BaseMap, Caricoos } from "@/lib/traps";
@@ -100,9 +100,6 @@ function readLayerHistory(): History | null {
   }
 }
 
-const SUMMARY_NOTE =
-  "The past four weeks against about the same time of year in earlier years, with data since 2017 (sensor changes not corrected), for the signal more than 10 km from shore. Only sea the satellite data covers counts, so the Gulf and the Atlantic off the US are only partly included. A quicklook, not amounts or a forecast.";
-
 const USF = "https://optics.marine.usf.edu/projects/saws.html";
 const ERDDAP = "https://cwcgom.aoml.noaa.gov/erddap/info/noaa_aoml_atlantic_oceanwatch_AFAI_7D/index.html";
 
@@ -145,7 +142,7 @@ export default function Home() {
             <p className="cap label">Lately <span className="slash">/</span> {windowLabel(summary)}</p>
             <h2 id="lately-title" className="block-title">{titleCase(headline(summary))}</h2>
             {headlineGaps(summary) && <p className="block-lead">{headlineGaps(summary)}</p>}
-            <p className="block-note">{SUMMARY_NOTE}</p>
+            <p className="block-note">{summaryNote(summary)}</p>
           </div>
           <ul className="rows">
             {summary.regions.map((r) => (

@@ -27,11 +27,9 @@ export default function GroundTruth({ data, base }: { data: Caricoos; base: Base
           </p>
         </div>
         <p className="block-text">
-          Measured, not from satellite: about once a week the University of Puerto Rico at Mayagüez and CARICOOS empty
-          traps on the reefs and mangrove cays off Puerto Rico’s southwest coast and weigh the sargassum caught (CARICOOS
-          reports kg per metre a week). The traps face the prevailing southeasterly wind. They tell you about these few
-          kilometres only, and aren’t on the same scale as the satellite map, which leaves out the water within 10 km of
-          land, so the two aren’t comparable.
+          About once a week, the University of Puerto Rico at Mayagüez and CARICOOS weigh the sargassum caught in traps
+          on reefs and mangrove cays off Puerto Rico’s southwest coast. The traps cover only a few kilometres near shore,
+          water the satellite map leaves out, so the two can’t be compared.
         </p>
       </div>
       <Traps now={now} base={base} />

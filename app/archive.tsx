@@ -16,15 +16,20 @@ export default function Archive({ monthly, selected, onSelect }: {
       <h2 id="archive-title" className="block-title">Monthly Regional Index</h2>
       <div className="archive-body">
         <p className="block-text">
-          How far the satellite signal rises above its usual level in the Caribbean and Central West Atlantic. Brighter
-          means stronger; stripes mark missing data.
+          How far the satellite signal rises above its usual level in the Caribbean and Central West Atlantic.
         </p>
         <Grid monthly={monthly} selected={selected} onSelect={onSelect} />
-        <p className="block-note">
-          Averaged by sea area, away from the coast. Good for comparing seasons and standout years; similar months can be
-          in the wrong order, and slow drift in the satellite readings isn’t corrected. Colors are scaled to this grid,
-          not the map; the top and bottom 5% share the end colors.
-        </p>
+        <div className="archive-how">
+          <h3>How to read this data</h3>
+          <ul>
+            <li>Each square is one month’s average across both regions, leaving out water within 10 km of land</li>
+            <li>Brighter colors mean stronger relative sargassum signal; stripes mean no data</li>
+            <li>Best for comparing seasons and spotting standout years</li>
+            <li>Satellite readings drift slowly over the years, so compare distant years with care</li>
+            <li>Colors are scaled for this grid, not the map</li>
+            <li>The top and bottom 5% share the end colors</li>
+          </ul>
+        </div>
       </div>
     </section>
   );

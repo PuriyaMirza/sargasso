@@ -17,6 +17,33 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
   if (!latest && !outlook) return null;
   const before = outlook?.previous;
   const sameYear = before?.month.slice(0, 4) === outlook?.month.slice(0, 4);
+  const about = (
+    <div className="sub-block">
+      <h3>About This Data</h3>
+      {latest && <p className="block-text">
+        The offshore signal and USF’s tonnage are separate measures and don’t match in size. The offshore
+        index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a
+        forecast. Its regions are simple boxes that approximate USF’s. The strip within 10 km of land is left
+        out, as on the map; coastal water just beyond it, sun glint and cloud edges can still raise Gulf and
+        northern Atlantic values when sargassum is scarce. Zero doesn’t mean no sargassum.
+      </p>}
+      {outlook && (
+        <>
+          <p className="block-text">
+            Data Source: USF’s {before ? "bulletins" : "bulletin"} from{" "}
+            {before && (
+              <>
+                <a href={before.source_url} target="_blank" rel="noopener noreferrer">{sameYear ? monthOnly(before.month) : formatMonth(before.month)}</a> and{" "}
+              </>
+            )}
+            <a href={outlook.source_url} target="_blank" rel="noopener noreferrer">{formatMonth(outlook.month)}</a>{" "}
+            (Optical Oceanography Lab, USF College of Marine Science).
+          </p>
+          <p className="block-text">From USF: “{outlook.summary}”</p>
+        </>
+      )}
+    </div>
+  );
   return (
     <section className="block" aria-labelledby="regional-title">
       <h2 className="cap label" id="regional-title">
@@ -36,47 +63,24 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
             <thead>
               <tr>
                 <th scope="col">Region</th>
-                {before && <th scope="col">{monthOnly(before.month)}</th>}
-                <th scope="col">{monthOnly(outlook.month)}</th>
+                {before && <th scope="col">{formatMonth(before.month)}</th>}
+                <th scope="col">{formatMonth(outlook.month)}</th>
               </tr>
             </thead>
             <tbody>
               {outlook.regions.map((r) => (
                 <tr key={r.id}>
                   <th scope="row">{regionFullName(r)}</th>
-                  {before && <td>{before.regions[r.id] === undefined ? "–" : `${formatTons(before.regions[r.id])} t`}</td>}
-                  <td>{formatTons(r.tons)} t</td>
+                  {before && <td>{before.regions[r.id] === undefined ? "–" : `${formatTons(before.regions[r.id])} tons`}</td>}
+                  <td>{formatTons(r.tons)} tons</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {about}
         </div>
       )}
-      <div className="sub-block">
-        <h3>About This Data</h3>
-        {latest && <p className="block-text">
-          The offshore signal and USF’s tonnage are separate measures and don’t match in size. The offshore
-          index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a
-          forecast. Its regions are simple boxes that approximate USF’s. The strip within 10 km of land is left
-          out, as on the map; coastal water just beyond it, sun glint and cloud edges can still raise Gulf and
-          northern Atlantic values when sargassum is scarce. Zero doesn’t mean no sargassum.
-        </p>}
-        {outlook && (
-          <>
-            <p className="block-text">
-              Data Source: USF’s {before ? "bulletins" : "bulletin"} from{" "}
-              {before && (
-                <>
-                  <a href={before.source_url} target="_blank" rel="noopener noreferrer">{sameYear ? monthOnly(before.month) : formatMonth(before.month)}</a> and{" "}
-                </>
-              )}
-              <a href={outlook.source_url} target="_blank" rel="noopener noreferrer">{formatMonth(outlook.month)}</a>{" "}
-              (Optical Oceanography Lab, USF College of Marine Science).
-            </p>
-            <p className="block-text">From USF: “{outlook.summary}”</p>
-          </>
-        )}
-      </div>
+      {!outlook && about}
     </section>
   );
 }
