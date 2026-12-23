@@ -16,6 +16,9 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
   const latest = (SHOW_OFFSHORE && monthly?.months || []).flatMap((m) => (m.missing || !m.regions ? [] : [m])).at(-1);
   if (!latest && !outlook) return null;
   const before = outlook?.previous;
+  const sum = (tons: number[]) => tons.reduce((a, b) => a + b, 0);
+  const addsUp = !outlook || (sum(outlook.regions.map((r) => r.tons)) === outlook.total.tons
+    && (!before || sum(Object.values(before.regions)) === before.total));
   const sameYear = before?.month.slice(0, 4) === outlook?.month.slice(0, 4);
   const about = (
     <div className="sub-block">
@@ -40,6 +43,9 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
             (Optical Oceanography Lab, USF College of Marine Science).
           </p>
           <p className="block-text">From USF: “{outlook.summary}”</p>
+          <p className="block-note">
+            Not for a specific beach.{!addsUp && " USF’s regional figures don’t add up exactly to its totals."}
+          </p>
         </>
       )}
     </div>

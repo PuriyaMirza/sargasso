@@ -862,3 +862,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Decision: The note now says those places "light up only when they rise above their own usual level" (was "stay dark to minimize noise in the data"). It also says each spot is compared with "its own median across all months since 2017" (was "its own median levels every month since 2017").
 - Why: The map doesn't filter noise. It compares each spot with its own median, so a place that is always bright rarely rises above it. "Stay dark" was also too absolute, because these places do light up in months above their median (science-reviewer). Raised by science-reviewer in PR #66; the median wording was an open question in PR #72.
 - Source: Owner approved the wording in chat, 2026-12-23. Checked against pipeline/src/sargasso_pipeline/monthly.py.
+
+## 2026-12-23: Beach caution and a note on USF's totals under "About This Data"
+- Decision: One small line after USF's quote: "Not for a specific beach. USF's regional figures don't add up exactly to its totals." The second sentence hides itself when both months' figures add up.
+- Why: USF says its bulletins shouldn't be used for a specific beach, and that caution was dropped from the page in PR #84. October's regions add up to 2.67 million tons against USF's own total of 2.54 million; November's to 1.12 million against 1.1 million.
+- Source: Owner asked to finish the parked PR #85 in chat, 2026-12-23. Figures: public/data/usf-outlook.json.
