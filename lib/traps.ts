@@ -2,6 +2,8 @@
 // which reading each trap shows, how big its circle is, and where its number fits.
 // The readings come from pipeline/caricoos.py, the base map from pipeline/parguera.py.
 
+import { formatMonth } from "./frame.ts";
+
 /** One trap. `date` and `kg` are its latest good reading; `avg` its average week, null for a trap no longer used. */
 export type Station = { id: string; name: string; lat: number; lon: number; date: string; kg: number; avg: number | null; avg_n: number };
 /** One visit, when every trap was emptied. `kg` follows the order of `stations`; null: no good reading.
@@ -15,59 +17,85 @@ export type Bounds = [number, number, number, number];
 /** A picture of the sea floor and where it sits. */
 type Picture = { file: string; bounds: Bounds };
 /** The shape of public/data/parguera/base.json. `depth`: metres and the color drawn there. */
-export type BaseMap = { overview: Picture; detail: Picture; depth: [number, string][]; land: string; mangrove: string };
+export type BaseMap = { overview: Picture; detail: Picture; wide: Picture; depth: [number, string][]; land: string; mangrove: string };
 
-/** What the map shows: each trap's average week, or one visit (its place in `weeks`). */
-export type TrapView = "average" | number;
-/** One trap on the map. `kg` is null when it was in use but has no good reading. `since`: see Week. */
-export type Reading = { station: Station; kg: number | null; since?: string };
+/** What the map and the list show: this month so far, or the latest visit. */
+export type TrapView = "month" | "week";
+/** One trap in a view. `kg`: its catch, for a month the mean of `weekly`; null when it has no good reading.
+ *  `usual`: its average week in the same calendar month of earlier years, null without one.
+ *  `weekly`: its reading at each of this month's visits. `since`: see Week; for a month, its first visit that has one. */
+export type Reading = { station: Station; kg: number | null; usual: number | null; weekly: (number | null)[]; since?: string };
+/** The latest month on record beside the same month of earlier years. */
+export type Snapshot = {
+  date: string; // the latest visit
+  n: number; // the traps with a good reading that day
+  visits: number; // this month, so far
+  years: [string, string] | null; // the first and last year behind `usual`
+  heavy: { name: string; year: string } | null; // see heavyWeeks
+  views: Record<TrapView, Reading[]>;
+};
 
 const ACTIVE_DAYS = 60; // a trap with no good reading for longer than this is no longer used
 
 /** Days from one date to another ("2026-12-15"). */
 const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+const mean = (kg: number[]) => (kg.length ? kg.reduce((a, b) => a + b, 0) / kg.length : null);
+const good = (kg: (number | null)[]) => kg.filter((v) => v !== null);
 
-/** Traps from the highest average to the lowest; traps no longer used come last. The order stays the same in every view. */
-function byAverage(a: Station, b: Station): number {
-  return (b.avg ?? -1) - (a.avg ?? -1) || a.name.localeCompare(b.name);
+/** Biggest catch first, then the highest usual one. */
+function byCatch(a: Reading, b: Reading): number {
+  return (b.kg ?? -1) - (a.kg ?? -1) || (b.usual ?? -1) - (a.usual ?? -1) || a.station.name.localeCompare(b.station.name);
 }
 
-/** What each trap shows in a view. Traps that weren't in use yet, or no longer are, are left out. */
-export function readings(data: Caricoos, view: TrapView): Reading[] {
-  const { stations, weeks } = data;
-  return stations
-    .map((station, i): Reading | null => {
-      const retired = days(station.date, weeks[weeks.length - 1].date) > ACTIVE_DAYS;
-      if (view === "average") return station.avg === null || retired ? null : { station, kg: station.avg };
-      const { date, kg, since } = weeks[view];
-      if (kg[i] !== null) return { station, kg: kg[i], since: since?.[station.id] };
-      const begun = weeks.slice(0, view).some((w) => w.kg[i] !== null);
-      return begun && (!retired || date < station.date) ? { station, kg: null } : null;
-    })
-    .filter((r): r is Reading => r !== null)
-    .sort((a, b) => byAverage(a.station, b.station));
+/** The year, if two weeks of one year make up most (three quarters) of all that a trap caught in these, and the second adds a real share. */
+export function heavyWeeks(weeks: { date: string; kg: number }[]): string | null {
+  const [first, second] = [...weeks].sort((a, b) => b.kg - a.kg);
+  const total = weeks.reduce((sum, w) => sum + w.kg, 0);
+  if (weeks.length < 6 || total === 0 || first.kg + second.kg < 0.75 * total || second.kg < 0.1 * total) return null;
+  return first.date.slice(0, 4) === second.date.slice(0, 4) ? first.date.slice(0, 4) : null;
 }
 
-/** How many of the weeks behind a trap's average caught nothing. */
-export function emptyWeeks(data: Caricoos, id: string): number {
-  const i = data.stations.findIndex((s) => s.id === id);
-  return data.weeks.filter((w) => w.date >= data.average_from && w.kg[i] === 0).length;
-}
-
-/** A trap's average week in one calendar month ("12"), from the same readings as its year-round average. */
-export function monthAverage(data: Caricoos, id: string, month: string): number | null {
-  const i = data.stations.findIndex((s) => s.id === id);
-  const kg = data.weeks.filter((w) => w.date >= data.average_from && w.date.slice(5, 7) === month).map((w) => w.kg[i]).filter((v) => v !== null);
-  return kg.length ? kg.reduce((a, b) => a + b, 0) / kg.length : null;
-}
-
-/** The visit closest to a moment in time (milliseconds). */
-export function nearestWeek(weeks: Week[], time: number): number {
-  let best = 0;
-  weeks.forEach((w, i) => {
-    if (Math.abs(Date.parse(w.date) - time) < Math.abs(Date.parse(weeks[best].date) - time)) best = i;
+/** What each trap in use caught this month and at the latest visit. Catches are
+ *  high in summer and near 0 in winter, so each is compared with its own month
+ *  in earlier years, never with the whole year. */
+export function snapshot({ stations, weeks, average_from }: Caricoos): Snapshot {
+  const last = weeks[weeks.length - 1];
+  const [year, month] = last.date.split("-");
+  const now = weeks.filter((w) => w.date.startsWith(`${year}-${month}`));
+  const before = weeks.filter((w) => w.date >= average_from && w.date.slice(0, 4) < year && w.date.slice(5, 7) === month);
+  const traps = stations.flatMap((station, i) => {
+    if (station.avg === null || days(station.date, last.date) > ACTIVE_DAYS) return [];
+    const usual = mean(good(before.map((w) => w.kg[i])));
+    return [{ station, i, usual, weekly: now.map((w) => w.kg[i]) }];
   });
-  return best;
+  const top = [...traps].sort((a, b) => (b.usual ?? -1) - (a.usual ?? -1))[0];
+  const heavy = top && heavyWeeks(before.flatMap((w) => { const kg = w.kg[top.i]; return kg === null ? [] : [{ date: w.date, kg }]; }));
+  return {
+    date: last.date,
+    n: last.n,
+    visits: now.length,
+    years: before.length ? [before[0].date.slice(0, 4), before[before.length - 1].date.slice(0, 4)] : null,
+    heavy: heavy ? { name: top.station.name, year: heavy } : null,
+    views: {
+      month: traps.map(({ station, usual, weekly }) => ({ station, usual, weekly, kg: mean(good(weekly)), since: now.find((w) => w.since?.[station.id])?.since?.[station.id] })).sort(byCatch),
+      week: traps.map(({ station, i, usual, weekly }) => ({ station, usual, weekly, kg: last.kg[i], since: last.since?.[station.id] })).sort(byCatch),
+    },
+  };
+}
+
+/** Whether the latest visit still is "this month" and "this week" on the reader's
+ *  day. CARICOOS once went two months without a reading. A week gets 14 days,
+ *  because a visit reaches the site some days later. */
+export function isCurrent(date: string, today: string): Record<TrapView, boolean> {
+  return { month: date.slice(0, 7) === today.slice(0, 7), week: days(date, today) <= 14 };
+}
+
+/** "2026-12-15" → "December 15th, 2026" */
+export function formatLongDate(date: string): string {
+  const [month, year] = formatMonth(date.slice(0, 7)).split(" ");
+  const day = Number(date.slice(8));
+  const ending = day % 10 > 3 || day % 10 === 0 || (day > 10 && day < 14) ? "th" : ["st", "nd", "rd"][(day % 10) - 1];
+  return `${month} ${day}${ending}, ${year}`;
 }
 
 /** The view a map opens on: all of `focus`, as close as a map of this size

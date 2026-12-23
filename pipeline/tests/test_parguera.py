@@ -75,6 +75,16 @@ def test_pictures_are_where_base_json_says():
         np.testing.assert_allclose((x1 - x0) / width, (y1 - y0) / height, rtol=1e-3)  # square pixels: not stretched
 
 
+def test_the_wide_picture_covers_the_same_area_and_fades_out_at_its_edges():
+    assert BASE["wide"]["bounds"] == BASE["overview"]["bounds"]
+    alpha = np.asarray(Image.open(FILES / BASE["wide"]["file"]).convert("RGBA"))[:, :, 3]
+    height, width = alpha.shape
+    assert max(alpha[0].max(), alpha[-1].max(), alpha[:, 0].max(), alpha[:, -1].max()) < 5
+    west, south, east, north = BASE["wide"]["bounds"]
+    for lon, lat in TRAPS.values():
+        assert alpha[int((north - lat) / (north - south) * height), int((lon - west) / (east - west) * width)] > 250
+
+
 def test_the_legend_shows_the_colors_the_picture_uses():
     assert [tuple(step) for step in BASE["depth"]] == parguera.DEPTH_COLORS
     assert (BASE["land"], BASE["mangrove"]) == (parguera.LAND_COLOR, parguera.MANGROVE_COLOR)
@@ -90,6 +100,19 @@ def test_town_is_land_and_the_sea_is_sea_in_the_outline_and_the_pictures():
         for (lon, lat), is_land in ((TOWN, True), (OPEN_SEA, False)):
             r, _, b = picture[int((north - lat) / (north - south) * height), int((lon - west) / (east - west) * width)]
             assert (r > b) == is_land  # land is drawn warm, the sea blue-green
+
+
+def test_the_coastline_has_the_towns_on_land_and_no_false_cays_near_the_traps():
+    pieces = [[np.array(ring) for ring in piece] for piece in json.loads((FILES / "coast.json").read_text())["geometry"]["coordinates"]]
+    edges = [ring for piece in pieces for ring in piece]
+    for town in ((-67.14, 18.201), (-67.146, 18.087), (-67.045, 18.081), (-66.614, 18.011), TOWN):
+        assert inside(*town, edges)
+    assert not inside(*OPEN_SEA, edges)
+    west, south, east, north = parguera.BOX
+    small = [ring for piece in pieces for ring in piece[:1] if np.ptp(ring[:, 0]) < 0.1]
+    assert small  # the islets farther east stay
+    for lon, lat in (ring.T for ring in small):
+        assert lon.max() < west or lon.min() > east or lat.max() < south or lat.min() > north
 
 
 def test_every_trap_stands_at_the_shore_of_a_cay():

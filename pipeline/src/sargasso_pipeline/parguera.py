@@ -11,6 +11,8 @@ time, kept in .cache/parguera/), and writes small files to public/data/parguera/
 
     relief.webp         the whole area, about 7 m per pixel
     relief-detail.webp  around the traps, about 3 m per pixel, for zooming in
+    relief-wide.webp    relief.webp smaller, with edges that fade out, for zooming out
+    coast.json          the coastline of the island's southwest, for zooming out (GeoJSON)
     outline.json        the edges of the land and of the mangroves (GeoJSON)
     base.json           where the pictures sit, and the colors the legend shows
 
@@ -23,6 +25,9 @@ Sources (docs/DECISIONS.md, 2026-12-23):
 - Shoreline: Sentinel-2 near-infrared light (10 m). Water swallows it and land
   reflects it, so even the thin sand and rubble cays that ESA leaves out show
   up. The median of six clear passes removes boats, wakes and foam.
+- Coastline of the southwest: GSHHG, from the main map's own tiles (`npm run
+  land-detail`). Around La Parguera it marks reefs as land where NOAA measured
+  water, so its cays are left out where the picture shows the real ones.
 
 rasterio, scipy, contourpy and shapely are imported inside the functions that
 need them: the daily job and its tests run without them."""
@@ -45,6 +50,8 @@ DETAIL = (-67.095, 17.93, -66.985, 17.982)
 CELL = 3.5  # Web Mercator metres per pixel: 3.33 m on the ground here, as fine as NOAA's grid
 GROUND = CELL * float(np.cos(np.radians(17.94)))  # the same, in real metres
 OVERVIEW_STEP = 2  # relief.webp keeps one pixel for every 2 x 2
+COAST = (-67.6, 17.6, -66.2, 18.6)  # what coast.json covers: more than the map can show
+WIDE_WIDTH = 900  # pixels across in relief-wide.webp
 EARTH = 6378137.0  # the radius Web Mercator uses, in metres
 
 NOAA = "https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem"
@@ -314,6 +321,39 @@ def save_picture(picture, box, step, path, quality):
     return {"file": path.name, "bounds": [round(float(v), 6) for v in (west, south, east, north)]}
 
 
+def coast(data_dir):
+    """The land in COAST, in one piece, without the cays that touch the picture."""
+    from shapely import box, unary_union
+    from shapely.geometry import shape
+
+    tiles = [json.loads((Path(data_dir) / "land-detail" / f"{name}.json").read_text()) for name in ("-68_16", "-68_18")]
+    pieces = [shape(f["geometry"]) for tile in tiles for f in tile["features"] if f["geometry"]["type"] == "MultiPolygon"]
+    land = unary_union([piece.buffer(0) for piece in pieces]).intersection(box(*COAST))
+    mainland, *cays = sorted((piece for piece in land.geoms if piece.geom_type == "Polygon"), key=lambda piece: -piece.area)
+    kept = [mainland, *(cay for cay in cays if not cay.intersects(box(*BOX)))]
+    shapes = [[[[round(x, 4), round(y, 4)] for x, y in ring.coords] for ring in (piece.exterior, *piece.interiors)] for piece in kept]
+    return {"type": "Feature", "properties": {}, "geometry": {"type": "MultiPolygon", "coordinates": shapes}}
+
+
+def save_wide(overview, out):
+    """relief.webp at WIDE_WIDTH pixels, fading to nothing at its edges, so that
+    on a map of the whole southwest coast it doesn't end in a hard rectangle."""
+    from PIL import Image
+
+    picture = Image.open(out / overview["file"]).convert("RGB")
+    width, height = WIDE_WIDTH, round(WIDE_WIDTH * picture.height / picture.width)
+    fade = 0.12 * width  # how far from an edge the picture is whole again
+    x, y = (np.minimum(np.arange(n), n - 1 - np.arange(n)) / fade for n in (width, height))
+    ramp = np.clip(np.minimum(x[None, :], y[:, None]), 0, 1)
+    alpha = np.round(ramp * ramp * (3 - 2 * ramp) * 255).astype("uint8")
+    small = picture.resize((width, height), Image.Resampling.LANCZOS)
+    small.putalpha(Image.fromarray(alpha))
+    path = out / "relief-wide.webp"
+    small.save(path, quality=82, method=6)
+    print(f"{path.name}: {width} x {height}, {path.stat().st_size // 1024} KB")
+    return {"file": path.name, "bounds": overview["bounds"]}
+
+
 def run(data_dir, cache_dir):
     from shapely import unary_union
 
@@ -331,10 +371,16 @@ def run(data_dir, cache_dir):
     (out / "outline.json").write_text(text + "\n")
     print(f"outline.json: {len(land)} pieces of land, {len(text) // 1024} KB")
 
+    text = json.dumps(coast(data_dir), separators=(",", ":"))
+    (out / "coast.json").write_text(text + "\n")
+    print(f"coast.json: {len(text) // 1024} KB")
+
     picture = paint(z, land_field, mangrove_field)
+    overview = save_picture(picture, BOX, OVERVIEW_STEP, out / "relief.webp", 90)
     base = {
-        "overview": save_picture(picture, BOX, OVERVIEW_STEP, out / "relief.webp", 90),
+        "overview": overview,
         "detail": save_picture(picture, DETAIL, 1, out / "relief-detail.webp", 88),
+        "wide": save_wide(overview, out),
         "depth": DEPTH_COLORS, "land": LAND_COLOR, "mangrove": MANGROVE_COLOR,
     }
     (out / "base.json").write_text(json.dumps(base, indent=2) + "\n")

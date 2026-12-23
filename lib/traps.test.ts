@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { emptyWeeks, formatKg, homeView, monthAverage, nearestTrap, nearestWeek, placeLabels, placeNames, placeTip, readings, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
+import { formatKg, formatLongDate, heavyWeeks, homeView, isCurrent, nearestTrap, placeLabels, placeNames, placeTip, snapshot, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
 
 const station = (id: string, date: string, avg: number | null) => ({ id, name: id, lat: 17.94, lon: -67.05, date, kg: 0, avg, avg_n: 1 });
 const week = (date: string, ...kg: (number | null)[]) => ({ date, median: 0, n: 0, kg });
@@ -13,40 +13,49 @@ const DATA: Caricoos = {
     { ...week("2021-07-20", 1, 2, 3), since: { retired: "2021-07-06" } }, week("2021-07-27", 1, 2, null),
     week("2026-12-08", 0, 0, null), week("2026-12-15", 0, null, null)],
 };
-const shown = (view: "average" | number) => readings(DATA, view).map((r) => [r.station.id, r.kg]);
+const view = (name: "month" | "week", data = DATA) => snapshot(data).views[name].map((r) => [r.station.id, r.kg]);
 
-test("readings: the average view lists today's traps, highest first", () => {
-  assert.deepEqual(shown("average"), [["high", 9], ["low", 1]]);
+test("this month is the mean of its good readings, this week the latest visit; traps no longer used are left out", () => {
+  const data = { ...DATA, weeks: [...DATA.weeks.slice(0, 4), week("2026-12-01", 3, 0, null), week("2026-12-08", 0, 8, null), week("2026-12-15", 0, null, null)] };
+  assert.deepEqual(view("month", data), [["high", 4], ["low", 1]]); // a missed reading isn't a 0
+  assert.deepEqual(view("week", data), [["low", 0], ["high", null]]); // no good reading comes last
+  assert.equal(snapshot(data).visits, 3);
+  assert.deepEqual(snapshot(data).views.month[0].weekly, [0, 8, null]);
 });
 
-test("readings: a trap in use without a good reading shows as null, one not in use is left out", () => {
-  assert.deepEqual(shown(0), [["high", 2], ["retired", 3]]); // "low" had not started yet
-  assert.deepEqual(shown(1), [["high", 2], ["low", 1], ["retired", null]]); // between two of its readings
-  assert.deepEqual(shown(3), [["high", 2], ["low", 1]]); // after its last one
-  assert.deepEqual(shown(5), [["high", null], ["low", 0]]); // still in use, missed this visit; and 0 is a reading
+test("the usual catch is the same month's, from the start of the averages to last year", () => {
+  const data = { ...DATA, weeks: [week("2021-12-07", 90, 90, null), week("2022-12-06", 4, null, null), week("2025-12-09", 0, null, null), week("2026-06-09", 50, 50, null), week("2026-12-08", 1, 2, null)] };
+  const { views, years } = snapshot(data);
+  assert.deepEqual(Object.fromEntries(views.month.map((r) => [r.station.id, r.usual])), { low: 2, high: null });
+  assert.deepEqual(years, ["2022", "2025"]);
+  assert.equal(snapshot(DATA).years, null); // no December before this one
 });
 
-test("readings: a catch that may cover more than a week says when its trap was last weighed", () => {
-  const since = (view: number) => Object.fromEntries(readings(DATA, view).map((r) => [r.station.id, r.since]));
-  assert.deepEqual(since(1), { high: undefined, low: undefined, retired: undefined });
-  assert.deepEqual(since(2), { high: undefined, low: undefined, retired: "2021-07-06" });
+test("a catch that may cover more than a week says when its trap was last weighed", () => {
+  const data = { ...DATA, weeks: [...DATA.weeks.slice(0, 5), { ...week("2026-12-15", 5, 0, null), since: { low: "2026-12-01" } }] };
+  assert.deepEqual(snapshot(data).views.week.map((r) => r.since), ["2026-12-01", undefined]);
+  assert.equal(snapshot(data).views.month.find((r) => r.station.id === "low")!.since, "2026-12-01");
 });
 
-test("weeks with nothing caught count from the start of the averages, and a missed reading isn't one", () => {
-  assert.equal(emptyWeeks(DATA, "low"), 2);
-  assert.equal(emptyWeeks(DATA, "high"), 1);
+test("old readings aren't called this month or this week", () => {
+  assert.deepEqual(isCurrent("2026-12-15", "2026-12-23"), { month: true, week: true });
+  assert.deepEqual(isCurrent("2026-12-29", "2027-01-02"), { month: false, week: true });
+  assert.deepEqual(isCurrent("2026-12-01", "2026-12-23"), { month: true, week: false });
 });
 
-test("a month's average uses that month's good readings since the start of the averages", () => {
-  const data = { ...DATA, weeks: [week("2021-12-07", 90, 90, null), week("2025-12-09", 4, null, null), week("2026-06-09", 50, 50, null), week("2026-12-08", 1, null, null)] };
-  assert.equal(monthAverage(data, "low", "12"), 2.5);
-  assert.equal(monthAverage(data, "high", "12"), null);
+test("two heavy weeks are named only when they make up most of the catch, in one year", () => {
+  const weeks = (...kg: number[]) => kg.map((v, i) => ({ date: `${2022 + Math.floor(i / 4)}-12-0${(i % 4) + 1}`, kg: v }));
+  assert.equal(heavyWeeks(weeks(0, 0, 0, 0, 19, 7, 0, 2)), "2023");
+  assert.equal(heavyWeeks(weeks(19, 0, 0, 0, 7, 0, 0, 2)), null); // two different years
+  assert.equal(heavyWeeks(weeks(5, 4, 5, 4, 5, 6, 5, 4)), null); // an even catch
+  assert.equal(heavyWeeks(weeks(0, 0, 0, 0, 0, 0)), null);
+  assert.equal(heavyWeeks(weeks(0, 0, 0, 0, 19, 0, 0, 0)), null); // one heavy week, not two
+  assert.equal(heavyWeeks(weeks(9, 9)), null); // too few to say
 });
 
-test("the nearest visit in time", () => {
-  assert.equal(nearestWeek(DATA.weeks, Date.parse("2021-07-15")), 1);
-  assert.equal(nearestWeek(DATA.weeks, Date.parse("2019-01-01")), 0);
-  assert.equal(nearestWeek(DATA.weeks, Date.parse("2030-01-01")), 5);
+test("dates in words", () => {
+  assert.deepEqual(["2026-12-15", "2026-12-01", "2026-06-22", "2026-06-03", "2026-06-11", "2026-06-30"].map(formatLongDate),
+    ["December 15th, 2026", "December 1st, 2026", "June 22nd, 2026", "June 3rd, 2026", "June 11th, 2026", "June 30th, 2026"]);
 });
 
 test("home view: the map's own shape, all of the focus, inside the limits", () => {
