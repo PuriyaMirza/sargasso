@@ -618,7 +618,19 @@ html:has(.is-full) { overflow: hidden; }
   .latest { flex: none; padding-top: 9px; text-align: right; } /* its capitals start level with the title's */
 
   .block-title { font-size: 42px; }
-  .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
+  /* Monthly Regional Index, Lately and Regional statistics: text in the left 40% of the row, the grid,
+     list or table in the right 60%. Type and rows grow with the window; the titles reach their full size at 1440 px. */
+  :is(.archive, .two-col, .block:has(> .tonnage)) { --col-gap: clamp(32px, 4vw, 56px); --col-text: clamp(16px, 1.25vw, 20px); }
+  .two-col { grid-template-columns: minmax(0, 1fr) 60%; gap: 32px 0; }
+  .two-col > :first-child, .archive-body > :is(.block-text, .archive-how) { padding-right: var(--col-gap); }
+  :is(.archive, .two-col) .block-title { font-size: clamp(32px, 2.92vw, 42px); text-wrap: balance; }
+  .two-col :is(.block-lead, .block-text), .two-col .rows, .tonnage-table, .archive-how, .archive-how h3, .block:has(> .tonnage) .sub-block :is(h3, .block-text) { font-size: var(--col-text); }
+  .archive .block-text { font-size: clamp(17px, 1.4vw, 22px); }
+  .two-col .block-note { font-size: calc(var(--col-text) * 0.875); }
+  .two-col .rows li { min-height: 2.75em; }
+  .tonnage-table tbody tr { height: 4em; }
+  .tonnage-table thead th { font-size: 0.875em; }
+  .block:has(> .tonnage) .sub-block { max-width: calc(40% - var(--col-gap)); }
   .offshore-chart { height: 240px; }
   .ground-text { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 60px 96px; align-items: baseline; margin-top: 8px; }
   .ground-text > *, .ground-text > .block-text { margin: 0; }
@@ -642,12 +654,13 @@ html:has(.is-full) { overflow: hidden; }
   .trap-key { grid-template-columns: max-content minmax(150px, 260px) max-content; justify-content: space-between; gap: 28px; }
   .offshore + .tonnage { margin-top: 72px; }
   /* The text at the top left, how to read it at the bottom left, level with the grid's edges */
-  .archive-body { display: grid; grid-template: "text grid" auto "how grid" 1fr / minmax(0, 1fr) minmax(0, 2fr); gap: 32px clamp(40px, 6.7vw, 96px); align-items: start; }
-  .archive .block-text { grid-area: text; margin: 0; max-width: 42ch; }
+  .archive-body { display: grid; grid-template: "text grid" auto "how grid" 1fr / minmax(0, 1fr) 60%; gap: 32px 0; align-items: start; }
+  .archive .block-text { grid-area: text; margin: 0; }
   .archive .almanac-grid { grid-area: grid; }
   .archive-how { grid-area: how; align-self: end; margin: 0 0 -4px; }
-  .almanac-grid { grid-template-columns: 52px repeat(12, minmax(0, 1fr)); }
-  .almanac-head, .almanac-year { font-size: 16px; font-weight: 300; }
+  .almanac-grid { grid-template-columns: 3.25em repeat(12, minmax(0, 1fr)); align-items: center; font-size: var(--col-text); }
+  .almanac-head, .almanac-year { font-size: 1em; font-weight: 300; }
+  .almanac-cell { width: 100%; height: auto; min-height: 24px; aspect-ratio: 5 / 2; } /* the same shape at every width */
 
   /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
   .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }
