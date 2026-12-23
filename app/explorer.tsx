@@ -608,8 +608,8 @@ function MapNotes({ kind, frame, density, onMonths, dataFraction, canSharpen }: 
           {frame.baseline ? (
             <p>
               Each spot is compared with its own median across all months since 2017. Brighter means
-              more than usual. Places that always show brightly, such as shallow banks and some coasts,
-              stay dark because that is their usual level. Each month averages 7-day composites.
+              more than usual. Places that always read high, such as shallow banks and some coasts, light up
+              only when they rise above their own usual level. Each month averages 7-day composites.
             </p>
           ) : !onMonths && (
             <p>Each day is a 7-day average, so neighboring days share most of their data and drift looks smooth.</p>
