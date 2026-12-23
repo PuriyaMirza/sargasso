@@ -452,7 +452,7 @@ html:has(.is-full) { overflow: hidden; }
 
 .traps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
 .traps-head .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
-.traps-when { margin: 12px 0 0; font-family: var(--display); font-size: 24px; line-height: 44px; font-variant-numeric: lining-nums; text-align: center; }
+.traps-when { margin: 12px 0 0; font-family: var(--display); font-size: 24px; line-height: 44px; font-variant-numeric: lining-nums; }
 .trap-map .map-buttons button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .traps-list { margin-top: 18px; }
 .traps-list h3 { display: flex; justify-content: space-between; margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }

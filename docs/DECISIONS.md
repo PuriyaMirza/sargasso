@@ -854,3 +854,6 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
   - The Gulf's row says "Too high to trust in December" from October to December, which is the reason for the existing rule.
   - The note says that "little" is next to a region's busy months (the 90th percentile of its months) and not none, and gives the share of covered sea with usable readings, from summary.json.
   - The method and the thresholds don't change. On 22 December 2026: Caribbean 0.012 (its 2026 peak was 0.593, in July) and Central West Atlantic 0.020 (0.781, in June).
+
+## 2026-12-23: The month above the trap map is left-aligned on phones
+- "December 2026 So Far" was centered below 1000 px. It now lines up with the text around it, as the owner set it on the design canvas. On desktop it stays at the right, above the map.
