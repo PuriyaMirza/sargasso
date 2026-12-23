@@ -862,3 +862,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Decision: The note now says those places "light up only when they rise above their own usual level" (was "stay dark to minimize noise in the data"). It also says each spot is compared with "its own median across all months since 2017" (was "its own median levels every month since 2017").
 - Why: The map doesn't filter noise. It compares each spot with its own median, so a place that is always bright rarely rises above it. "Stay dark" was also too absolute, because these places do light up in months above their median (science-reviewer). Raised by science-reviewer in PR #66; the median wording was an open question in PR #72.
 - Source: Owner approved the wording in chat, 2026-12-23. Checked against pipeline/src/sargasso_pipeline/monthly.py.
+
+## 2026-12-23: "Off" switches in Data Layers are easier to see
+- Decision: The track of a switch that is off is now #666760 (was #585953).
+- Why: It had 2.56:1 contrast against the page, below the 3:1 guideline for controls (open question in PR #68). It is now 3.17:1, and the knob keeps 3.08:1 against the track. A lighter track would push the knob below 3:1.
+- Phase 4b's status in PROGRESS.md said "in review", but PR #39 merged on 2026-12-04. It now says done; the two open checks stay unticked until they are done.
