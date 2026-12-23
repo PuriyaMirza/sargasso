@@ -17,8 +17,10 @@
   --hi: 0.28;            /* pulse peak opacity */
   --lines: 18;           /* number of columns; read by column-field.tsx */
 
-  /* Type. --font-garamond and --font-jost come from next/font in layout.tsx. */
-  --display: var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif;
+  /* Type. --font-garamond and --font-jost come from next/font in layout.tsx.
+     Display text is always weight 300 with lining-nums: Cormorant's default numbers are
+     lowercase-sized, and the owner wants them as tall as the capitals (2026-12-23). */
+  --display: var(--font-garamond), "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --body: var(--font-jost), "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
 
   /* Page gutters: 16 px on a phone, wider on a wide screen (below), and never under a notch. */
@@ -99,7 +101,7 @@ a { color: inherit; }
 .slash { margin-inline: 0.7em; }
 .gold { margin: 0; color: #d6bd95; font-size: 11px; }
 
-.now-head h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.1; }
+.now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 34px; line-height: 1.1; }
 @media (max-width: 699px) { .now-head h1 { font-size: 44px; } } /* phones: a bigger title */
 .lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.45; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
@@ -111,13 +113,13 @@ a { color: inherit; }
 .data-credit .link-button, .foot-row .link-button { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
 .link-button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .now a, .foot a { color: var(--link); }
-.latest-date { margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.3; }
+.latest-date { margin: 0; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 24px; line-height: 1.3; }
 .latest .cap { margin: 0; color: var(--sand); }
 
 /* Sections under the map */
 .block { padding-block: var(--section); border-top: 1px solid var(--rule); }
 /* Every section: a small-caps label, then its title, in one size across the page (owner, 2026-12-22). Only Learn's title is larger. */
-.block-title { margin: 8px 0 18px; max-width: 16em; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; text-wrap: balance; }
+.block-title { margin: 8px 0 18px; max-width: 16em; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 32px; line-height: 1.15; text-wrap: balance; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
 .block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }
@@ -208,9 +210,9 @@ a { color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 0;
   border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.map-panel-date { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
+.map-panel-date { font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
 .map-panel-toggle { display: flex; align-items: center; gap: 6px; flex: none; color: var(--sand); font-size: 11px; letter-spacing: 0.14em; }
-.map-panel-name { margin: 2px 0 4px; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.2; }
+.map-panel-name { margin: 2px 0 4px; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 24px; line-height: 1.2; }
 .map-panel-text { margin: 0 0 12px; color: #c9c5bb; font-size: 14px; line-height: 20px; }
 .map-panel-layer { padding-top: 36px; border-top: 1px solid #454540; }
 .legend-row { display: flex; align-items: flex-start; gap: 8px; }
@@ -337,7 +339,7 @@ a { color: inherit; }
 .lift-menu.open { visibility: visible; transition: none; }
 .lift-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
 .lift-date { margin: 0 0 12px; }
-.lift-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+.lift-head h2 { margin: 0; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
 .lift-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
 /* Each part slides up from behind its own edge, one after another. The negative insets leave room for focus rings. */
 /* Closing, they fade in place as the map comes back over them. */
@@ -454,7 +456,7 @@ html:has(.is-full) { overflow: hidden; }
 .learn-part:last-child { padding-bottom: 0; } /* the section's own space follows */
 .learn-head { margin-bottom: 24px; }
 .learn-head .cap { display: block; margin-bottom: 8px; color: #c1b6a3; }
-.learn-part h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; }
+.learn-part h3 { margin: 0; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 32px; line-height: 1.15; }
 .learn-text h4, .learn-card h4 { margin: 32px 0 10px; font-weight: 400; font-size: 17px; }
 .learn-text p, .learn-list li, .learn-card p { margin: 0 0 16px; max-width: 64ch; color: var(--sand); line-height: 1.6; }
 .learn-text > :last-child { margin-bottom: 0; } /* the line below keeps equal space on both sides */

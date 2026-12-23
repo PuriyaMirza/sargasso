@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond, Jost } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import ColumnField from "./column-field";
 import ScrollLink from "./scroll-link";
 import "./globals.css";
 
 // next/font downloads these from Google Fonts at build time and serves them
 // from our own site, so visitors' browsers never contact Google.
-const garamond = EB_Garamond({
+const garamond = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400"], // its lightest
+  weight: ["300"],
   variable: "--font-garamond",
   display: "swap",
 });
