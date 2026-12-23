@@ -119,7 +119,7 @@ a { color: inherit; }
 /* Sections under the map */
 .block { padding-block: var(--section); border-top: 1px solid var(--rule); }
 /* Every section: a small-caps label, then its title, in one size across the page (owner, 2026-12-22). Only Learn's title is larger. */
-.block-title { margin: 8px 0 18px; max-width: 16em; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 32px; line-height: 1.15; text-wrap: balance; }
+.block-title { margin: 8px 0 18px; font-family: var(--display); font-weight: 300; font-variant-numeric: lining-nums; font-size: 32px; line-height: 1.15; }
 .block-lead { margin: 12px 0 0; color: var(--sand); font-size: 17px; line-height: 1.45; }
 .block-text { margin: 10px 0 0; max-width: 70ch; color: var(--sand); font-size: 16px; line-height: 1.4; }
 .block-note { margin: 14px 0 0; max-width: 60ch; color: var(--stone); font-size: 14px; line-height: 1.45; }

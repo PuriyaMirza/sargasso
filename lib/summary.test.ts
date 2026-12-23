@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { headline, headlineGaps, joinList, keepPhrases, linePaths, peakOf, placeSentence, recentTrendSentence, regionName, regionStatus, timeTicks, titleCase, valueTicks, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
+import { headline, headlineGaps, joinList, linePaths, peakOf, placeSentence, recentTrendSentence, regionName, regionStatus, timeTicks, titleCase, valueTicks, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
 
 const region = (id: string, amount: RegionSummary["amount"], extra: Partial<RegionSummary> = {}): RegionSummary =>
   ({ id, name: id, value: 0.1, data_fraction: 0.8, amount, level: "usual", trend: null, usually_quiet: false, ...extra });
@@ -125,11 +125,4 @@ test("valueTicks gives a few round steps that reach the highest value", () => {
 test("titleCase capitalizes a heading, keeping small words lowercase", () => {
   assert.equal(titleCase("Little signal in the Caribbean and east of the islands."), "Little Signal in the Caribbean and East of the Islands.");
   assert.equal(titleCase("Some signal east of the islands. the rest is quiet."), "Some Signal East of the Islands. The Rest Is Quiet.");
-});
-
-test("keepPhrases only lets a heading break between phrases", () => {
-  assert.equal(
-    keepPhrases("Little Signal in the Caribbean and East of the Islands."),
-    "Little\u00a0Signal in\u00a0the\u00a0Caribbean and\u00a0East\u00a0of\u00a0the\u00a0Islands.",
-  );
 });
