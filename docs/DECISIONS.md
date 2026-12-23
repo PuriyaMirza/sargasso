@@ -800,3 +800,14 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - "2017 – 2026" is now the label above "Monthly Regional Index"; it was beside or under the title.
 - Learn: the part titles are 32 px under 1000 px (was 24) and stay 26 px on wide screens. The section's own title stays larger (40 and 56 px), as the owner asked earlier.
 - Why: the owner asked in chat, 2026-12-22, chose the sizes from pictures and approved the preview. Injection check: none found.
+
+## 2026-12-23: Offshore signal hidden, USF tonnage for two months, new title font
+- The four small offshore charts are hidden. The Monthly Regional Index already shows the two regions we trust (its months rank like the Central West Atlantic's, 0.96, and the Caribbean's, 0.81), and the Gulf and Northern West Atlantic lines are the ones it leaves out as unreliable. Its paragraph in the notes is hidden with it.
+- Kept for later: one full-width chart with a region menu, a time menu and named axes (app/offshore.tsx). `SHOW_OFFSHORE` in app/regional.tsx brings it back; have science-reviewer check its text first. Tried and dropped: peak labels, year lines and a caution on every row (too crowded).
+- USF's tonnage is a table with the month before beside the current month, in 64 px rows. October 2026 was read from the bar labels in USF's bulletin of 31 October 2026: 0.2M, 0.51M, 0.51M, 0.6M, 0.85M, All 2.54M. A percent change and a change in tons were tried first; the owner chose plain amounts.
+- Monthly update (adds to 2026-12-18): also move the old month into `previous` in usf-outlook.json (`month`, `source_url`, `total`, tons by region id). If `previous` is missing, malformed or not the month just before, its column is left out.
+- "About This Data" (was "How to read this data") is now the two bulletins and USF's quote, in the owner's words. Dropped: that the tonnage isn't from this map, that the eastern Atlantic is outside it, and "Not for a specific beach".
+- Every section title is in title case, including the one written from the data (`titleCase` in lib/summary.ts).
+- Display font: Cormorant Garamond 300 with full-height numbers (`lining-nums`), replacing Cormorant 300 and 400. EB Garamond was tried, but has no weight under 400.
+- Section titles wrap only when the line is full. This undoes the even lines (`text-wrap: balance`) of 2026-12-22.
+- Why: the owner asked for each in chat, 2026-12-23, and approved the preview. Injection check: none found (USF bulletins 10 and 11 of 2026 read in full).

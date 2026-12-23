@@ -92,3 +92,22 @@ test("history URLs: a file only for days and months that have one", () => {
   assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, h), "/data/beaching-months/2025-07.geojson");
   assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, null), null);
 });
+
+test("readOutlook keeps the month before only when it is well formed and really the month before", () => {
+  const good = JSON.parse(readFileSync(new URL("../public/data/usf-outlook.json", import.meta.url), "utf8"));
+  // A made-up November file, so the test doesn't depend on the committed month.
+  const previous = { ...good.previous, month: "2026-10" };
+  const nov = { ...good, month: "2026-11", previous };
+  const p = readOutlook(nov)?.previous;
+  assert.ok(p);
+  assert.deepEqual(Object.keys(p.regions).sort(), good.regions.map((r: { id: string }) => r.id).sort());
+  const sum = Object.values(p.regions).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sum - p.total) / p.total < 0.15);
+  assert.ok(readOutlook({ ...nov, month: "2027-01", previous: { ...previous, month: "2026-12" } })?.previous);
+  for (const bad of [undefined, null, { ...previous, month: "2026-09" }, { ...previous, total: -1 },
+    { ...previous, regions: { gom: "x" } }, { ...previous, source_url: "https://example.com/" }]) {
+    const o = readOutlook({ ...nov, previous: bad });
+    assert.ok(o);
+    assert.equal(o.previous, undefined);
+  }
+});

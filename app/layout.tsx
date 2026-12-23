@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Jost } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import ColumnField from "./column-field";
 import ScrollLink from "./scroll-link";
 import "./globals.css";
 
 // next/font downloads these from Google Fonts at build time and serves them
 // from our own site, so visitors' browsers never contact Google.
-const cormorant = Cormorant({
+const garamond = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400"],
-  variable: "--font-cormorant",
+  weight: ["300"],
+  variable: "--font-garamond",
   display: "swap",
 });
 const jost = Jost({
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
+    <html lang="en" className={`${garamond.variable} ${jost.variable}`}>
       <body>
         <ColumnField />
         <div className="frame">

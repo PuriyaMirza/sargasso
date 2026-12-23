@@ -40,10 +40,22 @@ export type Outlook = {
   summary: string; // USF's own words, short
   total: { name: string; tons: number };
   regions: { id: string; name: string; tons: number }[];
+  // The month before, from its own bulletin, to compare. Optional.
+  previous?: { month: string; source_url: string; total: number; regions: Record<string, number> };
 };
 
 const isDate = (s: unknown, re: RegExp) => typeof s === "string" && re.test(s);
 const isTons = (t: unknown) => typeof t === "number" && Number.isFinite(t) && t >= 0;
+
+/** True for a well-formed "previous" that is the calendar month just before `month`. */
+function isPrevious(p: unknown, month: string): p is NonNullable<Outlook["previous"]> {
+  if (!p || typeof p !== "object") return false;
+  const { month: m, source_url: url, total, regions } = p as Partial<NonNullable<Outlook["previous"]>>;
+  const [y, mo] = month.split("-").map(Number);
+  const before = mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
+  return m === before && typeof url === "string" && url.startsWith("https://optics.marine.usf.edu/") && isTons(total)
+    && !!regions && typeof regions === "object" && Object.values(regions).every(isTons);
+}
 
 /**
  * Check a parsed usf-outlook.json. Returns null (the card is left out) if
@@ -62,7 +74,10 @@ export function readOutlook(raw: unknown): Outlook | null {
   for (const r of o.regions) {
     if (!r || typeof r.id !== "string" || typeof r.name !== "string" || !isTons(r.tons)) return null;
   }
-  return o as Outlook;
+  // A bad or stale "previous" (say, only the current month was updated) hides
+  // that column, not the whole estimate.
+  const { previous, ...rest } = o;
+  return (isPrevious(previous, o.month as string) ? { ...rest, previous } : rest) as Outlook;
 }
 
 /** USF's chart abbreviates its regions ("W Caribbean"); spelled out for the page. */

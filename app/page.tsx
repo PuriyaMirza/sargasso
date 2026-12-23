@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
-import { headline, headlineGaps, regionName, regionStatus, windowLabel, type Summary } from "@/lib/summary";
+import { headline, headlineGaps, regionName, regionStatus, titleCase, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import Explorer from "./explorer";
 import GroundTruth, { type Caricoos } from "./ground-truth";
@@ -21,7 +21,7 @@ function readLatest(): Latest {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-// monthly.json is optional: without it, the Monthly view, archive and offshore charts are off (and the page opens on Now).
+// monthly.json is optional: without it, the Monthly view and archive are off (and the page opens on Now).
 function readMonthly(): Monthly | null {
   const file = path.join(process.cwd(), "public", "data", "monthly.json");
   if (!existsSync(file)) return null;
@@ -64,14 +64,14 @@ function readCaricoos(): Caricoos | null {
 }
 
 // usf-outlook.json is updated by hand each month from USF's bulletin
-// (DECISIONS.md, 2026-12-18). Missing or out of shape: no tonnage column.
+// (DECISIONS.md, 2026-12-18). Missing or out of shape: no Regional statistics section.
 function readUsfOutlook(): Outlook | null {
   const file = path.join(process.cwd(), "public", "data", "usf-outlook.json");
   if (!existsSync(file)) return null;
   try {
     return readOutlook(JSON.parse(readFileSync(file, "utf8")));
   } catch (e) {
-    // A broken file only hides the column; it must not fail the build.
+    // A broken file only hides the section; it must not fail the build.
     console.error("usf-outlook.json could not be read:", e);
     return null;
   }
@@ -133,7 +133,7 @@ export default function Home() {
         <section className="block two-col" aria-labelledby="lately-title">
           <div>
             <p className="cap label">Lately <span className="slash">/</span> {windowLabel(summary)}</p>
-            <h2 id="lately-title" className="block-title">{headline(summary)}</h2>
+            <h2 id="lately-title" className="block-title">{titleCase(headline(summary))}</h2>
             {headlineGaps(summary) && <p className="block-lead">{headlineGaps(summary)}</p>}
             <p className="block-note">{SUMMARY_NOTE}</p>
           </div>

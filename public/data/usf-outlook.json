@@ -14,5 +14,11 @@
     { "id": "ecar", "name": "E Caribbean", "tons": 180000 },
     { "id": "watl", "name": "W Atlantic", "tons": 280000 },
     { "id": "eatl", "name": "E Atlantic", "tons": 550000 }
-  ]
+  ],
+  "previous": {
+    "month": "2026-10",
+    "source_url": "https://optics.marine.usf.edu/projects/SaWS/pdf/Sargassum_outlook_2026_bulletin10_USF.pdf",
+    "total": 2540000,
+    "regions": { "gom": 200000, "wcar": 510000, "ecar": 510000, "watl": 600000, "eatl": 850000 }
+  }
 }

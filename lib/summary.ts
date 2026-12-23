@@ -109,6 +109,16 @@ export function headline(s: Summary): string {
   return parts.join(" ") || "No clear reading lately.";
 }
 
+const SMALL_WORDS = new Set(["a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to"]);
+
+/** Title case for a heading: small words stay lowercase, except at the start of a sentence. */
+export function titleCase(text: string): string {
+  return text.split(" ").map((word, i, words) => {
+    const starts = i === 0 || words[i - 1].endsWith(".");
+    return !starts && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1);
+  }).join(" ");
+}
+
 /** The heading's caveats: regions too cloudy or not reliable enough to call, and the one the heading leaves out. "" if none. */
 export function headlineGaps(s: Summary): string {
   const nouns = (amount: Amount) => joinList(s.regions.filter((r) => r.amount === amount).map((r) => REGION_NOUN[r.id] ?? r.name));
@@ -181,4 +191,39 @@ export function linePaths(values: (number | null)[], w: number, h: number, max: 
   });
   if (d) paths.push(d);
   return paths;
+}
+
+/** The index and value of the highest point, or null when every value is missing.
+ * On a tie, the latest one. */
+export function peakOf(values: (number | null)[]): { index: number; value: number } | null {
+  let peak: { index: number; value: number } | null = null;
+  values.forEach((value, index) => { if (value !== null && (!peak || value >= peak.value)) peak = { index, value }; });
+  return peak;
+}
+
+/** Time labels for a chart of consecutive months ("2026-11"): each January's
+ * year, every other year past six years, or each quarter when it's one year or
+ * less. `at` runs 0 to 1, matching linePaths. */
+export function timeTicks(months: string[]): { at: number; label: string }[] {
+  const n = months.length;
+  if (n < 2) return [];
+  const names: Record<string, string> = { "04": "Apr", "07": "Jul", "10": "Oct" };
+  return months.flatMap((key, i) => {
+    const [year, month] = key.split("-");
+    const at = i / (n - 1);
+    if (n <= 12) return month === "01" ? [{ at, label: `Jan ${year}` }] : names[month] ? [{ at, label: names[month] }] : [];
+    if (month !== "01" || (n > 72 && Number(year) % 2 !== 0)) return [];
+    return [{ at, label: year }];
+  });
+}
+
+/** Round values for a chart's vertical axis, from 0 to at or just above `max`,
+ * in three to six steps of 1, 2 or 5 (times a power of ten). */
+export function valueTicks(max: number): { value: number; label: string }[] {
+  const goal = Math.max(max, 0.01);
+  const power = 10 ** Math.floor(Math.log10(goal / 3));
+  const step = [1, 2, 5, 10].map((k) => k * power).find((s) => goal / s <= 5) ?? 10 * power;
+  const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  const count = Math.max(1, Math.ceil(goal / step - 1e-9));
+  return Array.from({ length: count + 1 }, (_, i) => ({ value: i * step, label: i === 0 ? "0" : (i * step).toFixed(decimals) }));
 }
