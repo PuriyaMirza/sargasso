@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { headline, headlineGaps, joinList, linePaths, peakOf, placeSentence, recentTrendSentence, regionName, regionStatus, timeTicks, titleCase, valueTicks, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
+import { headline, headlineGaps, joinList, linePaths, peakOf, placeSentence, recentTrendSentence, regionName, regionStatus, summaryNote, timeTicks, titleCase, valueTicks, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
 
 const region = (id: string, amount: RegionSummary["amount"], extra: Partial<RegionSummary> = {}): RegionSummary =>
   ({ id, name: id, value: 0.1, data_fraction: 0.8, amount, level: "usual", trend: null, usually_quiet: false, ...extra });
@@ -20,26 +20,33 @@ test("lists read naturally", () => {
 
 test("the headline groups regions by amount, highest first; clouds and no-calls go in the line under it", () => {
   const s = summary([region("gulf", "unreliable"), region("caribbean", "quiet"), region("cwa", "some"), region("wa", "cloudy")]);
-  assert.equal(headline(s), "Some signal east of the islands. Little signal in the Caribbean.");
-  assert.equal(headlineGaps(s), "Clouds obscured much of the Atlantic off the US. No call for the Gulf: readings there aren’t reliable this time of year.");
+  assert.equal(headline(s), "Some sargassum detected east of the islands. Little sargassum detected in the Caribbean.");
+  assert.equal(headlineGaps(s), "Clouds obscured much of the Atlantic off the US. The heading leaves out the Gulf, where readings run too high at this time of year to trust.");
 });
 
 test("the headline says \"in\" once, and only where it fits", () => {
   const all = (amount: RegionSummary["amount"]) => summary(["gulf", "caribbean", "cwa", "wa"].map((id) => region(id, amount)));
-  assert.equal(headline(summary([region("caribbean", "quiet"), region("cwa", "quiet")])), "Little signal in the Caribbean and east of the islands.");
-  assert.equal(headline(summary([region("cwa", "busy"), region("gulf", "busy")])), "High signal east of the islands and in the Gulf.");
-  assert.equal(headline(all("quiet")), "Little signal in the Gulf, the Caribbean and east of the islands.");
+  assert.equal(headline(summary([region("caribbean", "quiet"), region("cwa", "quiet")])), "Little sargassum detected in the Caribbean and east of the islands.");
+  assert.equal(headline(summary([region("cwa", "busy"), region("gulf", "busy")])), "High sargassum signal east of the islands and in the Gulf.");
+  assert.equal(headline(all("quiet")), "Little sargassum detected in the Gulf, the Caribbean and east of the islands.");
   assert.equal(headlineGaps(summary([region("caribbean", "quiet")])), "");
   assert.equal(headline(all("cloudy")), "No clear reading lately.");
 });
 
 test("the Northern West Atlantic stays out of the heading, and the line under it says so", () => {
-  const why = "The headline leaves out the Northern West Atlantic: USF’s monthly bulletins give no total to check it against.";
+  const why = "The heading leaves out the Northern West Atlantic, where USF gives no monthly total to check against.";
   const s = summary([region("caribbean", "quiet"), region("wa", "busy")]);
-  assert.equal(headline(s), "Little signal in the Caribbean.");
+  assert.equal(headline(s), "Little sargassum detected in the Caribbean.");
   assert.equal(headlineGaps(s), why);
   assert.equal(regionStatus(s.regions[1], s), "High signal"); // its own row stays
   assert.equal(headline(summary([region("wa", "busy")])), "No clear reading lately.");
+});
+
+test("the small print says \"little\" isn't none, and how much of the sea was read", () => {
+  const s = summary([region("caribbean", "quiet", { data_fraction: 0.9947 }), region("cwa", "some", { data_fraction: 0.9907 })]);
+  assert.match(summaryNote(s), /^“Little” means little next to a region’s busy months since 2017, not none\. .* at least 99% of the sea it covers/);
+  assert.match(summaryNote(summary([region("cwa", "some")])), /^Over this period/); // no "little" on the page to explain
+  assert.doesNotMatch(summaryNote(S), /Infinity|NaN/);
 });
 
 test("region names on the page", () => {
@@ -48,16 +55,16 @@ test("region names on the page", () => {
 });
 
 test("a region's status adds the season only when it says something", () => {
-  assert.equal(regionStatus(region("gulf", "busy", { level: "above" }), S), "High signal, higher than usual for November");
-  assert.equal(regionStatus(region("cwa", "some", { level: "usual" }), S), "Some signal"); // "about usual" adds nothing
-  assert.equal(regionStatus(region("caribbean", "quiet", { level: "above", trend: "falling" }), S), "Low and falling");
+  assert.equal(regionStatus(region("gulf", "busy", { level: "above" }), S), "High sargassum signal, higher than usual for November");
+  assert.equal(regionStatus(region("cwa", "some", { level: "usual" }), S), "Some sargassum detected"); // "about usual" adds nothing
+  assert.equal(regionStatus(region("caribbean", "quiet", { level: "above", trend: "falling" }), S), "Little sargassum detected, falling");
   assert.equal(regionStatus(region("wa", "cloudy"), S), "Too cloudy");
-  assert.equal(regionStatus(region("gulf", "unreliable"), S), "Not reliable this time of year");
+  assert.equal(regionStatus(region("gulf", "unreliable"), S), "Too high to trust in November");
 });
 
 test("'among the highest' only for a high signal", () => {
-  assert.equal(regionStatus(region("x", "busy", { level: "well_above" }), S), "High signal, among the highest for November since 2017");
-  assert.equal(regionStatus(region("x", "some", { level: "well_above" }), S), "Some signal, higher than usual for November");
+  assert.equal(regionStatus(region("x", "busy", { level: "well_above" }), S), "High sargassum signal, among the highest for November since 2017");
+  assert.equal(regionStatus(region("x", "some", { level: "well_above" }), S), "Some sargassum detected, higher than usual for November");
 });
 
 test("a place's sentence never claims more than the category", () => {

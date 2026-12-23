@@ -88,10 +88,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </dd>
               </div>
               <div>
+                <dt>La Parguera map</dt>
+                <dd>
+                  Redrawn for this site. Depth:{" "}
+                  <a href="https://doi.org/10.25921/ds9v-ky35" target="_blank" rel="noopener noreferrer">NOAA NCEI’s CUDEM</a>,
+                  corrected near the town with the{" "}
+                  <a href="https://www.fisheries.noaa.gov/inport/item/65633" target="_blank" rel="noopener noreferrer">NOAA NGS lidar survey of 2019</a>.
+                  Mangroves and land:{" "}
+                  <a href="https://esa-worldcover.org/" target="_blank" rel="noopener noreferrer">© ESA WorldCover project 2021</a>{" "}
+                  (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>),
+                  contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. Shoreline:
+                  contains modified Copernicus Sentinel-2 data (2025 and 2026).
+                </dd>
+              </div>
+              <div>
                 <dt>Coastlines</dt>
                 <dd>
                   Made with <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>, and
-                  zoomed in, <a href="https://www.soest.hawaii.edu/pwessel/gshhg/" target="_blank" rel="noopener noreferrer">GSHHG</a> by
+                  zoomed in and on the La Parguera map’s wide view, <a href="https://www.soest.hawaii.edu/pwessel/gshhg/" target="_blank" rel="noopener noreferrer">GSHHG</a> by
                   Wessel and Smith (LGPL).
                 </dd>
               </div>
