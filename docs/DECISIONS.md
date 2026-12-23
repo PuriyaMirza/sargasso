@@ -901,3 +901,9 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - USF's tonnage text says "total estimate" and "total was 2.5 million tons".
 - Tried and dropped: three-letter month names on phones. They fit only at 12 px, which the owner found too small.
 - Source: owner in chat, 2026-12-23.
+
+## 2026-12-23: Controls on phones grow to fit, and a wider gap in the trap list
+- Controls (phones and tablets, screens over 500 px tall): the panel grows until everything fits, and the map shrinks to make room, down to 80 px tall. It replaces the 72% limit (2026-12-22), which made the owner's phone scroll. The notes behind the info button still scroll, and so do the smallest phones and phones on their side. When the panel grows while open (its notes, a longer timeline), the map makes room at once instead of sliding, so it never covers the panel's title (ui-reviewer).
+- "Each Trap": 20 px between the two number columns from 375 to 999 px wide (was 8 px). Narrower phones keep 8 px, because the longest trap name needs the room.
+- Tried and dropped: "What Is CARICOOS?" and "How Are Measurements Taken?" as closed accordions on phones. The owner undid them "for now".
+- Source: owner in chat, 2026-12-23.
