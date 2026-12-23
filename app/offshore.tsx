@@ -12,7 +12,11 @@ const W = 300;
 const H = 48;
 const RANGES = [1, 3, 5, 10] as const;
 // What to know before reading a region's line, shown on its own row.
-const CAUTION: Record<string, string> = { gulf: "Runs high Oct to Dec", wa: "Can’t be checked against USF" };
+// The Gulf box went from 72% to 44% covered in August 2024 (DECISIONS.md, 2026-12-22).
+const CAUTION: Record<string, string> = {
+  gulf: "Reads too high Oct to Dec. Covers less sea since Aug 2024.",
+  wa: "Not confirmed by USF’s data",
+};
 const shortMonth = (key: string) => `${formatMonth(key).slice(0, 3)} ${key.slice(0, 4)}`;
 
 export default function Offshore({ monthly, latestMonth }: { monthly: Monthly; latestMonth: string }) {
@@ -38,7 +42,7 @@ export default function Offshore({ monthly, latestMonth }: { monthly: Monthly; l
           </button>
         ))}
       </div>
-      <p className="offshore-month"><time dateTime={latestMonth}>{shortMonth(latestMonth)}</time></p>
+      <p className="offshore-month">Index, <time dateTime={latestMonth}>{shortMonth(latestMonth)}</time></p>
       <ul className="rows offshore-rows">
         {monthly.regions.map((region) => {
           const values = shown.map((m) => (m.missing ? null : m.regions?.[region.id]?.index ?? null));
