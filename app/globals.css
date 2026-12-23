@@ -437,15 +437,101 @@ html:has(.is-full) { overflow: hidden; }
 .link-list { list-style: none; margin: 0; padding: 0; }
 .link-list a { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* ---------- Ground truth chart ---------- */
+/* ---------- Ground truth: the weekly chart, the trap map and the list ---------- */
 .spark { margin: 14px 0 0; }
 .spark figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: 14px; }
 .spark-value { color: var(--sand); font-variant-numeric: tabular-nums; }
-.ground-chart svg { display: block; width: 100%; height: 80px; margin-top: 8px; border-bottom: 1px solid var(--frame-line); }
+.ground-plot { position: relative; margin-top: 8px; cursor: pointer; touch-action: pan-y; } /* a finger moving sideways picks weeks, up and down still scrolls */
+.ground-plot svg { display: block; width: 100%; height: 88px; border-bottom: 1px solid var(--frame-line); }
+.ground-plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* for the keyboard and screen readers */
+.ground-plot:has(input:focus-visible) { outline: 2px solid var(--paper); outline-offset: 3px; }
+.ground-mark { position: absolute; top: -4px; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--paper); }
+.ground-mark::before { content: ""; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--paper); transform: translateX(-50%); }
 .ground-bars { fill: none; stroke: var(--spark); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ground-hint { margin: 4px 0 0; color: var(--stone); font-size: 14px; }
 .spark-tick { stroke: var(--stone); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .spark-axis { position: relative; height: 18px; color: var(--sand); font-size: 12px; font-variant-numeric: tabular-nums; }
 .spark-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+
+.traps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
+.traps-head .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+.traps-when { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 12px; }
+.traps-when p { flex: 1; margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.2; font-variant-numeric: lining-nums; text-align: center; }
+.traps-step { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--stone); background: none; color: var(--paper); cursor: pointer; }
+.traps-step:disabled, .trap-map .map-buttons button:disabled { opacity: 0.4; cursor: default; }
+.traps-earlier svg { transform: rotate(-90deg); }
+.traps-later svg { transform: rotate(90deg); }
+.traps-list { margin-top: 18px; }
+.traps-list h3 { display: flex; justify-content: space-between; margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.traps-list h3 span { color: var(--stone); font-size: 14px; font-weight: 300; }
+.traps-list .rows { margin-top: 0; }
+.traps-list button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.traps-list button[aria-pressed="true"] .row-value { color: var(--paper); }
+.traps-list small { display: block; margin-top: 2px; color: var(--stone); font-size: 14px; }
+
+/* The map. On a phone it runs edge to edge, like the main one. */
+.trap-map { position: relative; isolation: isolate; height: clamp(356px, 60vw, 480px); margin-inline: calc(-1 * var(--pad-l)) calc(-1 * var(--pad-r)); overflow: hidden; background: #0f2529; }
+.trap-canvas { width: 100%; height: 100%; }
+.trap-map:not([data-status="ready"]) .maplibregl-marker { visibility: hidden; }
+.trap-map .maplibregl-map { font-family: var(--body); font-weight: 400; }
+.trap-map:has(.maplibregl-canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; z-index: 4000; border: 2px solid var(--paper); pointer-events: none; }
+.trap-map .maplibregl-cooperative-gesture-screen { background: rgba(10, 24, 26, 0.7); color: var(--paper); font-size: 18px; }
+.trap-map .maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin: 0 0 12px 14px; }
+.trap-map .maplibregl-ctrl-scale { padding: 0 6px 1px; border: 1px solid var(--paper); border-top: 0; background: none; color: var(--paper); font-family: var(--body); font-size: 12px; line-height: 14px; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink); }
+/* Over the circles (trap-map.tsx sets theirs up to 2000), under the box that names a trap */
+.trap-map :is(.trap-inset, .trap-wind, .map-buttons, .map-status, .maplibregl-ctrl-bottom-left) { z-index: 2500; }
+.trap-map .trap-tip { z-index: 3000; pointer-events: none; }
+.trap-inset, .trap-wind { position: absolute; color: #e6eeeb; font-size: 12px; line-height: 14px; pointer-events: none; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink); }
+.trap-inset { left: 12px; top: 10px; }
+.trap-inset svg { display: block; margin-bottom: 3px; overflow: visible; }
+.trap-inset path { fill: rgba(198, 191, 177, 0.28); stroke: var(--stone); stroke-width: 0.7; stroke-linejoin: round; }
+.trap-inset circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+.trap-map .map-buttons { right: 12px; top: 10px; }
+.trap-wind { right: 12px; bottom: 10px; display: flex; align-items: center; gap: 8px; margin: 0; }
+.trap-wind svg { display: block; fill: none; stroke: currentColor; }
+.trap-wind text { fill: currentColor; stroke: none; font-size: 11px; font-weight: 400; text-anchor: middle; }
+.trap-wind circle { stroke-width: 0.8; opacity: 0.7; }
+.trap-wind path { stroke-width: 1.4; }
+
+/* A trap: a gold circle whose area follows the catch (--r, set by trap-map.tsx), and its number beside or inside it */
+.trap { width: 0; height: 0; pointer-events: none; }
+.trap-dot { position: absolute; width: calc(2 * var(--r)); height: calc(2 * var(--r)); border: 1.25px solid #f7dcb9; border-radius: 50%; background: rgba(237, 196, 147, 0.8); box-shadow: 0 0 0 1px rgba(10, 24, 26, 0.75); transform: translate(-50%, -50%); transition: width 0.25s, height 0.25s; }
+.trap-zero .trap-dot { width: 9px; height: 9px; border: 1.5px solid var(--paper); background: rgba(10, 24, 26, 0.6); }
+.trap-none .trap-dot { width: 11px; height: 11px; border: 0; border-radius: 0; background: linear-gradient(45deg, transparent 43%, var(--paper) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--paper) 43% 57%, transparent 57%); box-shadow: none; }
+.trap.trap-on .trap-num { visibility: hidden; } /* its box says it */
+.trap-on .trap-dot { outline: 2px solid var(--paper); outline-offset: 3px; }
+.trap-num { position: absolute; color: var(--paper); font-weight: 400; font-size: 12px; line-height: 14px; white-space: nowrap; transform: translate(-50%, -50%); text-shadow: 0 0 2px var(--ink), 0 0 3px var(--ink), 0 0 5px var(--ink); }
+.trap[data-side=""] .trap-num { visibility: hidden; }
+.trap[data-side^="inside"] .trap-num { color: var(--ink); text-shadow: none; }
+.trap[data-side="inside-top"] .trap-num { top: calc(var(--r) * -0.5); }
+.trap[data-side="inside-bottom"] .trap-num { top: calc(var(--r) * 0.5); }
+.trap[data-side="right"] .trap-num { left: calc(var(--r) + 4px); transform: translate(0, -50%); }
+.trap[data-side="left"] .trap-num { right: calc(var(--r) + 4px); transform: translate(0, -50%); }
+.trap[data-side="below"] .trap-num { top: calc(var(--r) + 4px); transform: translate(-50%, 0); }
+.trap[data-side="above"] .trap-num { bottom: calc(var(--r) + 4px); transform: translate(-50%, 0); }
+.trap-place { width: 0; height: 0; display: grid; place-content: center; pointer-events: none; } /* no size of its own, so the name is centered on its point */
+.trap-place span { color: #e6eeeb; font-weight: 400; font-size: 12px; line-height: 14px; letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 0 2px #0f2529, 0 0 4px #0f2529, 0 0 6px #0f2529; }
+.trap-town span { color: var(--paper); font-size: 13px; }
+.trap-sea span { color: #9fbdb8; font-family: var(--display); font-weight: 300; font-size: 20px; line-height: 22px; letter-spacing: 0.06em; }
+
+/* The box that names a trap */
+.trap-map .trap-tip .maplibregl-popup-content { padding: 8px 12px 9px; border: 1px solid var(--stone); border-radius: 0; background: rgba(10, 24, 26, 0.97); box-shadow: none; color: var(--paper); font-family: var(--body); font-size: 14px; line-height: 1.35; }
+.trap-map .trap-tip .maplibregl-popup-tip { display: none; }
+.trap-tip p { margin: 0; }
+.trap-tip p:nth-child(2) { font-family: var(--display); font-weight: 300; font-size: 24px; line-height: 1.15; font-variant-numeric: lining-nums; }
+.trap-tip p:last-child { color: var(--sand); font-size: 13px; }
+
+/* What the circles and colors mean, under the map */
+.trap-key { display: grid; gap: 14px; margin-top: 14px; color: var(--sand); font-size: 14px; line-height: 1.3; }
+.trap-key-name { margin: 0 0 8px; }
+.trap-sizes, .trap-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.trap-sizes + .trap-sizes { margin-top: 10px; }
+.trap-sizes li, .trap-swatches li { display: flex; align-items: center; gap: 8px; }
+.trap-key .trap-dot { position: relative; flex: none; transform: none; }
+.trap-depth { height: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background-origin: border-box; }
+.trap-depths { display: flex; justify-content: space-between; margin: 5px 0 0; font-size: 13px; }
+.trap-swatches i { width: 22px; height: 12px; border: 1px solid var(--stone); }
+@media (prefers-reduced-motion: reduce) { .trap-dot { transition: none; } }
 
 /* ---------- Learn (app/learn.tsx) ---------- */
 /* Always open. --part is the space on both sides of the line between two parts. */
@@ -522,6 +608,19 @@ html:has(.is-full) { overflow: hidden; }
   .block-title { font-size: 42px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
   .offshore-chart { height: 240px; }
+  .ground-plot svg { height: 120px; }
+  .traps { grid-template: "head ." auto "map list" 1fr / minmax(0, 1fr) clamp(250px, 24.8vw, 330px); gap: 18px clamp(36px, 5vw, 72px); margin-top: 56px; }
+  .traps-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .traps-head .range-tabs { width: 280px; }
+  .traps-when { gap: 16px; min-height: 46px; margin-top: 0; }
+  .traps-when p { font-size: 28px; }
+  .traps-map { grid-area: map; }
+  .traps-list { grid-area: list; margin-top: 0; }
+  .trap-map { height: clamp(440px, 41vw, 640px); margin-inline: 0; }
+  .trap-num, .trap-place span { font-size: 13px; }
+  .trap-town span { font-size: 14px; }
+  .trap-sea span { font-size: 26px; line-height: 28px; }
+  .trap-key { grid-template-columns: max-content minmax(150px, 260px) max-content; justify-content: space-between; gap: 28px; }
   .offshore + .tonnage { margin-top: 72px; }
   .archive .block-title { margin-bottom: 48px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
