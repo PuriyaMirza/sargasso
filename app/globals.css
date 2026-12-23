@@ -131,6 +131,11 @@ a { color: inherit; }
 .rows { list-style: none; margin: 14px 0 0; padding: 0; font-size: 16px; line-height: 1.3; }
 .rows li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; border-bottom: 1px solid var(--rule); }
 .row-value { color: var(--sand); text-align: right; font-variant-numeric: tabular-nums; }
+/* Lately on phones: each reading under its region, on one line; only the longest busy-season readings still wrap */
+@media (max-width: 599px) {
+  .lately-list .rows li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding-block: 14px; }
+  .lately-list .row-value { text-align: left; text-wrap: balance; }
+}
 .range-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; border: 1px solid var(--stone); }
 .range-tabs button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--paper); font: inherit; font-size: 14px; cursor: pointer; }
 .range-tabs button + button { border-left: 1px solid var(--stone); }
