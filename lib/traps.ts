@@ -54,6 +54,13 @@ export function emptyWeeks(data: Caricoos, id: string): number {
   return data.weeks.filter((w) => w.date >= data.average_from && w.kg[i] === 0).length;
 }
 
+/** A trap's average week in one calendar month ("12"), from the same readings as its year-round average. */
+export function monthAverage(data: Caricoos, id: string, month: string): number | null {
+  const i = data.stations.findIndex((s) => s.id === id);
+  const kg = data.weeks.filter((w) => w.date >= data.average_from && w.date.slice(5, 7) === month).map((w) => w.kg[i]).filter((v) => v !== null);
+  return kg.length ? kg.reduce((a, b) => a + b, 0) / kg.length : null;
+}
+
 /** The visit closest to a moment in time (milliseconds). */
 export function nearestWeek(weeks: Week[], time: number): number {
   let best = 0;

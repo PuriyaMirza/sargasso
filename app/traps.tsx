@@ -7,7 +7,7 @@
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { formatDataDate, formatMonth } from "@/lib/frame";
-import { emptyWeeks, formatKg, nearestWeek, readings, type BaseMap, type Caricoos, type Reading, type TrapView, type Week } from "@/lib/traps";
+import { emptyWeeks, formatKg, monthAverage, nearestWeek, readings, type BaseMap, type Caricoos, type Reading, type TrapView, type Week } from "@/lib/traps";
 import { ChevronUpIcon } from "./icons";
 import TrapMap from "./trap-map";
 
@@ -24,7 +24,12 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
 
   const note = ({ station, since }: Reading) => {
     if (view === "average") return `${station.avg_n} weeks, nothing caught in ${emptyWeeks(data, station.id)}`;
-    const usual = station.avg === null ? `Last used in ${formatMonth(station.date.slice(0, 7))}` : `Average ${formatKg(station.avg)} kg`;
+    // Compared with its own month: catches are high in summer and near 0 in winter.
+    const { date } = weeks[view];
+    const average = monthAverage(data, station.id, date.slice(5, 7));
+    const usual = station.avg === null || average === null
+      ? `Last used in ${formatMonth(station.date.slice(0, 7))}`
+      : `${formatMonth(date.slice(0, 7)).split(" ")[0]} average ${formatKg(average)} kg`;
     return since ? `${usual}. No reading since ${formatDataDate(since)}, so this may cover more than a week` : usual;
   };
   const longer = shown.filter((r) => r.since).length;
@@ -63,6 +68,7 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
                 A few heavy weeks lift it: {mostlyEmpty} of the {shown.length} traps caught nothing in most weeks.{" "}
               </>
             )}
+            {view !== "average" && <>Tap a trap to compare it with its average for the same month, since {since}. </>}
             {longer > 0 && (
               <>
                 {longer === 1 ? "One of these catches may cover more than a week: that trap" : `${longer} of these catches may cover more than a week: those traps`}{" "}

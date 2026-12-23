@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { emptyWeeks, formatKg, homeView, nearestTrap, nearestWeek, placeLabels, placeNames, placeTip, readings, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
+import { emptyWeeks, formatKg, homeView, monthAverage, nearestTrap, nearestWeek, placeLabels, placeNames, placeTip, readings, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
 
 const station = (id: string, date: string, avg: number | null) => ({ id, name: id, lat: 17.94, lon: -67.05, date, kg: 0, avg, avg_n: 1 });
 const week = (date: string, ...kg: (number | null)[]) => ({ date, median: 0, n: 0, kg });
@@ -35,6 +35,12 @@ test("readings: a catch that may cover more than a week says when its trap was l
 test("weeks with nothing caught count from the start of the averages, and a missed reading isn't one", () => {
   assert.equal(emptyWeeks(DATA, "low"), 2);
   assert.equal(emptyWeeks(DATA, "high"), 1);
+});
+
+test("a month's average uses that month's good readings since the start of the averages", () => {
+  const data = { ...DATA, weeks: [week("2021-12-07", 90, 90, null), week("2025-12-09", 4, null, null), week("2026-06-09", 50, 50, null), week("2026-12-08", 1, null, null)] };
+  assert.equal(monthAverage(data, "low", "12"), 2.5);
+  assert.equal(monthAverage(data, "high", "12"), null);
 });
 
 test("the nearest visit in time", () => {
