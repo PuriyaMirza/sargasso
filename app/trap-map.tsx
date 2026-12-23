@@ -12,15 +12,16 @@ import type { Map as MapLibreMap, Popup } from "maplibre-gl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
-  formatKg, nearestTrap, placeLabels, placeNames, trapRadius, trapScale,
-  type BaseMap, type Box, type Mark, type Reading, type Station,
+  formatKg, homeView, nearestTrap, placeLabels, placeNames, placeTip, trapRadius, trapScale,
+  type BaseMap, type Bounds, type Box, type Mark, type Reading, type Station,
 } from "@/lib/traps";
 import { ZoomInIcon, ZoomOutIcon } from "./icons";
 
 /** What the map opens on, and as far out as it zooms: every trap, with room for the biggest circles. */
-const HOME: [[number, number], [number, number]] = [[-67.0845, 17.9345], [-66.994, 17.978]];
+const FOCUS: Bounds = [-67.086, 17.934, -66.9913, 17.978];
 const SHARP = 13.4; // zoom, plus one for every doubling of the screen's pixels, at which the first picture turns soft
-const SMALLEST = 2.5; // px: a tiny catch still shows
+const SMALLEST = 3; // px: a tiny catch still shows
+const SOLID = 4; // px: circles smaller than this are one solid color, so they don't look like the rings for 0
 
 // Place names, the ones that matter most first. Reefs carry CARICOOS's own names for
 // the traps on them; each name sits beside its reef, away from the traps' (south) side.
@@ -102,7 +103,7 @@ export default function TrapMap(props: Props) {
         const corners: [[number, number], [number, number], [number, number], [number, number]] = [[w, n], [e, n], [e, s], [w, s]];
         return { type: "image" as const, url: `/data/parguera/${p.file}`, coordinates: corners };
       };
-      const [west, south, east, north] = base.overview.bounds;
+      const home = () => homeView(box.clientWidth, box.clientHeight, FOCUS, base.overview.bounds);
       const m = map = mapRef.current = new maplibre.Map({
         container: box,
         style: {
@@ -114,8 +115,7 @@ export default function TrapMap(props: Props) {
             { id: "shore", type: "line", source: "outline", filter: ["==", ["get", "kind"], "land"], paint: { "line-color": "#0b1516", "line-opacity": 0.55, "line-width": 1 } },
           ],
         },
-        bounds: HOME,
-        maxBounds: [[west, south], [east, north]],
+        bounds: home().bounds,
         maxZoom: 15,
         dragRotate: false,
         pitchWithRotate: false,
@@ -127,17 +127,19 @@ export default function TrapMap(props: Props) {
       m.keyboard.disableRotation();
       m.addControl(new maplibre.ScaleControl({ maxWidth: 100 }), "bottom-left");
 
-      // Home is as far out as it goes. Fit it again when the page changes width, unless zoomed in.
-      const atHome = () => m.getZoom() <= m.getMinZoom() + 0.01;
-      const fit = (always = false) => {
-        const stay = !always && !atHome();
-        const camera = m.cameraForBounds(HOME);
-        if (!camera?.zoom) return;
-        m.setMinZoom(camera.zoom);
-        if (!stay) m.jumpTo(camera);
+      // Home is as far out as it goes, and its edges are the map's limits, so zooming
+      // out always ends there. When the map changes size, home is fitted again.
+      let zoomedIn = false; // as of the last zoom: a new size alone can change the zoom too
+      const fit = () => {
+        if (!box.clientWidth) return;
+        const { bounds, zoom } = home();
+        m.setMaxBounds(null);
+        m.setMinZoom(zoom);
+        if (!zoomedIn) m.fitBounds(bounds, { animate: false });
+        m.setMaxBounds(bounds);
       };
-      fit(true);
-      m.on("resize", () => fit());
+      fit();
+      m.on("resize", fit);
 
       let loaded = false;
       // The page must stay easy to scroll. A finger moves the map only once it's zoomed in;
@@ -145,14 +147,16 @@ export default function TrapMap(props: Props) {
       const touch = window.matchMedia("(pointer: coarse)").matches;
       if (!touch) m.cooperativeGestures.enable();
       const onZoom = () => {
-        setZoom({ in: m.getZoom() < m.getMaxZoom() - 0.01, out: !atHome() });
-        if (touch) { if (atHome()) m.dragPan.disable(); else m.dragPan.enable(); }
+        zoomedIn = m.getZoom() > m.getMinZoom() + 0.01;
+        setZoom({ in: m.getZoom() < m.getMaxZoom() - 0.01, out: zoomedIn });
+        if (touch) { if (zoomedIn) m.dragPan.enable(); else m.dragPan.disable(); }
         if (loaded && m.getZoom() + Math.log2(window.devicePixelRatio) > SHARP && !m.getSource("detail")) {
           m.addSource("detail", picture(base.detail));
           m.addLayer({ id: "detail", type: "raster", source: "detail", paint: { "raster-fade-duration": 0 } }, "shore");
         }
       };
       m.on("zoomend", onZoom);
+      onZoom();
 
       // One element per trap (globals.css draws the circle) and per place name. They
       // ignore the pointer: the map's own click finds the nearest trap instead.
@@ -170,7 +174,7 @@ export default function TrapMap(props: Props) {
         text.textContent = p.name;
         return { place: p, text };
       });
-      const tip: Popup = new maplibre.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, className: "trap-tip", maxWidth: "240px" });
+      const tip: Popup = new maplibre.Popup({ anchor: "top-left", closeButton: false, closeOnClick: false, focusAfterOpen: false, className: "trap-tip", maxWidth: "240px" });
       let circles: Mark[] = [];
 
       const draw = () => {
@@ -186,6 +190,7 @@ export default function TrapMap(props: Props) {
           const r = kg ? Math.max(SMALLEST, trapRadius(kg, size)) : 4.5;
           el.classList.toggle("trap-none", kg === null);
           el.classList.toggle("trap-zero", kg === 0);
+          el.classList.toggle("trap-small", r < SOLID);
           el.classList.toggle("trap-on", id === on);
           el.style.setProperty("--r", `${r}px`);
           el.style.zIndex = String(id === on ? 2000 : 1000 - Math.round(r)); // small circles over big ones
@@ -202,14 +207,17 @@ export default function TrapMap(props: Props) {
           const b = el.getBoundingClientRect();
           return { left: b.left - left, right: b.right - left, top: b.top - top, bottom: b.bottom - top };
         });
-        const { sides, taken } = placeLabels(circles, box.clientWidth, box.clientHeight, furniture);
-        for (const [id, el] of pins) el.dataset.side = sides.get(id) ?? "";
+        const { sides, onGold, taken } = placeLabels(circles, box.clientWidth, box.clientHeight, furniture);
+        for (const [id, el] of pins) {
+          el.dataset.side = sides.get(id) ?? "";
+          el.classList.toggle("trap-on-gold", onGold.has(id));
+        }
         const wanted = names.filter(({ place: p }) => m.getZoom() >= (p.from ?? 0));
         const moves = placeNames(wanted.map(({ place: p, text }) => {
           const { x, y } = m.project([p.lon, p.lat]);
           const [w, h] = [text.offsetWidth / 2, text.offsetHeight / 2];
           return { left: x - w, right: x + w, top: y - h, bottom: y + h };
-        }), box.clientWidth, box.clientHeight, taken);
+        }), box.clientWidth, box.clientHeight, circles, taken);
         for (const { text } of names) text.style.visibility = "hidden";
         moves.forEach((move, i) => {
           if (!move) return;
@@ -218,13 +226,17 @@ export default function TrapMap(props: Props) {
         });
         // The box that names the trap pointed out.
         const it = on ? shown.get(on) : undefined;
-        if (!it) { tip.remove(); return; }
+        const spot = circles.find((c) => c.id === on);
+        if (!it || !spot || spot.x < 0 || spot.x > box.clientWidth || spot.y < 0 || spot.y > box.clientHeight) { tip.remove(); return; }
         const text = document.createElement("div");
         for (const line of [it.station.name, it.kg === null ? "No reading" : `${formatKg(it.kg)} kg`, note(it)]) {
           text.appendChild(document.createElement("p")).textContent = line;
         }
-        tip.setDOMContent(text).setOffset(circles.find((c) => c.id === on)!.r + 8).setLngLat([it.station.lon, it.station.lat]);
+        tip.setDOMContent(text).setLngLat([it.station.lon, it.station.lat]);
         if (!tip.isOpen()) tip.addTo(m);
+        const { offsetWidth, offsetHeight } = tip.getElement();
+        const [x, y] = placeTip(offsetWidth, offsetHeight, spot, box.clientWidth, box.clientHeight, furniture);
+        tip.setOffset([x - spot.x, y - spot.y]);
       };
 
       const at = (point: { x: number; y: number }, reach: number) => nearestTrap(point, circles, reach);
@@ -240,8 +252,9 @@ export default function TrapMap(props: Props) {
         });
         m.on("mouseout", () => latest.current.onPoint(null));
       }
+      let broken = false; // MapLibre says "load" even when a picture failed
       m.on("load", () => {
-        if (stopped) return;
+        if (stopped || broken) return;
         loaded = true;
         setStatus("ready");
         onZoom();
@@ -250,6 +263,7 @@ export default function TrapMap(props: Props) {
       m.on("moveend", draw);
       m.on("error", (e) => {
         console.error("Trap map error:", e.error ?? e);
+        if ((e as { sourceId?: string }).sourceId === "overview") broken = true;
         if (!stopped) setStatus((now) => (now === "ready" ? now : "error"));
       });
       drawRef.current = draw;
@@ -315,9 +329,10 @@ function TrapKey({ base, scale, weekly }: { base: BaseMap; scale: number; weekly
       <div>
         <p className="trap-key-name">Sargassum caught, kg per metre a week</p>
         <ul className="trap-sizes">
-          {[1, 5, 20].map((kg) => (
-            <li key={kg}><i className="trap-dot" style={{ width: 2 * trapRadius(kg, scale), height: 2 * trapRadius(kg, scale) }} />{kg}</li>
-          ))}
+          {[1, 5, 20].map((kg) => {
+            const r = trapRadius(kg, scale);
+            return <li key={kg} className={r < SOLID ? "trap-small" : undefined}><i className="trap-dot" style={{ width: 2 * r, height: 2 * r }} />{kg}</li>;
+          })}
         </ul>
         {weekly && (
           <ul className="trap-sizes">

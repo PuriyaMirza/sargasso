@@ -92,7 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <dd>
                   Redrawn for this site. Depth:{" "}
                   <a href="https://doi.org/10.25921/ds9v-ky35" target="_blank" rel="noopener noreferrer">NOAA NCEI’s CUDEM</a>,
-                  corrected by the town with the{" "}
+                  corrected near the town with the{" "}
                   <a href="https://www.fisheries.noaa.gov/inport/item/65633" target="_blank" rel="noopener noreferrer">NOAA NGS lidar survey of 2019</a>.
                   Mangroves and land:{" "}
                   <a href="https://esa-worldcover.org/" target="_blank" rel="noopener noreferrer">© ESA WorldCover project 2021</a>{" "}

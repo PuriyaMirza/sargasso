@@ -9,8 +9,10 @@ export type Week = { date: string; median: number; n: number; kg: (number | null
 /** The shape of public/data/caricoos.json. */
 export type Caricoos = { source: string; units: string; average_from: string; stations: Station[]; weeks: Week[] };
 
-/** A picture of the sea floor and where it sits: west, south, east, north. */
-type Picture = { file: string; bounds: [number, number, number, number] };
+/** West, south, east, north, in degrees. */
+export type Bounds = [number, number, number, number];
+/** A picture of the sea floor and where it sits. */
+type Picture = { file: string; bounds: Bounds };
 /** The shape of public/data/parguera/base.json. `depth`: metres and the color drawn there. */
 export type BaseMap = { overview: Picture; detail: Picture; depth: [number, string][]; land: string; mangrove: string };
 
@@ -60,6 +62,23 @@ export function nearestWeek(weeks: Week[], time: number): number {
   return best;
 }
 
+/** The view a map opens on: all of `focus`, as close as a map of this size
+ *  allows, moved if needed to stay inside `limits`. It has the map's own shape,
+ *  so as the map's outer limit it leaves nowhere to drift to when zoomed out. */
+export function homeView(width: number, height: number, focus: Bounds, limits: Bounds): { bounds: Bounds; zoom: number } {
+  // Web Mercator, the map's own coordinates: 0 to 1 from west to east and from north to south.
+  const x = (lon: number) => (lon + 180) / 360;
+  const y = (lat: number) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+  const lon = (v: number) => v * 360 - 180;
+  const lat = (v: number) => (Math.atan(Math.exp((0.5 - v) * 2 * Math.PI)) * 360) / Math.PI - 90;
+  const [west, south, east, north] = focus;
+  const world = Math.min(width / (x(east) - x(west)), height / (y(south) - y(north))); // the whole world's width in px
+  const [w, h] = [width / world / 2, height / world / 2];
+  const cx = clamp((x(west) + x(east)) / 2, x(limits[0]) + w, x(limits[2]) - w);
+  const cy = clamp((y(north) + y(south)) / 2, y(limits[3]) + h, y(limits[1]) - h);
+  return { bounds: [lon(cx - w), lat(cy + h), lon(cx + w), lat(cy - h)], zoom: Math.log2(world / 512) };
+}
+
 /** 0 → "0", 0.28 → "0.3", 14.33 → "14". Anything caught is never written as 0. */
 export function formatKg(v: number): string {
   if (v === 0) return "0";
@@ -90,13 +109,20 @@ export function nearestTrap(point: { x: number; y: number }, traps: { id: string
 
 /** A circle on the screen and the size of the number that goes with it (w 0: no number). */
 export type Mark = { id: string; x: number; y: number; r: number; w: number; h: number };
-/** Where a number goes. The first three are inside the circle: its middle, or halfway to the top or bottom. */
+/** Where a number goes. The first three are inside its own circle: the middle, or halfway to the top or bottom. */
 export type Side = "inside" | "inside-top" | "inside-bottom" | "right" | "left" | "below" | "above";
 export type Box = { left: number; right: number; top: number; bottom: number };
 
-const GAP = 4; // px between a circle and its number, and on either side of a place name
+const GAP = 4; // px between a circle and its number
+const NAME_GAP = 7; // px on either side of a place name, so a number beside it isn't read as its own
 
+const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 const overlap = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const inside = (b: Box, width: number, height: number) => b.left >= 0 && b.right <= width && b.top >= 0 && b.bottom <= height;
+/** Whether a circle covers any of a box. */
+const touches = (c: Mark, b: Box) => Math.hypot(c.x - clamp(c.x, b.left, b.right), c.y - clamp(c.y, b.top, b.bottom)) < c.r;
+/** Whether a circle covers all of a box. */
+const holds = (c: Mark, b: Box) => Math.hypot(Math.max(c.x - b.left, b.right - c.x), Math.max(c.y - b.top, b.bottom - c.y)) < c.r;
 
 function labelBox(m: Mark, side: Side): Box {
   const left = side === "right" ? m.x + m.r + GAP : side === "left" ? m.x - m.r - GAP - m.w : m.x - m.w / 2;
@@ -114,39 +140,58 @@ function sidesFor(m: Mark): Side[] {
 }
 
 /** Where each number fits: inside its circle if there's room, else beside it,
- *  clear of every other circle, number and `keepClear` box. The biggest circles
- *  choose first; a number with no free place is left out until you zoom in. */
-export function placeLabels(marks: Mark[], width: number, height: number, keepClear: Box[] = []): { sides: Map<string, Side>; taken: Box[] } {
-  const circles = marks.map((m) => ({ id: m.id, box: { left: m.x - m.r, right: m.x + m.r, top: m.y - m.r, bottom: m.y + m.r } }));
+ *  clear of every `keepClear` box, number and other circle, or wholly on a bigger
+ *  one. The biggest circles choose first; a number with no free place is left out
+ *  until you zoom in. `onGold`: the numbers that lie on a circle, so need dark ink. */
+export function placeLabels(marks: Mark[], width: number, height: number, keepClear: Box[] = []): { sides: Map<string, Side>; onGold: Set<string>; taken: Box[] } {
   const sides = new Map<string, Side>();
+  const onGold = new Set<string>();
   const taken = [...keepClear];
   for (const m of [...marks].sort((a, b) => b.r - a.r)) {
     if (m.w === 0) continue;
-    const side = sidesFor(m).find((s) => {
-      const box = labelBox(m, s);
-      return box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height
-        && !taken.some((t) => overlap(t, box)) && !circles.some((c) => c.id !== m.id && overlap(c.box, box));
-    });
-    if (side) { sides.set(m.id, side); taken.push(labelBox(m, side)); }
+    for (const side of sidesFor(m)) {
+      const box = labelBox(m, side);
+      if (!inside(box, width, height) || taken.some((t) => overlap(t, box))) continue;
+      const under = marks.filter((c) => c.id !== m.id && touches(c, box));
+      if (!under.every((c) => c.r > m.r && holds(c, box))) continue;
+      sides.set(m.id, side);
+      taken.push(box);
+      if (side.startsWith("inside") || under.length > 0) onGold.add(m.id);
+      break;
+    }
   }
-  return { sides, taken: [...taken, ...circles.map((c) => c.box)] };
+  return { sides, onGold, taken };
 }
 
-// Where a place name may move to clear a circle: sideways by half its width
-// (0.5: it starts at its point), and up or down by some pixels. Nearest first.
-const MOVES = [[0, 0], [0, -6], [0.5, 0], [-0.5, 0], [0, -12], [0.5, -6], [-0.5, -6], [0, 6], [0, -18], [0.5, -12], [-0.5, -12]];
+// Where a place name may move to clear what's around it: small steps, nearest
+// first. A name is wide, so it may go further sideways than up or down.
+const STEPS = Array.from({ length: 21 }, (_, i) => (i - 10) * 4);
+const far = ([dx, dy]: number[]) => Math.hypot(dx / 1.5, dy);
+const MOVES = STEPS.flatMap((dx) => STEPS.map((dy) => [dx, dy])).filter((m) => far(m) <= 28).sort((a, b) => far(a) - far(b));
 
-/** How far to move each place name (right, down) so it covers nothing taken and no name before it. Null: no room, leave it out. */
-export function placeNames(names: Box[], width: number, height: number, taken: Box[]): ([number, number] | null)[] {
+/** How far to move each place name (right, down) so it covers no circle, nothing `taken` and no name before it. Null: no room, leave it out. */
+export function placeNames(names: Box[], width: number, height: number, marks: Mark[], taken: Box[]): ([number, number] | null)[] {
   const used = [...taken];
   return names.map((name) => {
-    for (const [part, dy] of MOVES) {
-      const dx = part * (name.right - name.left);
-      const box = { left: name.left + dx - GAP, right: name.right + dx + GAP, top: name.top + dy, bottom: name.bottom + dy };
-      if (box.left < 0 || box.right > width || box.top < 0 || box.bottom > height || used.some((t) => overlap(t, box))) continue;
+    for (const [dx, dy] of MOVES) {
+      const box = { left: name.left + dx - NAME_GAP, right: name.right + dx + NAME_GAP, top: name.top + dy, bottom: name.bottom + dy };
+      if (!inside(box, width, height) || used.some((t) => overlap(t, box)) || marks.some((c) => touches(c, box))) continue;
       used.push(box);
       return [dx, dy];
     }
     return null;
   });
+}
+
+/** Where the box that names a trap goes (its top left corner): above the trap,
+ *  below it or beside it, slid along to stay on the map. The first of these that
+ *  covers nothing in `keepClear`, such as the zoom buttons. */
+export function placeTip(w: number, h: number, trap: { x: number; y: number; r: number }, width: number, height: number, keepClear: Box[]): [number, number] {
+  const away = trap.r + 8;
+  const x = clamp(trap.x - w / 2, 8, width - w - 8);
+  const y = clamp(trap.y - h / 2, 8, height - h - 8);
+  const box = ([left, top]: [number, number]): Box => ({ left, right: left + w, top, bottom: top + h });
+  const spots = ([[x, trap.y - away - h], [x, trap.y + away], [trap.x + away, y], [trap.x - away - w, y]] as [number, number][])
+    .filter((s) => inside(box(s), width, height));
+  return spots.find((s) => !keepClear.some((k) => overlap(k, box(s)))) ?? spots[0] ?? [x, y];
 }

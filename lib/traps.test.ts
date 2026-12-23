@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { emptyWeeks, formatKg, nearestTrap, nearestWeek, placeLabels, placeNames, readings, trapRadius, trapScale, type BaseMap, type Caricoos } from "./traps.ts";
+import { emptyWeeks, formatKg, homeView, nearestTrap, nearestWeek, placeLabels, placeNames, placeTip, readings, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
 
 const station = (id: string, date: string, avg: number | null) => ({ id, name: id, lat: 17.94, lon: -67.05, date, kg: 0, avg, avg_n: 1 });
 const week = (date: string, ...kg: (number | null)[]) => ({ date, median: 0, n: 0, kg });
@@ -36,6 +36,18 @@ test("the nearest visit in time", () => {
   assert.equal(nearestWeek(DATA.weeks, Date.parse("2030-01-01")), 5);
 });
 
+test("home view: the map's own shape, all of the focus, inside the limits", () => {
+  const focus: Bounds = [-67.0845, 17.9345, -66.9925, 17.978], limits: Bounds = [-67.108, 17.89, -66.968, 17.99];
+  const near = (a: number, b: number, within: number) => assert.ok(Math.abs(a - b) < within, `${a} is not ${b}`);
+  for (const [width, height] of [[320, 356], [390, 356], [768, 461], [926, 590], [999, 480]]) {
+    const { bounds: [w, s, e, n], zoom } = homeView(width, height, focus, limits);
+    assert.ok(w <= focus[0] + 1e-9 && s <= focus[1] + 1e-9 && e >= focus[2] - 1e-9 && n >= focus[3] - 1e-9, `${width} px cuts off the focus`);
+    assert.ok(w >= limits[0] - 1e-9 && s >= limits[1] - 1e-9 && e <= limits[2] + 1e-9 && n <= limits[3] + 1e-9, `${width} px leaves the limits`);
+    near(e - w, (width * 360) / (512 * 2 ** zoom), 1e-9); // degrees: as wide as the map is at that zoom
+    near(((n - s) / Math.cos((((n + s) / 2) * Math.PI) / 180) / (e - w)) * width, height, 0.01); // px: and not stretched
+  }
+});
+
 test("kg: a small catch is never written as 0, and 10 has no decimals", () => {
   assert.deepEqual([0, 0.02, 0.28, 9.94, 9.96, 14.33, 218.9].map(formatKg), ["0", "<0.1", "0.3", "9.9", "10", "14", "219"]);
 });
@@ -59,18 +71,47 @@ test("numbers go inside big circles, else beside them, and never over another ci
     { id: "edge", x: 188, y: 100, r: 5, w: 20, h: 12 },
     { id: "zero", x: 100, y: 20, r: 5, w: 0, h: 12 },
   ];
-  const { sides } = placeLabels(marks, 200, 200);
+  const { sides, onGold } = placeLabels(marks, 200, 200);
   assert.deepEqual(Object.fromEntries(sides), { big: "inside", small: "right", edge: "below" }); // "edge" has no room to its right, and "small" took the left
+  assert.deepEqual([...onGold], ["big"]);
   assert.equal(placeLabels(marks, 200, 200, [{ left: 140, right: 200, top: 0, bottom: 200 }]).sides.has("edge"), false); // no free place: left out
   const covered = [{ id: "huge", x: 100, y: 100, r: 60, w: 20, h: 12 }, { id: "on top", x: 85, y: 100, r: 10, w: 0, h: 12 }];
   assert.equal(placeLabels(covered, 200, 200).sides.get("huge"), "inside-top"); // a small circle covers its middle
 });
 
+test("a number may lie wholly on a bigger circle, but not across its edge", () => {
+  const huge = { id: "huge", x: 100, y: 100, r: 60, w: 20, h: 12 };
+  const middle = placeLabels([huge, { id: "small", x: 100, y: 108, r: 6, w: 20, h: 12 }], 200, 200);
+  assert.deepEqual(Object.fromEntries(middle.sides), { huge: "inside-top", small: "right" });
+  assert.deepEqual([...middle.onGold], ["huge", "small"]); // both need dark ink
+  const edge = placeLabels([huge, { id: "small", x: 140, y: 100, r: 6, w: 20, h: 12 }], 200, 200);
+  assert.equal(edge.sides.get("small"), "left"); // to the right it would cross the big circle's edge
+});
+
 test("place names move a little to clear a circle, and are left out where there's no room", () => {
   const box = (left: number, top: number) => ({ left, right: left + 20, top, bottom: top + 10 });
   const wall = { left: 60, right: 100, top: 0, bottom: 100 };
-  // free as it is; over the first name, so higher; over the left edge, so to the right; nothing free within reach
-  assert.deepEqual(placeNames([box(30, 50), box(32, 45), box(-5, 20), box(75, 50)], 100, 100, [wall]), [[0, 0], [0, -6], [10, 0], null]);
+  const circle = { id: "a", x: 20, y: 84, r: 10, w: 0, h: 0 };
+  const names = [box(30, 50), box(32, 45), box(-5, 20), box(75, 50), box(10, 70)];
+  const moves = placeNames(names, 100, 100, [circle], [wall]);
+  assert.deepEqual(moves[0], [0, 0]); // free as it is
+  assert.equal(moves[3], null); // nothing free within reach
+  const now = names.flatMap((n, i) => { const m = moves[i]; return m ? [{ left: n.left + m[0], right: n.right + m[0], top: n.top + m[1], bottom: n.bottom + m[1] }] : []; });
+  assert.equal(now.length, 4);
+  now.forEach((a, i) => {
+    assert.ok(a.left >= 0 && a.right <= wall.left && a.top >= 0 && a.bottom <= 100, `name ${i} is off the map or over the wall`);
+    assert.ok(Math.hypot(circle.x - Math.min(Math.max(circle.x, a.left), a.right), circle.y - Math.min(Math.max(circle.y, a.top), a.bottom)) >= circle.r, `name ${i} covers the circle`);
+    for (const b of now.slice(i + 1)) assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `name ${i} covers another`);
+  });
+});
+
+test("the box that names a trap stays on the map and off the zoom buttons", () => {
+  const buttons = { left: 260, right: 310, top: 10, bottom: 100 };
+  const tip = (x: number, y: number, r = 5) => placeTip(190, 80, { x, y, r }, 320, 356, [buttons]);
+  assert.deepEqual(tip(160, 200), [65, 107]); // above the trap
+  assert.deepEqual(tip(75, 60), [8, 73]); // no room above: below, slid in from the left edge
+  assert.deepEqual(tip(250, 140), [122, 153]); // above it would cover the buttons: below
+  assert.deepEqual(tip(160, 180, 100), [65, 140]); // a circle with no room around it: over its middle
 });
 
 // The real base map (pipeline/parguera.py): every trap stands inside both pictures.

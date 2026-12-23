@@ -441,6 +441,7 @@ html:has(.is-full) { overflow: hidden; }
 .spark { margin: 14px 0 0; }
 .spark figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: 14px; }
 .spark-value { color: var(--sand); font-variant-numeric: tabular-nums; }
+@media (max-width: 389px) { .ground-chart figcaption { flex-direction: column; } } /* always two lines, so the chart stays put while you drag */
 .ground-plot { position: relative; margin-top: 8px; cursor: pointer; touch-action: pan-y; } /* a finger moving sideways picks weeks, up and down still scrolls */
 .ground-plot svg { display: block; width: 100%; height: 88px; border-bottom: 1px solid var(--frame-line); }
 .ground-plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* for the keyboard and screen readers */
@@ -456,7 +457,7 @@ html:has(.is-full) { overflow: hidden; }
 .traps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
 .traps-head .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
 .traps-when { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 12px; }
-.traps-when p { flex: 1; margin: 0; font-family: var(--display); font-size: 24px; line-height: 1.2; font-variant-numeric: lining-nums; text-align: center; }
+.traps-when p { flex: 1; margin: 0; font-family: var(--display); font-size: clamp(16px, (100vw - 120px) / 11.2, 24px); /* the longest date stays on one line, so the map doesn't move */ line-height: 1.2; font-variant-numeric: lining-nums; text-align: center; }
 .traps-step { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--stone); background: none; color: var(--paper); cursor: pointer; }
 .traps-step:disabled, .trap-map .map-buttons button:disabled { opacity: 0.4; cursor: default; }
 .traps-earlier svg { transform: rotate(-90deg); }
@@ -496,13 +497,14 @@ html:has(.is-full) { overflow: hidden; }
 /* A trap: a gold circle whose area follows the catch (--r, set by trap-map.tsx), and its number beside or inside it */
 .trap { width: 0; height: 0; pointer-events: none; }
 .trap-dot { position: absolute; width: calc(2 * var(--r)); height: calc(2 * var(--r)); border: 1.25px solid #f7dcb9; border-radius: 50%; background: rgba(237, 196, 147, 0.8); box-shadow: 0 0 0 1px rgba(10, 24, 26, 0.75); transform: translate(-50%, -50%); transition: width 0.25s, height 0.25s; }
+.trap-small .trap-dot { border: 0; background: #edc493; } /* tiny: one solid color, unlike the ring for 0 */
 .trap-zero .trap-dot { width: 9px; height: 9px; border: 1.5px solid var(--paper); background: rgba(10, 24, 26, 0.6); }
 .trap-none .trap-dot { width: 11px; height: 11px; border: 0; border-radius: 0; background: linear-gradient(45deg, transparent 43%, var(--paper) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--paper) 43% 57%, transparent 57%); box-shadow: none; }
 .trap.trap-on .trap-num { visibility: hidden; } /* its box says it */
 .trap-on .trap-dot { outline: 2px solid var(--paper); outline-offset: 3px; }
-.trap-num { position: absolute; color: var(--paper); font-weight: 400; font-size: 12px; line-height: 14px; white-space: nowrap; transform: translate(-50%, -50%); text-shadow: 0 0 2px var(--ink), 0 0 3px var(--ink), 0 0 5px var(--ink); }
+.trap-num { position: absolute; color: #f7dcb9; font-weight: 400; font-size: 12px; line-height: 14px; white-space: nowrap; transform: translate(-50%, -50%); text-shadow: 0 0 2px var(--ink), 0 0 3px var(--ink), 0 0 5px var(--ink); }
 .trap[data-side=""] .trap-num { visibility: hidden; }
-.trap[data-side^="inside"] .trap-num { color: var(--ink); text-shadow: none; }
+.trap-on-gold .trap-num { color: var(--ink); text-shadow: none; }
 .trap[data-side="inside-top"] .trap-num { top: calc(var(--r) * -0.5); }
 .trap[data-side="inside-bottom"] .trap-num { top: calc(var(--r) * 0.5); }
 .trap[data-side="right"] .trap-num { left: calc(var(--r) + 4px); transform: translate(0, -50%); }
@@ -611,9 +613,9 @@ html:has(.is-full) { overflow: hidden; }
   .ground-plot svg { height: 120px; }
   .traps { grid-template: "head ." auto "map list" 1fr / minmax(0, 1fr) clamp(250px, 24.8vw, 330px); gap: 18px clamp(36px, 5vw, 72px); margin-top: 56px; }
   .traps-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  .traps-head .range-tabs { width: 280px; }
+  .traps-head .range-tabs { flex: none; width: 240px; }
   .traps-when { gap: 16px; min-height: 46px; margin-top: 0; }
-  .traps-when p { font-size: 28px; }
+  .traps-when p { min-width: 11em; font-size: clamp(22px, 2.15vw, 28px); } /* room for the longest date, so the arrows stay put */
   .traps-map { grid-area: map; }
   .traps-list { grid-area: list; margin-top: 0; }
   .trap-map { height: clamp(440px, 41vw, 640px); margin-inline: 0; }

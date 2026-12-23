@@ -26,6 +26,9 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
     if (view === "average") return `${station.avg_n} weeks, nothing caught in ${emptyWeeks(data, station.id)}`;
     return station.avg === null ? `Last used in ${formatMonth(station.date.slice(0, 7))}` : `Average ${formatKg(station.avg)} kg`;
   };
+  // After weeks without a reading, the traps may have filled for longer than a week.
+  const before = view !== "average" && view > 0 ? weeks[view - 1].date : null;
+  const longWait = before !== null && Date.parse(weeks[view as number].date) - Date.parse(before) > 10 * 86_400_000;
   // Means hide how uneven the catch is, so the note says it.
   const mostlyEmpty = shown.filter(({ station }) => emptyWeeks(data, station.id) > station.avg_n / 2).length;
 
@@ -57,12 +60,13 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
           <TrapMap base={base} stations={data.stations} readings={shown} picked={picked} pointed={pointed} note={note} onPoint={setPointed} onPick={setPicked}>
             {view === "average" && (
               <>
-                The average is the mean of all good readings, with every calendar month counting the same. A few heavy
-                weeks lift it: {mostlyEmpty} of the {shown.length} traps caught nothing in most weeks.{" "}
+                The average is the mean of all good readings since {since}, with every calendar month counting the same.
+                A few heavy weeks lift it: {mostlyEmpty} of the {shown.length} traps caught nothing in most weeks.{" "}
               </>
             )}
-            A circle’s area follows the catch, and nothing is estimated between traps. Some depths are filled in between
-            measurements. Not for navigation.
+            {longWait && <>The reading before this one is from {formatDataDate(before)}, so this catch may cover more than a week. </>}
+            A circle’s area follows the catch; the tiniest are enlarged to stay visible. Nothing is estimated between
+            traps. Some depths are filled in between measurements. Not for navigation.
           </TrapMap>
         )}
         <div className="traps-list">
@@ -123,7 +127,7 @@ function WeekChart({ weeks, view, week, averageFrom, onWeek }: {
       <figcaption>
         <span>Weekly median across traps</span>
         <span className="spark-value">
-          {one ? `${formatKg(one.median)} kg, week to ${formatDataDate(one.date)}` : `peak ${formatKg(peak.median)} kg, ${formatDataDate(peak.date)}`}
+          {one ? `${formatKg(one.median)} kg, ${formatDataDate(one.date)}` : `peak ${formatKg(peak.median)} kg, ${formatDataDate(peak.date)}`}
         </span>
       </figcaption>
       <div

@@ -57,7 +57,9 @@ function readCaricoos(): Caricoos | null {
   if (!existsSync(file)) return null;
   try {
     const data: Caricoos = JSON.parse(readFileSync(file, "utf8"));
-    return Array.isArray(data.stations) && Array.isArray(data.weeks) && data.weeks.every((w) => Array.isArray(w.kg)) ? data : null;
+    if (Array.isArray(data.stations) && Array.isArray(data.weeks) && data.weeks.every((w) => Array.isArray(w.kg))) return data;
+    console.error("caricoos.json has an older shape (no readings per week): the Ground truth section is hidden until the daily job runs");
+    return null;
   } catch (e) {
     console.error("caricoos.json could not be read:", e); // hides the section, doesn't fail the build
     return null;
