@@ -5,11 +5,15 @@ import { formatDataDate, formatMonth, type Monthly } from "@/lib/frame";
 import { formatMillions, formatTons, regionFullName, type Outlook } from "@/lib/layers";
 import Offshore from "./offshore";
 
+// The offshore signal graph is hidden for now (owner, 2026-12-23). Set to true
+// to bring back the graph and its part of "How to read this data".
+const SHOW_OFFSHORE: boolean = false;
+
 const COUNT = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"];
 const monthOnly = (key: string) => formatMonth(key).split(" ")[0];
 
 export default function Regional({ monthly, outlook }: { monthly: Monthly | null; outlook: Outlook | null }) {
-  const latest = (monthly?.months ?? []).flatMap((m) => (m.missing || !m.regions ? [] : [m])).at(-1);
+  const latest = (SHOW_OFFSHORE && monthly?.months || []).flatMap((m) => (m.missing || !m.regions ? [] : [m])).at(-1);
   if (!latest && !outlook) return null;
   return (
     <section className="block" aria-labelledby="regional-title">
@@ -39,13 +43,13 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
       )}
       <div className="sub-block">
         <h3>How to read this data</h3>
-        <p className="block-text">
+        {latest && <p className="block-text">
           The offshore signal and USF’s tonnage are separate measures and don’t match in size. The offshore
           index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a
           forecast. Its regions are simple boxes that approximate USF’s. The strip within 10 km of land is left
           out, as on the map; coastal water just beyond it, sun glint and cloud edges can still raise Gulf and
           northern Atlantic values when sargassum is scarce. Zero doesn’t mean no sargassum.
-        </p>
+        </p>}
         {outlook && (
           <p className="block-text">
             The tonnage comes from USF’s bulletin of{" "}
