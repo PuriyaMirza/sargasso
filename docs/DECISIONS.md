@@ -884,3 +884,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Data check for 2022: the six outer traps' highest weekly mean is 24.80 kg per metre in both (13 May in our file; "second week of May" in the paper), and the highest catch in Monsio José bay is 23.22 in both.
 - Limit: The paper covers 2022 and seven traps. It doesn't describe the other five or later years.
 - Injection check: none found.
+
+## 2026-12-23: Desktop data sections: 50 / 10 / 40, titles on the Lately list, shorter notes
+- Layout (desktop, from 1000 px): Monthly Regional Index, Lately and Regional statistics now give the text 50% of the row, a 10% gap, and the grid, list or table 40% (was 60 / 40 with padding inside the 60). The owner also saw 58 / 4 / 38, 55 / 5 / 40 and 50 / 5 / 45.
+- Lately's list has column titles, "Region" and "Satellite reading", and fills the height of the text beside it. In that list and in USF's table, the text sits 8 px above its line; the table's rows are still 64 px. Phones and tablets keep their layout, without the titles.
+- "How to read this data": bullets are 2 px tighter on desktop. A small note under them says why the Gulf and the Northern West Atlantic are left out of the grid (reasons: "Monthly Regional Index scores the Caribbean and Central West Atlantic as one area", 2026-12-22).
+- The small note under Lately is shorter and keeps the same caveats. The Northern West Atlantic figure behind the new note is now saved in docs/validation/monthly-grid-2017-2024.md.
+- Kept for later: three layouts for the Ground truth section (A facts table, B three columns, C map first), on the owner's design canvas "Sargassum Map desktop, live site". Not built; the owner wants to come back to them.
+- Source: owner's comments on that canvas and in chat, 2026-12-23.

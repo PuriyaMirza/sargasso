@@ -144,14 +144,18 @@ export default function Home() {
             {headlineGaps(summary) && <p className="block-lead">{headlineGaps(summary)}</p>}
             <p className="block-note">{summaryNote(summary)}</p>
           </div>
-          <ul className="rows">
-            {summary.regions.map((r) => (
-              <li key={r.id}>
-                <span>{regionName(r)}</span>
-                <span className="row-value">{regionStatus(r, summary)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="lately-list">
+            {/* Column titles, on wide screens only; each row makes sense without them. */}
+            <p className="rows-head wide-only" aria-hidden="true"><span>Region</span><span>Satellite reading</span></p>
+            <ul className="rows">
+              {summary.regions.map((r) => (
+                <li key={r.id}>
+                  <span>{regionName(r)}</span>
+                  <span className="row-value">{regionStatus(r, summary)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
       <Regional monthly={monthly} outlook={readUsfOutlook()} />

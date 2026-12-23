@@ -44,8 +44,8 @@ test("the Northern West Atlantic stays out of the heading, and the line under it
 
 test("the small print says \"little\" isn't none, and how much of the sea was read", () => {
   const s = summary([region("caribbean", "quiet", { data_fraction: 0.9947 }), region("cwa", "some", { data_fraction: 0.9907 })]);
-  assert.match(summaryNote(s), /^“Little” means little next to a region’s busy months since 2017, not none\. .* at least 99% of the sea it covers/);
-  assert.match(summaryNote(summary([region("cwa", "some")])), /^Over this period/); // no "little" on the page to explain
+  assert.match(summaryNote(s), /^“Little” is relative to a region’s busy months since 2017, not none\. Readings include at least 99% of the sea the satellite product covers/);
+  assert.match(summaryNote(summary([region("cwa", "some")])), /^Readings include/); // no "little" on the page to explain
   assert.doesNotMatch(summaryNote(S), /Infinity|NaN/);
 });
 
