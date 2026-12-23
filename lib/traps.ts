@@ -193,13 +193,14 @@ export function placeNames(names: Box[], width: number, height: number, marks: M
 
 /** Where the box that names a trap goes (its top left corner): above the trap,
  *  below it or beside it, slid along to stay on the map. The first of these that
- *  covers nothing in `keepClear`, such as the zoom buttons. */
+ *  covers nothing in `keepClear`, such as the zoom buttons, else the one that covers least. */
 export function placeTip(w: number, h: number, trap: { x: number; y: number; r: number }, width: number, height: number, keepClear: Box[]): [number, number] {
   const away = trap.r + 8;
   const x = clamp(trap.x - w / 2, 8, width - w - 8);
   const y = clamp(trap.y - h / 2, 8, height - h - 8);
-  const box = ([left, top]: [number, number]): Box => ({ left, right: left + w, top, bottom: top + h });
+  const shared = (a0: number, a1: number, b0: number, b1: number) => Math.max(0, Math.min(a1, b1) - Math.max(a0, b0));
+  const covers = ([left, top]: [number, number]) => keepClear.reduce((sum, k) => sum + shared(left, left + w, k.left, k.right) * shared(top, top + h, k.top, k.bottom), 0);
   const spots = ([[x, trap.y - away - h], [x, trap.y + away], [trap.x + away, y], [trap.x - away - w, y]] as [number, number][])
-    .filter((s) => inside(box(s), width, height));
-  return spots.find((s) => !keepClear.some((k) => overlap(k, box(s)))) ?? spots[0] ?? [x, y];
+    .filter(([left, top]) => inside({ left, right: left + w, top, bottom: top + h }, width, height));
+  return spots.sort((a, b) => covers(a) - covers(b))[0] ?? [x, y];
 }

@@ -129,6 +129,8 @@ test("the box that names a trap stays on the map and off the zoom buttons", () =
   assert.deepEqual(tip(75, 60), [8, 73]); // no room above: below, slid in from the left edge
   assert.deepEqual(tip(250, 140), [122, 153]); // above it would cover the buttons: below
   assert.deepEqual(tip(160, 180, 100), [65, 140]); // a circle with no room around it: over its middle
+  const everywhere = [{ left: 0, right: 320, top: 0, bottom: 180 }, { left: 0, right: 100, top: 300, bottom: 356 }];
+  assert.deepEqual(placeTip(190, 80, { x: 160, y: 230, r: 5 }, 320, 356, everywhere), [65, 243]); // nothing is free: the spot that covers least
 });
 
 // The real base map (pipeline/parguera.py): every trap stands inside both pictures.

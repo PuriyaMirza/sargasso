@@ -193,7 +193,7 @@ export default function TrapMap(props: Props) {
           el.classList.toggle("trap-small", r < SOLID);
           el.classList.toggle("trap-on", id === on);
           el.style.setProperty("--r", `${r}px`);
-          el.style.zIndex = String(id === on ? 2000 : 1000 - Math.round(r)); // small circles over big ones
+          el.style.zIndex = String(1000 - Math.round(r)); // small circles over big ones, also over one that's picked
           el.lastElementChild!.textContent = kg ? formatKg(kg) : "";
         }
         // Then what fits beside what, from where everything stands on the screen now.
