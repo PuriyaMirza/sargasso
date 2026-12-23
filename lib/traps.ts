@@ -23,7 +23,7 @@ export type BaseMap = { overview: Picture; detail: Picture; wide: Picture; depth
 export type TrapView = "month" | "week";
 /** One trap in a view. `kg`: its catch, for a month the mean of `weekly`; null when it has no good reading.
  *  `usual`: its average week in the same calendar month of earlier years, null without one.
- *  `weekly`: its reading at each of this month's visits. `since`: see Week. */
+ *  `weekly`: its reading at each of this month's visits. `since`: see Week; for a month, its first visit that has one. */
 export type Reading = { station: Station; kg: number | null; usual: number | null; weekly: (number | null)[]; since?: string };
 /** The latest month on record beside the same month of earlier years. */
 export type Snapshot = {
@@ -47,11 +47,11 @@ function byCatch(a: Reading, b: Reading): number {
   return (b.kg ?? -1) - (a.kg ?? -1) || (b.usual ?? -1) - (a.usual ?? -1) || a.station.name.localeCompare(b.station.name);
 }
 
-/** The year, if two weeks of one year make up most (three quarters) of all that a trap caught in these. */
+/** The year, if two weeks of one year make up most (three quarters) of all that a trap caught in these, and the second adds a real share. */
 export function heavyWeeks(weeks: { date: string; kg: number }[]): string | null {
   const [first, second] = [...weeks].sort((a, b) => b.kg - a.kg);
   const total = weeks.reduce((sum, w) => sum + w.kg, 0);
-  if (weeks.length < 6 || total === 0 || first.kg + second.kg < 0.75 * total) return null;
+  if (weeks.length < 6 || total === 0 || first.kg + second.kg < 0.75 * total || second.kg < 0.1 * total) return null;
   return first.date.slice(0, 4) === second.date.slice(0, 4) ? first.date.slice(0, 4) : null;
 }
 
@@ -77,10 +77,17 @@ export function snapshot({ stations, weeks, average_from }: Caricoos): Snapshot 
     years: before.length ? [before[0].date.slice(0, 4), before[before.length - 1].date.slice(0, 4)] : null,
     heavy: heavy ? { name: top.station.name, year: heavy } : null,
     views: {
-      month: traps.map(({ station, usual, weekly }) => ({ station, usual, weekly, kg: mean(good(weekly)) })).sort(byCatch),
+      month: traps.map(({ station, usual, weekly }) => ({ station, usual, weekly, kg: mean(good(weekly)), since: now.find((w) => w.since?.[station.id])?.since?.[station.id] })).sort(byCatch),
       week: traps.map(({ station, i, usual, weekly }) => ({ station, usual, weekly, kg: last.kg[i], since: last.since?.[station.id] })).sort(byCatch),
     },
   };
+}
+
+/** Whether the latest visit still is "this month" and "this week" on the reader's
+ *  day. CARICOOS once went two months without a reading. A week gets 14 days,
+ *  because a visit reaches the site some days later. */
+export function isCurrent(date: string, today: string): Record<TrapView, boolean> {
+  return { month: date.slice(0, 7) === today.slice(0, 7), week: days(date, today) <= 14 };
 }
 
 /** "2026-12-15" → "December 15th, 2026" */

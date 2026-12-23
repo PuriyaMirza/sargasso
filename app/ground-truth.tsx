@@ -15,7 +15,7 @@ export default function GroundTruth({ data, base }: { data: Caricoos; base: Base
         <p className="block-title">Detailed Measurements from La&nbsp;Parguera</p>
         <p className="block-lead">
           Latest reading: <time dateTime={now.date}>{formatLongDate(now.date)}</time> via CARICOOS measurements from
-          the {now.n} traps with good readings off La Parguera, Puerto Rico.
+          the {now.n} {now.n === 1 ? "trap with a good reading" : "traps with good readings"} off La Parguera, Puerto Rico.
         </p>
         <div className="ground-about">
           <h3>What Is CARICOOS?</h3>

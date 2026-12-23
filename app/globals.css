@@ -442,11 +442,12 @@ html:has(.is-full) { overflow: hidden; }
 .ground-about { margin-top: 24px; }
 .ground-about h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .ground-text .ground-about .block-text { margin-top: 6px; }
+.ground-about a { padding: 12px 4px; margin-inline: -4px; } /* 44 px to tap, without moving the text */
 
 .traps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
 .traps-head .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
 .traps-when { margin: 12px 0 0; font-family: var(--display); font-size: 24px; line-height: 44px; font-variant-numeric: lining-nums; text-align: center; }
-.trap-map .map-buttons button:disabled { opacity: 0.4; cursor: default; }
+.trap-map .map-buttons button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .traps-list { margin-top: 18px; }
 .traps-list h3 { display: flex; justify-content: space-between; margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .traps-list h3 span { color: var(--stone); font-size: 14px; font-weight: 300; }
@@ -509,6 +510,11 @@ html:has(.is-full) { overflow: hidden; }
 .trap-town span { color: var(--paper); font-size: 13px; }
 .trap-sea span { color: #9fbdb8; font-family: var(--display); font-weight: 300; font-size: 20px; line-height: 22px; letter-spacing: 0.06em; }
 
+@media (max-width: 359px) { /* the smallest phones: smaller, so it covers no trap */
+  .trap-inset { top: 6px; }
+  .trap-inset svg { width: 48px; }
+  .trap-inset p { margin-top: 2px; }
+}
 /* Zoomed out to the southwest coast: towns with a dot, the traps as plain dots, and a box around them */
 .trap-city .trap-dot { width: 5px; height: 5px; border: 0; background: var(--paper); box-shadow: none; }
 .trap-city .trap-num { color: var(--paper); letter-spacing: 0.02em; }
@@ -615,7 +621,7 @@ html:has(.is-full) { overflow: hidden; }
   .ground-text { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 60px 96px; align-items: baseline; margin-top: 8px; }
   .ground-text > *, .ground-text > .block-text { margin: 0; }
   @media (min-width: 1340px) { .ground-text .block-title { white-space: nowrap; } } /* a little wider than its column; the gap has room */
-  .traps { grid-template: "head ." auto "map list" 1fr / minmax(0, 1fr) clamp(290px, 24.8vw, 330px); gap: 18px clamp(36px, 5vw, 72px); margin-top: 56px; }
+  .traps { grid-template: "head ." auto "map list" 1fr / minmax(0, 1fr) clamp(310px, 24.8vw, 330px); gap: 18px clamp(36px, 5vw, 72px); margin-top: 56px; }
   .traps-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .traps-head .range-tabs { flex: none; width: 240px; }
   .traps-when { margin: 0; font-size: clamp(22px, 2.15vw, 28px); line-height: 46px; }

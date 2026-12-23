@@ -840,3 +840,5 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The map still opens on the traps, but now zooms out to the southwest coast, from Mayagüez to Ponce. There the traps are plain dots inside a gold box, because their circles would overlap. A tap on the box zooms back in.
   - relief-wide.webp (20 KB) is the same picture with edges that fade out. coast.json (7 KB) is the GSHHG coastline from public/data/land-detail/. It leaves out 13 small GSHHG islands that touch the picture: NOAA's grid has 1.5 to 19 m of water in the middle of the 12 it covers. The picture has the real cays.
   - Both come from `sargasso-parguera`. No new host.
+- A trap with no good reading in the last 60 days before the latest visit counts as no longer used and is left out of the map and the list.
+- Names stay true when data is late: if the latest visit isn't in the reader's month, "This month" becomes "Latest month"; if it is more than 14 days old, "This week" becomes "Latest week". CARICOOS once had a gap of two months (December 2023 to February 2024).

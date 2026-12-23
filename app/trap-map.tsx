@@ -114,6 +114,7 @@ export default function TrapMap(props: Props) {
         home: homeView(box.clientWidth, box.clientHeight, FOCUS, base.overview.bounds),
         coast: homeView(box.clientWidth, box.clientHeight, COAST, COASTLINE),
       });
+      let coastFailed = false; // then the map stays near the traps
       let { home, coast } = views();
       const isFar = () => m.getZoom() < home.zoom - FAR;
       const frame = () => { // the box around the opening view, drawn when zoomed out
@@ -168,6 +169,7 @@ export default function TrapMap(props: Props) {
       const fit = () => {
         if (!box.clientWidth) return;
         ({ home, coast } = views());
+        if (coastFailed) coast = home;
         const before = at;
         m.setMaxBounds(null);
         m.setMinZoom(coast.zoom);
@@ -186,7 +188,7 @@ export default function TrapMap(props: Props) {
         const to = from + step;
         const passes = (zoom: number) => (step > 0 ? from < zoom - 0.01 && to > zoom - 0.3 : from > zoom + 0.01 && to < zoom + 0.3);
         if (passes(home.zoom)) { m.fitBounds(home.bounds, { duration: 400 }); return; }
-        if (passes(coast.zoom)) { m.fitBounds(coast.bounds, { duration: 400 }); return; }
+        if (passes(coast.zoom) || (step < 0 && from > coast.zoom + 0.01 && to < coast.zoom + 0.6)) { m.fitBounds(coast.bounds, { duration: 400 }); return; }
         const middle = m.getCenter();
         const away = (s: Station) => Math.hypot(s.lon - middle.lng, s.lat - middle.lat);
         const trap = stations.find((s) => s.id === latest.current.picked) ?? stations.reduce((a, b) => (away(b) < away(a) ? b : a));
@@ -313,16 +315,20 @@ export default function TrapMap(props: Props) {
           el.classList.toggle("trap-on-gold", onGold.has(id));
         }
         const wanted = names.filter(({ place: p }) => m.getZoom() >= (p.from ?? 0) && (p.on === "both" || (p.on === "far") === far));
-        const moves = placeNames(wanted.map(({ place: p, text }) => {
-          const { x, y } = m.project([p.lon, p.lat]);
+        const lifts = wanted.map(() => 0);
+        const moves = placeNames(wanted.map(({ place: p, text }, i) => {
           const [w, h] = [text.offsetWidth / 2, text.offsetHeight / 2];
+          const { x, y: there } = m.project([p.lon, p.lat]);
+          // Zoomed out, the town's name stands on top of the box around the traps.
+          const y = far && p.kind === "town" ? Math.min(there, m.project([p.lon, home.bounds[3]]).y - h - 3) : there;
+          lifts[i] = y - there;
           return { left: x - w, right: x + w, top: y - h, bottom: y + h };
         }), box.clientWidth, box.clientHeight, marks, taken);
         for (const { text } of names) text.style.visibility = "hidden";
         moves.forEach((move, i) => {
           if (!move) return;
           wanted[i].text.style.visibility = "";
-          wanted[i].text.style.transform = `translate(${move[0]}px, ${move[1]}px)`;
+          wanted[i].text.style.transform = `translate(${move[0]}px, ${move[1] + lifts[i]}px)`;
         });
         // The box that names the trap pointed out.
         const it = on ? shown.get(on) : undefined;
@@ -375,7 +381,9 @@ export default function TrapMap(props: Props) {
       m.on("moveend", () => { locate(); draw(); });
       m.on("error", (e) => {
         console.error("Trap map error:", e.error ?? e);
-        if ((e as { sourceId?: string }).sourceId === "overview") broken = true;
+        const source = (e as { sourceId?: string }).sourceId;
+        if (source === "overview") broken = true;
+        if ((source === "coast" || source === "wide") && !coastFailed) { coastFailed = true; fit(); return; }
         if (!stopped) setStatus((now) => (now === "ready" ? now : "error"));
       });
       drawRef.current = draw;
@@ -422,8 +430,8 @@ export default function TrapMap(props: Props) {
           </svg>
         </p>
         <div className="map-buttons" data-keep-clear>
-          <button type="button" aria-label="Zoom in" disabled={!zoom.in} onClick={() => goRef.current?.(1)}><ZoomInIcon /></button>
-          <button type="button" aria-label="Zoom out" disabled={!zoom.out} onClick={() => goRef.current?.(-1)}><ZoomOutIcon /></button>
+          <button type="button" aria-label="Zoom in" aria-disabled={!zoom.in} onClick={() => { if (zoom.in) goRef.current?.(1); }}><ZoomInIcon /></button>
+          <button type="button" aria-label="Zoom out" aria-disabled={!zoom.out} onClick={() => { if (zoom.out) goRef.current?.(-1); }}><ZoomOutIcon /></button>
         </div>
       </div>
       <TrapKey base={base} scale={scale} zero={readings.some((r) => r.kg === 0)} none={readings.some((r) => r.kg === null)} />

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { formatKg, formatLongDate, heavyWeeks, homeView, nearestTrap, placeLabels, placeNames, placeTip, snapshot, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
+import { formatKg, formatLongDate, heavyWeeks, homeView, isCurrent, nearestTrap, placeLabels, placeNames, placeTip, snapshot, trapRadius, trapScale, type BaseMap, type Bounds, type Caricoos } from "./traps.ts";
 
 const station = (id: string, date: string, avg: number | null) => ({ id, name: id, lat: 17.94, lon: -67.05, date, kg: 0, avg, avg_n: 1 });
 const week = (date: string, ...kg: (number | null)[]) => ({ date, median: 0, n: 0, kg });
@@ -34,6 +34,13 @@ test("the usual catch is the same month's, from the start of the averages to las
 test("a catch that may cover more than a week says when its trap was last weighed", () => {
   const data = { ...DATA, weeks: [...DATA.weeks.slice(0, 5), { ...week("2026-12-15", 5, 0, null), since: { low: "2026-12-01" } }] };
   assert.deepEqual(snapshot(data).views.week.map((r) => r.since), ["2026-12-01", undefined]);
+  assert.equal(snapshot(data).views.month.find((r) => r.station.id === "low")!.since, "2026-12-01");
+});
+
+test("old readings aren't called this month or this week", () => {
+  assert.deepEqual(isCurrent("2026-12-15", "2026-12-23"), { month: true, week: true });
+  assert.deepEqual(isCurrent("2026-12-29", "2027-01-02"), { month: false, week: true });
+  assert.deepEqual(isCurrent("2026-12-01", "2026-12-23"), { month: true, week: false });
 });
 
 test("two heavy weeks are named only when they make up most of the catch, in one year", () => {
@@ -42,6 +49,7 @@ test("two heavy weeks are named only when they make up most of the catch, in one
   assert.equal(heavyWeeks(weeks(19, 0, 0, 0, 7, 0, 0, 2)), null); // two different years
   assert.equal(heavyWeeks(weeks(5, 4, 5, 4, 5, 6, 5, 4)), null); // an even catch
   assert.equal(heavyWeeks(weeks(0, 0, 0, 0, 0, 0)), null);
+  assert.equal(heavyWeeks(weeks(0, 0, 0, 0, 19, 0, 0, 0)), null); // one heavy week, not two
   assert.equal(heavyWeeks(weeks(9, 9)), null); // too few to say
 });
 
