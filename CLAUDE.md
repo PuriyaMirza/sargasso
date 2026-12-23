@@ -56,6 +56,7 @@ Pipeline (`cd pipeline`; Python 3.13, uv):
 - `uv run sargasso-pipeline`: fetch the newest 7-day frame and update public/data/ (does nothing if the site already has it)
 - `uv run sargasso-pipeline --cache-dir .cache`: same, reusing earlier downloads (for development)
 - `uv run sargasso-pipeline --force`: rebuild the files even if the site already has the newest frame
+- `uv run sargasso-history --all`: add every missing day and month of the percent cover and beaching risk history (one-off first fill)
 - `uv run --group basemap sargasso-parguera`: regenerate public/data/parguera/ (the base map of the trap map at La Parguera; one-off; downloads about 90 MB once into .cache/)
 
 Daily data job: .github/workflows/daily-data.yml runs at 01:23 and 13:23 UTC. Once it's on main, run it by hand from GitHub → Actions → Daily data → Run workflow.
