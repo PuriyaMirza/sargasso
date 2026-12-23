@@ -164,7 +164,7 @@ a { color: inherit; }
 
 /* Monthly archive */
 .archive { padding-block: var(--section); border-top: 1px solid var(--rule); }
-.archive .block-text { margin: 0 0 20px; max-width: none; font-size: 16px; font-weight: 300; }
+.archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive-how { margin-top: 28px; color: var(--sand); font-size: 16px; line-height: 1.4; }
 .archive-how h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .archive-how ul { margin: 10px 0 0; padding-left: 20px; }
@@ -654,7 +654,7 @@ html:has(.is-full) { overflow: hidden; }
   .offshore + .tonnage { margin-top: 72px; }
   /* The text at the top left, how to read it at the bottom left, level with the grid's edges */
   .archive-body { display: grid; grid-template: "text grid" auto "how grid" 1fr / minmax(0, 1fr) 60%; gap: 32px 0; align-items: start; }
-  .archive .block-text { grid-area: text; margin: 0; }
+  .archive .block-text { grid-area: text; margin: 0; font-size: 16px; }
   .archive .almanac-grid { grid-area: grid; }
   .archive-how { grid-area: how; align-self: end; margin: 0 0 -4px; }
   .almanac-grid { grid-template-columns: 3.25em repeat(12, minmax(0, 1fr)); align-items: center; font-size: 16px; /* like the text beside it (owner, 2026-12-23) */ }
