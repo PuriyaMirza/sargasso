@@ -1,4 +1,4 @@
-// "Regional statistics": this site's offshore index per region, beside USF's
+// "Regional statistics": this site's offshore index as one chart, then USF's
 // monthly tonnage (owner's Figma, 2026-12-21). Two different measures, each
 // with its own source.
 import { formatDataDate, formatMonth, type Monthly } from "@/lib/frame";
@@ -16,9 +16,9 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
       <h2 className="cap label" id="regional-title">
         Regional statistics <span className="slash">/</span> {formatMonth(latest?.month ?? outlook!.month)}
       </h2>
-      <div className="two-col">
-        {monthly && latest && <Offshore monthly={monthly} latestMonth={latest.month} />}
-        {outlook && (
+      {monthly && latest && <Offshore monthly={monthly} latestMonth={latest.month} />}
+      {outlook && (
+        <div className="tonnage two-col">
           <div>
             <h3 className="block-title">{formatMillions(outlook.total.tons)} million metric tons</h3>
             <p className="block-text">
@@ -26,17 +26,17 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
               including the eastern Atlantic.{" "}
               <a href={outlook.source_url} target="_blank" rel="noopener noreferrer">Monthly bulletin{"\u00a0↗\ufe0e"}</a>
             </p>
-            <ul className="rows">
-              {outlook.regions.map((r) => (
-                <li key={r.id}>
-                  <span>{regionFullName(r)}</span>
-                  <span className="row-value">{formatTons(r.tons)} t</span>
-                </li>
-              ))}
-            </ul>
           </div>
-        )}
-      </div>
+          <ul className="rows">
+            {outlook.regions.map((r) => (
+              <li key={r.id}>
+                <span>{regionFullName(r)}</span>
+                <span className="row-value">{formatTons(r.tons)} t</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="sub-block">
         <h3>How to read this data</h3>
         <p className="block-text">
@@ -44,9 +44,7 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
           index is relative, for comparing months within a region: a quicklook, not tons, percent cover or a
           forecast. Its regions are simple boxes that approximate USF’s. The strip within 10 km of land is left
           out, as on the map; coastal water just beyond it, sun glint and cloud edges can still raise Gulf and
-          northern Atlantic values when sargassum is scarce. Gulf values read too high from October to December, and
-          cover less sea since August 2024. USF’s data doesn’t confirm the northern Atlantic values. Zero doesn’t mean
-          no sargassum.
+          northern Atlantic values when sargassum is scarce. Zero doesn’t mean no sargassum.
         </p>
         {outlook && (
           <p className="block-text">

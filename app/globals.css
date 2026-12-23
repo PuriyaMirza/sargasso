@@ -131,9 +131,20 @@ a { color: inherit; }
 .range-tabs button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--paper); font: inherit; font-size: 14px; cursor: pointer; }
 .range-tabs button + button { border-left: 1px solid var(--stone); }
 .range-tabs button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-.rows-spark li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 120px) 40px; min-height: 55px; }
-.spark-span { display: flex; justify-content: space-between; width: 120px; margin: 6px 56px 0 auto; color: var(--stone); font-size: 12px; line-height: 1.4; } /* the charts' first and last month, under their column */
-.rows-spark svg { display: block; width: 100%; }
+/* Offshore signal: one chart, its two menus above it, and named axes */
+.offshore-menus { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.offshore-menus .range-select select { padding-left: 0; }
+.offshore-menus .range-select svg { right: 1px; }
+.offshore-chart { display: grid; grid-template: minmax(0, 1fr) 24px 20px / 20px 30px minmax(0, 1fr); height: 340px; margin-top: 20px; color: var(--sand); font-size: 13px; line-height: 1; font-variant-numeric: tabular-nums; }
+.offshore-chart svg { grid-area: 1 / 3; display: block; width: 100%; height: 100%; }
+.offshore-line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.offshore-y { grid-area: 1 / 2; position: relative; }
+.offshore-y span { position: absolute; right: 8px; transform: translateY(-50%); }
+.offshore-x { grid-area: 2 / 3; position: relative; }
+.offshore-x span { position: absolute; top: 10px; transform: translateX(-50%); white-space: nowrap; }
+.offshore-y-name { grid-area: 1 / 1; place-self: center start; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--paper); }
+.offshore-x-name { grid-area: 3 / 3; place-self: end center; color: var(--paper); }
+.offshore + .tonnage { margin-top: 48px; }
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* A titled part inside a section (the accordions until 2026-12-22) */
@@ -500,8 +511,8 @@ html:has(.is-full) { overflow: hidden; }
 
   .block-title { font-size: 42px; }
   .two-col { grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 96px; }
-  .rows-spark li { grid-template-columns: minmax(0, 1fr) 210px 56px; gap: 20px; }
-  .spark-span { width: 210px; margin-right: 76px; }
+  .offshore-chart { height: 480px; }
+  .offshore + .tonnage { margin-top: 72px; }
   .archive .block-title { margin-bottom: 48px; }
   .archive-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(40px, 6.7vw, 96px); align-items: start; }
   .archive .block-text { align-self: end; margin: 0 0 -6px; max-width: 42ch; } /* its last line sits on the grid's bottom edge */
