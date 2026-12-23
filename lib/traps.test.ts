@@ -53,6 +53,9 @@ test("home view: the map's own shape, all of the focus, inside the limits", () =
     near(e - w, (width * 360) / (512 * 2 ** zoom), 1e-9); // degrees: as wide as the map is at that zoom
     near(((n - s) / Math.cos((((n + s) / 2) * Math.PI) / 180) / (e - w)) * width, height, 0.01); // px: and not stretched
   }
+  const { bounds: [w, s, e, n] } = homeView(2200, 640, focus, limits); // a very wide screen: no empty band beside the picture
+  near(w, limits[0], 1e-9); near(e, limits[2], 1e-9);
+  assert.ok(s < 17.9379 && n > 17.9738, "every trap still shows");
 });
 
 test("kg: a small catch is never written as 0, and 10 has no decimals", () => {

@@ -67,8 +67,9 @@ export function nearestWeek(weeks: Week[], time: number): number {
 }
 
 /** The view a map opens on: all of `focus`, as close as a map of this size
- *  allows, moved if needed to stay inside `limits`. It has the map's own shape,
- *  so as the map's outer limit it leaves nowhere to drift to when zoomed out. */
+ *  allows, but never past `limits` (a very wide map loses some of its top and
+ *  bottom instead). It has the map's own shape, so as the map's outer limit it
+ *  leaves nowhere to drift to when zoomed out. */
 export function homeView(width: number, height: number, focus: Bounds, limits: Bounds): { bounds: Bounds; zoom: number } {
   // Web Mercator, the map's own coordinates: 0 to 1 from west to east and from north to south.
   const x = (lon: number) => (lon + 180) / 360;
@@ -76,7 +77,9 @@ export function homeView(width: number, height: number, focus: Bounds, limits: B
   const lon = (v: number) => v * 360 - 180;
   const lat = (v: number) => (Math.atan(Math.exp((0.5 - v) * 2 * Math.PI)) * 360) / Math.PI - 90;
   const [west, south, east, north] = focus;
-  const world = Math.min(width / (x(east) - x(west)), height / (y(south) - y(north))); // the whole world's width in px
+  const across = ([w, , e]: Bounds) => width / (x(e) - x(w)); // the whole world's width in px if these bounds fill the map's width
+  const down = ([, s, , n]: Bounds) => height / (y(s) - y(n)); // and if they fill its height
+  const world = Math.max(Math.min(across(focus), down(focus)), across(limits), down(limits));
   const [w, h] = [width / world / 2, height / world / 2];
   const cx = clamp((x(west) + x(east)) / 2, x(limits[0]) + w, x(limits[2]) - w);
   const cy = clamp((y(north) + y(south)) / 2, y(limits[3]) + h, y(limits[1]) - h);
