@@ -28,7 +28,7 @@ export default function Traps({ now, base }: { now: Snapshot; base: BaseMap | nu
   const longer = shown.filter((r) => r.since).length;
 
   const usual = (r: Reading) => (r.usual === null ? `No earlier ${month} readings` : `${month} average ${formatKg(r.usual)} kg`);
-  const long = (r: Reading) => (r.since ? `${view === "month" ? "One reading may cover more than a week: the one before it was on" : "This may cover more than a week: the reading before it was on"} ${formatDataDate(r.since)}` : "");
+  const long = (r: Reading) => (r.since ? `${view === "month" ? "A reading may cover more than a week: the one before it was on" : "This may cover more than a week: the reading before it was on"} ${formatDataDate(r.since)}` : "");
   // Under a trap picked in the list. Its average is already beside it.
   const detail = (r: Reading) => [view === "month" ? `Weekly readings: ${r.weekly.map((kg) => (kg === null ? "none" : formatKg(kg))).join(", ")} kg` : "", long(r)].filter(Boolean).join(". ");
 
