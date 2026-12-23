@@ -829,3 +829,14 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - New Python packages, in a group of their own that the daily job doesn't install: rasterio, scipy, contourpy, shapely.
 - Not read: the program's own paper, Molina-Cora et al. 2025 (doi 10.3389/fmars.2025.1612438). Blocked, so don't try them again: www.frontiersin.org, public-pages-files-2025.frontiersin.org, www.fisheries.noaa.gov, catalog.data.gov, www.ncei.noaa.gov.
 - Source: the metadata of CARICOOS's ERDDAP datasets (unit, trap size, "deployed facing the prevailing southeasterly winds on the seaward edge") and of both NOAA grids. Injection check: none found.
+
+## 2026-12-23: Ground truth: this month beside its usual, and a map that zooms out
+- The owner redrew the section on a design canvas and asked for all of it on the site, 2026-12-23. This replaces parts of the entry above.
+- Compare like with like: the switch is "This month" (default) and "This week", and both are set beside the average of the same calendar month. Not the average since 2022: catches are high in summer and near 0 in winter.
+  - This month: the mean of the good readings from this month's visits so far. Its average: all good readings of that month from May 2022 to last year. The current year is left out, so a month is never compared with itself. Corral-East's December average is 1.9 kg that way (1.6 kg, as given above, included December 2026).
+  - Two heavy weeks can make most of an average: Corral-East's 19.1 and 6.6 kg in December 2023. The note under the map says so when the two biggest weeks are three quarters or more of the total and fall in one year, worked out from the data, for the trap with the highest average.
+- Removed: the weekly median chart, because most weeks are 0 and it said little (owner). With it went the arrows and older weeks; the site now shows the latest month and visit only. caricoos.json still has every week.
+- Text: a new part on what CARICOOS is. "Funded by NOAA" and "one of 11 regional systems" are from about.caricoos.org and the US IOOS, checked 2026-12-23. Injection check: none found.
+- The map still opens on the traps, but now zooms out to the southwest coast, from Mayagüez to Ponce. There the traps are plain dots inside a gold box, because their circles would overlap. A tap on the box zooms back in.
+  - relief-wide.webp (20 KB) is the same picture with edges that fade out. coast.json (7 KB) is the GSHHG coastline from public/data/land-detail/. It leaves out 13 small GSHHG islands that touch the picture: NOAA's grid has 1.5 to 19 m of water in the middle of the 12 it covers. The picture has the real cays.
+  - Both come from `sargasso-parguera`. No new host.
