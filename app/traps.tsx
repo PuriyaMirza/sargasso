@@ -86,7 +86,7 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
                   onPointerLeave={() => setPointed(null)}
                 >
                   <span>{r.station.name}{picked === r.station.id && <small>{note(r)}</small>}</span>
-                  <span className="row-value">{r.kg === null ? "No reading" : `${formatKg(r.kg)} kg`}</span>
+                  <span className="row-value">{r.kg === null ? "No good reading" : `${formatKg(r.kg)} kg`}</span>
                 </button>
               </li>
             ))}

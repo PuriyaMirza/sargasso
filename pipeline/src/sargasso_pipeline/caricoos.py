@@ -9,6 +9,8 @@ Writes public/data/caricoos.json for the "Ground truth" section: each station's
 latest good reading and its average week, and for every visit the readings and
 their median. A visit empties every trap on the same day, so its date is the
 end of the week it measured. Only readings flagged 1 ("good_data") are used.
+If a trap wasn't weighed on the visit before, its catch may cover more than a
+week; the file then says when it was last weighed (`since`).
 
 A satellite can't see sargassum inside a bay, so this is a separate, local
 measurement, not a check of the map's values (owner, 2026-12-20)."""
@@ -20,6 +22,7 @@ import os
 import statistics
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 from .fetch import FetchError, http_get
@@ -34,7 +37,8 @@ STATIONS = [  # dataset id suffix, name (from each dataset's title)
     ("SC", "San Cristóbal"),
 ]
 COLUMNS = ["time", "latitude", "longitude", "Sargassum_biomass", "Sargassum_biomass_Flag"]
-GOOD = 1
+GOOD, QUESTIONABLE = "1", "3"  # CARICOOS's quality flags; a missing reading has 9 and no value
+VISIT_DAYS = 10  # visits are at most this far apart, so a longer gap means a trap wasn't weighed in between
 AVERAGE_FROM = "2022-05-06"  # the first visit with a good reading from all 12 of today's traps
 OUT = "caricoos.json"
 MAX_BYTES = 2_000_000
@@ -46,22 +50,28 @@ def station_url(sid):
 
 
 def parse(text):
-    """ERDDAP CSV (header, units row, rows) -> (lat, lon, [(date, kg), ...]) of good rows."""
+    """ERDDAP CSV (header, units row, rows) -> (lat, lon, [(date, kg), ...], since) of good rows.
+    `since`: {date: when the trap was last weighed} for the catches that may cover more than a week."""
     table = list(csv.reader(io.StringIO(text)))
     if not table or table[0] != COLUMNS:
         raise ValueError(f"unexpected columns {table[0] if table else None}")
-    rows = table[2:]
-    lat = lon = None
-    out = []
-    for t, la, lo, kg, flag in rows:
-        if not kg or kg == "NaN" or flag != str(GOOD):
+    lat = lon = weighed = None
+    out, since = [], {}
+    for t, la, lo, kg, flag in sorted(table[2:]):
+        if not kg or kg == "NaN" or flag not in (GOOD, QUESTIONABLE):
             continue
-        value = float(kg)
-        if not 0 <= value < 10_000:
-            raise ValueError(f"unexpected biomass {kg}")
-        lat, lon = round(float(la), 5), round(float(lo), 5)
-        out.append((t[:10], round(value, 2)))
-    return lat, lon, sorted(out)
+        day = t[:10]
+        if flag == GOOD:
+            value = float(kg)
+            if not 0 <= value < 10_000:
+                raise ValueError(f"unexpected biomass {kg}")
+            value = round(value, 2)
+            lat, lon = round(float(la), 5), round(float(lo), 5)
+            out.append((day, value))
+            if value and weighed and (date.fromisoformat(day) - date.fromisoformat(weighed)).days > VISIT_DAYS:
+                since[day] = weighed
+        weighed = day  # also after a questionable reading: it isn't used, but the trap was emptied
+    return lat, lon, out, since
 
 
 def average(rows):
@@ -79,11 +89,12 @@ def average(rows):
 
 
 def build(readings):
-    """readings: {sid: (lat, lon, rows)} -> the caricoos.json object (without timestamps).
-    Each week's `kg` lists the readings in the order of `stations`, null for no good reading."""
-    stations, by_date = [], {}
+    """readings: {sid: (lat, lon, rows, since)} -> the caricoos.json object (without timestamps).
+    Each week's `kg` lists the readings in the order of `stations`, null for no good reading;
+    `since` (only in weeks that need it) says by trap id when a longer catch's trap was last weighed."""
+    stations, by_date, longer = [], {}, {}
     for sid, name in STATIONS:
-        lat, lon, rows = readings.get(sid, (None, None, []))
+        lat, lon, rows, since = readings.get(sid, (None, None, [], {}))
         if not rows:
             continue
         avg, avg_n = average(rows)
@@ -91,8 +102,10 @@ def build(readings):
                          "date": rows[-1][0], "kg": rows[-1][1], "avg": avg, "avg_n": avg_n})
         for d, kg in rows:
             by_date.setdefault(d, {})[sid] = kg
+        for d, weighed in since.items():
+            longer.setdefault(d, {})[sid] = weighed
     weeks = [{"date": d, "median": round(statistics.median(v.values()), 2), "n": len(v),
-              "kg": [v.get(s["id"]) for s in stations]}
+              "kg": [v.get(s["id"]) for s in stations], **({"since": longer[d]} if d in longer else {})}
              for d, v in sorted(by_date.items())]
     return {"average_from": AVERAGE_FROM, "stations": stations, "weeks": weeks}
 

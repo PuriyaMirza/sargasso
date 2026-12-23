@@ -4,8 +4,9 @@
 
 /** One trap. `date` and `kg` are its latest good reading; `avg` its average week, null for a trap no longer used. */
 export type Station = { id: string; name: string; lat: number; lon: number; date: string; kg: number; avg: number | null; avg_n: number };
-/** One visit, when every trap was emptied. `kg` follows the order of `stations`; null: no good reading. */
-export type Week = { date: string; median: number; n: number; kg: (number | null)[] };
+/** One visit, when every trap was emptied. `kg` follows the order of `stations`; null: no good reading.
+ *  `since`: the catches that may cover more than a week, by trap id, with the date the trap was last weighed. */
+export type Week = { date: string; median: number; n: number; kg: (number | null)[]; since?: Record<string, string> };
 /** The shape of public/data/caricoos.json. */
 export type Caricoos = { source: string; units: string; average_from: string; stations: Station[]; weeks: Week[] };
 
@@ -18,13 +19,10 @@ export type BaseMap = { overview: Picture; detail: Picture; depth: [number, stri
 
 /** What the map shows: each trap's average week, or one visit (its place in `weeks`). */
 export type TrapView = "average" | number;
-/** One trap on the map. `kg` is null when it was in use but has no good reading.
- *  `since`: the date of its reading before, if a visit was missed in between: the
- *  catch may then cover more than a week. */
+/** One trap on the map. `kg` is null when it was in use but has no good reading. `since`: see Week. */
 export type Reading = { station: Station; kg: number | null; since?: string };
 
 const ACTIVE_DAYS = 60; // a trap with no good reading for longer than this is no longer used
-const VISIT_DAYS = 10; // the visits are at most this far apart, so a longer gap means a missed reading
 
 /** Days from one date to another ("2026-12-15"). */
 const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
@@ -41,11 +39,10 @@ export function readings(data: Caricoos, view: TrapView): Reading[] {
     .map((station, i): Reading | null => {
       const retired = days(station.date, weeks[weeks.length - 1].date) > ACTIVE_DAYS;
       if (view === "average") return station.avg === null || retired ? null : { station, kg: station.avg };
-      const { date, kg: all } = weeks[view];
-      const kg = all[i];
-      const before = weeks.slice(0, view).findLast((w) => w.kg[i] !== null)?.date;
-      if (kg !== null) return { station, kg, since: kg > 0 && before && days(before, date) > VISIT_DAYS ? before : undefined };
-      return before && (!retired || date < station.date) ? { station, kg: null } : null;
+      const { date, kg, since } = weeks[view];
+      if (kg[i] !== null) return { station, kg: kg[i], since: since?.[station.id] };
+      const begun = weeks.slice(0, view).some((w) => w.kg[i] !== null);
+      return begun && (!retired || date < station.date) ? { station, kg: null } : null;
     })
     .filter((r): r is Reading => r !== null)
     .sort((a, b) => byAverage(a.station, b.station));

@@ -9,7 +9,8 @@ const week = (date: string, ...kg: (number | null)[]) => ({ date, median: 0, n: 
 const DATA: Caricoos = {
   source: "", units: "", average_from: "2022-05-06",
   stations: [station("low", "2026-12-15", 1), station("high", "2026-12-08", 9), station("retired", "2021-07-20", null)],
-  weeks: [week("2021-07-06", null, 2, 3), week("2021-07-13", 1, 2, null), week("2021-07-20", 1, 2, 3), week("2021-07-27", 1, 2, null),
+  weeks: [week("2021-07-06", null, 2, 3), week("2021-07-13", 1, 2, null),
+    { ...week("2021-07-20", 1, 2, 3), since: { retired: "2021-07-06" } }, week("2021-07-27", 1, 2, null),
     week("2026-12-08", 0, 0, null), week("2026-12-15", 0, null, null)],
 };
 const shown = (view: "average" | number) => readings(DATA, view).map((r) => [r.station.id, r.kg]);
@@ -25,11 +26,10 @@ test("readings: a trap in use without a good reading shows as null, one not in u
   assert.deepEqual(shown(5), [["high", null], ["low", 0]]); // still in use, missed this visit; and 0 is a reading
 });
 
-test("readings: a catch after a missed reading says since when", () => {
+test("readings: a catch that may cover more than a week says when its trap was last weighed", () => {
   const since = (view: number) => Object.fromEntries(readings(DATA, view).map((r) => [r.station.id, r.since]));
-  assert.deepEqual(since(1), { high: undefined, low: undefined, retired: undefined }); // a week after the last; its first; none
+  assert.deepEqual(since(1), { high: undefined, low: undefined, retired: undefined });
   assert.deepEqual(since(2), { high: undefined, low: undefined, retired: "2021-07-06" });
-  assert.deepEqual(since(4), { high: undefined, low: undefined }); // years later, but nothing caught
 });
 
 test("weeks with nothing caught count from the start of the averages, and a missed reading isn't one", () => {

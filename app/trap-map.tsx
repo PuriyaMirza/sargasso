@@ -229,7 +229,7 @@ export default function TrapMap(props: Props) {
         const spot = circles.find((c) => c.id === on);
         if (!it || !spot || spot.x < 0 || spot.x > box.clientWidth || spot.y < 0 || spot.y > box.clientHeight) { tip.remove(); return; }
         const text = document.createElement("div");
-        for (const line of [it.station.name, it.kg === null ? "No reading" : `${formatKg(it.kg)} kg`, note(it)]) {
+        for (const line of [it.station.name, it.kg === null ? "No good reading" : `${formatKg(it.kg)} kg`, note(it)]) {
           text.appendChild(document.createElement("p")).textContent = line;
         }
         tip.setDOMContent(text).setLngLat([it.station.lon, it.station.lat]);
@@ -341,7 +341,7 @@ function TrapKey({ base, scale, weekly }: { base: BaseMap; scale: number; weekly
         {weekly && (
           <ul className="trap-sizes">
             <li className="trap-zero"><i className="trap-dot" />Nothing caught</li>
-            <li className="trap-none"><i className="trap-dot" />No reading</li>
+            <li className="trap-none"><i className="trap-dot" />No good reading</li>
           </ul>
         )}
       </div>
