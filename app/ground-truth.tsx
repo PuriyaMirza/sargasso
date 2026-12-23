@@ -27,9 +27,11 @@ export default function GroundTruth({ data, base }: { data: Caricoos; base: Base
           </p>
         </div>
         <p className="block-text">
-          About once a week, the University of Puerto Rico at Mayagüez and CARICOOS weigh the sargassum caught in traps
-          on reefs and mangrove cays off Puerto Rico’s southwest coast. The traps cover only a few kilometres near shore,
-          water the satellite map leaves out, so the two can’t be compared.
+          About once a week, the University of Puerto Rico at Mayagüez and CARICOOS weigh the wet sargassum caught in
+          traps on reefs and mangrove cays off Puerto Rico’s southwest coast. Catches are given per metre of trap width.
+          The traps span about 8 km of coast, in water the satellite map leaves out, so the two can’t be compared.
+          Method:{" "}
+          <a href="https://doi.org/10.3389/fmars.2025.1612438" target="_blank" rel="noopener noreferrer">Molina-Cora et al. 2025</a>
         </p>
       </div>
       <Traps now={now} base={base} />

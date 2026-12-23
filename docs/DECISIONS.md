@@ -876,3 +876,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-23: Percent cover note: the 99.6% sentence was backwards
 - Decision: The note now says "a square at 0.4%, where USF's scale tops out, is still 99.6% free of sargassum. The top color also covers anything higher." It replaces "the top color, 0.4% or more (USF's own top), still means over 99.6% open water" (2026-12-18).
 - Why: 0.4% cover or more leaves 99.6% or less without sargassum, not over 99.6%. Found by science-reviewer in Phase 4b's wording check, 2026-12-23; the rest of the percent cover wording passed.
+
+## 2026-12-23: Ground truth text checked against the trap program's paper
+- Read: Molina-Cora et al. 2025 (doi 10.3389/fmars.2025.1612438, CC BY), from a PDF the owner added to the chat. It was blocked before (see "A map of the CARICOOS traps at La Parguera"). Nothing in the section's main text was wrong.
+- Decision: The text now says the sargassum is weighed wet, that catches are per metre of trap width, and that the traps span about 8 km of coast (was "only a few kilometres near shore"). It links to the paper.
+- Why: The paper weighs the catch on site as wet weight and divides it by the trap's width (0.5 m). The 12 traps in use lie 7.9 km apart from west to east, worked out from their positions in caricoos.json.
+- Data check for 2022: the six outer traps' highest weekly mean is 24.80 kg per metre in both (13 May in our file; "second week of May" in the paper), and the highest catch in Monsio José bay is 23.22 in both.
+- Limit: The paper covers 2022 and seven traps. It doesn't describe the other five or later years.
+- Injection check: none found.
