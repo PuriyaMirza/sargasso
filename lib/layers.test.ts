@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, regionFullName, formatTons, readHistory, readOutlook } from "./layers.ts";
+import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, regionFullName, formatTons, percentChange, readHistory, readOutlook } from "./layers.ts";
 import type { Coastal } from "./frame.ts";
 
 const coastal: Coastal = {
@@ -91,4 +91,32 @@ test("history URLs: a file only for days and months that have one", () => {
   assert.equal(beachingUrl({ kind: "day", date: "2026-12-17" }, null, h), null);
   assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, h), "/data/beaching-months/2025-07.geojson");
   assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, null), null);
+});
+
+test("percentChange gives a signed whole percent, or null without a usable earlier amount", () => {
+  assert.equal(percentChange(180000, 510000), "−65%");
+  assert.equal(percentChange(112, 100), "+12%");
+  assert.equal(percentChange(1000, 1001), "0%");
+  assert.equal(percentChange(0, 500), "−100%");
+  assert.equal(percentChange(500, 0), null);
+  assert.equal(percentChange(500, undefined), null);
+});
+
+test("readOutlook keeps the month before only when it is well formed and really the month before", () => {
+  const good = JSON.parse(readFileSync(new URL("../public/data/usf-outlook.json", import.meta.url), "utf8"));
+  // A made-up November file, so the test doesn't depend on the committed month.
+  const previous = { ...good.previous, month: "2026-10" };
+  const nov = { ...good, month: "2026-11", previous };
+  const p = readOutlook(nov)?.previous;
+  assert.ok(p);
+  assert.deepEqual(Object.keys(p.regions).sort(), good.regions.map((r: { id: string }) => r.id).sort());
+  const sum = Object.values(p.regions).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sum - p.total) / p.total < 0.15);
+  assert.ok(readOutlook({ ...nov, month: "2027-01", previous: { ...previous, month: "2026-12" } })?.previous);
+  for (const bad of [undefined, null, { ...previous, month: "2026-09" }, { ...previous, total: -1 },
+    { ...previous, regions: { gom: "x" } }, { ...previous, source_url: "https://example.com/" }]) {
+    const o = readOutlook({ ...nov, previous: bad });
+    assert.ok(o);
+    assert.equal(o.previous, undefined);
+  }
 });

@@ -40,10 +40,22 @@ export type Outlook = {
   summary: string; // USF's own words, short
   total: { name: string; tons: number };
   regions: { id: string; name: string; tons: number }[];
+  // The month before, from its own bulletin, for the change. Optional.
+  previous?: { month: string; source_url: string; total: number; regions: Record<string, number> };
 };
 
 const isDate = (s: unknown, re: RegExp) => typeof s === "string" && re.test(s);
 const isTons = (t: unknown) => typeof t === "number" && Number.isFinite(t) && t >= 0;
+
+/** True for a well-formed "previous" that is the calendar month just before `month`. */
+function isPrevious(p: unknown, month: string): p is NonNullable<Outlook["previous"]> {
+  if (!p || typeof p !== "object") return false;
+  const { month: m, source_url: url, total, regions } = p as Partial<NonNullable<Outlook["previous"]>>;
+  const [y, mo] = month.split("-").map(Number);
+  const before = mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}`;
+  return m === before && typeof url === "string" && url.startsWith("https://optics.marine.usf.edu/") && isTons(total)
+    && !!regions && typeof regions === "object" && Object.values(regions).every(isTons);
+}
 
 /**
  * Check a parsed usf-outlook.json. Returns null (the card is left out) if
@@ -62,7 +74,10 @@ export function readOutlook(raw: unknown): Outlook | null {
   for (const r of o.regions) {
     if (!r || typeof r.id !== "string" || typeof r.name !== "string" || !isTons(r.tons)) return null;
   }
-  return o as Outlook;
+  // A bad or stale "previous" (say, only the current month was updated) hides
+  // the change, not the whole estimate.
+  const { previous, ...rest } = o;
+  return (isPrevious(previous, o.month as string) ? { ...rest, previous } : rest) as Outlook;
 }
 
 /** USF's chart abbreviates its regions ("W Caribbean"); spelled out for the page. */
@@ -126,4 +141,12 @@ export function coverUrl(m: Moment, history: History | null): string | null {
   if (!history || m.kind === "now") return null;
   if (m.kind === "day") return history.cover_days.some((d) => d.date === m.date) ? `/data/cover-days/${m.date}.png` : null;
   return history.cover_months.some((d) => d.month === m.month) ? `/data/cover-months/${m.month}.png` : null;
+}
+
+/** Change from one amount to another as a whole percent: "−65%", "+12%", "0%".
+ * Null when there is nothing to compare with (missing, or zero before). */
+export function percentChange(now: number, before: number | undefined): string | null {
+  if (!before) return null;
+  const pct = Math.round(((now - before) / before) * 100);
+  return pct === 0 ? "0%" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
 }
