@@ -17,8 +17,8 @@
   --hi: 0.28;            /* pulse peak opacity */
   --lines: 18;           /* number of columns; read by column-field.tsx */
 
-  /* Type. --font-cormorant and --font-jost come from next/font in layout.tsx. */
-  --display: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  /* Type. --font-garamond and --font-jost come from next/font in layout.tsx. */
+  --display: var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif;
   --body: var(--font-jost), "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
 
   /* Page gutters: 16 px on a phone, wider on a wide screen (below), and never under a notch. */
@@ -99,7 +99,7 @@ a { color: inherit; }
 .slash { margin-inline: 0.7em; }
 .gold { margin: 0; color: #d6bd95; font-size: 11px; }
 
-.now-head h1 { margin: 0; font-family: var(--display); font-weight: 300; font-size: 34px; line-height: 1.1; }
+.now-head h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.1; }
 @media (max-width: 699px) { .now-head h1 { font-size: 44px; } } /* phones: a bigger title */
 .lede { margin: 8px 0 0; color: var(--stone); font-size: 15px; line-height: 1.45; }
 .data-credit { margin: 10px 0 0; color: var(--sand); font-size: 13px; }
