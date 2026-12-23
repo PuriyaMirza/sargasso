@@ -143,10 +143,10 @@ export function coverUrl(m: Moment, history: History | null): string | null {
   return history.cover_months.some((d) => d.month === m.month) ? `/data/cover-months/${m.month}.png` : null;
 }
 
-/** Change from one amount to another as a whole percent: "−65%", "+12%", "0%".
- * Null when there is nothing to compare with (missing, or zero before). */
-export function percentChange(now: number, before: number | undefined): string | null {
-  if (!before) return null;
-  const pct = Math.round(((now - before) / before) * 100);
-  return pct === 0 ? "0%" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
+/** Change from one amount to another in tons: "−330,000 t", "+20,000 t", "0 t".
+ * Null when the earlier amount is missing. */
+export function tonsChange(now: number, before: number | undefined): string | null {
+  if (before === undefined) return null;
+  const diff = now - before;
+  return `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${formatTons(Math.abs(diff))} t`;
 }

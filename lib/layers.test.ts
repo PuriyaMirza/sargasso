@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, regionFullName, formatTons, percentChange, readHistory, readOutlook } from "./layers.ts";
+import { BEACHING_FILTER, beachingLevels, beachingUrl, coverUrl, formatMillions, isBeachingShown, regionFullName, formatTons, tonsChange, readHistory, readOutlook } from "./layers.ts";
 import type { Coastal } from "./frame.ts";
 
 const coastal: Coastal = {
@@ -93,13 +93,12 @@ test("history URLs: a file only for days and months that have one", () => {
   assert.equal(beachingUrl({ kind: "month", month: "2025-07" }, null, null), null);
 });
 
-test("percentChange gives a signed whole percent, or null without a usable earlier amount", () => {
-  assert.equal(percentChange(180000, 510000), "−65%");
-  assert.equal(percentChange(112, 100), "+12%");
-  assert.equal(percentChange(1000, 1001), "0%");
-  assert.equal(percentChange(0, 500), "−100%");
-  assert.equal(percentChange(500, 0), null);
-  assert.equal(percentChange(500, undefined), null);
+test("tonsChange gives a signed amount, or null without an earlier amount", () => {
+  assert.equal(tonsChange(180000, 510000), "−330,000 t");
+  assert.equal(tonsChange(120000, 100000), "+20,000 t");
+  assert.equal(tonsChange(10000, 10000), "0 t");
+  assert.equal(tonsChange(500, 0), "+500 t");
+  assert.equal(tonsChange(500, undefined), null);
 });
 
 test("readOutlook keeps the month before only when it is well formed and really the month before", () => {
