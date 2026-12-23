@@ -163,8 +163,8 @@ a { color: inherit; }
 .tonnage-table tbody tr { height: 64px; border-bottom: 1px solid var(--rule); }
 .tonnage-table tbody :is(th, td) { padding-bottom: 8px; vertical-align: bottom; } /* the text sits just above its line */
 .tonnage-table td { color: var(--sand); }
-@media (max-width: 999px) { /* the column titles sit 20px lower, near the first row; the rows don't move */
-  .tonnage-table thead th { padding-top: 20px; }
+@media (min-width: 360px) and (max-width: 999px) { /* the column titles sit 20px lower, near the first row; the rows don't move */
+  .tonnage-table thead :is(th, th + th) { padding-top: 20px; }
   .tonnage-table tbody tr:first-child { height: 44px; }
 }
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
