@@ -17,6 +17,15 @@ def test_parse_keeps_good_rows_only():
     assert rows == [("2026-12-01", 2.0), ("2026-12-15", 0.0)]
 
 
+def test_average_counts_each_calendar_month_the_same():
+    # Four weeks at 8 kg in one July, one week at 0 in every other month: a plain average would be 2.1.
+    rows = [(f"2023-07-{d:02d}", 8.0) for d in (4, 11, 18, 25)]
+    rows += [(f"2023-{m:02d}-03", 0.0) for m in range(1, 13) if m != 7]
+    early = [("2021-07-06", 900.0)]  # before every trap was out: left out
+    assert caricoos.average(sorted(early + rows)) == (round(8 / 12, 2), 15)
+    assert caricoos.average(rows[:5]) == (None, 5)  # some months missing: no average
+
+
 def test_run_writes_latest_and_weekly_median(tmp_path):
     def get(url, max_bytes=None):
         if "_SC." in url or "_E1." in url:
@@ -26,10 +35,19 @@ def test_run_writes_latest_and_weekly_median(tmp_path):
     assert caricoos.run(tmp_path, get=get, sleep=lambda s: None)
     data = json.loads((tmp_path / "caricoos.json").read_text())
     assert [s["id"] for s in data["stations"]] == ["E1", "SC"]
-    assert data["stations"][1] == {"id": "SC", "name": "San Cristóbal", "lat": 17.94, "lon": -67.08, "date": "2026-12-15", "kg": 0.0}
-    assert data["weeks"][0] == {"date": "2026-11-30", "median": 3.0, "max": 4.0, "n": 2}
+    assert data["stations"][1] == {"id": "SC", "name": "San Cristóbal", "lat": 17.94, "lon": -67.08, "date": "2026-12-15", "kg": 0.0, "avg": None, "avg_n": 2}
+    assert data["weeks"][0] == {"date": "2026-12-01", "median": 3.0, "n": 2, "kg": [4.0, 2.0]}
     # Unchanged data: nothing written.
     assert not caricoos.run(tmp_path, get=get, sleep=lambda s: None)
+
+
+def test_visits_a_few_days_apart_stay_separate_and_missing_readings_are_null():
+    data = caricoos.build({
+        "E1": (17.95, -67.05, [("2021-07-19", 1.0), ("2021-07-23", 5.0)]),
+        "SC": (17.94, -67.08, [("2021-07-23", 9.0)]),
+    })
+    assert data["weeks"] == [{"date": "2021-07-19", "median": 1.0, "n": 1, "kg": [1.0, None]},
+                             {"date": "2021-07-23", "median": 7.0, "n": 2, "kg": [5.0, 9.0]}]
 
 
 def test_a_failed_station_keeps_the_old_file(tmp_path):

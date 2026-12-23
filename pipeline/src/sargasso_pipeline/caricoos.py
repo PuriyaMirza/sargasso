@@ -1,13 +1,14 @@
 """CARICOOS ground measurements at La Parguera, Puerto Rico.
 
 The Sargassum Monitoring Program (University of Puerto Rico at Mayagüez and
-CARICOOS) empties traps at 14 stations in one bay every week and weighs the
-catch, reported as kg per metre (kg m-1), once a week. One ERDDAP dataset
-per station on dm3.caricoos.org, weekly from 2019.
+CARICOOS) empties traps at 14 stations on the reefs and cays off La Parguera,
+usually once a week, and weighs the catch, reported as kg per metre a week.
+One ERDDAP dataset per station on dm3.caricoos.org, from 2019.
 
-Writes public/data/caricoos.json for the "Ground truth" section: each
-station's latest good reading, and per week (Monday to Sunday) the median of the
-stations with a good reading. Only readings flagged 1 ("good_data") are used.
+Writes public/data/caricoos.json for the "Ground truth" section: each station's
+latest good reading and its average week, and for every visit the readings and
+their median. A visit empties every trap on the same day, so its date is the
+end of the week it measured. Only readings flagged 1 ("good_data") are used.
 
 A satellite can't see sargassum inside a bay, so this is a separate, local
 measurement, not a check of the map's values (owner, 2026-12-20)."""
@@ -19,7 +20,6 @@ import os
 import statistics
 import sys
 import time
-from datetime import date, timedelta
 from pathlib import Path
 
 from .fetch import FetchError, http_get
@@ -35,6 +35,7 @@ STATIONS = [  # dataset id suffix, name (from each dataset's title)
 ]
 COLUMNS = ["time", "latitude", "longitude", "Sargassum_biomass", "Sargassum_biomass_Flag"]
 GOOD = 1
+AVERAGE_FROM = "2022-05-06"  # the first visit with a good reading from all 12 of today's traps
 OUT = "caricoos.json"
 MAX_BYTES = 2_000_000
 
@@ -63,26 +64,37 @@ def parse(text):
     return lat, lon, sorted(out)
 
 
-def monday(d):
-    """The Monday of a reading's week, so stations weighed on different days still share a week."""
-    day = date.fromisoformat(d)
-    return (day - timedelta(days=day.weekday())).isoformat()
+def average(rows):
+    """A trap's average week since AVERAGE_FROM, and how many readings it rests on.
+    Each calendar month counts the same: the record holds fewer winter weeks, which
+    are quiet, so a plain average would come out too high. None without all 12 months."""
+    months = {}
+    for d, kg in rows:
+        if d >= AVERAGE_FROM:
+            months.setdefault(d[5:7], []).append(kg)
+    count = sum(len(v) for v in months.values())
+    if len(months) < 12:
+        return None, count
+    return round(statistics.fmean(statistics.fmean(v) for v in months.values()), 2), count
 
 
 def build(readings):
-    """readings: {sid: (lat, lon, rows)} -> the caricoos.json object (without timestamps)."""
-    stations, by_week = [], {}
+    """readings: {sid: (lat, lon, rows)} -> the caricoos.json object (without timestamps).
+    Each week's `kg` lists the readings in the order of `stations`, null for no good reading."""
+    stations, by_date = [], {}
     for sid, name in STATIONS:
         lat, lon, rows = readings.get(sid, (None, None, []))
         if not rows:
             continue
+        avg, avg_n = average(rows)
         stations.append({"id": sid, "name": name, "lat": lat, "lon": lon,
-                         "date": rows[-1][0], "kg": rows[-1][1]})
+                         "date": rows[-1][0], "kg": rows[-1][1], "avg": avg, "avg_n": avg_n})
         for d, kg in rows:
-            by_week.setdefault(monday(d), []).append(kg)
-    weeks = [{"date": d, "median": round(statistics.median(v), 2), "max": max(v), "n": len(v)}
-             for d, v in sorted(by_week.items())]
-    return {"stations": stations, "weeks": weeks}
+            by_date.setdefault(d, {})[sid] = kg
+    weeks = [{"date": d, "median": round(statistics.median(v.values()), 2), "n": len(v),
+              "kg": [v.get(s["id"]) for s in stations]}
+             for d, v in sorted(by_date.items())]
+    return {"average_from": AVERAGE_FROM, "stations": stations, "weeks": weeks}
 
 
 def run(data_dir, get=http_get, sleep=time.sleep):
@@ -103,7 +115,7 @@ def run(data_dir, get=http_get, sleep=time.sleep):
     if not data["stations"]:
         raise ValueError("no good CARICOOS readings")
     data = {"source": "CARICOOS / University of Puerto Rico at Mayagüez, Sargassum Monitoring Program",
-            "units": "kg per metre (kg m-1), weekly", **data}
+            "units": "kg per metre a week (kg m-1 wk-1)", **data}
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return False
