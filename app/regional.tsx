@@ -63,8 +63,8 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
             <thead>
               <tr>
                 <th scope="col">Region</th>
-                {before && <th scope="col">{monthOnly(before.month)}</th>}
-                <th scope="col">{monthOnly(outlook.month)}</th>
+                {before && <th scope="col">{formatMonth(before.month)}</th>}
+                <th scope="col">{formatMonth(outlook.month)}</th>
               </tr>
             </thead>
             <tbody>

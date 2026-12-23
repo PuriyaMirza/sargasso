@@ -620,13 +620,12 @@ html:has(.is-full) { overflow: hidden; }
 
   .block-title { font-size: 42px; }
   /* Monthly Regional Index, Lately and Regional statistics: text in the left 60% of the row, the grid,
-     list or table in the right 40%. Type and rows grow with the window; the titles reach their full size at 1440 px. */
-  :is(.archive, .two-col) { --col-gap: clamp(32px, 4vw, 56px); --col-text: clamp(16px, 1.25vw, 20px); }
+     list or table in the right 40%. Text is 16 px (owner, 2026-12-23); the titles reach their full size at 1440 px. */
+  :is(.archive, .two-col) { --col-gap: clamp(32px, 4vw, 56px); }
   .two-col { grid-template-columns: minmax(0, 1fr) 40%; gap: 32px 0; }
   .two-col > :first-child, .archive-body > :is(.block-text, .archive-how) { padding-right: var(--col-gap); }
   :is(.archive, .two-col) .block-title { font-size: clamp(32px, 2.92vw, 42px); text-wrap: balance; }
-  .two-col .block-lead, .two-col .rows { font-size: var(--col-text); }
-  .two-col .block-note { font-size: calc(var(--col-text) * 0.875); }
+  .two-col :is(.block-lead, .block-note, .rows) { font-size: 16px; }
   .two-col .rows li { min-height: 2.75em; }
   /* Regional statistics: all 16 px; "About This Data" ends level with the table's last line */
   .tonnage { grid-template-areas: "head table" "about table"; grid-template-rows: auto 1fr; }
