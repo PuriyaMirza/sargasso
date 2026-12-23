@@ -182,3 +182,27 @@ export function linePaths(values: (number | null)[], w: number, h: number, max: 
   if (d) paths.push(d);
   return paths;
 }
+
+/** The index and value of the highest point, or null when every value is missing.
+ * On a tie, the latest one. */
+export function peakOf(values: (number | null)[]): { index: number; value: number } | null {
+  let peak: { index: number; value: number } | null = null;
+  values.forEach((value, index) => { if (value !== null && (!peak || value >= peak.value)) peak = { index, value }; });
+  return peak;
+}
+
+/** Time labels for a chart of consecutive months ("2026-11"): each January's
+ * year, every other year past six years, or each quarter when it's one year or
+ * less. `at` runs 0 to 1, matching linePaths. */
+export function timeTicks(months: string[]): { at: number; label: string }[] {
+  const n = months.length;
+  if (n < 2) return [];
+  const names: Record<string, string> = { "04": "Apr", "07": "Jul", "10": "Oct" };
+  return months.flatMap((key, i) => {
+    const [year, month] = key.split("-");
+    const at = i / (n - 1);
+    if (n <= 12) return month === "01" ? [{ at, label: year }] : names[month] ? [{ at, label: names[month] }] : [];
+    if (month !== "01" || (n > 72 && Number(year) % 2 !== 0)) return [];
+    return [{ at, label: year }];
+  });
+}

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { headline, headlineGaps, joinList, linePaths, placeSentence, recentTrendSentence, regionName, regionStatus, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
+import { headline, headlineGaps, joinList, linePaths, peakOf, placeSentence, recentTrendSentence, regionName, regionStatus, timeTicks, windowLabel, type PlaceSummary, type RegionSummary, type Summary } from "./summary.ts";
 
 const region = (id: string, amount: RegionSummary["amount"], extra: Partial<RegionSummary> = {}): RegionSummary =>
   ({ id, name: id, value: 0.1, data_fraction: 0.8, amount, level: "usual", trend: null, usually_quiet: false, ...extra });
@@ -90,4 +90,23 @@ test("linePaths breaks the line at missing values and scales to the box", () => 
   assert.deepEqual(linePaths([0, 1, null, 1], 30, 10, 1), ["M0.0,8.0L10.0,2.0", "M30.0,2.0"]);
   assert.deepEqual(linePaths([null, null], 30, 10, 1), []);
   assert.deepEqual(linePaths([5], 30, 10, 0), ["M15.0,2.0"]); // clipped to the top; a zero max doesn't divide by zero
+});
+
+test("peakOf finds the highest month, skips gaps and takes the latest on a tie", () => {
+  assert.deepEqual(peakOf([0.1, null, 0.5, 0.2]), { index: 2, value: 0.5 });
+  assert.deepEqual(peakOf([0.5, 0.1, 0.5]), { index: 2, value: 0.5 });
+  assert.deepEqual(peakOf([0, 0]), { index: 1, value: 0 });
+  assert.equal(peakOf([null, null]), null);
+});
+
+test("timeTicks labels Januaries, thins long spans and uses quarters for one year", () => {
+  const span = (from: number, n: number) =>
+    Array.from({ length: n }, (_, i) => `${Math.floor((from + i) / 12)}-${String(((from + i) % 12) + 1).padStart(2, "0")}`);
+  const start = 2021 * 12 + 11; // December 2021
+  const labels = (n: number, from = start) => timeTicks(span(from, n)).map((t) => t.label);
+  assert.deepEqual(labels(60), ["2022", "2023", "2024", "2025", "2026"]);
+  assert.deepEqual(labels(12), ["2022", "Apr", "Jul", "Oct"]);
+  assert.deepEqual(labels(118, 2017 * 12 + 1), ["2018", "2020", "2022", "2024", "2026"]);
+  assert.equal(timeTicks(span(start, 60))[0].at, 1 / 59); // the second month
+  assert.deepEqual(timeTicks(["2026-01"]), []);
 });
