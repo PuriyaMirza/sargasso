@@ -871,7 +871,7 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 ## 2026-12-23: "Off" switches in Data Layers are easier to see
 - Decision: The track of a switch that is off is now #666760 (was #585953).
 - Why: It had 2.56:1 contrast against the page, below the 3:1 guideline for controls (open question in PR #68). It is now 3.17:1, and the knob keeps 3.08:1 against the track. A lighter track would push the knob below 3:1.
-- Phase 4b's status in PROGRESS.md said "in review", but PR #39 merged on 2026-12-04. It now says done; the owner's phone check stays unticked.
+- Phase 4b's status in PROGRESS.md said "in review", but PR #39 merged on 2026-12-04. It now says done. The owner checked it on a phone on the live site, 2026-12-23.
 
 ## 2026-12-23: Percent cover note: the 99.6% sentence was backwards
 - Decision: The note now says "a square at 0.4%, where USF's scale tops out, is still 99.6% free of sargassum. The top color also covers anything higher." It replaces "the top color, 0.4% or more (USF's own top), still means over 99.6% open water" (2026-12-18).
