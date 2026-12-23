@@ -21,7 +21,7 @@ function readLatest(): Latest {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-// monthly.json is optional: without it, the Monthly view, archive and offshore charts are off (and the page opens on Now).
+// monthly.json is optional: without it, the Monthly view and archive are off (and the page opens on Now).
 function readMonthly(): Monthly | null {
   const file = path.join(process.cwd(), "public", "data", "monthly.json");
   if (!existsSync(file)) return null;
@@ -64,14 +64,14 @@ function readCaricoos(): Caricoos | null {
 }
 
 // usf-outlook.json is updated by hand each month from USF's bulletin
-// (DECISIONS.md, 2026-12-18). Missing or out of shape: no tonnage column.
+// (DECISIONS.md, 2026-12-18). Missing or out of shape: no Regional statistics section.
 function readUsfOutlook(): Outlook | null {
   const file = path.join(process.cwd(), "public", "data", "usf-outlook.json");
   if (!existsSync(file)) return null;
   try {
     return readOutlook(JSON.parse(readFileSync(file, "utf8")));
   } catch (e) {
-    // A broken file only hides the column; it must not fail the build.
+    // A broken file only hides the section; it must not fail the build.
     console.error("usf-outlook.json could not be read:", e);
     return null;
   }
