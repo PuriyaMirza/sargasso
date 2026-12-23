@@ -857,3 +857,8 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 
 ## 2026-12-23: The month above the trap map is left-aligned on phones
 - "December 2026 So Far" was centered below 1000 px. It now lines up with the text around it, as the owner set it on the design canvas. On desktop it stays at the right, above the map.
+
+## 2026-12-23: Monthly map note: always-bright places light up only above their own usual level
+- Decision: The note now says those places "light up only when they rise above their own usual level" (was "stay dark to minimize noise in the data"). It also says each spot is compared with "its own median across all months since 2017" (was "its own median levels every month since 2017").
+- Why: The map doesn't filter noise. It compares each spot with its own median, so a place that is always bright rarely rises above it. "Stay dark" was also too absolute, because these places do light up in months above their median (science-reviewer). Raised by science-reviewer in PR #66; the median wording was an open question in PR #72.
+- Source: Owner approved the wording in chat, 2026-12-23. Checked against pipeline/src/sargasso_pipeline/monthly.py.
