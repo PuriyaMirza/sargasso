@@ -9,7 +9,8 @@ import { formatDataDate, type Coastal, type Density, type Latest, type Monthly }
 import { headline, headlineGaps, regionName, regionStatus, titleCase, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
 import Explorer from "./explorer";
-import GroundTruth, { type Caricoos } from "./ground-truth";
+import type { BaseMap, Caricoos } from "@/lib/traps";
+import GroundTruth from "./ground-truth";
 import Learn from "./learn";
 import Regional from "./regional";
 import ScrollLink from "./scroll-link";
@@ -56,11 +57,20 @@ function readCaricoos(): Caricoos | null {
   if (!existsSync(file)) return null;
   try {
     const data: Caricoos = JSON.parse(readFileSync(file, "utf8"));
-    return Array.isArray(data.weeks) && Array.isArray(data.stations) ? data : null;
+    if (Array.isArray(data.stations) && Array.isArray(data.weeks) && data.weeks.every((w) => Array.isArray(w.kg))) return data;
+    console.error("caricoos.json has an older shape (no readings per week): the Ground truth section is hidden until the daily job runs");
+    return null;
   } catch (e) {
     console.error("caricoos.json could not be read:", e); // hides the section, doesn't fail the build
     return null;
   }
+}
+
+// parguera/base.json (pipeline parguera.py, run by hand): the base map under
+// the traps. Without it, the section keeps its text, chart and list.
+function readBaseMap(): BaseMap | null {
+  const file = path.join(process.cwd(), "public", "data", "parguera", "base.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
 // usf-outlook.json is updated by hand each month from USF's bulletin
@@ -148,7 +158,7 @@ export default function Home() {
         </section>
       )}
       <Regional monthly={monthly} outlook={readUsfOutlook()} />
-      {caricoos && <GroundTruth data={caricoos} />}
+      {caricoos && <GroundTruth data={caricoos} base={readBaseMap()} />}
       <Learn />
     </main>
   );
