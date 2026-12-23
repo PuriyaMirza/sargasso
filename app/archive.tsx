@@ -30,9 +30,9 @@ export default function Archive({ monthly, selected, onSelect }: {
             <li>The top and bottom 5% share the end colors</li>
           </ul>
           <p className="block-note">
-            Two regions are left out. Gulf of Mexico readings run too high from October to December. In the
-            Northern West Atlantic, the satellite product covers only part of the area, and its signal doesn’t
-            track USF’s percent cover estimates.
+            Two regions are left out. Gulf of Mexico readings stay too high from October to December, when USF
+            finds little sargassum there. In the Northern West Atlantic, the satellite product covers only part of
+            the area, and its signal doesn’t track USF’s percent cover estimates.
           </p>
         </div>
       </div>

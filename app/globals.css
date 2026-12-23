@@ -131,6 +131,11 @@ a { color: inherit; }
 .rows { list-style: none; margin: 14px 0 0; padding: 0; font-size: 16px; line-height: 1.3; }
 .rows li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; border-bottom: 1px solid var(--rule); }
 .row-value { color: var(--sand); text-align: right; font-variant-numeric: tabular-nums; }
+/* Lately on phones: each reading under its region, on one line; only the longest busy-season readings still wrap */
+@media (max-width: 599px) {
+  .lately-list .rows li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding-block: 14px; }
+  .lately-list .row-value { text-align: left; text-wrap: balance; }
+}
 .range-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; border: 1px solid var(--stone); }
 .range-tabs button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--paper); font: inherit; font-size: 14px; cursor: pointer; }
 .range-tabs button + button { border-left: 1px solid var(--stone); }
@@ -156,7 +161,12 @@ a { color: inherit; }
 .tonnage-table thead th { padding-bottom: 8px; color: var(--stone); font-size: 14px; }
 .tonnage-table thead th + th { padding-bottom: 8px; }
 .tonnage-table tbody tr { height: 64px; border-bottom: 1px solid var(--rule); }
+.tonnage-table tbody :is(th, td) { padding-bottom: 10px; vertical-align: bottom; } /* the text sits just above its line */
 .tonnage-table td { color: var(--sand); }
+@media (min-width: 360px) and (max-width: 999px) { /* the column titles sit 20px lower, near the first row; the rows don't move */
+  .tonnage-table thead :is(th, th + th) { padding-top: 20px; }
+  .tonnage-table tbody tr:first-child { height: 44px; }
+}
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* A titled part inside a section (the accordions until 2026-12-22) */
@@ -170,8 +180,7 @@ a { color: inherit; }
 .archive .block-text { margin: 0 0 20px; max-width: none; font-size: 18px; font-weight: 300; }
 .archive-how { margin-top: 28px; color: var(--sand); font-size: 16px; line-height: 1.4; }
 .archive-how h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
-.archive-how ul { margin: 10px 0 0; padding-left: 20px; }
-.archive-how li::marker { content: "·  "; }
+.archive-how ul { margin: 10px 0 0; padding-left: 20px; list-style-type: "·  "; } /* not ::marker's content, which iPhones ignore */
 .archive-how li + li { margin-top: 8px; }
 .almanac-grid { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 8px 4px; }
 /* The smallest phones: let the grid run almost to the screen's edge, so cells stay 24 px apart to tap. */
@@ -637,7 +646,7 @@ html:has(.is-full) { overflow: hidden; }
   .tonnage { grid-template-areas: "head table" "about table"; grid-template-rows: auto 1fr; }
   .tonnage-table { grid-area: table; align-self: start; }
   .tonnage-table thead th { font-size: 16px; }
-  .tonnage-table tbody :is(th, td) { padding-bottom: 8px; vertical-align: bottom; }
+  .tonnage-table tbody :is(th, td) { padding-bottom: 8px; }
   .tonnage .sub-block { grid-area: about; align-self: end; margin: 0 0 -4px; }
   .offshore-chart { height: 240px; }
   .ground-text { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 60px 96px; align-items: baseline; margin-top: 8px; }

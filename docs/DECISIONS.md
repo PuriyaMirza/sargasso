@@ -892,3 +892,12 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - The small note under Lately is shorter and keeps the same caveats. The Northern West Atlantic figure behind the new note is now saved in docs/validation/monthly-grid-2017-2024.md.
 - Kept for later: three layouts for the Ground truth section (A facts table, B three columns, C map first), on the owner's design canvas "Sargassum Map desktop, live site". Not built; the owner wants to come back to them.
 - Source: owner's comments on that canvas and in chat, 2026-12-23.
+
+## 2026-12-23: Phone fixes for the data sections, and a clearer Gulf sentence
+- "How to read this data": the small dots now come from `list-style-type`, because iPhones ignored `::marker`'s content and showed large round bullets.
+- Lately on phones (under 600 px): each reading sits under its region name, so today's readings fit on one line from 360 px. The longest busy-season readings still wrap.
+- USF's table on phones and tablets: the text sits 10 px above its line (8 px on desktop), in rows of 64 px. From 360 px, the column titles sit 20 px lower, near the first row (44 px tall there, so no line moves).
+- The note under the month grid says "Gulf of Mexico readings stay too high from October to December, when USF finds little sargassum there" (was "run too high from October to December"). Why: high readings elsewhere earlier in the year are real sargassum, and the old sentence didn't say how the Gulf differs. "Little", not "almost no": USF's own October 2026 figure for the Gulf is 200,000 tons.
+- USF's tonnage text says "total estimate" and "total was 2.5 million tons".
+- Tried and dropped: three-letter month names on phones. They fit only at 12 px, which the owner found too small.
+- Source: owner in chat, 2026-12-23.

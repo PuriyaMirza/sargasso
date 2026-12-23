@@ -61,8 +61,8 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
           <div>
             <h3 className="block-title">{formatMillions(outlook.total.tons)} Million Metric Tons</h3>
             <p className="block-text">
-              USF’s {monthOnly(outlook.month)} estimate (wet weight) across {COUNT[outlook.regions.length] ?? outlook.regions.length} regions,
-              including the eastern Atlantic.{before && ` ${monthOnly(before.month)}’s was ${formatMillions(before.total)} million.`}
+              USF’s {monthOnly(outlook.month)} total estimate (wet weight) across {COUNT[outlook.regions.length] ?? outlook.regions.length} regions,
+              including the eastern Atlantic.{before && ` ${monthOnly(before.month)}’s total was ${formatMillions(before.total)} million tons.`}
             </p>
           </div>
           <table className="tonnage-table">
