@@ -621,16 +621,18 @@ html:has(.is-full) { overflow: hidden; }
   .block-title { font-size: 42px; }
   /* Monthly Regional Index, Lately and Regional statistics: text in the left 60% of the row, the grid,
      list or table in the right 40%. Type and rows grow with the window; the titles reach their full size at 1440 px. */
-  :is(.archive, .two-col, .block:has(> .tonnage)) { --col-gap: clamp(32px, 4vw, 56px); --col-text: clamp(16px, 1.25vw, 20px); }
+  :is(.archive, .two-col) { --col-gap: clamp(32px, 4vw, 56px); --col-text: clamp(16px, 1.25vw, 20px); }
   .two-col { grid-template-columns: minmax(0, 1fr) 40%; gap: 32px 0; }
   .two-col > :first-child, .archive-body > :is(.block-text, .archive-how) { padding-right: var(--col-gap); }
   :is(.archive, .two-col) .block-title { font-size: clamp(32px, 2.92vw, 42px); text-wrap: balance; }
-  .two-col :is(.block-lead, .block-text), .two-col .rows, .tonnage-table, .block:has(> .tonnage) .sub-block :is(h3, .block-text) { font-size: var(--col-text); }
+  .two-col .block-lead, .two-col .rows { font-size: var(--col-text); }
   .two-col .block-note { font-size: calc(var(--col-text) * 0.875); }
   .two-col .rows li { min-height: 2.75em; }
-  .tonnage-table tbody tr { height: 4em; }
-  .tonnage-table thead th { font-size: 0.875em; }
-  .block:has(> .tonnage) .sub-block { max-width: calc(60% - var(--col-gap)); }
+  /* Regional statistics: all 16 px; "About This Data" ends level with the table's last line */
+  .tonnage { grid-template-areas: "head table" "about table"; grid-template-rows: auto 1fr; }
+  .tonnage-table { grid-area: table; align-self: start; }
+  .tonnage-table thead th { font-size: 16px; }
+  .tonnage .sub-block { grid-area: about; align-self: end; margin: 0 0 -4px; padding-right: var(--col-gap); }
   .offshore-chart { height: 240px; }
   .ground-text { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 60px 96px; align-items: baseline; margin-top: 8px; }
   .ground-text > *, .ground-text > .block-text { margin: 0; }
