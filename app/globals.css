@@ -161,6 +161,7 @@ a { color: inherit; }
 .tonnage-table thead th { padding-bottom: 8px; color: var(--stone); font-size: 14px; }
 .tonnage-table thead th + th { padding-bottom: 8px; }
 .tonnage-table tbody tr { height: 64px; border-bottom: 1px solid var(--rule); }
+.tonnage-table tbody :is(th, td) { padding-bottom: 8px; vertical-align: bottom; } /* the text sits just above its line */
 .tonnage-table td { color: var(--sand); }
 .spark-line { fill: none; stroke: var(--spark); stroke-width: 1.69; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
@@ -641,7 +642,6 @@ html:has(.is-full) { overflow: hidden; }
   .tonnage { grid-template-areas: "head table" "about table"; grid-template-rows: auto 1fr; }
   .tonnage-table { grid-area: table; align-self: start; }
   .tonnage-table thead th { font-size: 16px; }
-  .tonnage-table tbody :is(th, td) { padding-bottom: 8px; vertical-align: bottom; }
   .tonnage .sub-block { grid-area: about; align-self: end; margin: 0 0 -4px; }
   .offshore-chart { height: 240px; }
   .ground-text { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 530fr); gap: 60px 96px; align-items: baseline; margin-top: 8px; }
