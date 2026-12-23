@@ -448,7 +448,7 @@ html:has(.is-full) { overflow: hidden; }
 .ground-about { margin-top: 24px; }
 .ground-about h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .ground-text .ground-about .block-text { margin-top: 6px; }
-.ground-about a { position: relative; padding: 12px 4px; margin-inline: -4px; } /* 44 px to tap, above the next line, without moving the text */
+.ground-about a, .ground-text > .block-text a { position: relative; padding: 12px 4px; margin-inline: -4px; } /* 44 px to tap, above the next line, without moving the text */
 
 .traps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
 .traps-head .range-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
