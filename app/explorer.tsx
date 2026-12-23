@@ -582,8 +582,8 @@ function MapNotes({ kind, frame, density, onMonths, dataFraction, canSharpen }: 
         <>
           <p>
             USF’s estimate of how much of the sea surface floating sargassum covers, derived by USF
-            from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: the top color, 0.4% or
-            more (USF’s own top), still means over 99.6% open water. Thin lines of weed are spread over their square, so they look
+            from satellite reflectance (AFAI) and averaged here over about 5 km squares. Values are small: a square at 0.4%,
+            where USF’s scale tops out, is still 99.6% free of sargassum. The top color also covers anything higher. Thin lines of weed are spread over their square, so they look
             fainter than on USF’s own maps. Redrawn from USF’s images; not an official USF product and not a forecast. No USF
             region covers the open Atlantic north of about 23° N and east of 75° W.{" "}
             <a href={density.source_url} target="_blank" rel="noopener noreferrer">USF Sargassum Watch System</a>
