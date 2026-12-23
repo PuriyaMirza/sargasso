@@ -24,7 +24,7 @@ export default function Archive({ monthly, selected, onSelect }: {
           <ul>
             <li>Monthly readings are averaged by sea area, away from the coast</li>
             <li>Brighter colors mean stronger relative sargassum signal; stripes mean no data</li>
-            <li>Small color differences between months may not be real</li>
+            <li>Best for comparing seasons and spotting standout years</li>
             <li>Satellite readings drift slowly over the years, so compare distant years with care</li>
             <li>Colors are scaled for this grid, not the map</li>
             <li>The top and bottom 5% share the end colors</li>
