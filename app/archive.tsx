@@ -29,6 +29,11 @@ export default function Archive({ monthly, selected, onSelect }: {
             <li>Colors are scaled for this grid, not the map</li>
             <li>The top and bottom 5% share the end colors</li>
           </ul>
+          <p className="block-note">
+            Two regions are left out. Gulf of Mexico readings run too high from October to December. In the
+            Northern West Atlantic, the satellite product covers only part of the area, and its signal doesn’t
+            track USF’s percent cover estimates.
+          </p>
         </div>
       </div>
     </section>

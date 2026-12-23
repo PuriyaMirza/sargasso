@@ -13,6 +13,10 @@ How well does one number per month follow USF's own figures? Four ways to combin
 
 October to December against the rest of the year (mean index ratio, 19 months): USF 0.11, old 0.23, used 0.07.
 
+## The Northern West Atlantic on its own (added 2026-12-23)
+
+Its regional index against USF's percent cover in the same area, May 2025 to November 2026 (19 months): rank correlation -0.08 (95% range about -0.6 to 0.6), so no relation shows. The same calculation gives 0.89 for the Caribbean, 0.93 for the Central West Atlantic and 0.93 for the two as one area. USF's weekly images show only about 11% of this region, so this is a weak test, not proof that the signal is wrong.
+
 ## Within each year (used formula, years with 7 or more months)
 
 2018: 0.90, 2019: 0.73, 2020: 0.92, 2021: 0.56, 2022: 0.89, 2024: 0.77.

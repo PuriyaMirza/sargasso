@@ -140,10 +140,9 @@ export function headlineGaps(s: Summary): string {
 export function summaryNote(s: Summary): string {
   const read = Math.floor(Math.min(...s.regions.map((r) => r.data_fraction)) * 100);
   return [
-    s.regions.some((r) => r.amount === "quiet") && `“Little” means little next to a region’s busy months since ${s.history_from.slice(0, 4)}, not none.`,
-    s.regions.length > 0 && `Over this period the satellite had usable readings for at least ${read}% of the sea it covers in each region.`,
-    "It covers only part of the Gulf and the Atlantic off the US, and water within 10 km of land is left out.",
-    "Comparisons with earlier years don’t correct for sensor changes. A quicklook, not amounts or a forecast.",
+    s.regions.some((r) => r.amount === "quiet") && `“Little” is relative to a region’s busy months since ${s.history_from.slice(0, 4)}, not none.`,
+    s.regions.length > 0 && `Readings include at least ${read}% of the sea the satellite product covers in each region, beyond 10 km from land. It misses much of the Gulf and the Atlantic off the US.`,
+    "Comparisons with earlier years aren’t corrected for sensor changes. A quicklook, not amounts or a forecast.",
   ].filter(Boolean).join(" ");
 }
 
