@@ -141,7 +141,7 @@ export function summaryNote(s: Summary): string {
   const read = Math.floor(Math.min(...s.regions.map((r) => r.data_fraction)) * 100);
   return [
     s.regions.some((r) => r.amount === "quiet") && `“Little” means little next to a region’s busy months since ${s.history_from.slice(0, 4)}, not none.`,
-    s.regions.length > 0 && `Over these four weeks the satellite had usable readings for at least ${read}% of the sea it covers in each region.`,
+    s.regions.length > 0 && `Over this period the satellite had usable readings for at least ${read}% of the sea it covers in each region.`,
     "It covers only part of the Gulf and the Atlantic off the US, and water within 10 km of land is left out.",
     "Comparisons with earlier years don’t correct for sensor changes. A quicklook, not amounts or a forecast.",
   ].filter(Boolean).join(" ");
@@ -151,7 +151,7 @@ export function summaryNote(s: Summary): string {
 export function regionStatus(r: RegionSummary, s: Summary): string {
   if (r.amount === "cloudy") return "Too cloudy";
   if (r.amount === "unreliable") return `Too high to trust in ${monthName(s.compare_month)}`;
-  const bits = [FOUND[r.amount]];
+  const bits = [(r.id === UNCHECKED ? AMOUNT_WORD : FOUND)[r.amount]]; // unchecked: only ever a "signal" (science review, 2026-12-23)
   const level = levelPhrase(r, s);
   if (level) bits.push(level);
   if (r.trend && r.trend !== "steady") bits.push(r.trend);

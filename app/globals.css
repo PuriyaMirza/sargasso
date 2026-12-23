@@ -161,6 +161,7 @@ a { color: inherit; }
 
 /* A titled part inside a section (the accordions until 2026-12-22) */
 .sub-block { margin-top: 32px; }
+.tonnage .sub-block { margin-top: 0; } /* the grid's gap is the space above it */
 .sub-block h3 { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; }
 .sub-block > .rows { margin-top: 0; }
 
@@ -665,7 +666,7 @@ html:has(.is-full) { overflow: hidden; }
   .almanac-grid { grid-template-columns: 3.25em repeat(12, minmax(0, 1fr)); align-items: center; font-size: 16px; /* like the text beside it (owner, 2026-12-23) */ }
   .almanac-head, .almanac-year { font-size: 1em; font-weight: 300; }
   .almanac-cell { width: 100%; height: auto; min-height: 24px; aspect-ratio: 5 / 2; }
-  @media (max-width: 1279px) { .almanac-head .wide-only { display: none; } } /* narrow squares: one letter a month, as on phones */
+  @media (max-width: 1279px) { .almanac-head .wide-only { display: none; } .almanac-cell { min-height: 28px; } } /* narrow squares: one letter a month, as on phones */
 
   /* The map runs edge to edge; what sits on it lines up with the page's gutters. */
   .map-wrap { --side-l: var(--pad-l); --side-r: var(--pad-r); position: relative; margin-top: 20px; }
