@@ -119,6 +119,17 @@ export function titleCase(text: string): string {
   }).join(" ");
 }
 
+/** Join each small word to the next one with a no-break space, and "East of" and
+ * "Little Signal" too, so a heading breaks between phrases: "in the Caribbean / and East of the Islands". */
+export function keepPhrases(text: string): string {
+  const words = text.split(" ");
+  return words.map((word, i) => {
+    if (i === words.length - 1) return word;
+    const joined = SMALL_WORDS.has(word) || words[i + 1] === "of" || words[i + 1] === "Signal";
+    return word + (joined ? "\u00a0" : " ");
+  }).join("");
+}
+
 /** The heading's caveats: regions too cloudy or not reliable enough to call, and the one the heading leaves out. "" if none. */
 export function headlineGaps(s: Summary): string {
   const nouns = (amount: Amount) => joinList(s.regions.filter((r) => r.amount === amount).map((r) => REGION_NOUN[r.id] ?? r.name));
