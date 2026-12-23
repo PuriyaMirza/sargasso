@@ -73,7 +73,19 @@ export function useLift({ menu, phone, wrapRef, areaRef, liftRef, onClose }: {
       lift.style.setProperty("--edge", `${1 / p.s}px`); // a 1 px edge after scaling
     };
     place();
-    const watch = new ResizeObserver(place);
+    // A phone's panel grows at once (its notes, a longer timeline), so the map
+    // makes room at once too; sliding there, it would cover the panel's title.
+    let height = box.offsetHeight;
+    const resized = () => {
+      const grew = phone && menu === "controls" && box.offsetHeight > height;
+      height = box.offsetHeight;
+      const moving = grew ? [lift, ...lift.querySelectorAll<HTMLElement>(":scope > .map")] : [];
+      for (const el of moving) el.style.transition = "none";
+      place();
+      for (const el of moving) { void getComputedStyle(el).transform; void getComputedStyle(el).clipPath; } // applies the new place before the transitions return
+      for (const el of moving) el.style.transition = "";
+    };
+    const watch = new ResizeObserver(resized);
     watch.observe(box);
     watch.observe(area);
     window.addEventListener("resize", place);
