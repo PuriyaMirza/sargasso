@@ -863,6 +863,11 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Why: The map doesn't filter noise. It compares each spot with its own median, so a place that is always bright rarely rises above it. "Stay dark" was also too absolute, because these places do light up in months above their median (science-reviewer). Raised by science-reviewer in PR #66; the median wording was an open question in PR #72.
 - Source: Owner approved the wording in chat, 2026-12-23. Checked against pipeline/src/sargasso_pipeline/monthly.py.
 
+## 2026-12-23: Beach caution and a note on USF's totals under "About This Data"
+- Decision: One small line after USF's quote: "Not for a specific beach. USF's regional figures don't add up exactly to its totals." The second sentence hides itself when both months' figures add up.
+- Why: USF says its bulletins shouldn't be used for a specific beach, and that caution was dropped from the page in PR #84. October's regions add up to 2.67 million tons against USF's own total of 2.54 million; November's to 1.12 million against 1.1 million.
+- Source: Owner asked to finish the parked PR #85 in chat, 2026-12-23. Figures: public/data/usf-outlook.json.
+
 ## 2026-12-23: "Off" switches in Data Layers are easier to see
 - Decision: The track of a switch that is off is now #666760 (was #585953).
 - Why: It had 2.56:1 contrast against the page, below the 3:1 guideline for controls (open question in PR #68). It is now 3.17:1, and the knob keeps 3.08:1 against the track. A lighter track would push the knob below 3:1.
