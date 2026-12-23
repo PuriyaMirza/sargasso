@@ -22,7 +22,7 @@ export default function Archive({ monthly, selected, onSelect }: {
         <div className="archive-how">
           <h3>How to read this data</h3>
           <ul>
-            <li>Monthly readings are averaged by sea area, away from the coast</li>
+            <li>Each square is one month’s average across both regions, leaving out water within 10 km of land</li>
             <li>Brighter colors mean stronger relative sargassum signal; stripes mean no data</li>
             <li>Best for comparing seasons and spotting standout years</li>
             <li>Satellite readings drift slowly over the years, so compare distant years with care</li>
