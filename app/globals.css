@@ -467,6 +467,7 @@ html:has(.is-full) { overflow: hidden; }
 .traps-list h3 span { color: var(--stone); font-size: 14px; font-weight: 300; }
 .traps-list .rows { margin-top: 0; }
 .traps-list button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.traps-list .row-value { flex: none; }
 .traps-list button[aria-pressed="true"] .row-value { color: var(--paper); }
 .traps-list small { display: block; margin-top: 2px; color: var(--stone); font-size: 14px; }
 

@@ -25,6 +25,13 @@ test("readings: a trap in use without a good reading shows as null, one not in u
   assert.deepEqual(shown(5), [["high", null], ["low", 0]]); // still in use, missed this visit; and 0 is a reading
 });
 
+test("readings: a catch after a missed reading says since when", () => {
+  const since = (view: number) => Object.fromEntries(readings(DATA, view).map((r) => [r.station.id, r.since]));
+  assert.deepEqual(since(1), { high: undefined, low: undefined, retired: undefined }); // a week after the last; its first; none
+  assert.deepEqual(since(2), { high: undefined, low: undefined, retired: "2021-07-06" });
+  assert.deepEqual(since(4), { high: undefined, low: undefined }); // years later, but nothing caught
+});
+
 test("weeks with nothing caught count from the start of the averages, and a missed reading isn't one", () => {
   assert.equal(emptyWeeks(DATA, "low"), 2);
   assert.equal(emptyWeeks(DATA, "high"), 1);
@@ -79,13 +86,20 @@ test("numbers go inside big circles, else beside them, and never over another ci
   assert.equal(placeLabels(covered, 200, 200).sides.get("huge"), "inside-top"); // a small circle covers its middle
 });
 
+test("two numbers never sit so close that they read as one", () => {
+  const pair = [{ id: "a", x: 50, y: 100, r: 10, w: 20, h: 12 }, { id: "b", x: 105, y: 100, r: 5, w: 14, h: 12 }];
+  assert.deepEqual(Object.fromEntries(placeLabels(pair, 124, 200).sides), { a: "right", b: "below" }); // a's number ends at 84; to b's left it would start at 82, to its right it leaves the map
+  assert.deepEqual(Object.fromEntries(placeLabels([pair[0], { ...pair[1], x: 110 }], 129, 200).sides), { a: "right", b: "below" }); // 3 px between them is still too close
+  assert.deepEqual(Object.fromEntries(placeLabels([pair[0], { ...pair[1], x: 111 }], 129, 200).sides), { a: "right", b: "left" }); // 4 px is enough
+});
+
 test("a number may lie wholly on a bigger circle, but not across its edge", () => {
   const huge = { id: "huge", x: 100, y: 100, r: 60, w: 20, h: 12 };
   const middle = placeLabels([huge, { id: "small", x: 100, y: 108, r: 6, w: 20, h: 12 }], 200, 200);
   assert.deepEqual(Object.fromEntries(middle.sides), { huge: "inside-top", small: "right" });
   assert.deepEqual([...middle.onGold], ["huge", "small"]); // both need dark ink
   const edge = placeLabels([huge, { id: "small", x: 140, y: 100, r: 6, w: 20, h: 12 }], 200, 200);
-  assert.equal(edge.sides.get("small"), "left"); // to the right it would cross the big circle's edge
+  assert.equal(edge.sides.get("small"), "below"); // to the right it would cross the big circle's edge, to the left it would touch the big one's number
 });
 
 test("place names move a little to clear a circle, and are left out where there's no room", () => {

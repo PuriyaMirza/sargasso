@@ -12,7 +12,7 @@ import type { Map as MapLibreMap, Popup } from "maplibre-gl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
-  formatKg, homeView, nearestTrap, placeLabels, placeNames, placeTip, trapRadius, trapScale,
+  formatKg, homeView, nearestTrap, overlap, placeLabels, placeNames, placeTip, trapRadius, trapScale,
   type BaseMap, type Bounds, type Box, type Mark, type Reading, type Station,
 } from "@/lib/traps";
 import { ZoomInIcon, ZoomOutIcon } from "./icons";
@@ -237,6 +237,10 @@ export default function TrapMap(props: Props) {
         const { offsetWidth, offsetHeight } = tip.getElement();
         const [x, y] = placeTip(offsetWidth, offsetHeight, spot, box.clientWidth, box.clientHeight, furniture);
         tip.setOffset([x - spot.x, y - spot.y]);
+        // Hide what it would cut through: half a number can read as another one.
+        const cover = tip.getElement().getBoundingClientRect();
+        for (const { text: name } of names) if (overlap(name.getBoundingClientRect(), cover)) name.style.visibility = "hidden";
+        for (const el of pins.values()) if (overlap(el.lastElementChild!.getBoundingClientRect(), cover)) el.dataset.side = "";
       };
 
       const at = (point: { x: number; y: number }, reach: number) => nearestTrap(point, circles, reach);

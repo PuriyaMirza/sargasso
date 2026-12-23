@@ -18,11 +18,16 @@ export type BaseMap = { overview: Picture; detail: Picture; depth: [number, stri
 
 /** What the map shows: each trap's average week, or one visit (its place in `weeks`). */
 export type TrapView = "average" | number;
-/** One trap on the map. `kg` is null when it was in use but has no good reading. */
-export type Reading = { station: Station; kg: number | null };
+/** One trap on the map. `kg` is null when it was in use but has no good reading.
+ *  `since`: the date of its reading before, if a visit was missed in between: the
+ *  catch may then cover more than a week. */
+export type Reading = { station: Station; kg: number | null; since?: string };
 
 const ACTIVE_DAYS = 60; // a trap with no good reading for longer than this is no longer used
-const DAY = 86_400_000;
+const VISIT_DAYS = 10; // the visits are at most this far apart, so a longer gap means a missed reading
+
+/** Days from one date to another ("2026-12-15"). */
+const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
 /** Traps from the highest average to the lowest; traps no longer used come last. The order stays the same in every view. */
 function byAverage(a: Station, b: Station): number {
@@ -32,16 +37,15 @@ function byAverage(a: Station, b: Station): number {
 /** What each trap shows in a view. Traps that weren't in use yet, or no longer are, are left out. */
 export function readings(data: Caricoos, view: TrapView): Reading[] {
   const { stations, weeks } = data;
-  const last = Date.parse(weeks[weeks.length - 1].date);
   return stations
     .map((station, i): Reading | null => {
-      const retired = Date.parse(station.date) < last - ACTIVE_DAYS * DAY;
+      const retired = days(station.date, weeks[weeks.length - 1].date) > ACTIVE_DAYS;
       if (view === "average") return station.avg === null || retired ? null : { station, kg: station.avg };
-      const week = weeks[view];
-      const kg = week.kg[i];
-      if (kg !== null) return { station, kg };
-      const started = weeks.findIndex((w) => w.kg[i] !== null) < view;
-      return started && (!retired || week.date < station.date) ? { station, kg: null } : null;
+      const { date, kg: all } = weeks[view];
+      const kg = all[i];
+      const before = weeks.slice(0, view).findLast((w) => w.kg[i] !== null)?.date;
+      if (kg !== null) return { station, kg, since: kg > 0 && before && days(before, date) > VISIT_DAYS ? before : undefined };
+      return before && (!retired || date < station.date) ? { station, kg: null } : null;
     })
     .filter((r): r is Reading => r !== null)
     .sort((a, b) => byAverage(a.station, b.station));
@@ -113,11 +117,12 @@ export type Mark = { id: string; x: number; y: number; r: number; w: number; h: 
 export type Side = "inside" | "inside-top" | "inside-bottom" | "right" | "left" | "below" | "above";
 export type Box = { left: number; right: number; top: number; bottom: number };
 
-const GAP = 4; // px between a circle and its number
+const GAP = 4; // px between a circle and its number, and between two numbers side by side
 const NAME_GAP = 7; // px on either side of a place name, so a number beside it isn't read as its own
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
-const overlap = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+export const overlap = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const wider = (b: Box, by: number): Box => ({ left: b.left - by, right: b.right + by, top: b.top, bottom: b.bottom });
 const inside = (b: Box, width: number, height: number) => b.left >= 0 && b.right <= width && b.top >= 0 && b.bottom <= height;
 /** Whether a circle covers any of a box. */
 const touches = (c: Mark, b: Box) => Math.hypot(c.x - clamp(c.x, b.left, b.right), c.y - clamp(c.y, b.top, b.bottom)) < c.r;
@@ -151,7 +156,7 @@ export function placeLabels(marks: Mark[], width: number, height: number, keepCl
     if (m.w === 0) continue;
     for (const side of sidesFor(m)) {
       const box = labelBox(m, side);
-      if (!inside(box, width, height) || taken.some((t) => overlap(t, box))) continue;
+      if (!inside(box, width, height) || taken.some((t) => overlap(t, wider(box, GAP)))) continue;
       const under = marks.filter((c) => c.id !== m.id && touches(c, box));
       if (!under.every((c) => c.r > m.r && holds(c, box))) continue;
       sides.set(m.id, side);
@@ -174,7 +179,7 @@ export function placeNames(names: Box[], width: number, height: number, marks: M
   const used = [...taken];
   return names.map((name) => {
     for (const [dx, dy] of MOVES) {
-      const box = { left: name.left + dx - NAME_GAP, right: name.right + dx + NAME_GAP, top: name.top + dy, bottom: name.bottom + dy };
+      const box = wider({ left: name.left + dx, right: name.right + dx, top: name.top + dy, bottom: name.bottom + dy }, NAME_GAP);
       if (!inside(box, width, height) || used.some((t) => overlap(t, box)) || marks.some((c) => touches(c, box))) continue;
       used.push(box);
       return [dx, dy];

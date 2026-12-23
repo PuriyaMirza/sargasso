@@ -22,13 +22,12 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
   const since = formatMonth(data.average_from.slice(0, 7));
   const until = formatMonth(weeks[weeks.length - 1].date.slice(0, 7));
 
-  const note = ({ station }: Reading) => {
+  const note = ({ station, since }: Reading) => {
     if (view === "average") return `${station.avg_n} weeks, nothing caught in ${emptyWeeks(data, station.id)}`;
-    return station.avg === null ? `Last used in ${formatMonth(station.date.slice(0, 7))}` : `Average ${formatKg(station.avg)} kg`;
+    const usual = station.avg === null ? `Last used in ${formatMonth(station.date.slice(0, 7))}` : `Average ${formatKg(station.avg)} kg`;
+    return since ? `${usual}. No reading since ${formatDataDate(since)}, so this may cover more than a week` : usual;
   };
-  // After weeks without a reading, the traps may have filled for longer than a week.
-  const before = view !== "average" && view > 0 ? weeks[view - 1].date : null;
-  const longWait = before !== null && Date.parse(weeks[view as number].date) - Date.parse(before) > 10 * 86_400_000;
+  const longer = shown.filter((r) => r.since).length;
   // Means hide how uneven the catch is, so the note says it.
   const mostlyEmpty = shown.filter(({ station }) => emptyWeeks(data, station.id) > station.avg_n / 2).length;
 
@@ -64,7 +63,12 @@ export default function Traps({ data, base, children }: { data: Caricoos; base: 
                 A few heavy weeks lift it: {mostlyEmpty} of the {shown.length} traps caught nothing in most weeks.{" "}
               </>
             )}
-            {longWait && <>The reading before this one is from {formatDataDate(before)}, so this catch may cover more than a week. </>}
+            {longer > 0 && (
+              <>
+                {longer === 1 ? "One of these catches may cover more than a week: that trap" : `${longer} of these catches may cover more than a week: those traps`}{" "}
+                had no reading the week before.{" "}
+              </>
+            )}
             A circle’s area follows the catch; the tiniest are enlarged to stay visible. Nothing is estimated between
             traps. Some depths are filled in between measurements. Not for navigation.
           </TrapMap>
