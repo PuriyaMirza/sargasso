@@ -1,7 +1,7 @@
 // "Regional statistics": this site's offshore index as one chart, then USF's
 // monthly tonnage (owner's Figma, 2026-12-21). Two different measures, each
 // with its own source.
-import { formatDataDate, formatMonth, type Monthly } from "@/lib/frame";
+import { formatMonth, type Monthly } from "@/lib/frame";
 import { formatMillions, formatTons, regionFullName, type Outlook } from "@/lib/layers";
 import Offshore from "./offshore";
 
@@ -16,6 +16,7 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
   const latest = (SHOW_OFFSHORE && monthly?.months || []).flatMap((m) => (m.missing || !m.regions ? [] : [m])).at(-1);
   if (!latest && !outlook) return null;
   const before = outlook?.previous;
+  const sameYear = before?.month.slice(0, 4) === outlook?.month.slice(0, 4);
   return (
     <section className="block" aria-labelledby="regional-title">
       <h2 className="cap label" id="regional-title">
@@ -62,15 +63,19 @@ export default function Regional({ monthly, outlook }: { monthly: Monthly | null
           northern Atlantic values when sargassum is scarce. Zero doesn’t mean no sargassum.
         </p>}
         {outlook && (
-          <p className="block-text">
-            The tonnage comes from USF’s bulletin of{" "}
-            <time dateTime={outlook.bulletin_date}>{formatDataDate(outlook.bulletin_date)}</time> (Optical Oceanography
-            Lab, USF College of Marine Science), not from this map.{before && (
-              <> {monthOnly(before.month)}’s amounts come from its{" "}
-                <a href={before.source_url} target="_blank" rel="noopener noreferrer">{monthOnly(before.month)} bulletin{"\u00a0↗\ufe0e"}</a>.</>
-            )} The eastern Atlantic lies outside this map. Not
-            for a specific beach. USF: “{outlook.summary}”
-          </p>
+          <>
+            <p className="block-text">
+              Data Source: USF’s {before ? "bulletins" : "bulletin"} from{" "}
+              {before && (
+                <>
+                  <a href={before.source_url} target="_blank" rel="noopener noreferrer">{sameYear ? monthOnly(before.month) : formatMonth(before.month)}</a> and{" "}
+                </>
+              )}
+              <a href={outlook.source_url} target="_blank" rel="noopener noreferrer">{formatMonth(outlook.month)}</a>{" "}
+              (Optical Oceanography Lab, USF College of Marine Science).
+            </p>
+            <p className="block-text">From USF: “{outlook.summary}”</p>
+          </>
         )}
       </div>
     </section>
