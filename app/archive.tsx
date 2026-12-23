@@ -59,7 +59,7 @@ function Grid({ monthly, selected, onSelect }: { monthly: Monthly; selected: str
     <div className="almanac-grid" role="group" aria-label="Monthly index by year and month">
       <span aria-hidden="true" />
       {MONTHS.map((m) => (
-        <span key={m} className="almanac-head" aria-hidden="true">{m[0]}<span className="wide-only">{m.slice(1)}</span></span>
+        <span key={m} className="almanac-head" aria-hidden="true">{m[0]}<span className="month-rest">{m.slice(1)}</span></span>
       ))}
       {years.map((y) => (
         <div key={y} className="almanac-row">
