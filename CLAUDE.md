@@ -37,7 +37,7 @@ Plan: docs/PLAN.md · Decisions: docs/DECISIONS.md · Status: docs/PROGRESS.md
 - Edits to CLAUDE.md, .claude/, .github/ and .git/hooks/ need the owner's approval (ask rules plus a Bash hook in .claude/settings.json). Never work around this, for example with a script that writes those paths indirectly. If a task needs such an edit, say why before asking.
 - A PR that changes CLAUDE.md, .claude/ or .github/ says so in its first line, with the reason.
 - No secrets in the repo. Pin third-party GitHub Actions to a full commit SHA. Give write permission only to the job that commits data.
-- Allowed network hosts (what code, scripts and workflows may contact; links that appear only in docs don't count): cwcgom.aoml.noaa.gov, upwell.pfeg.noaa.gov, optics.marine.usf.edu, *.caricoos.org, www.soest.hawaii.edu (GSHHG coastlines, one-off `npm run land-detail`; owner approved 2026-12-08), Google Fonts, package registries, Playwright's browser download hosts, and GitHub (including raw.githubusercontent.com). Anything else needs the owner's approval.
+- Allowed network hosts (what code, scripts and workflows may contact; links that appear only in docs don't count): cwcgom.aoml.noaa.gov, upwell.pfeg.noaa.gov, optics.marine.usf.edu, *.caricoos.org, www.soest.hawaii.edu (GSHHG coastlines, one-off `npm run land-detail`; owner approved 2026-12-08), noaa-nos-coastal-lidar-pds.s3.amazonaws.com, esa-worldcover.s3.eu-central-1.amazonaws.com and sentinel-cogs.s3.us-west-2.amazonaws.com (base map of the trap map, one-off `uv run --group basemap sargasso-parguera` in pipeline/; owner approved 2026-12-23), Google Fonts, package registries, Playwright's browser download hosts, and GitHub (including raw.githubusercontent.com). Anything else needs the owner's approval.
 
 ## Commands
 Web app (repo root; Node 22, npm):
@@ -56,6 +56,7 @@ Pipeline (`cd pipeline`; Python 3.13, uv):
 - `uv run sargasso-pipeline`: fetch the newest 7-day frame and update public/data/ (does nothing if the site already has it)
 - `uv run sargasso-pipeline --cache-dir .cache`: same, reusing earlier downloads (for development)
 - `uv run sargasso-pipeline --force`: rebuild the files even if the site already has the newest frame
+- `uv run --group basemap sargasso-parguera`: regenerate public/data/parguera/ (the base map of the trap map at La Parguera; one-off; downloads about 90 MB once into .cache/)
 
 Daily data job: .github/workflows/daily-data.yml runs at 01:23 and 13:23 UTC. Once it's on main, run it by hand from GitHub → Actions → Daily data → Run workflow.
 
