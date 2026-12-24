@@ -1,10 +1,10 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2017, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-12-01",
-  "2026-12-08",
-  "2026-12-15",
-  "2026-12-22"
+  "2026-12-02",
+  "2026-12-09",
+  "2026-12-16",
+  "2026-12-23"
  ],
  "compare_month": 12,
  "history_from": "2017-02",
@@ -16,7 +16,7 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.064,
+   "value": 0.056,
    "data_fraction": 0.9939,
    "amount": "unreliable",
    "level": null,
@@ -27,7 +27,7 @@
    "id": "caribbean",
    "name": "Caribbean Sea",
    "value": 0.012,
-   "data_fraction": 0.9947,
+   "data_fraction": 0.9925,
    "amount": "quiet",
    "level": "usual",
    "trend": "steady",
@@ -36,8 +36,8 @@
   {
    "id": "cwa",
    "name": "Central West Atlantic",
-   "value": 0.02,
-   "data_fraction": 0.9907,
+   "value": 0.021,
+   "data_fraction": 0.9904,
    "amount": "quiet",
    "level": "below",
    "trend": "rising",
@@ -46,8 +46,8 @@
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.187,
-   "data_fraction": 0.9956,
+   "value": 0.158,
+   "data_fraction": 0.9963,
    "amount": "busy",
    "level": "above",
    "trend": "steady",
@@ -90,10 +90,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-23",
-      0.667
-     ],
      [
       "2026-11-24",
       0.667
@@ -209,6 +205,10 @@
      [
       "2026-12-22",
       0.602
+     ],
+     [
+      "2026-12-23",
+      0.586
      ]
     ],
     "recent_trend": null,
@@ -713,10 +713,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-23",
-      0.147
-     ],
-     [
       "2026-11-24",
       0.147
      ],
@@ -830,6 +826,10 @@
      ],
      [
       "2026-12-22",
+      0.0
+     ],
+     [
+      "2026-12-23",
       0.0
      ]
     ],
@@ -1324,10 +1324,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-23",
-      0.077
-     ],
-     [
       "2026-11-24",
       0.077
      ],
@@ -1442,6 +1438,10 @@
      [
       "2026-12-22",
       0.035
+     ],
+     [
+      "2026-12-23",
+      0.082
      ]
     ],
     "recent_trend": "steady",
@@ -1947,10 +1947,10 @@
    "name": "Nassau",
    "lon": -77.34,
    "lat": 25.05,
-   "value": 0.167,
+   "value": 0.066,
    "data_fraction": 1.0,
-   "amount": "busy",
-   "level": "usual",
+   "amount": "some",
+   "level": "below",
    "trend": null,
    "usually_quiet": false
   },
@@ -1969,8 +1969,8 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 0.442,
-   "data_fraction": 0.9608,
+   "value": 0.286,
+   "data_fraction": 0.9657,
    "amount": "unreliable",
    "level": null,
    "trend": null,
@@ -1989,10 +1989,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-11-23",
-      0.22
-     ],
      [
       "2026-11-24",
       0.22
@@ -2108,9 +2104,13 @@
      [
       "2026-12-22",
       0.0
+     ],
+     [
+      "2026-12-23",
+      0.963
      ]
     ],
-    "recent_trend": "steady",
+    "recent_trend": "rising",
     "months": [
      [
       "2017-02",
@@ -2612,10 +2612,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-11-23",
-      0.0
-     ],
-     [
       "2026-11-24",
       0.0
      ],
@@ -2729,6 +2725,10 @@
      ],
      [
       "2026-12-22",
+      0.0
+     ],
+     [
+      "2026-12-23",
       0.0
      ]
     ],
@@ -3224,7 +3224,7 @@
    "name": "George Town",
    "lon": -81.38,
    "lat": 19.29,
-   "value": 0.02,
+   "value": 0.025,
    "data_fraction": 1.0,
    "amount": "quiet",
    "level": "well_above",
@@ -3268,9 +3268,9 @@
    "name": "Charlotte Amalie",
    "lon": -64.93,
    "lat": 18.34,
-   "value": 0.082,
+   "value": 0.006,
    "data_fraction": 1.0,
-   "amount": "some",
+   "amount": "quiet",
    "level": "usual",
    "trend": null,
    "usually_quiet": false
