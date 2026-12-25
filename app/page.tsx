@@ -8,6 +8,7 @@ import path from "node:path";
 import { formatDataDate, type Coastal, type Density, type Latest, type Monthly } from "@/lib/frame";
 import { headline, headlineGaps, regionName, regionStatus, summaryNote, titleCase, windowLabel, type Summary } from "@/lib/summary";
 import { readHistory, readOutlook, type History, type Outlook } from "@/lib/layers";
+import BubbleNav from "./bubble-nav";
 import Explorer from "./explorer";
 import type { BaseMap, Caricoos } from "@/lib/traps";
 import GroundTruth from "./ground-truth";
@@ -161,6 +162,7 @@ export default function Home() {
       <Regional monthly={monthly} outlook={readUsfOutlook()} />
       {caricoos && <GroundTruth data={caricoos} base={readBaseMap()} />}
       <Learn />
+      <BubbleNav />
     </main>
   );
 }
