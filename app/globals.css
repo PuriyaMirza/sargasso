@@ -42,7 +42,7 @@
 
 html { background: var(--ink); }
 
-@media (min-height: 700px) { html { scroll-padding-bottom: 88px; } } /* what the keyboard moves to stops above the sargassum button (shorter screens need the room for the map) */
+@media (min-height: 700px) { html { scroll-padding-bottom: 88px; } } /* what the keyboard moves to stops above the sargassum sprig (shorter screens need the room for the map) */
 html { overflow-x: clip; } /* with body's, nothing moved off the side can widen the page */
 body {
   margin: 0;
@@ -593,7 +593,7 @@ html:has(.is-full) { overflow: hidden; }
 .learn-sources li:focus { outline: none; color: var(--paper); } /* the entry a reference number led to */
 
 /* ---------- Footer credit, on every page ---------- */
-.foot { padding-block: var(--section) 88px; /* its last line clears the sargassum button */ border-top: 1px solid var(--rule); }
+.foot { padding-block: var(--section) 88px; /* its last line clears the sargassum sprig */ border-top: 1px solid var(--rule); }
 .foot h2 { margin: 0 0 12px; }
 .credits { margin: 0 0 16px; display: grid; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--sand); }
 .credits div { display: grid; gap: 2px; }
@@ -606,51 +606,36 @@ html:has(.is-full) { overflow: hidden; }
   .credits div { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 16px; }
 }
 
-/* ---------- The sargassum button and its bubbles (app/bubble-nav.tsx) ---------- */
+/* ---------- The sargassum sprig and its menu (app/sprig-nav.tsx) ---------- */
 /* Above the page, below a phone's open map menu (60) and the full-screen map (100). */
-.bubble-nav {
-  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 50;
-  visibility: hidden; opacity: 0; translate: 0 14px; transition: opacity 0.3s, translate 0.3s, visibility 0s 0.3s;
+.sprig-nav {
+  position: fixed; right: max(8px, env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); z-index: 50;
+  visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s 0.3s;
 }
-.bubble-nav.shown { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.4s, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.bubble-nav.open { z-index: 52; } /* the bubbles (51) rise behind an open menu, not over its words */
-.bubble-btn {
-  display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--stone); border-radius: 50%;
-  background: rgba(10, 24, 26, 0.3); /* the page shows through (owner, 2026-12-25) */
-  box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4); color: var(--paper); cursor: pointer; transition: border-color 0.2s;
-}
-.sprig { display: block; overflow: visible; animation: sprig 7s ease-in-out infinite; }
-.sprig .bladders { fill: var(--gold); }
-@keyframes sprig { 0%, 100% { transform: translateY(0.8px) rotate(-3deg); } 50% { transform: translateY(-0.8px) rotate(3deg); } }
-.bubble-menu {
-  position: absolute; right: 0; bottom: calc(100% + 10px); width: 232px; max-height: calc(100svh - 96px); margin: 0; padding: 8px 0; overflow-y: auto; list-style: none;
+.sprig-nav.shown { visibility: visible; opacity: 1; transition: opacity 0.4s; }
+.sprig-btn { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; transition: color 0.4s; }
+.sprig { display: block; overflow: visible; filter: drop-shadow(0 0 2px var(--ink)) drop-shadow(0 0 4px var(--ink)); } /* keeps it clear of text passing behind */
+.open > .sprig-btn { color: var(--gold); }
+.sprig-menu {
+  position: absolute; right: 8px; bottom: calc(100% + 4px); width: 232px; max-height: calc(100svh - 80px); margin: 0; padding: 8px 0; overflow-y: auto; list-style: none;
   background: var(--ink); border: 1px solid #77756a; box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4);
   visibility: hidden; opacity: 0; translate: 0 10px; transition: opacity 0.2s, translate 0.2s, visibility 0s 0.2s;
 }
-.open > .bubble-menu { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.25s, translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.bubble-menu button {
+.open > .sprig-menu { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.25s, translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sprig-menu button {
   display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 18px; border: 0; background: none;
   color: var(--sand); font: inherit; text-align: left; cursor: pointer;
 }
-.bubble-menu button:focus-visible { outline-offset: -3px; }
-.bubble-menu [aria-current] { color: var(--paper); }
-.bubble-menu [aria-current]::after { content: ""; width: 9px; height: 9px; border: 1px solid var(--paper); border-radius: 50%; } /* a bubble marks where you are */
+.sprig-menu button:focus-visible { outline-offset: -3px; }
+.sprig-menu [aria-current] { color: var(--paper); }
+.sprig-menu [aria-current]::after { content: ""; width: 9px; height: 9px; border: 1px solid var(--paper); border-radius: 50%; } /* you are here */
 @media (hover: hover) {
-  .bubble-btn:hover { border-color: var(--paper); }
-  .bubble-menu button:hover { background: rgba(246, 243, 238, 0.08); color: var(--paper); }
+  .sprig-btn:hover { color: var(--gold); }
+  .sprig-menu button:hover { background: rgba(246, 243, 238, 0.08); color: var(--paper); }
 }
-.bubbles { position: fixed; inset: 0; z-index: 51; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
-.bubble-nav.shown ~ .bubbles { opacity: 1; } /* they fade with the button when the map comes up behind it */
-.bubbles i {
-  position: absolute; left: 0; top: 0; border: 1px solid rgba(246, 243, 238, 0.55); border-radius: 50%; will-change: transform, opacity;
-  background: radial-gradient(circle at 32% 30%, rgba(246, 243, 238, 0.5) 0 6%, rgba(246, 243, 238, 0.05) 24%);
-}
-@media (min-width: 1000px) { .bubble-nav { right: 24px; bottom: 24px; } }
-@media (max-height: 420px) { .bubble-menu { max-height: calc(100svh - 80px); padding-block: 0; } } /* a phone on its side: all seven rows fit */
-@media (prefers-reduced-motion: reduce) {
-  .sprig { animation: none; }
-  .bubble-nav, .bubble-nav.shown, .bubble-menu, .open > .bubble-menu { transition: none; }
-}
+@media (min-width: 1000px) { .sprig-nav { right: 16px; bottom: 16px; } }
+@media (max-height: 420px) { .sprig-menu { max-height: calc(100svh - 68px); padding-block: 0; } } /* a phone on its side: all seven rows fit */
+@media (prefers-reduced-motion: reduce) { .sprig-menu, .open > .sprig-menu { transition: none; } }
 
 /* City labels on the map (lib/cities.ts): a small dot and the name. They
    ignore taps, so dragging from a label still moves the map. */

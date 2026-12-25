@@ -908,12 +908,13 @@ Newest last. Each entry: date, decision, why, source. UNVERIFIED marks anything 
 - Tried and dropped: "What Is CARICOOS?" and "How Are Measurements Taken?" as closed accordions on phones. The owner undid them "for now".
 - Source: owner in chat, 2026-12-23.
 
-## 2026-12-25: A floating sargassum button with bubbles opens a menu of sections
-- Decision: A round button with a small sargassum sprig floats at the bottom right (app/bubble-nav.tsx). Pointing at it lets bubbles go from the sprig's gas bladders; they rise up the page, sway and fade. Pressing it opens a menu: Map, Monthly index, Lately, Regional statistics, Ground truth, Learn, Credits. A small circle marks the section being read.
+## 2026-12-25: A sargassum sprig at the bottom right opens a menu of sections
+- Decision: A small sargassum sprig sits at the bottom right (app/sprig-nav.tsx). It fades from paper to the site's gold when pointed at, and stays gold while its menu is open. Pressing it opens: Map, Monthly index, Lately, Regional statistics, Ground truth, Learn, Credits. A small circle marks the section being read.
 - Why: The page is long and had no way to jump between sections. Owner's idea; the owner also chose a section menu over a "back to top" button.
-- Touch screens have no hover, so a press lets a short burst of bubbles go. With reduced motion there are no bubbles and the sprig keeps still.
-- The button hides while the map reaches the bottom 15% of the screen, because Data Layers sits in the map's bottom right corner. On most phones it shows from the start, as the map ends above it.
-- Color: the button is paper and stone like the other controls. Only the bladders are gold, because they are sargassum.
-- The footer has 88 px under its last line (was 24), so "Back to map" clears the button at the end of the page.
+- Tried and dropped: a round button whose sprig let bubbles rise up the page on hover, then the same circle at 30% opacity. The owner found it a bit gimmicky.
+- Gold on a control is the owner's choice. It is an exception to "controls use paper and stone only" (docs/PLAN.md, Design), and the sprig is sargassum.
+- A soft dark edge around the sprig keeps it apart from text passing behind it, as on the map's city names.
+- It hides while the map reaches the bottom 15% of the screen, because Data Layers sits in the map's bottom right corner. On most phones it shows from the start, as the map ends above it.
+- The footer has 88 px under its last line (was 24), so "Back to map" clears the sprig at the end of the page.
 - Moving to a section doesn't change the address, so the shareable #map=… view stays (as with "View all credits").
 - Source: owner in chat, 2026-12-25.
