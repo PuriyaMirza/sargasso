@@ -616,7 +616,8 @@ html:has(.is-full) { overflow: hidden; }
 .bubble-nav.open { z-index: 52; } /* the bubbles (51) rise behind an open menu, not over its words */
 .bubble-btn {
   display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid var(--stone); border-radius: 50%;
-  background: var(--ink); box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4); color: var(--paper); cursor: pointer; transition: border-color 0.2s;
+  background: rgba(10, 24, 26, 0.3); /* the page shows through (owner, 2026-12-25) */
+  box-shadow: 0 8px 35px rgba(3, 4, 9, 0.4); color: var(--paper); cursor: pointer; transition: border-color 0.2s;
 }
 .sprig { display: block; overflow: visible; animation: sprig 7s ease-in-out infinite; }
 .sprig .bladders { fill: var(--gold); }
