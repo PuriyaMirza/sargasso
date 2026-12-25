@@ -23,6 +23,12 @@ const PARTS = [
 /** Where a part starts on the page: its section, or the thing itself (the map isn't in one). */
 const blockOf = (el: HTMLElement) => el.closest<HTMLElement>("section, footer") ?? el;
 
+/** Moves the keyboard's place on the page there, so Tab and screen readers carry on from it. */
+function focusOn(el: HTMLElement) {
+  el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+}
+
 export default function BubbleNav() {
   const layerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -49,7 +55,10 @@ export default function BubbleNav() {
     if (!map) return;
     const watcher = new IntersectionObserver(([entry]) => {
       setShown(!entry.isIntersecting);
-      if (entry.isIntersecting) { setOpen(false); stopBubbles(); }
+      if (!entry.isIntersecting) return;
+      if (navRef.current?.contains(document.activeElement)) focusOn(map); // the button is about to hide, and would lose it
+      setOpen(false);
+      stopBubbles();
     }, { rootMargin: "-85% 0px 0px 0px" });
     watcher.observe(map);
     return () => { watcher.disconnect(); stopBubbles(); };
@@ -94,8 +103,7 @@ export default function BubbleNav() {
     setOpen(false);
     if (!el) return;
     scrollToPart(blockOf(el));
-    el.tabIndex = -1; // so Tab and screen readers carry on from there
-    el.focus({ preventScroll: true });
+    focusOn(el);
   };
 
   return (

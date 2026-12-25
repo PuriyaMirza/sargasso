@@ -42,7 +42,7 @@
 
 html { background: var(--ink); }
 
-html { scroll-padding-bottom: 88px; } /* what the keyboard moves to stops above the sargassum button */
+@media (min-height: 700px) { html { scroll-padding-bottom: 88px; } } /* what the keyboard moves to stops above the sargassum button (shorter screens need the room for the map) */
 html { overflow-x: clip; } /* with body's, nothing moved off the side can widen the page */
 body {
   margin: 0;
@@ -638,12 +638,14 @@ html:has(.is-full) { overflow: hidden; }
   .bubble-btn:hover { border-color: var(--paper); }
   .bubble-menu button:hover { background: rgba(246, 243, 238, 0.08); color: var(--paper); }
 }
-.bubbles { position: fixed; inset: 0; z-index: 51; overflow: hidden; pointer-events: none; }
+.bubbles { position: fixed; inset: 0; z-index: 51; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+.bubble-nav.shown ~ .bubbles { opacity: 1; } /* they fade with the button when the map comes up behind it */
 .bubbles i {
   position: absolute; left: 0; top: 0; border: 1px solid rgba(246, 243, 238, 0.55); border-radius: 50%; will-change: transform, opacity;
   background: radial-gradient(circle at 32% 30%, rgba(246, 243, 238, 0.5) 0 6%, rgba(246, 243, 238, 0.05) 24%);
 }
 @media (min-width: 1000px) { .bubble-nav { right: 24px; bottom: 24px; } }
+@media (max-height: 420px) { .bubble-menu { max-height: calc(100svh - 80px); padding-block: 0; } } /* a phone on its side: all seven rows fit */
 @media (prefers-reduced-motion: reduce) {
   .sprig { animation: none; }
   .bubble-nav, .bubble-nav.shown, .bubble-menu, .open > .bubble-menu { transition: none; }
