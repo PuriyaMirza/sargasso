@@ -14,6 +14,7 @@ import GroundTruth from "./ground-truth";
 import Learn from "./learn";
 import Regional from "./regional";
 import ScrollLink from "./scroll-link";
+import SprigNav from "./sprig-nav";
 
 // No try/catch on purpose: if latest.json is missing or broken, the build
 // fails loudly and Vercel keeps serving the last good version of the site.
@@ -161,6 +162,7 @@ export default function Home() {
       <Regional monthly={monthly} outlook={readUsfOutlook()} />
       {caricoos && <GroundTruth data={caricoos} base={readBaseMap()} />}
       <Learn />
+      <SprigNav />
     </main>
   );
 }
