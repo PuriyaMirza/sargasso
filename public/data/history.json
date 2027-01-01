@@ -367,6 +367,18 @@
     "ECARIB",
     "C_ATLANTIC"
    ]
+  },
+  {
+   "date": "2026-12-31",
+   "regions": [
+    "GCOOS",
+    "SECOORA",
+    "YUCATAN",
+    "JAMAICA",
+    "PANAMA",
+    "ECARIB",
+    "C_ATLANTIC"
+   ]
   }
  ],
  "cover_months": [
@@ -815,6 +827,12 @@
   },
   {
    "date": "2026-12-29"
+  },
+  {
+   "date": "2026-12-30"
+  },
+  {
+   "date": "2026-12-31"
   }
  ],
  "beaching_months": [
@@ -981,9 +999,5 @@
    ]
   }
  ],
- "tried": {
-  "beaching-day:2026-12-30": "2027-01-01",
-  "beaching-day:2026-12-31": "2027-01-01",
-  "cover-day:2026-12-31": "2027-01-01"
- }
+ "tried": {}
 }
