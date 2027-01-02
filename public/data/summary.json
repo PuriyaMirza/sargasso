@@ -1,10 +1,10 @@
 {
  "note": "Relative words only: a quicklook signal compared with the same time of year since 2017, not tons, percent cover or a forecast (summary.py).",
  "window": [
-  "2026-12-10",
-  "2026-12-17",
-  "2026-12-24",
-  "2026-12-31"
+  "2026-12-11",
+  "2026-12-18",
+  "2026-12-25",
+  "2027-01-01"
  ],
  "compare_month": 12,
  "history_from": "2017-02",
@@ -16,7 +16,7 @@
   {
    "id": "gulf",
    "name": "Gulf of Mexico",
-   "value": 0.035,
+   "value": 0.046,
    "data_fraction": 0.9969,
    "amount": "unreliable",
    "level": null,
@@ -27,17 +27,17 @@
    "id": "caribbean",
    "name": "Caribbean Sea",
    "value": 0.019,
-   "data_fraction": 0.9979,
+   "data_fraction": 0.9981,
    "amount": "quiet",
    "level": "above",
-   "trend": "rising",
+   "trend": "steady",
    "usually_quiet": true
   },
   {
    "id": "cwa",
    "name": "Central West Atlantic",
-   "value": 0.083,
-   "data_fraction": 0.9813,
+   "value": 0.084,
+   "data_fraction": 0.9827,
    "amount": "some",
    "level": "above",
    "trend": "rising",
@@ -46,8 +46,8 @@
   {
    "id": "wa",
    "name": "Western Atlantic (north)",
-   "value": 0.098,
-   "data_fraction": 0.9872,
+   "value": 0.115,
+   "data_fraction": 0.9809,
    "amount": "busy",
    "level": "above",
    "trend": "falling",
@@ -90,10 +90,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-12-02",
-      null
-     ],
      [
       "2026-12-03",
       0.0
@@ -208,6 +204,10 @@
      ],
      [
       "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
       0.0
      ]
     ],
@@ -713,10 +713,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-12-02",
-      0.0
-     ],
-     [
       "2026-12-03",
       0.0
      ],
@@ -830,6 +826,10 @@
      ],
      [
       "2026-12-31",
+      0.007
+     ],
+     [
+      "2027-01-01",
       0.007
      ]
     ],
@@ -1324,10 +1324,6 @@
     "in_gulf": false,
     "days": [
      [
-      "2026-12-02",
-      0.044
-     ],
-     [
       "2026-12-03",
       0.044
      ],
@@ -1442,6 +1438,10 @@
      [
       "2026-12-31",
       1.575
+     ],
+     [
+      "2027-01-01",
+      1.56
      ]
     ],
     "recent_trend": "rising",
@@ -1947,7 +1947,7 @@
    "name": "Nassau",
    "lon": -77.34,
    "lat": 25.05,
-   "value": 0.056,
+   "value": 0.059,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "below",
@@ -1969,8 +1969,8 @@
    "name": "Key West",
    "lon": -81.78,
    "lat": 24.56,
-   "value": 0.578,
-   "data_fraction": 0.9657,
+   "value": 0.977,
+   "data_fraction": 0.9706,
    "amount": "unreliable",
    "level": null,
    "trend": null,
@@ -1980,19 +1980,15 @@
    "name": "Playa del Carmen",
    "lon": -87.08,
    "lat": 20.63,
-   "value": 0.036,
+   "value": 0.0,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "above",
+   "level": "usual",
    "trend": null,
    "usually_quiet": true,
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-12-02",
-      0.0
-     ],
      [
       "2026-12-03",
       0.0
@@ -2108,6 +2104,10 @@
      [
       "2026-12-31",
       null
+     ],
+     [
+      "2027-01-01",
+      0.0
      ]
     ],
     "recent_trend": null,
@@ -2591,10 +2591,10 @@
    "name": "Cozumel",
    "lon": -86.95,
    "lat": 20.51,
-   "value": 0.016,
+   "value": 0.0,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "above",
+   "level": "usual",
    "trend": null,
    "usually_quiet": true
   },
@@ -2611,10 +2611,6 @@
    "focus": {
     "in_gulf": false,
     "days": [
-     [
-      "2026-12-02",
-      0.0
-     ],
      [
       "2026-12-03",
       0.0
@@ -2729,6 +2725,10 @@
      ],
      [
       "2026-12-31",
+      0.0
+     ],
+     [
+      "2027-01-01",
       0.0
      ]
     ],
@@ -3213,10 +3213,10 @@
    "name": "Belize City",
    "lon": -88.2,
    "lat": 17.5,
-   "value": 0.113,
+   "value": 0.0,
    "data_fraction": 0.9825,
    "amount": "quiet",
-   "level": "usual",
+   "level": "below",
    "trend": null,
    "usually_quiet": false
   },
@@ -3224,7 +3224,7 @@
    "name": "George Town",
    "lon": -81.38,
    "lat": 19.29,
-   "value": 0.065,
+   "value": 0.101,
    "data_fraction": 1.0,
    "amount": "some",
    "level": "well_above",
@@ -3235,10 +3235,10 @@
    "name": "Montego Bay",
    "lon": -77.92,
    "lat": 18.47,
-   "value": 0.033,
+   "value": 0.043,
    "data_fraction": 1.0,
    "amount": "quiet",
-   "level": "above",
+   "level": "well_above",
    "trend": null,
    "usually_quiet": true
   },
@@ -3301,7 +3301,7 @@
    "name": "Fort-de-France",
    "lon": -61.07,
    "lat": 14.6,
-   "value": 0.015,
+   "value": 0.016,
    "data_fraction": 1.0,
    "amount": "quiet",
    "level": "usual",

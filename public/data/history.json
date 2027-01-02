@@ -21,18 +21,6 @@
  },
  "cover_days": [
   {
-   "date": "2026-12-02",
-   "regions": [
-    "GCOOS",
-    "SECOORA",
-    "YUCATAN",
-    "JAMAICA",
-    "PANAMA",
-    "ECARIB",
-    "C_ATLANTIC"
-   ]
-  },
-  {
    "date": "2026-12-03",
    "regions": [
     "GCOOS",
@@ -745,9 +733,6 @@
  ],
  "beaching_days": [
   {
-   "date": "2026-12-02"
-  },
-  {
    "date": "2026-12-03"
   },
   {
@@ -999,5 +984,8 @@
    ]
   }
  ],
- "tried": {}
+ "tried": {
+  "beaching-day:2027-01-01": "2027-01-02",
+  "cover-day:2027-01-01": "2027-01-02"
+ }
 }
